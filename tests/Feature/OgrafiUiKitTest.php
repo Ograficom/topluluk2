@@ -13,6 +13,11 @@ class OgrafiUiKitTest extends TestCase
             ->assertSee('Ografi UI Kit')
             ->assertSee('Gönderi oluşturucu')
             ->assertSee('Bildirim merkezi')
+            ->assertSee('Topluluk akışı')
+            ->assertSee('Dinamik anket')
+            ->assertSee('Komut paleti')
+            ->assertSee('Medya yükleyici')
+            ->assertSee('data-oui-device', false)
             ->assertSee('data-oui-demo', false)
             ->assertSee('assets/css/ografi-ui.css', false)
             ->assertSee('assets/js/ografi-ui.js', false);
