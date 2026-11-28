@@ -210,6 +210,9 @@ Route::get('/robots.txt', function () {
     ]);
 });
 
+// Isolated Ografi UI Kit component showcase (no content mutations).
+Route::view('/ui-kit', 'ui-kit.index')->name('ui-kit.index');
+
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
 Route::get('/index.html', [PostController::class, 'index'])->name('legacy.home');
 Route::get('/channels.html', [ChannelController::class, 'index'])->name('legacy.channels');
