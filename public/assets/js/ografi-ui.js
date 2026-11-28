@@ -80,8 +80,8 @@
   q('[data-oui-composer]').addEventListener('submit', (event) => {
     event.preventDefault();
     const field = q('[data-oui-post-text]');
+    if (!field.value.trim()) return notify('Bir gönderi metni yaz.');
     q('[data-oui-post-preview]').textContent = field.value.trim();
-    if (!field.value.trim()) return;
     event.currentTarget.closest('dialog').close();
     field.value = '';
     notify('Önizleme güncellendi; gerçek gönderi oluşturulmadı.');
@@ -95,6 +95,6 @@
   const nav = all('[data-oui-nav]');
   nav.forEach(button => button.addEventListener('click', () => {
     nav.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    q('[data-oui-nav-label]').textContent = button.textContent.trim();
+    q('[data-oui-nav-label]').textContent = button.lastElementChild.textContent.trim();
   }));
 })();
