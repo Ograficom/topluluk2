@@ -48,16 +48,16 @@ SVG;
         <defs>
             <filter id="ografi-dock-rim" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
                 <feImage href="data:image/svg+xml,{{ $encodeCapsule(260) }}" preserveAspectRatio="none" result="rim"/>
-                <feDisplacementMap in="SourceGraphic" in2="rim" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+                <feDisplacementMap in="SourceGraphic" in2="rim" scale="6" xChannelSelector="R" yChannelSelector="G"/>
             </filter>
-            <filter id="ografi-dock-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" edgeMode="duplicate" result="softBackdrop"/>
-                <feImage href="data:image/svg+xml,{{ $encodeCapsule(100) }}" preserveAspectRatio="none" result="refractionMap"/>
-                <feDisplacementMap in="softBackdrop" in2="refractionMap" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+            <filter id="ografi-search-rim" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage href="data:image/svg+xml,{{ $encodeCapsule(50) }}" preserveAspectRatio="none" result="rim"/>
+                <feDisplacementMap in="SourceGraphic" in2="rim" scale="5" xChannelSelector="R" yChannelSelector="G"/>
             </filter>
         </defs>
     </svg>
     <nav class="mobmenu__content" aria-label="Ana gezinme">
+        <span class="mobmenu__rim" aria-hidden="true"></span>
         <span class="mobmenu__lens" aria-hidden="true"></span>
         <span class="mobmenu__droplet" aria-hidden="true"></span>
         <a class="mobmenu__link {{ request()->routeIs('posts.index') ? 'is-active' : '' }}" data-dock-tab="home" href="{{ route('posts.index') }}" @if (request()->routeIs('posts.index')) aria-current="page" @endif>
@@ -78,6 +78,7 @@ SVG;
         </a>
     </nav>
     <button class="mobmenu__search" type="button" data-modal-btn="search" aria-label="Ara" aria-haspopup="dialog" aria-controls="searchModal">
+        <span class="mobmenu__rim" aria-hidden="true"></span>
         <span class="mobmenu__lens" aria-hidden="true"></span>
         <x-repost-icon name="search" size="22" />
     </button>

@@ -4762,14 +4762,11 @@ p {
     --glass-ink: #272727;
     --glass-accent: #0864cb;
     --glass-focus: #135db0;
-    --glass-tint: rgb(255 255 255 / 72%);
+    --glass-tint: rgb(255 255 255 / 64%);
     --glass-surface-shine: rgb(255 255 255 / 28%);
-    --glass-surface-edge: rgb(255 255 255 / 25%);
     --glass-fallback: #f6f6f6;
     --glass-light: rgb(255 255 255 / 75%);
-    --glass-pearl: rgb(250 250 250 / 55%);
     --glass-cool: rgb(255 255 255 / 52%);
-    --glass-depth: rgb(55 65 81 / 12%);
     --glass-contact: rgb(55 65 81 / 16%);
     --glass-droplet-top: rgb(220 237 255 / 86%);
     --glass-droplet-bottom: rgb(203 226 255 / 74%);
@@ -4795,33 +4792,29 @@ p {
     --glass-focus: #a2cdff;
     --glass-tint: rgb(32 32 32 / 60%);
     --glass-surface-shine: rgb(230 230 230 / 15%);
-    --glass-surface-edge: rgb(159 159 159 / 14%);
     --glass-fallback: #232323;
     --glass-light: rgb(230 230 230 / 38%);
-    --glass-pearl: rgb(214 214 214 / 20%);
     --glass-cool: rgb(159 159 159 / 37%);
-    --glass-depth: rgb(5 5 5 / 65%);
     --glass-contact: rgb(8 8 8 / 36%);
     --glass-droplet-top: rgb(154 206 245 / 32%);
     --glass-droplet-bottom: rgb(57 57 57 / 46%);
   }
 
+  /* Opacity on an ancestor creates a backdrop root and interrupts the glass
+     while scrolling. Move the dock without fading its backdrop layers. */
   .mobmenu.is-scroll-aware {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
     visibility: visible;
     will-change: transform;
     transition:
-      opacity 0.2s ease,
       transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
       visibility 0s linear;
   }
 
   .mobmenu.is-scroll-aware.is-hidden:not(:focus-within) {
-    opacity: 0;
     transform: translate3d(0, calc(100% + 24px + env(safe-area-inset-bottom, 0px)), 0);
     visibility: hidden;
-    transition-delay: 0s, 0s, 0.35s;
+    transition-delay: 0s, 0.35s;
   }
 
   .mobmenu__optics {
@@ -4878,54 +4871,59 @@ p {
     pointer-events: none;
   }
 
-  /* One live backdrop surface, clipped to the dock. The directional color
-     separation and the inward bevel shape the apparent edge refraction. */
-  .mobmenu__lens {
+  /* The frosted center and clear refractive rim sample the page separately.
+     Paint the rim first so it samples content before the white tint. */
+  .mobmenu__content::before,
+  .mobmenu__search::before {
+    content: "";
     position: absolute;
-    inset: 0;
+    inset: 2px 0;
     border-radius: inherit;
     pointer-events: none;
-    background:
-      radial-gradient(ellipse 14% 92% at 0% 28%, var(--glass-pearl), transparent 90%),
-      radial-gradient(ellipse 16% 94% at 100% 82%, var(--glass-cool), transparent 90%),
-      linear-gradient(174deg, var(--glass-surface-shine), transparent 25% 68%, var(--glass-surface-edge)),
-      var(--glass-fallback);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.65),
-      inset 2px 1px 4px var(--glass-light),
-      inset -2px -2px 5px var(--glass-cool),
-      inset 0 -2px 4px -2px var(--glass-depth),
+      inset 0 1px 1px rgb(255 255 255 / 65%),
+      inset 0 0 0 1px var(--glass-light),
       0 2px 5px -2px var(--glass-contact),
-      0 8px 20px -7px var(--glass-contact);
+      0 7px 16px -6px var(--glass-contact);
+  }
+
+  .mobmenu__search::before {
+    inset: 2px;
+  }
+
+  .mobmenu__lens,
+  .mobmenu__rim {
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .mobmenu__lens {
+    background:
+      radial-gradient(ellipse at 24% 0%, var(--glass-surface-shine), transparent 65%),
+      var(--glass-fallback);
+    box-shadow: inset 0 1px 2px var(--glass-light);
+  }
+
+  .mobmenu__rim {
+    inset: 2px 0;
+    padding: 2px;
+    background: linear-gradient(155deg, var(--glass-light), transparent 38% 62%, var(--glass-cool));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .mobmenu__search > .mobmenu__rim {
+    inset: 2px;
   }
 
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .mobmenu__lens {
       background-color: var(--glass-tint);
-      -webkit-backdrop-filter: blur(24px) saturate(60%) brightness(1.08);
-      backdrop-filter: blur(24px) saturate(60%) brightness(1.08);
-    }
-  }
-
-  /* Cut out the center so only the one-pixel specular rim is painted. */
-  @supports (mask-composite: exclude) {
-    .mobmenu__lens::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      padding: 1px;
-      border-radius: inherit;
-      background: linear-gradient(
-        153deg,
-        rgb(255 255 255 / 91%) 0%,
-        var(--glass-light) 20%,
-        rgb(255 255 255 / 15%) 42%,
-        var(--glass-depth) 63%,
-        var(--glass-cool) 82%,
-        rgb(255 255 255 / 71%) 100%
-      );
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
+      -webkit-backdrop-filter: blur(18px) saturate(75%) brightness(1.05);
+      backdrop-filter: blur(18px) saturate(75%) brightness(1.05);
     }
   }
 
@@ -4952,11 +4950,11 @@ p {
   }
 
   .mobmenu__content > .mobmenu__lens {
-    inset-block: 2px;
+    inset: 4px 2px;
   }
 
   .mobmenu__search > .mobmenu__lens {
-    inset: 2px;
+    inset: 4px;
   }
 
   .mobmenu__droplet {
@@ -4983,15 +4981,13 @@ p {
     box-shadow: inset 0 1px 1px var(--glass-light);
   }
 
-  /* SVG backdrop filters are enabled on the Chromium rendering path.
-     Safari retains the translucent tint, bevel and sliding indicator. */
-  @supports (backdrop-filter: url("#ografi-dock-refraction")) {
-    .dock-svg-backdrop .mobmenu__content > .mobmenu__lens {
-      backdrop-filter: url("#ografi-dock-rim") blur(8px) saturate(60%) brightness(1.05);
+  @supports (backdrop-filter: url("#ografi-dock-rim")) {
+    .dock-svg-backdrop .mobmenu__content > .mobmenu__rim {
+      backdrop-filter: blur(3px) url("#ografi-dock-rim") saturate(75%) brightness(1.05);
     }
 
-    .dock-svg-backdrop .mobmenu__droplet::before {
-      backdrop-filter: url("#ografi-dock-refraction");
+    .dock-svg-backdrop .mobmenu__search > .mobmenu__rim {
+      backdrop-filter: blur(3px) url("#ografi-search-rim") saturate(75%) brightness(1.05);
     }
   }
 
@@ -5040,7 +5036,8 @@ p {
 
   @media (prefers-reduced-transparency: reduce) {
     .mobmenu .mobmenu__lens,
-    .mobmenu .mobmenu__droplet::before {
+    .mobmenu .mobmenu__rim,
+    .dock-svg-backdrop .mobmenu :is(.mobmenu__content, .mobmenu__search) > .mobmenu__rim {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -5083,6 +5080,11 @@ p {
   }
 
   @media (forced-colors: active) {
+    .mobmenu .mobmenu__rim,
+    .dock-svg-backdrop .mobmenu :is(.mobmenu__content, .mobmenu__search) > .mobmenu__rim {
+      backdrop-filter: none;
+    }
+
     .mobmenu__lens {
       border: 1px solid CanvasText;
       background: Canvas;
