@@ -40,5 +40,11 @@
         <p class="ogra-interactive__info-text" data-moon-info-text></p>
     </section>
     {{-- Moon texture: NASA SVS / LRO; see assets/img/interactive/README.md. --}}
+    @if($viewerPreset === 'jupiter')
+        <details style="font-size:11px;margin:4px 0;color:inherit">
+            <summary style="cursor:pointer">Görsel kaynakları</summary>
+            <p>NASA/JPL-Caltech/SSI/SwRI/MSSS/ASI/INAF/JIRAM/Björn Jónsson — <a href="https://www.planetary.org/space-images/merged-cassini-and-juno" target="_blank" rel="noopener noreferrer">Cassini ve Juno bileşik haritası</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. 8K/4K boyutlarına ölçeklenmiş ve 3D modelde aydınlatılmıştır. Yedek harita: NASA/JPL/Space Science Institute, PIA07782.</p>
+        </details>
+    @endif
     <noscript>3D oynatıcı için JavaScript gereklidir.</noscript>
 </div>

@@ -86,22 +86,48 @@
     return modelPromises.get(preset);
   }
   // Cassini's full cylindrical color mosaic, independent of the GLB's material extensions.
-  let jupiterTexturePromise;
-  function loadJupiterTexture(THREE,url) {
-    if (!jupiterTexturePromise) jupiterTexturePromise = new THREE.TextureLoader().loadAsync(url).then(texture => {
-      texture.colorSpace=THREE.SRGBColorSpace;
-      texture.wrapS=THREE.RepeatWrapping;
-      texture.wrapT=THREE.ClampToEdgeWrapping;
-      texture.anisotropy=4;
-      return texture;
-    }).catch(error=>{jupiterTexturePromise=null;throw error;});
-    return jupiterTexturePromise;
+  // Higher-resolution Cassini + Juno composite, with bundled Cassini fallback.
+  const jupiterHDBase = 'https://raw.githubusercontent.com/xirong/xirong.github.io/5e1a404317c1a9f32b7d8908c59a75ef4c77dd44/space/jupiter-3d/assets/textures/';
+  const jupiterTextures = new Map();
+  async function loadJupiterTexture(THREE,url,renderer) {
+    const mobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 600;
+    const maxSize = renderer.capabilities.maxTextureSize;
+    const lowMemory = (navigator.deviceMemory || 8) <= 4;
+    const candidates = [];
+    if (!mobile && !lowMemory && maxSize >= 8192) candidates.push(jupiterHDBase+'jupiter-8k.jpg');
+    if (maxSize >= 4096) candidates.push(jupiterHDBase+'jupiter-4k.jpg');
+    candidates.push(url);
+    for (const source of candidates) {
+      try {
+        if (!jupiterTextures.has(source)) {
+          const promise = new THREE.TextureLoader().loadAsync(source).then(texture => {
+            texture.colorSpace=THREE.SRGBColorSpace;
+            texture.wrapS=THREE.RepeatWrapping;
+            texture.wrapT=THREE.ClampToEdgeWrapping;
+            texture.generateMipmaps=true;
+            texture.minFilter=THREE.LinearMipmapLinearFilter;
+            texture.magFilter=THREE.LinearFilter;
+            return texture;
+          }).catch(error=>{jupiterTextures.delete(source);throw error;});
+          jupiterTextures.set(source,promise);
+        }
+        const texture=await jupiterTextures.get(source);
+        texture.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+        texture.needsUpdate=true;
+        return texture;
+      } catch(error) {console.warn('Ografi Jupiter texture:',source,error);}
+    }
+    throw new Error('Jüpiter renk haritası yüklenemedi');
   }
   async function makeGpuRenderer(sourceCanvas,preset,textureUrl) {
     const {THREE,model}=await getModel(preset);
-    const jupiterTexture = preset === 'jupiter' ? await loadJupiterTexture(THREE,textureUrl) : null;
     const canvas=sourceCanvas.cloneNode(false);
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+    let jupiterTexture = null;
+    if (preset === 'jupiter') {
+      try {jupiterTexture=await loadJupiterTexture(THREE,textureUrl,renderer);}
+      catch(error){renderer.dispose();throw error;}
+    }
     renderer.setPixelRatio(1);
     renderer.setClearColor(0x000000,0);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -149,7 +175,12 @@
             vec3 p = normalize(planetPosition);
             float u = fract(0.5 + atan(p.x,p.z) / 6.28318530718);
             float v = 0.5 + asin(clamp(p.y,-1.0,1.0)) / 3.14159265359;
-            vec3 clouds = texture2D(colorMap,vec2(u,v)).rgb;
+            // Avoid incorrect mip selection at the longitude wrap seam.
+            vec2 uv = vec2(u,v);
+            vec2 dx = dFdx(uv), dy = dFdy(uv);
+            if(abs(dx.x)>0.5) dx.x-=sign(dx.x);
+            if(abs(dy.x)>0.5) dy.x-=sign(dy.x);
+            vec3 clouds = textureGrad(colorMap,uv,dx,dy).rgb;
             float light = 0.52 + 0.48 * max(0.0,dot(normalize(viewNormal),normalize(vec3(-0.45,0.35,0.82))));
             gl_FragColor = vec4(clouds * light,1.0);
             #include <colorspace_fragment>
@@ -238,9 +269,9 @@
           const vw = globe.clientWidth, vh = globe.clientHeight;
           if (!vw || !vh) return;
           const mobile = touchDevice || vw <= 540;
-          const dpr = Math.min(window.devicePixelRatio || 1, mobile && lowPower ? 1.5 : 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, preset === 'jupiter' ? (mobile && lowPower ? 2 : 3) : (mobile && lowPower ? 1.5 : 2));
           // Preserve native detail on the GPU; use a smaller CPU raster only during movement.
-          const budget = mobile ? 2400000 : 8000000;
+          const budget = preset === 'jupiter' ? (mobile ? 4000000 : 12000000) : (mobile ? 2400000 : 8000000);
           scale = Math.min(dpr,4096/Math.max(vw,vh),Math.sqrt(budget/(vw*vh)));
           const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
           w = nextW; h = nextH;
