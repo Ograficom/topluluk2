@@ -39,7 +39,8 @@
         const tex = await loadTexture(root.dataset.texture);
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas desteklenmiyor');
-        const frame = ctx.createImageData(400,400), pixels = frame.data;
+        let frame = null;
+        let w = 0, h = 0, scale = 1;
         let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
         let drag = null, selected = null;
         const buttons = points.map(p => {
@@ -48,18 +49,31 @@
           markerLayer.append(btn); return btn;
         });
         function draw() {
-          const r = 145 * zoom, sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
+          // The canvas covers the complete stage instead of a fixed square.
+          // Cap the raster size to keep the CPU renderer responsive on mobile.
+          const vw = globe.clientWidth, vh = globe.clientHeight;
+          if (!vw || !vh) return;
+          scale = Math.min(1, 840 / Math.max(vw, vh), Math.sqrt(320000 / (vw * vh)));
+          const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
+          if (!frame || w !== nextW || h !== nextH) {
+            w = canvas.width = nextW; h = canvas.height = nextH;
+            frame = ctx.createImageData(w,h);
+          }
+          const pixels = frame.data, cx = w / 2, cy = h / 2;
+          const r = Math.min(w,h,440 * scale) * .3625 * zoom;
+          const sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
           pixels.fill(0);
-          const lo = Math.max(0,Math.floor(200-r)), hi = Math.min(399,Math.ceil(200+r));
-          for (let y=lo;y<=hi;y++) {
-            const sy=(200-y)/r;
-            for (let x=lo;x<=hi;x++) {
-              const sx=(x-200)/r, zz=1-sx*sx-sy*sy;
+          const x0 = Math.max(0,Math.floor(cx-r)), x1 = Math.min(w-1,Math.ceil(cx+r));
+          const y0 = Math.max(0,Math.floor(cy-r)), y1 = Math.min(h-1,Math.ceil(cy+r));
+          for (let y=y0;y<=y1;y++) {
+            const sy=(cy-y)/r;
+            for (let x=x0;x<=x1;x++) {
+              const sx=(x-cx)/r, zz=1-sx*sx-sy*sy;
               if (zz<0) continue;
               const z=Math.sqrt(zz), wy=sy*cp+z*sp, hz=z*cp-sy*sp;
               const wx=sx*cl+hz*sl, wz=hz*cl-sx*sl;
               const u=(Math.atan2(wx,wz)/(2*Math.PI)+.5+1)%1, v=.5-Math.asin(clamp(wy,-1,1))/Math.PI;
-              const i=(Math.min(tex.h-1,Math.floor(v*tex.h))*tex.w+Math.floor(u*tex.w))*4, j=(y*400+x)*4;
+              const i=(Math.min(tex.h-1,Math.floor(v*tex.h))*tex.w+Math.floor(u*tex.w))*4, j=(y*w+x)*4;
               const light=.36+.76*Math.max(0,-.42*sx+.42*sy+.80*z);
               pixels[j]=tex.data[i]*light; pixels[j+1]=tex.data[i+1]*light; pixels[j+2]=tex.data[i+2]*light; pixels[j+3]=255;
             }
@@ -68,9 +82,9 @@
           points.forEach((p,i) => {
             const phi=p[1]*rad, theta=p[2]*rad-lon, c=Math.cos(phi);
             const x=c*Math.sin(theta), y=Math.sin(phi)*cp-c*Math.cos(theta)*sp, z=Math.sin(phi)*sp+c*Math.cos(theta)*cp;
-            const px=200+r*x, py=200-r*y, btn=buttons[i];
-            btn.hidden=!labels || z<.03 || px<25 || px>375 || py<15 || py>385;
-            btn.style.left=clamp(px/4,12,88)+'%'; btn.style.top=py/4+'%';
+            const px=cx+r*x, py=cy-r*y, btn=buttons[i];
+            btn.hidden=!labels || z<.03 || px<0 || px>w || py<0 || py>h;
+            btn.style.left=(px/w*100)+'%'; btn.style.top=(py/h*100)+'%';
           });
         }
         function tick(t) {
@@ -119,7 +133,16 @@
         root.addEventListener('keydown',keyHandler);
         document.addEventListener('visibilitychange',()=>{lastTime=0;if(visible)schedule();});
         if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;lastTime=0;if(visible)schedule();if(!root.isConnected)observer.disconnect();});observer.observe(root);}
-        start.parentElement.hidden=true; globe.hidden=false; controls.hidden=false; schedule();
+        start.parentElement.hidden=true; globe.hidden=false; controls.hidden=false;
+        if ('ResizeObserver' in window) {
+          const resizeObserver = new ResizeObserver(() => {
+            if (!root.isConnected) { resizeObserver.disconnect(); return; }
+            schedule();
+          });
+          resizeObserver.observe(globe);
+        } else window.addEventListener('resize',schedule,{passive:true});
+        document.addEventListener('fullscreenchange',schedule);
+        schedule();
       } catch(e) { active=false;start.disabled=false;start.textContent='Yüklenemedi — tekrar dene';console.warn('Ografi 3D:',e); }
     });
   }
