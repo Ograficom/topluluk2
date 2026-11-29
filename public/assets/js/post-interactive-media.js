@@ -15,6 +15,15 @@
     ['Güneş kutupları', 70, 5, 'Manyetik alan ve dönme', 'Yaklaşık 36 Dünya günü', 'Kutup bölgeleri ekvatordan daha yavaş döner. Güneş’in manyetik kutupları etkinlik döngüsü boyunca yön değiştirir.'],
     ['Korona ve Güneş rüzgârı', -48, 10, 'Dış atmosfer', 'Bir milyon °C ve üzeri', 'Korona, Güneş atmosferinin en dış bölümüdür. Buradan uzaya yayılan yüklü parçacıklar Güneş rüzgârını oluşturur. Korona ve patlamalar bu yüzey modelinde ayrı geometriler olarak gösterilmez.']
   ];
+  // Approximate geographic marker placement; the visual GLB is not a calibrated map.
+  const marsPoints = [
+    ['Olympus Mons', 18.65, -133.8, 'Kalkan volkanı · Yaklaşık konum', 'Güneş Sistemi’nin en büyük volkanı', 'Mars’ın Tharsis bölgesinde yükselen Olympus Mons, uzun süreli lav akıntılarıyla oluşmuş dev bir kalkan volkanıdır. Zirvesinde birden fazla çöküntüden meydana gelen kaldera sistemi bulunur.'],
+    ['Valles Marineris', -13.9, -59.2, 'Kanyon sistemi · Yaklaşık konum', 'Yaklaşık 4.000 km uzunluk', 'Mars ekvatorunun güneyine uzanan dev kanyonlar, gezegen kabuğunun gerilmesi ve daha sonraki aşınma süreçleriyle şekillenmiştir. Mars’ın en dikkat çekici jeolojik oluşumlarındandır.'],
+    ['Jezero Krateri', 18.4, 77.5, 'Çarpma krateri · Yaklaşık konum', 'Yaklaşık 45 km çap', 'NASA’nın Perseverance aracı 18 Şubat 2021 tarihinde bu kraterin içindeki eski nehir deltası bölgesine iniş yaptı. Tortul kayaçlar, geçmişteki göl ortamının ve Mars’ın yaşanabilirlik koşullarının araştırılmasında önemlidir.'],
+    ['Hellas Planitia', -42.4, 70.5, 'Çarpma havzası · Yaklaşık konum', 'Mars’ın en büyük çarpma havzalarından biri', 'Güney yarımkürede yer alan Hellas, büyük bir çarpma sonucunda oluşmuştur. Derin tabanı ve geniş alanı nedeniyle atmosfer basıncı ve toz hareketleri açısından dikkat çekici bir bölgedir.'],
+    ['Kuzey Kutbu', 90, 0, 'Kutup bölgesi · Yaklaşık konum', 'Su buzu ve mevsimsel karbondioksit buzu', 'Mars’ın kuzey kutup örtüsü, ağırlıklı olarak su buzundan oluşur. Mevsimler boyunca karbondioksit buzu da birikip süblimleşir. Kutup tabakaları gezegenin geçmiş iklimine ilişkin bilgiler taşır.'],
+    ['Güney Kutbu', -90, 0, 'Kutup bölgesi · Yaklaşık konum', 'Su ve karbondioksit buzu', 'Mars’ın güney kutbunda buz ve tozdan oluşan katmanlı birikimler bulunur. Mevsimlere bağlı değişimler, Mars atmosferi ve iklim döngüsünün incelenmesine yardımcı olur.']
+  ];
   const rad = Math.PI / 180, clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   // The original NASA VTAD model for solar-system resource 2366.
   const moonSources = [
@@ -25,9 +34,14 @@
     'https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/s/Sun_1_1391000.glb?emrc=6adafea318592',
     'https://raw.githubusercontent.com/BelaM80/neowise-project/aff60e8bb851e208e950d6bf335b3809d549d597/client/src/assets/Sun_1_1391000.glb'
   ];
+  const marsSources = [
+    'https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/gltf_files/24881_Mars_1_6792.glb',
+    'https://raw.githubusercontent.com/lkubler/NASA-SpaceApp-26/3dcfef90f731bc70ad51aa3fcbd0676c2a9f7bbb/app/public/models/mars.glb'
+  ];
   const presets = {
     moon: { title: 'Ay', sources: moonSources, points: moonPoints },
-    sun: { title: 'Güneş', sources: sunSources, points: sunPoints }
+    sun: { title: 'Güneş', sources: sunSources, points: sunPoints },
+    mars: { title: 'Mars', sources: marsSources, points: marsPoints }
   };
   const modelPromises = new Map();
   async function getModel(preset) {
@@ -105,7 +119,7 @@
   function prepare(root) {
     if (root.dataset.moonReady) return;
     root.dataset.moonReady = '1';
-    const preset = root.dataset.preset === 'sun' ? 'sun' : 'moon';
+    const preset = Object.prototype.hasOwnProperty.call(presets,root.dataset.preset) ? root.dataset.preset : 'moon';
     const {title,points} = presets[preset];
     const start = root.querySelector('[data-moon-start]'), stage = root.querySelector('.ogra-interactive__stage');
     const globe = root.querySelector('.ogra-interactive__globe');

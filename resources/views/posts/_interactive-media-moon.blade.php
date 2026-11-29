@@ -1,6 +1,7 @@
 @php
-    $viewerPreset = ($interactivePreset ?? 'moon') === 'sun' ? 'sun' : 'moon';
-    $viewerTitle = $viewerPreset === 'sun' ? 'Güneş' : 'Ay';
+    $viewerTitles = ['moon' => 'Ay', 'sun' => 'Güneş', 'mars' => 'Mars'];
+    $viewerPreset = array_key_exists($interactivePreset ?? 'moon', $viewerTitles) ? ($interactivePreset ?? 'moon') : 'moon';
+    $viewerTitle = $viewerTitles[$viewerPreset];
 @endphp
 <div class="ogra-interactive" data-ogra-moon data-preset="{{ $viewerPreset }}">
     <div class="ogra-interactive__stage">
