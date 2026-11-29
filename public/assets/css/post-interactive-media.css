@@ -67,3 +67,10 @@
 .ogra-interactive:fullscreen > .ogra-interactive__stage,.ogra-interactive.ogra-interactive--full > .ogra-interactive__stage{position:relative;inset:auto;z-index:auto;flex:1 1 0;min-height:0;height:auto;width:100%;aspect-ratio:auto;border-radius:0}
 .ogra-interactive:fullscreen > .ogra-interactive__info,.ogra-interactive.ogra-interactive--full > .ogra-interactive__info{flex:0 0 auto;max-height:40%;overflow:auto;overscroll-behavior:contain;margin:0;border-radius:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px),(pointer:coarse){.ogra-interactive__markers button{width:44px;height:44px;padding:0}.ogra-interactive__info{padding:12px}.ogra-interactive__info-title{font-size:17px}}
+
+/* The model opens automatically; the gesture is a non-intercepting visual hint. */
+.ogra-interactive__start [data-moon-status]{font-size:13px;color:#dce2ed}
+.ogra-interactive__gesture{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;pointer-events:none;color:#fff;filter:drop-shadow(0 2px 4px #000b)}
+.ogra-interactive__gesture img{display:block;width:43px;height:48px;object-fit:contain;margin:0;max-width:none;border:0;box-shadow:none}
+.ogra-interactive__gesture span{font-size:12px;line-height:1;font-weight:700}
+@media(prefers-reduced-motion:reduce){.ogra-interactive__gesture{display:none!important}}

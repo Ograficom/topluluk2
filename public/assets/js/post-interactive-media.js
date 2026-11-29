@@ -85,10 +85,14 @@
     const infoFact = info.querySelector('[data-moon-info-fact]');
     const infoText = info.querySelector('[data-moon-info-text]');
     const infoClose = info.querySelector('[data-moon-info-close]');
+    const loading = root.querySelector('[data-moon-loading]');
+    const status = root.querySelector('[data-moon-status]');
+    const gesture = root.querySelector('[data-moon-gesture]');
     let active = false;
-    start.addEventListener('click', async () => {
-      if (active) return;
-      active = true; start.disabled = true; start.textContent = 'Yükleniyor…';
+    async function initialize() {
+      if (active || !root.isConnected) return;
+      active = true; start.hidden = true; start.disabled = true;
+      status.textContent = 'Ay modeli yükleniyor…';
       try {
         const gpu = await makeGpuRenderer(canvas);
         canvas = gpu.canvas;
@@ -224,7 +228,15 @@
         root.addEventListener('keydown',keyHandler);
         document.addEventListener('visibilitychange',()=>{lastTime=0;if(visible)schedule();});
         if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;lastTime=0;if(visible)schedule();if(!root.isConnected)observer.disconnect();});observer.observe(root);}
-        start.parentElement.hidden=true; globe.hidden=false; controls.hidden=false;
+        loading.hidden=true; globe.hidden=false; controls.hidden=false;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          gesture.hidden=false;
+          const hideGesture=()=>{gesture.hidden=true;clearTimeout(hintTimer);};
+          const hintTimer=setTimeout(hideGesture,4500);
+          stage.addEventListener('pointerdown',hideGesture,{once:true,passive:true});
+          stage.addEventListener('keydown',hideGesture,{once:true});
+          stage.addEventListener('wheel',hideGesture,{once:true,passive:true});
+        }
         if ('ResizeObserver' in window) {
           const resizeObserver = new ResizeObserver(() => {
             if (!root.isConnected) { resizeObserver.disconnect(); return; }
@@ -234,8 +246,21 @@
         } else window.addEventListener('resize',schedule,{passive:true});
         document.addEventListener('fullscreenchange',schedule);
         schedule();
-      } catch(e) { active=false;start.disabled=false;start.textContent='NASA modeli yüklenemedi — tekrar dene';console.warn('Ografi 3D:',e); }
-    });
+      } catch(e) {
+        active=false; loading.hidden=false; start.hidden=false; start.disabled=false;
+        status.textContent='NASA modeli yüklenemedi';
+        console.warn('Ografi 3D:',e);
+      }
+    }
+    start.addEventListener('click',initialize);
+    if ('IntersectionObserver' in window) {
+      const loaderObserver=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting)){
+          loaderObserver.disconnect();initialize();
+        }
+      },{rootMargin:'120px'});
+      loaderObserver.observe(stage);
+    } else initialize();
   }
   document.querySelectorAll('[data-ogra-moon]').forEach(prepare);
 })();

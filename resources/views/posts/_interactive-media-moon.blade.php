@@ -1,9 +1,13 @@
 <div class="ogra-interactive" data-ogra-moon data-texture="{{ asset('assets/img/interactive/moon-lroc-2k.jpg') }}">
     <div class="ogra-interactive__stage">
         <div class="ogra-interactive__heading"><strong>Ay</strong></div>
-        <div class="ogra-interactive__start">
-            <button type="button" data-moon-start><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 11 7-11 7z"/></svg> Ay'ı keşfet</button>
-            <small>360° döndür · Yakınlaştır · Bilgi noktaları</small>
+        <div class="ogra-interactive__start" data-moon-loading>
+            <span data-moon-status role="status">Ay modeli yükleniyor…</span>
+            <button type="button" data-moon-start hidden>Tekrar dene</button>
+        </div>
+        <div class="ogra-interactive__gesture" data-moon-gesture hidden aria-hidden="true">
+            <img src="{{ asset('assets/img/interactive/swipe-360.gif') }}" width="43" height="48" alt="" decoding="async">
+            <span>360°</span>
         </div>
         <div class="ogra-interactive__globe" hidden>
             <canvas width="400" height="400" aria-label="Etkileşimli Ay modeli" tabindex="0"></canvas>
