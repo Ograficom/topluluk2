@@ -1,8 +1,6 @@
 <div class="ogra-interactive" data-ogra-moon data-texture="{{ asset('assets/img/interactive/moon-lroc-2k.jpg') }}">
     <div class="ogra-interactive__stage">
-        <button type="button" class="ogra-interactive__mode" data-moon-mode aria-pressed="false">NASA 3D</button>
-        <div class="ogra-interactive__nasa-panel" hidden><iframe title="NASA — Ay 3D modeli" loading="lazy" data-src="https://solarsystem.nasa.gov/gltf_embed/2366/" allow="fullscreen" allowfullscreen></iframe></div>
-        <div class="ogra-interactive__heading"><strong>Ay</strong><span>3D keşif</span></div>
+        <div class="ogra-interactive__heading"><strong>Ay</strong></div>
         <div class="ogra-interactive__start">
             <button type="button" data-moon-start><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 11 7-11 7z"/></svg> Ay'ı keşfet</button>
             <small>360° döndür · Yakınlaştır · Bilgi noktaları</small>

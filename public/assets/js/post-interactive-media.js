@@ -85,17 +85,6 @@
     const infoFact = info.querySelector('[data-moon-info-fact]');
     const infoText = info.querySelector('[data-moon-info-text]');
     const infoClose = info.querySelector('[data-moon-info-close]');
-    const mode = root.querySelector('[data-moon-mode]'), nasa = root.querySelector('.ogra-interactive__nasa-panel');
-    mode.addEventListener('click', () => {
-      const showNasa = nasa.hidden;
-      if (showNasa) {
-        const iframe = nasa.querySelector('iframe');
-        if (!iframe.hasAttribute('src')) iframe.src = iframe.dataset.src;
-      }
-      nasa.hidden = !showNasa;
-      mode.textContent = showNasa ? 'Bilgi noktaları' : 'NASA 3D';
-      mode.setAttribute('aria-pressed', String(showNasa));
-    });
     let active = false;
     start.addEventListener('click', async () => {
       if (active) return;
@@ -163,7 +152,7 @@
         function tick(t) {
           raf=0;
           if (!root.isConnected) return;
-          if (!visible || !nasa.hidden || document.hidden) {lastTime=0;return;}
+          if (!visible || document.hidden) {lastTime=0;return;}
           if (spinning && !moving()) {
             const interval = touchDevice ? 1000/30 : 0;
             if (t-lastDraw>=interval) {
@@ -232,7 +221,6 @@
             case 'full':full();break;
           }
         });
-        mode.addEventListener('click',schedule);
         root.addEventListener('keydown',keyHandler);
         document.addEventListener('visibilitychange',()=>{lastTime=0;if(visible)schedule();});
         if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;lastTime=0;if(visible)schedule();if(!root.isConnected)observer.disconnect();});observer.observe(root);}

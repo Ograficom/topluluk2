@@ -2,7 +2,7 @@
 .ogra-interactive [hidden]{display:none!important}
 .ogra-interactive__stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:360px;aspect-ratio:1.3;background-color:#171b2b;background-image:radial-gradient(circle at 13% 22%,#fff9 0 1px,transparent 1.6px),radial-gradient(circle at 71% 49%,#fff7 0 1px,transparent 1.7px),radial-gradient(circle at 31% 83%,#fff8 0 .8px,transparent 1.5px);background-size:97px 89px,137px 113px,67px 147px;border-radius:20px;color:#fff}
 .ogra-interactive__heading{position:absolute;z-index:2;top:14px;left:16px;display:grid;gap:3px;pointer-events:none}
-.ogra-interactive__heading strong{font-size:16px;color:#fff}.ogra-interactive__heading span{font-size:11px;color:#bec9df}
+.ogra-interactive__heading strong{font-size:16px;color:#fff}
 .ogra-interactive__start{display:grid;justify-items:center;gap:12px;text-align:center;padding:16px}
 .ogra-interactive__start button,.ogra-interactive__controls button,.ogra-interactive__markers button{font:inherit;color:#fff;cursor:pointer;border:0;background:#10131e;border-radius:10px}
 .ogra-interactive__start button{padding:12px 20px;font-weight:700}.ogra-interactive__start small{color:#dce2ed;font-size:12px}
@@ -22,9 +22,6 @@
 
 @media(max-width:480px){.ogra-interactive__stage{min-height:340px;border-radius:16px}.ogra-interactive__controls{gap:1px;padding:4px}.ogra-interactive__controls button{width:30px}.ogra-interactive__markers button{font-size:9px;padding:3px 5px}}
 
-.ogra-interactive__mode{position:absolute;z-index:6;top:12px;right:12px;padding:7px 10px;border:1px solid #ffffff45;border-radius:9px;background:#10131e;color:#fff;font:inherit;font-size:12px;cursor:pointer}
-.ogra-interactive__nasa-panel{position:absolute;inset:0;z-index:5;background:#171b2b}
-.ogra-interactive__nasa-panel iframe{display:block;width:100%;height:100%;border:0}
 
 /* Responsive viewer controls: preserve the desktop layout, enlarge touch targets. */
 @media(max-width:600px),(pointer:coarse){
@@ -33,7 +30,6 @@
   .ogra-interactive__controls{box-sizing:border-box;width:min(360px,calc(100% - 12px));max-width:calc(100% - 12px);gap:0;padding:4px;bottom:8px}
   .ogra-interactive__controls button{width:clamp(32px,10vw,44px);height:44px;flex:0 0 auto}
   .ogra-interactive__controls input{flex:1 1 0;width:0;min-width:24px;margin:0 3px;height:32px}
-  .ogra-interactive__mode{min-height:40px;top:8px;right:8px}
   .ogra-interactive__heading{top:10px;left:12px}
   .ogra-interactive__markers button .moon-name{font-size:10px;padding:5px 6px}
   .ogra-interactive__markers button .moon-point:before{content:"";position:absolute;inset:-10px;border-radius:50%}
@@ -49,8 +45,6 @@
   .ogra-interactive--full .ogra-interactive__controls{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   .ogra-interactive:fullscreen > .ogra-interactive__stage .ogra-interactive__heading,
   .ogra-interactive--full .ogra-interactive__heading{top:calc(10px + env(safe-area-inset-top,0px))}
-  .ogra-interactive:fullscreen > .ogra-interactive__stage .ogra-interactive__mode,
-  .ogra-interactive--full .ogra-interactive__mode{top:calc(8px + env(safe-area-inset-top,0px))}
   .ogra-interactive:fullscreen > .ogra-interactive__stage .ogra-interactive__info,
   .ogra-interactive--full .ogra-interactive__info{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 }
