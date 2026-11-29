@@ -32,7 +32,6 @@
                 <li class="form-group">
                     <label class="visually-hidden" for="contact-email">E-posta adresin</label>
                     <input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required>
-                    <span class="small color-gray">Ografi alan adına ait e-posta adresleri kullanılamaz.</span>
                     @error('email')<span class="small color-red">{{ $message }}</span>@enderror
                 </li>
             @endauth
