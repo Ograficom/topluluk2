@@ -76,7 +76,10 @@ vec3 Doppler(vec3 rgb,float factor){return rgb;}
 float Noise(vec2 uv){return 3.*(texture(noiseMap,uv).r-.5)+1.;}
 vec4 DiscColor(vec2 p,float t,bool topSide,float factor){
   vec4 color=DefaultDiscColor(p,t,topSide,clamp(factor,.1,4.),3000.,blackBody);
-  return vec4(color.rgb*.15, color.a*.82);
+  // The upstream black-body texture contains HDR radiance, not RGB in [0,1].
+  // Normalize its exposure before tone mapping, preserving the warm spectral
+  // differences and the Doppler-shifted brightness of the two disk sides.
+  return vec4(max(color.rgb,vec3(0.))*.000045, color.a*.90);
 }
 vec3 StarTextureColor(vec3 d){return vec3(0.);}
 vec3 StarTextureColor(vec3 d,float lod,out vec2 sub){sub=vec2(0.);return vec3(0.);}
@@ -86,8 +89,8 @@ vec3 GalaxyColor(vec3 d){
   vec2 uv=vec2(atan(d.y,d.x)/ (2.*pi)+.5,asin(clamp(d.z,-1.,1.))/pi+.5);
   vec2 g=uv*vec2(700.,350.),cell=floor(g),f=fract(g)-.5;
   float h=hash(cell),m=1.-smoothstep(.025,.19,length(f));
-  float star=step(.992,h)*m*.0015;
-  return vec3(.000012,.000016,.000027)+vec3(.8,.87,1.)*star;
+  float star=step(.994,h)*m*.16;
+  return vec3(.00008,.00012,.00022)+vec3(.8,.87,1.)*star;
 }
 void main(){
   const float R=40.;
@@ -99,7 +102,10 @@ void main(){
   vec3 color=SceneColor(vec4(clockTime,R,pi*.5-lat,longitude),R*n,
       vec4(inversesqrt(1.-1./R),0.,0.,0.),vec3(0.),right,up,n*sqrt(1.-1./R),vec3(p,-focal));
   color=max(color,vec3(0.));
-  color=1.-exp(-color*18.);
+  // Hue-preserving HDR compression. Independent channel clipping washed out
+  // the original cloud texture and rendered much of the disk plain white.
+  float peak=max(max(color.r,color.g),color.b);
+  color=color/(1.+peak);
   color=pow(clamp(color,0.,1.),vec3(1./2.2));
   fragColor=vec4(color,1.);
 }`;
