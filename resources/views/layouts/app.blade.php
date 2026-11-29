@@ -200,6 +200,11 @@
     <link rel="stylesheet" href="{{ asset('assets/css/post-edit-history.css') }}?v=5">
     <link rel="stylesheet" href="{{ asset('assets/css/post-quote.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/css/post-panorama.css') }}?v=14">
+    <style>
+        @media (max-width: 767px) {
+            .header .header__end > .header__search { display: none !important; }
+        }
+    </style>
     @stack('head')
     @if (! request()->routeIs('cp.*'))
         <script type="application/ld+json">
@@ -273,7 +278,7 @@
                 <a href="{{ route('channels.index') }}" @class(['active' => request()->routeIs('channels.*')])>Kanallar</a>
             </nav>
             <div class="header__end">
-                <button class="btn btn-secondary-ghost btn-circle btn-md" type="button" data-modal-btn="search" aria-label="Ara" aria-haspopup="dialog" aria-controls="searchModal">
+                <button class="btn btn-secondary-ghost btn-circle btn-md header__search" type="button" data-modal-btn="search" aria-label="Ara" aria-haspopup="dialog" aria-controls="searchModal">
                     <x-repost-icon name="search" size="24" />
                 </button>
                 <button class="switcher btn btn-secondary-ghost btn-circle btn-md" type="button" data-theme-toggle aria-label="Temayı değiştir"></button>
