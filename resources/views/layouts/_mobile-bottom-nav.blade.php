@@ -1,26 +1,39 @@
 @php
     $dockRefractionMap = <<<'SVG'
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="50" viewBox="0 0 100 50" preserveAspectRatio="none">
     <defs>
-        <linearGradient id="x">
-            <stop stop-color="#fc0000"/>
-            <stop offset=".11" stop-color="#e00000"/>
-            <stop offset=".27" stop-color="#800000"/>
-            <stop offset=".73" stop-color="#800000"/>
-            <stop offset=".89" stop-color="#200000"/>
-            <stop offset="1" stop-color="#040000"/>
+        <!-- Red and green encode the horizontal and vertical surface normals. -->
+        <linearGradient id="horizontal">
+            <stop stop-color="#ff0000"/>
+            <stop offset="1" stop-color="#010000"/>
         </linearGradient>
-        <linearGradient id="y" x2="0%" y2="100%">
+        <linearGradient id="vertical" x2="0%" y2="100%">
             <stop stop-color="#00ff00"/>
-            <stop offset=".14" stop-color="#00de00"/>
-            <stop offset=".35" stop-color="#008000"/>
-            <stop offset=".65" stop-color="#008000"/>
-            <stop offset=".86" stop-color="#002200"/>
-            <stop offset="1" stop-color="#000000"/>
+            <stop offset="1" stop-color="#000100"/>
         </linearGradient>
+        <radialGradient id="flatCenter">
+            <stop offset=".60" stop-color="#808000"/>
+            <stop offset=".80" stop-color="#808000" stop-opacity=".75"/>
+            <stop offset="1" stop-color="#808000" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="straightRim" x2="0%" y2="100%">
+            <stop stop-color="#80ff00"/>
+            <stop offset=".10" stop-color="#809900"/>
+            <stop offset=".20" stop-color="#808000"/>
+            <stop offset=".80" stop-color="#808000"/>
+            <stop offset=".90" stop-color="#806700"/>
+            <stop offset="1" stop-color="#800100"/>
+        </linearGradient>
+        <g id="cap">
+            <circle r="25" fill="url(#horizontal)"/>
+            <circle r="25" fill="url(#vertical)" style="mix-blend-mode:screen"/>
+            <circle r="25" fill="url(#flatCenter)"/>
+        </g>
     </defs>
-    <rect width="100" height="100" fill="url(#x)"/>
-    <rect width="100" height="100" fill="url(#y)" style="mix-blend-mode:screen"/>
+    <rect width="100" height="50" fill="#808000"/>
+    <use xlink:href="#cap" x="25" y="25"/>
+    <use xlink:href="#cap" x="75" y="25"/>
+    <rect x="25" width="50" height="50" fill="url(#straightRim)"/>
 </svg>
 SVG;
 @endphp
