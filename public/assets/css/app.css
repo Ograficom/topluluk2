@@ -4762,7 +4762,7 @@ p {
     --glass-ink: #272727;
     --glass-accent: #08468e;
     --glass-focus: #135db0;
-    --glass-tint: rgb(255 255 255 / 74%);
+    --glass-tint: rgb(255 255 255 / 85%);
     --glass-surface-shine: rgb(255 255 255 / 28%);
     --glass-surface-edge: rgb(166 166 166 / 17%);
     --glass-fallback: #f6f6f6;
@@ -4771,7 +4771,7 @@ p {
     --glass-cool: rgb(166 166 166 / 44%);
     --glass-depth: rgb(57 57 57 / 29%);
     --glass-contact: rgb(61 61 61 / 17%);
-    --glass-droplet-top: rgb(238 238 238 / 64%);
+    --glass-droplet-top: rgb(129 192 239 / 36%);
     --glass-droplet-bottom: rgb(203 203 203 / 46%);
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -4781,7 +4781,7 @@ p {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: max(12px, env(safe-area-inset-left, 0px));
     display: grid;
-    max-width: 298px;
+    max-width: 278px;
     grid-template-columns: minmax(0, 1fr) 44px;
     align-items: center;
     gap: 6px;
@@ -4802,7 +4802,7 @@ p {
     --glass-cool: rgb(159 159 159 / 37%);
     --glass-depth: rgb(5 5 5 / 65%);
     --glass-contact: rgb(8 8 8 / 36%);
-    --glass-droplet-top: rgb(118 118 118 / 34%);
+    --glass-droplet-top: rgb(154 206 245 / 32%);
     --glass-droplet-bottom: rgb(57 57 57 / 46%);
   }
 
@@ -4951,25 +4951,36 @@ p {
     cursor: pointer;
   }
 
+  .mobmenu__content > .mobmenu__lens {
+    inset-block: 4px;
+  }
+
+  .mobmenu__search > .mobmenu__lens {
+    inset: 3px;
+  }
+
   .mobmenu__droplet {
     position: absolute;
     inset-block: var(--dock-inset);
     left: var(--dock-inset);
     width: calc((100% - 2 * var(--dock-inset) - 2 * var(--dock-gap)) / 3);
-    border-radius: inherit;
-    background:
-      radial-gradient(ellipse at 22% 0%, var(--glass-surface-shine), transparent 68%),
-      linear-gradient(165deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
-    box-shadow:
-      inset 0 1px 1px var(--glass-light),
-      inset 2px 3px 1px -2px var(--glass-light),
-      inset -2px -3px 1px -2px var(--glass-cool),
-      inset 0 -1px 3px var(--glass-depth),
-      0 2px 5px var(--glass-contact);
     opacity: 0;
     pointer-events: none;
     transform: translate3d(var(--dock-offset), 0, 0);
     transition: transform 360ms var(--glass-ease), opacity 150ms ease;
+  }
+
+  .mobmenu__droplet::before {
+    content: "";
+    position: absolute;
+    width: 29px;
+    height: 20px;
+    left: 50%;
+    top: calc(50% - 17px);
+    transform: translateX(-50%);
+    border-radius: 9px;
+    background: linear-gradient(160deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
+    box-shadow: inset 0 1px 1px var(--glass-light);
   }
 
   /* SVG backdrop filters are enabled on the Chromium rendering path.
@@ -4979,7 +4990,7 @@ p {
       backdrop-filter: url("#ografi-dock-rim") blur(8px) saturate(60%) brightness(1.05);
     }
 
-    .dock-svg-backdrop .mobmenu__droplet {
+    .dock-svg-backdrop .mobmenu__droplet::before {
       backdrop-filter: url("#ografi-dock-refraction");
     }
   }
@@ -5010,7 +5021,7 @@ p {
 
   .mobmenu__content:has(.mobmenu__link:active) .mobmenu__droplet {
     transform: translate3d(var(--dock-offset), 0, 0) scale(0.98, 0.94);
-    box-shadow: inset 0 1px 1px var(--glass-light), inset 0 -1px 2px var(--glass-cool), 0 1px 3px var(--glass-contact);
+
   }
 
   .mobmenu__link:is(.is-active, [aria-expanded="true"], :active) {
@@ -5030,7 +5041,7 @@ p {
 
   @media (prefers-reduced-transparency: reduce) {
     .mobmenu .mobmenu__lens,
-    .mobmenu .mobmenu__droplet {
+    .mobmenu .mobmenu__droplet::before {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -5080,7 +5091,7 @@ p {
       backdrop-filter: none;
     }
 
-    .mobmenu__droplet {
+    .mobmenu__droplet::before {
       backdrop-filter: none;
       border: 2px solid Highlight;
     }
