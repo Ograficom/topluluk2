@@ -16,6 +16,13 @@ class ContactSpamProtection
         $ip = (string) $request->ip();
         $email = mb_strtolower(trim((string) ($request->user()?->email ?? $validated['email'] ?? '')));
 
+        // Never accept the site's own mailboxes as a contact sender.
+        if (preg_match('/@(?:[a-z0-9-]+\.)*ografi\.com\.?$/iD', $email)) {
+            throw ValidationException::withMessages([
+                $request->user() ? 'contact_security' : 'email' => 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz. Başka bir e-posta adresi kullan.',
+            ]);
+        }
+
         if ($request->filled('company_website')
             || in_array($ip, $this->configuredList('blocked_ips'), true)
             || in_array($email, $this->configuredList('blocked_emails'), true)) {

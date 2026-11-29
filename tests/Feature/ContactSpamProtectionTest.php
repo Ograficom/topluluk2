@@ -24,6 +24,45 @@ class ContactSpamProtectionTest extends TestCase
         return Request::create('/contacts', 'POST', $input, [], [], ['REMOTE_ADDR' => '192.0.2.25']);
     }
 
+    public function test_guest_cannot_use_ografi_email_addresses(): void
+    {
+        foreach (['info@ografi.com', 'Support@OGRAFI.COM', 'admin@mail.ografi.com'] as $email) {
+            try {
+                app(ContactSpamProtection::class)->validateSubmission(
+                    $this->request(), ['email' => $email, 'message' => 'Test message']
+                );
+                $this->fail('Internal sender should have been rejected.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('email', $exception->errors());
+            }
+        }
+    }
+
+    public function test_authenticated_internal_sender_is_rejected(): void
+    {
+        $request = $this->request();
+        $user = new \App\Models\User();
+        $user->email = 'support@ografi.com';
+        $request->setUserResolver(fn () => $user);
+
+        try {
+            app(ContactSpamProtection::class)->validateSubmission(
+                $request, ['email' => 'external@example.org', 'message' => 'Test message']
+            );
+            $this->fail('Internal sender should have been rejected.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('contact_security', $exception->errors());
+        }
+    }
+
+    public function test_external_domain_with_similar_name_is_allowed(): void
+    {
+        app(ContactSpamProtection::class)->validateSubmission(
+            $this->request(), ['email' => 'test@notografi.com', 'message' => 'External sender']
+        );
+        $this->assertTrue(true);
+    }
+
     public function test_honeypot_rejects_bot(): void
     {
         $this->expectException(ValidationException::class);

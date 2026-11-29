@@ -32,6 +32,7 @@
                 <li class="form-group">
                     <label class="visually-hidden" for="contact-email">E-posta adresin</label>
                     <input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required>
+                    <span class="small color-gray">Ografi alan adına ait e-posta adresleri kullanılamaz.</span>
                     @error('email')<span class="small color-red">{{ $message }}</span>@enderror
                 </li>
             @endauth
@@ -85,3 +86,21 @@
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endpush
 @endif
+
+@guest
+    @push('scripts')
+        <script>
+            (() => {
+                const email = document.getElementById('contact-email');
+                if (!email) return;
+                const validate = () => {
+                    const blocked = /@(?:[a-z0-9-]+\.)*ografi\.com\.?$/i.test(email.value.trim());
+                    email.setCustomValidity(blocked ? 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz.' : '');
+                };
+                email.addEventListener('input', validate);
+                email.addEventListener('change', validate);
+                validate();
+            })();
+        </script>
+    @endpush
+@endguest
