@@ -76,6 +76,7 @@
 .cookie-consent__legal{margin:10px 0 0}
 .cookie-consent__toggle .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:920px){.cookie-consent{bottom:calc(64px + env(safe-area-inset-bottom))}.cookie-consent__details{width:calc(100vw - 20px)}.cookie-consent__option small{max-width:190px}}
+@media(max-width:720px){body:has([data-scroll-menu]) .cookie-consent{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 </style>
 
 <script>

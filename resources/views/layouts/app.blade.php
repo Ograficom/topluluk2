@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @auth
         <meta name="csrf-token" content="{{ csrf_token() }}">
     @endauth
@@ -148,11 +148,11 @@
     <link rel="alternate" type="application/rss+xml" title="{{ $brandName }} RSS" href="{{ url('/rss.xml') }}">
     <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/fancybox.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/carousel.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/kit.css') }}?v=repost-original-20261124">
+    <link rel="stylesheet" href="{{ asset('assets/css/kit.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-kit-extensions.css') }}?v=20261124-v1">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=repost-original-20261124">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-app-extensions.css') }}?v=20261125-gallery-visible-v2">
-    <link rel="stylesheet" href="{{ asset('assets/css/engine.css') }}?v=repost-original-20261124">
+    <link rel="stylesheet" href="{{ asset('assets/css/engine.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-engine-extensions.css') }}?v=20261124-v1">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-overrides.css') }}?v=20261126-composer-dark-v1">
     <script>
@@ -1028,19 +1028,7 @@
 
 
     @unless (request()->routeIs('messenger.show'))
-    <section class="mobmenu" data-scroll-menu>
-        <nav class="mobmenu__content" aria-label="Ana gezinme">
-            <a class="mobmenu__link {{ request()->routeIs('posts.index') ? 'is-active' : '' }}" href="{{ route('posts.index') }}" @if (request()->routeIs('posts.index')) aria-current="page" @endif>
-                <x-repost-icon name="home" size="20" /><span>Ana sayfa</span>
-            </a>
-            <button class="mobmenu__link" type="button" data-side-panel-open="mobileAside" aria-controls="mobileAside" aria-expanded="false" aria-haspopup="dialog" title="Gezinme">
-                <x-repost-icon name="compass" size="20" /><span>Gezinme</span>
-            </button>
-            <a class="mobmenu__link {{ request()->routeIs('channels.*') ? 'is-active' : '' }}" href="{{ route('channels.index') }}">
-                <x-repost-icon name="channels" size="20" /><span>Kanallar</span>
-            </a>
-        </nav>
-    </section>
+        @include('layouts._mobile-bottom-nav')
     @endunless
 
 
