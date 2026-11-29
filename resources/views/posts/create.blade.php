@@ -2317,38 +2317,7 @@
             if (tagsModal.parentNode !== document.body) document.body.appendChild(tagsModal);
             tagsModal.hidden = false;
             tagsModal.removeAttribute('hidden');
-            tagsModal.style.cssText = [
-                'position:fixed', 'inset:0', 'z-index:2147483647',
-                'display:flex', 'align-items:center', 'justify-content:center',
-                'box-sizing:border-box', 'width:100vw', 'height:100vh',
-                'margin:0', 'padding:12px',
-                'background:rgba(25,35,50,.48)',
-                'backdrop-filter:blur(5px)', '-webkit-backdrop-filter:blur(5px)'
-            ].join(';') + ';';
-
-            const dialog = tagsModal.querySelector('.post-tags-dialog');
-            if (dialog) dialog.style.cssText = [
-                'position:relative', 'inset:auto', 'left:auto', 'top:auto',
-                'display:block', 'flex:0 1 480px', 'box-sizing:border-box',
-                'width:min(480px, calc(100vw - 32px))',
-                'min-width:0', 'height:auto', 'min-height:143px', 'max-height:calc(100dvh - 32px)', 'overflow-y:auto',
-                'margin:0', 'padding:26px 18px 24px',
-                'border:0', 'border-radius:26px', 'background:#fff',
-                'box-shadow:0 20px 60px rgba(15,23,42,.2)',
-                'color:#202633', 'font-family:Arial,sans-serif', 'transform:none'
-            ].join(';') + ';';
-
-            const title = tagsModal.querySelector('#post-tags-title');
-            if (title) title.style.cssText = 'display:block;margin:0 0 27px;padding:0;text-align:center;color:#30343b;font:700 18px/1.25 Arial,sans-serif;';
-            const back = tagsModal.querySelector('.post-tags-back');
-            if (back) back.style.cssText = 'position:absolute;top:27px;left:25px;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0;padding:0;border:0;background:transparent;color:#71839d;cursor:pointer;';
-            const backSvg = back?.querySelector('svg');
-            if (backSvg) backSvg.style.cssText = 'display:block;width:21px;height:21px;fill:none;stroke:#71839d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;';
-            const wrap = tagsModal.querySelector('.post-tags-input-wrap');
-            if (wrap) wrap.style.cssText = 'display:flex;flex:0 0 44px;flex-wrap:nowrap;align-items:center;gap:10px;position:relative;box-sizing:border-box;width:100%;height:44px;min-height:44px;max-height:44px;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:13px;background:#f7f8fb;';
-            const hash = wrap?.querySelector('svg');
-            if (hash) hash.style.cssText = 'display:block;position:static;flex:0 0 16px;width:16px;height:16px;margin:0;padding:0;fill:none;stroke:#71839d;stroke-width:1.8;transform:none;';
-            if (tagsInput) tagsInput.style.cssText = 'position:static;display:block;flex:1 1 0%;align-self:center;box-sizing:border-box;width:1%;min-width:0;max-width:none;height:42px;min-height:42px;max-height:42px;margin:0;padding:0;border:0;border-radius:0;outline:0;float:none;transform:none;background:transparent;box-shadow:none;color:#303944;font:13px/42px Arial,sans-serif;';
+            tagsModal.style.removeProperty('display');
 
             // Hide the entire old composer layer; the page itself remains visible behind this modal.
             if (composerOverlay) composerOverlay.style.setProperty('display', 'none', 'important');
