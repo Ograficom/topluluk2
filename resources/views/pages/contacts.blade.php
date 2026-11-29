@@ -37,13 +37,13 @@
             @endauth
             <li class="form-group">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <div style="flex:1;min-width:140px;">
+                    <div id="contact-code-field" style="flex:1;min-width:140px;{{ $contactCodePending ? '' : 'display:none;' }}" @if (! $contactCodePending) hidden @endif>
                         <label class="visually-hidden" for="contact-code">E-posta doğrulama kodu</label>
-                        <input id="contact-code" name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" required>
+                        <input id="contact-code" name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" @if ($contactCodePending) required @else disabled @endif>
                     </div>
-                    <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}">Kod gönder</button>
+                    <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}">E-postayı doğrula</button>
                 </div>
-                <p id="contact-code-status" class="small color-gray" role="status" aria-live="polite">Mesaj göndermeden önce e-posta adresini doğrula.</p>
+                <p id="contact-code-status" class="small color-gray" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
                 @error('verification_code')<span class="small color-red" role="alert">{{ $message }}</span>@enderror
                 <noscript><p class="small color-red">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
             </li>
@@ -83,7 +83,7 @@
                 </li>
             @endif
             <li>
-                <button id="contact-submit" class="btn btn-primary" name="send_btn" type="submit">Mesajı gönder</button>
+                <button id="contact-submit" class="btn btn-primary" name="send_btn" type="submit" disabled>Mesajı gönder</button>
             </li>
         </ul>
         @if (blank($supportEmail))
@@ -104,10 +104,21 @@
             const form = document.getElementById('contact-form');
             const email = document.getElementById('contact-email');
             const code = document.getElementById('contact-code');
+            const codeField = document.getElementById('contact-code-field');
             const send = document.getElementById('contact-send-code');
             const submit = document.getElementById('contact-submit');
             const status = document.getElementById('contact-code-status');
-            if (!form || !code || !send || !submit || !status) return;
+            if (!form || !code || !codeField || !send || !submit || !status) return;
+
+            let codeRequested = !codeField.hidden;
+            const setCodeRequested = (value) => {
+                codeRequested = value;
+                codeField.hidden = !value;
+                codeField.style.display = value ? '' : 'none';
+                code.disabled = !value;
+                code.required = value;
+                if (!value) code.value = '';
+            };
 
             let busy = false;
             let cooldownUntil = 0;
@@ -120,8 +131,8 @@
             const sync = () => {
                 const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
                 send.disabled = busy || seconds > 0;
-                send.textContent = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' sn' : 'Kod gönder');
-                submit.disabled = busy || !/^[0-9]{6}$/.test(code.value);
+                send.textContent = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' sn' : (codeRequested ? 'Tekrar kod gönder' : 'E-postayı doğrula'));
+                submit.disabled = busy || !codeRequested || !/^[0-9]{6}$/.test(code.value);
                 if (seconds && !cooldownTimer) cooldownTimer = setInterval(sync, 1000);
                 if (!seconds && cooldownTimer) {
                     clearInterval(cooldownTimer);
@@ -136,7 +147,7 @@
 
             email?.addEventListener('input', () => {
                 validateEmail();
-                code.value = '';
+                setCodeRequested(false);
                 show('Yeni e-posta adresin için kod iste.');
                 sync();
             });
@@ -179,8 +190,10 @@
                     cooldownUntil = Date.now() + 60000;
                     code.value = '';
                     if (email && email.value.trim() !== requestedEmail) {
+                        setCodeRequested(false);
                         show('E-posta adresi değişti. Yeni adres için kod iste.', true);
                     } else {
+                        setCodeRequested(true);
                         show('Kod gönderildi. Gelen kutunu ve spam klasörünü kontrol et.');
                         code.focus();
                     }

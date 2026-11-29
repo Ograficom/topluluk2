@@ -94,6 +94,18 @@ class ContactEmailVerification
         }
     }
 
+    public function hasPendingCode(Request $request, string $email): bool
+    {
+        $email = mb_strtolower(trim($email));
+        if ($email === '') {
+            return false;
+        }
+
+        $record = Cache::get($this->key($request, $email));
+
+        return is_array($record) && (int) $record['expires'] > now()->timestamp;
+    }
+
     private function key(Request $request, string $email): string
     {
         return 'contact-verification:'.hash('sha256', $request->session()->getId().'|'.($request->user()?->getAuthIdentifier() ?? 'guest').'|'.$email);

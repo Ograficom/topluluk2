@@ -307,9 +307,13 @@ class CommunityController extends Controller
         return view('pages.show', compact('page', 'slug'));
     }
 
-    public function contacts(): View
+    public function contacts(Request $request): View
     {
-        return view('pages.contacts', ['supportEmail' => config('mail.from.address')]);
+        $email = (string) ($request->user()?->email ?? $request->old('email', ''));
+        return view('pages.contacts', [
+            'supportEmail' => config('mail.from.address'),
+            'contactCodePending' => app(ContactEmailVerification::class)->hasPendingCode($request, $email),
+        ]);
     }
 
     public function sendContactCode(Request $request): JsonResponse
