@@ -74,3 +74,98 @@
 .ogra-interactive__gesture img{display:block;width:43px;height:48px;object-fit:contain;margin:0;max-width:none;border:0;box-shadow:none}
 .ogra-interactive__gesture span{font-size:12px;line-height:1;font-weight:700}
 @media(prefers-reduced-motion:reduce){.ogra-interactive__gesture{display:none!important}}
+
+/* Mobile toolbar: square grid cells, circular buttons and a flexible zoom slider.
+   Each icon keeps the same geometry even inside narrow post columns. */
+@media(max-width:600px),(pointer:coarse){
+  .ogra-interactive .ogra-interactive__controls{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr)) minmax(26px,1.55fr) repeat(2,minmax(0,1fr));
+    align-items:center;
+    justify-items:center;
+    gap:3px;
+    width:min(390px,calc(100% - 16px));
+    max-width:calc(100% - 16px);
+    padding:5px 6px;
+    border-radius:999px;
+    box-sizing:border-box;
+  }
+  .ogra-interactive .ogra-interactive__controls > button[data-moon-action]{
+    display:grid;
+    place-items:center;
+    box-sizing:border-box;
+    width:100%;
+    max-width:44px;
+    min-width:0;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    aspect-ratio:1/1;
+    padding:0;
+    margin:0;
+    border:0;
+    border-radius:50%;
+    line-height:1;
+    background:transparent;
+    color:#fff;
+    box-shadow:none;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ogra-interactive .ogra-interactive__controls > button[data-moon-action][aria-pressed=true]{
+    background:#fff;
+    color:#151a29;
+  }
+  .ogra-interactive .ogra-interactive__controls > button[data-moon-action]:active{
+    transform:scale(.94);
+  }
+  .ogra-interactive .ogra-interactive__controls > button[data-moon-action] > svg{
+    display:block;
+    width:18px;
+    height:18px;
+    min-width:0;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    padding:0;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    pointer-events:none;
+  }
+  .ogra-interactive .ogra-interactive__controls > input[data-moon-zoom]{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:36px;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    cursor:pointer;
+    touch-action:pan-y;
+  }
+  .ogra-interactive .ogra-interactive__controls > input[data-moon-zoom]::-webkit-slider-runnable-track{
+    height:4px;background:#666a74;border:0;border-radius:999px;
+  }
+  .ogra-interactive .ogra-interactive__controls > input[data-moon-zoom]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;
+    border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;
+  }
+  .ogra-interactive .ogra-interactive__controls > input[data-moon-zoom]::-moz-range-track{
+    height:4px;background:#666a74;border:0;border-radius:999px;
+  }
+  .ogra-interactive .ogra-interactive__controls > input[data-moon-zoom]::-moz-range-thumb{
+    width:14px;height:14px;border:0;border-radius:50%;background:#fff;
+  }
+}
+@media(max-width:340px){
+  .ogra-interactive .ogra-interactive__controls{gap:2px;padding:4px 5px;width:calc(100% - 12px);max-width:calc(100% - 12px)}
+  .ogra-interactive .ogra-interactive__controls > button[data-moon-action] > svg{width:16px;height:16px}
+}
