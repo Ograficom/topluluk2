@@ -1,8 +1,12 @@
-<div class="ogra-interactive" data-ogra-moon data-texture="{{ asset('assets/img/interactive/moon-lroc-2k.jpg') }}">
+@php
+    $viewerPreset = ($interactivePreset ?? 'moon') === 'sun' ? 'sun' : 'moon';
+    $viewerTitle = $viewerPreset === 'sun' ? 'Güneş' : 'Ay';
+@endphp
+<div class="ogra-interactive" data-ogra-moon data-preset="{{ $viewerPreset }}">
     <div class="ogra-interactive__stage">
-        <div class="ogra-interactive__heading"><strong>Ay</strong></div>
+        <div class="ogra-interactive__heading"><strong>{{ $viewerTitle }}</strong></div>
         <div class="ogra-interactive__start" data-moon-loading>
-            <span data-moon-status role="status">Ay modeli yükleniyor…</span>
+            <span data-moon-status role="status">{{ $viewerTitle }} modeli yükleniyor…</span>
             <button type="button" data-moon-start hidden>Tekrar dene</button>
         </div>
         <div class="ogra-interactive__gesture" data-moon-gesture hidden aria-hidden="true">
@@ -10,7 +14,7 @@
             <span>360°</span>
         </div>
         <div class="ogra-interactive__globe" hidden>
-            <canvas width="400" height="400" aria-label="Etkileşimli Ay modeli" tabindex="0"></canvas>
+            <canvas width="400" height="400" aria-label="Etkileşimli {{ $viewerTitle }} modeli" tabindex="0"></canvas>
             <div class="ogra-interactive__markers"></div>
         </div>
         <div class="ogra-interactive__controls" hidden>
@@ -23,7 +27,7 @@
             <button type="button" data-moon-action="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
         </div>
     </div>
-    <section class="ogra-interactive__info" aria-label="Seçilen Ay noktası" hidden>
+    <section class="ogra-interactive__info" aria-label="Seçilen {{ $viewerTitle }} bilgi noktası" hidden>
         <div class="ogra-interactive__info-head">
             <div aria-live="polite" aria-atomic="true">
                 <div class="ogra-interactive__info-type" data-moon-info-type></div>

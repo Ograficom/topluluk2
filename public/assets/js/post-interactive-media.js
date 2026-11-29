@@ -1,11 +1,19 @@
 (() => {
   'use strict';
-  const points = [
+  const moonPoints = [
     ['Yağmurlar Denizi (Mare Imbrium)', 32.8, -15.6, 'Ay denizi · Çarpma havzası', 'Yaklaşık 1.160 km (havza çapı)', 'Ay’ın Dünya’dan görülen yüzündeki en büyük çarpma havzasıdır. Büyük bir gök cisminin çarpmasıyla oluşan havza, daha sonra bazaltik lavlarla dolmuştur. Bugün koyu renkli ve geniş düzlükleriyle tanınır. Adındaki deniz ifadesi su bulunduğu anlamına gelmez. Havzanın çevresindeki dağlık alanlar, Ay’ın erken jeolojik tarihinin izlerini taşır.'],
     ['Kopernik Krateri', 9.7, -20.0, 'Çarpma krateri', 'Yaklaşık 93 km çap', 'Ay’ın Dünya’ya bakan yüzünde bulunan belirgin bir çarpma krateridir. Merkezindeki tepeler, basamaklı iç duvarlar ve çevreye yayılan parlak malzeme izleri, çarpmanın etkisini ortaya koyar. Krater, Ay yüzeyinin çarpma olaylarıyla nasıl şekillendiğini incelemek için önemli bir örnektir.'],
     ['Apollo 11 İniş Yeri', 0.674, 23.473, 'Uzay araştırmaları · Tarihî iniş alanı', '20 Temmuz 1969', 'İnsanlığın Ay’a ilk başarılı insanlı inişinin gerçekleştiği bölgedir. Sükûnet Denizi (Mare Tranquillitatis) üzerinde yer alır. Neil Armstrong ve Buzz Aldrin Ay yüzeyine inerken Michael Collins yörüngede kalmıştır. Astronotların topladığı kaya ve toprak örnekleri, Ay’ın volkanik ve jeolojik geçmişini anlamamıza yardımcı olmuştur.'],
     ['Tycho Krateri', -43.3, -11.2, 'Çarpma krateri', 'Yaklaşık 85 km çap · 110 milyon yıl', 'Ay’ın güneyindeki en belirgin kraterlerden biridir. Çarpma sırasında fırlayan malzemeler, kraterden çevreye uzanan parlak ışınlar oluşturmuştur. Merkezindeki dağlık yapı ve ışın sistemiyle dikkat çeken Tycho, diğer büyük Ay kraterlerine göre jeolojik açıdan gençtir.'],
     ['Güney Kutbu', -90, 0, 'Kutup bölgesi', '90° güney enlemi', 'Ay’ın güney kutbu, yoğun kraterli ve engebeli bir bölgedir. Güneş ışığının çok düşük açılarla ulaşması nedeniyle bazı krater tabanları sürekli gölgede kalır. Bu soğuk bölgelerde su buzu bulunması, gelecekteki Ay görevleri için bilimsel ve lojistik önem taşır.']
+  ];
+  // Solar markers are educational topics, not live positions of transient solar activity.
+  const sunPoints = [
+    ['Fotosfer', 18, -22, 'Güneş’in görünür katmanı', 'Yaklaşık 5.500 °C', 'Güneş’ten gördüğümüz ışığın büyük bölümü fotosferden gelir. Yüzey, yükselen ve soğuyan plazmanın oluşturduğu granüllerle kaplıdır. Güneş katı bir yüzeye sahip değildir. Bu işaret, katmanı tanıtan temsili bir noktadır.'],
+    ['Güneş lekeleri', -20, 27, 'Manyetik etkinlik', 'Çevresinden daha soğuk bölgeler', 'Yoğun manyetik alanlar, sıcak plazmanın hareketini sınırlar. Böylece fotosferde çevresine göre koyu görünen geçici bölgeler oluşur. Bu lekelerin sayısı yaklaşık 11 yıllık etkinlik döngüsü boyunca değişir. İşaret anlık bir lekenin konumunu göstermez.'],
+    ['Güneş ekvatoru', 0, -65, 'Diferansiyel dönme', 'Yaklaşık 25 Dünya günü', 'Güneş plazmadan oluştuğu için farklı enlemler farklı hızlarda döner. Ekvator bölgesi kutup bölgelerinden daha hızlı dönmektedir.'],
+    ['Güneş kutupları', 70, 5, 'Manyetik alan ve dönme', 'Yaklaşık 36 Dünya günü', 'Kutup bölgeleri ekvatordan daha yavaş döner. Güneş’in manyetik kutupları etkinlik döngüsü boyunca yön değiştirir.'],
+    ['Korona ve Güneş rüzgârı', -48, 10, 'Dış atmosfer', 'Bir milyon °C ve üzeri', 'Korona, Güneş atmosferinin en dış bölümüdür. Buradan uzaya yayılan yüklü parçacıklar Güneş rüzgârını oluşturur. Korona ve patlamalar bu yüzey modelinde ayrı geometriler olarak gösterilmez.']
   ];
   const rad = Math.PI / 180, clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   // The original NASA VTAD model for solar-system resource 2366.
@@ -13,13 +21,22 @@
     'https://solarsystem.nasa.gov/system/resources/gltf_files/2366_Moon_1_3474.glb',
     'https://raw.githubusercontent.com/AshmiVora/LunaTech/b0cc60add23af76fffdde25a53b98c2f06ed428f/public/Moon_1_3474.glb'
   ];
-  let modelPromise;
-  async function getMoonModel() {
-    if (!modelPromise) modelPromise = (async () => {
+  const sunSources = [
+    'https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/s/Sun_1_1391000.glb?emrc=6adafea318592',
+    'https://raw.githubusercontent.com/BelaM80/neowise-project/aff60e8bb851e208e950d6bf335b3809d549d597/client/src/assets/Sun_1_1391000.glb'
+  ];
+  const presets = {
+    moon: { title: 'Ay', sources: moonSources, points: moonPoints },
+    sun: { title: 'Güneş', sources: sunSources, points: sunPoints }
+  };
+  const modelPromises = new Map();
+  async function getModel(preset) {
+    if (!modelPromises.has(preset)) {
+      const promise = (async () => {
       const THREE = await import('https://esm.sh/three@0.170.0');
       const {GLTFLoader} = await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
       const loader = new GLTFLoader();
-      for (const url of moonSources) {
+      for (const url of presets[preset].sources) {
         try {
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 15000);
@@ -34,12 +51,14 @@
           return {THREE,model:gltf.scene};
         } catch(error) { console.warn('Ografi NASA model source:',url,error); }
       }
-      throw new Error('NASA Ay modeli yüklenemedi');
-    })().catch(error=>{modelPromise=null;throw error;});
-    return modelPromise;
+      throw new Error('NASA '+presets[preset].title+' modeli yüklenemedi');
+      })().catch(error=>{modelPromises.delete(preset);throw error;});
+      modelPromises.set(preset,promise);
+    }
+    return modelPromises.get(preset);
   }
-  async function makeGpuRenderer(sourceCanvas) {
-    const {THREE,model}=await getMoonModel();
+  async function makeGpuRenderer(sourceCanvas,preset) {
+    const {THREE,model}=await getModel(preset);
     const canvas=sourceCanvas.cloneNode(false);
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
     renderer.setPixelRatio(1);
@@ -47,6 +66,17 @@
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     const scene=new THREE.Scene();
     const moon=model.clone(true);
+    if (preset === 'sun') {
+      // NASA's solar texture is emissive: do not shade the Sun like a rocky planet.
+      moon.traverse(node => {
+        if (!node.isMesh || !node.material) return;
+        const unlit = material => {
+          const map = material.emissiveMap || material.map;
+          return map ? new THREE.MeshBasicMaterial({map, color:0xffffff, side:material.side, toneMapped:false}) : material;
+        };
+        node.material = Array.isArray(node.material) ? node.material.map(unlit) : unlit(node.material);
+      });
+    }
     moon.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(moon), center=box.getCenter(new THREE.Vector3());
     const dimensions=box.getSize(new THREE.Vector3()), diameter=Math.max(dimensions.x,dimensions.y,dimensions.z);
@@ -75,6 +105,8 @@
   function prepare(root) {
     if (root.dataset.moonReady) return;
     root.dataset.moonReady = '1';
+    const preset = root.dataset.preset === 'sun' ? 'sun' : 'moon';
+    const {title,points} = presets[preset];
     const start = root.querySelector('[data-moon-start]'), stage = root.querySelector('.ogra-interactive__stage');
     const globe = root.querySelector('.ogra-interactive__globe');
     let canvas = globe.querySelector('canvas');
@@ -92,9 +124,9 @@
     async function initialize() {
       if (active || !root.isConnected) return;
       active = true; start.hidden = true; start.disabled = true;
-      status.textContent = 'Ay modeli yükleniyor…';
+      status.textContent = title+' modeli yükleniyor…';
       try {
-        const gpu = await makeGpuRenderer(canvas);
+        const gpu = await makeGpuRenderer(canvas,preset);
         canvas = gpu.canvas;
         let w = 0, h = 0, scale = 1;
         let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
@@ -248,7 +280,7 @@
         schedule();
       } catch(e) {
         active=false; loading.hidden=false; start.hidden=false; start.disabled=false;
-        status.textContent='NASA modeli yüklenemedi';
+        status.textContent='NASA '+title+' modeli yüklenemedi';
         console.warn('Ografi 3D:',e);
       }
     }

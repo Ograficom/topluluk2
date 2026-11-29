@@ -1170,16 +1170,19 @@
         const select = document.createElement('select');
         select.setAttribute('aria-label', '3D model seç');
         select.style.cssText = 'padding:9px;border:1px solid var(--border-color,#d5deea);border-radius:8px;background:var(--gray-100,#fff);color:var(--text-color,#202633);';
-        const option = document.createElement('option');
-        option.value = 'moon'; option.textContent = 'Ay — bilgi noktaları ve NASA 3D'; select.append(option);
+        for (const [value, title] of [['moon', 'Ay'], ['sun', 'Güneş']]) {
+          const option = document.createElement('option');
+          option.value = value; option.textContent = title; select.append(option);
+        }
+        select.value = ['moon', 'sun'].includes(this.data.preset) ? this.data.preset : 'moon';
         select.disabled = this.readOnly;
         const note = document.createElement('small'); note.textContent = "Türkçe bilgi noktaları ve NASA'nın orijinal 3D oynatıcısı kullanılabilir.";
         box.append(label, select, note);
         this.select = select;
         return box;
       }
-      save() { return { preset: 'moon' }; }
-      validate(data) { return data.preset === 'moon'; }
+      save() { return { preset: this.select?.value || this.data.preset || 'moon' }; }
+      validate(data) { return ['moon', 'sun'].includes(data.preset); }
     }
 
     const errorField = form.querySelector('[data-editor-error]');
