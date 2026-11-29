@@ -1,6 +1,6 @@
 .ogra-interactive{margin:20px 0;max-width:100%;min-width:0}
 .ogra-interactive [hidden]{display:none!important}
-.ogra-interactive__stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:360px;aspect-ratio:1.3;background-color:#171b2b;background-image:radial-gradient(circle at 13% 22%,#fff9 0 1px,transparent 1.6px),radial-gradient(circle at 71% 49%,#fff7 0 1px,transparent 1.7px),radial-gradient(circle at 31% 83%,#fff8 0 .8px,transparent 1.5px);background-size:97px 89px,137px 113px,67px 147px;border-radius:20px;color:#fff}
+.ogra-interactive__stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:360px;aspect-ratio:1.3;background-color:#030407;background-image:linear-gradient(0deg,rgba(0,0,0,.22),rgba(0,0,0,.12)),url('../img/interactive/deep-space.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;border-radius:20px;color:#fff}
 .ogra-interactive__heading{position:absolute;z-index:2;top:14px;left:16px;display:grid;gap:3px;pointer-events:none}
 .ogra-interactive__heading strong{font-size:16px;color:#fff}
 .ogra-interactive__start{display:grid;justify-items:center;gap:12px;text-align:center;padding:16px}
@@ -17,7 +17,7 @@
 .ogra-interactive button:focus-visible,.ogra-interactive canvas:focus-visible{outline:2px solid #77b6ff;outline-offset:2px}
 .ogra-interactive__controls button svg,.ogra-interactive__start button svg{width:18px;height:18px;display:block;flex:none}
 .ogra-interactive__start button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.ogra-interactive:fullscreen > .ogra-interactive__stage,.ogra-interactive.ogra-interactive--full > .ogra-interactive__stage{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background-color:#171b2b}
+.ogra-interactive:fullscreen > .ogra-interactive__stage,.ogra-interactive.ogra-interactive--full > .ogra-interactive__stage{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background-color:#030407}
 .ogra-interactive.ogra-interactive--full > .ogra-interactive__stage{position:fixed;inset:0;z-index:2147483647}
 
 @media(max-width:480px){.ogra-interactive__stage{min-height:340px;border-radius:16px}.ogra-interactive__controls{gap:1px;padding:4px}.ogra-interactive__controls button{width:30px}.ogra-interactive__markers button{font-size:9px;padding:3px 5px}}
