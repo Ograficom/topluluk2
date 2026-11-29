@@ -80,7 +80,7 @@
                     <span class="ogra-source-card__item-text"><strong>NASA · Kara delik anatomisi</strong><small>Olay ufku, yığılma diski ve kütleçekimsel merceklenme</small></span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
                 </a>
-                <div class="ogra-source-card__credit"><p>Ografi tarafından oluşturulmuş eğitsel WebGL simülasyonu. Dönmeyen Schwarzschild kara deliği için ışık yolları sayısal olarak yaklaşık hesaplanır. Disk renkleri ve parlaklık temsili olup gerçek gözlem görüntüsü değildir; dönme, manyetik alanlar ve ışınım aktarımı modellenmez.</p></div>
+                <div class="ogra-source-card__credit"><p>Eric Bruneton · <a href="https://github.com/ebruneton/black_hole_shader" target="_blank" rel="noopener noreferrer">A Real-time High-quality Black Hole Shader</a> (2020), BSD-3-Clause. Ografi için kamera ve arayüz uyarlanmıştır. Dönmeyen Schwarzschild kara deliğinin bilimsel görselleştirmesidir; gerçek gözlem görüntüsü değildir. Arka plan temsili yıldız alanıdır.</p></div>
             </div>
         </details>
     @endif
