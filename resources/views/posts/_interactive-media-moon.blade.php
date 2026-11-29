@@ -1,5 +1,5 @@
 @php
-    $viewerTitles = ['moon' => 'Ay', 'sun' => 'Güneş', 'mars' => 'Mars'];
+    $viewerTitles = ['moon' => 'Ay', 'sun' => 'Güneş', 'mars' => 'Mars', 'jupiter' => 'Jüpiter'];
     $viewerPreset = array_key_exists($interactivePreset ?? 'moon', $viewerTitles) ? ($interactivePreset ?? 'moon') : 'moon';
     $viewerTitle = $viewerTitles[$viewerPreset];
 @endphp

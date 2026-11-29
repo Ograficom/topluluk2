@@ -24,6 +24,15 @@
     ['Kuzey Kutbu', 90, 0, 'Kutup bölgesi · Yaklaşık konum', 'Su buzu ve mevsimsel karbondioksit buzu', 'Mars’ın kuzey kutup örtüsü, ağırlıklı olarak su buzundan oluşur. Mevsimler boyunca karbondioksit buzu da birikip süblimleşir. Kutup tabakaları gezegenin geçmiş iklimine ilişkin bilgiler taşır.'],
     ['Güney Kutbu', -90, 0, 'Kutup bölgesi · Yaklaşık konum', 'Su ve karbondioksit buzu', 'Mars’ın güney kutbunda buz ve tozdan oluşan katmanlı birikimler bulunur. Mevsimlere bağlı değişimler, Mars atmosferi ve iklim döngüsünün incelenmesine yardımcı olur.']
   ];
+  // Illustrative educational markers, not live storm locations.
+  const jupiterPoints = [
+    ['Büyük Kırmızı Leke', -22, 15, 'Dev antisiklon · Temsili konum', 'Yüzyıllardır gözlemlenen fırtına', 'Jüpiter’in güney yarımküresindeki bu dev fırtına, çevresindeki atmosferden farklı renkte görünür. Boyutu ve biçimi zaman içinde değişir. İşaret, fırtınanın güncel boylamını veya bu modeldeki kesin konumunu göstermez.'],
+    ['Ekvator bölgesi', 0, -30, 'Atmosfer dolaşımı', 'Bir Jüpiter günü yaklaşık 10 saat', 'Jüpiter hızla döndüğü için ekvator bölgesi şişkin, kutupları ise basıktır. Katı bir yüzeyi bulunmayan gezegenin atmosferinde güçlü rüzgârlar eser.'],
+    ['Kuzey ekvator kuşağı', 15, 55, 'Koyu renkli bulut kuşağı', 'Doğu ve batı yönlü jet akımları', 'Kahverengi ve kırmızımsı kuşaklar, daha açık renkli bulut bölgeleriyle dönüşümlü olarak uzanır. Bu desenler atmosferin dinamik yapısını yansıtır.'],
+    ['Güney tropikal bölgesi', -35, -60, 'Atmosferik bulutlar', 'Hidrojen ve helyum ağırlıklı atmosfer', 'Jüpiter’in görünür bulut örtüsü farklı bileşimlerde ve yüksekliklerde bulunan bulut katmanlarından meydana gelir. Girdaplar ve fırtınalar bu bölgelerde sıkça gözlemlenir.'],
+    ['Kuzey kutbu', 76, 0, 'Kutup bölgesi · Temsili konum', 'Kutup siklonları ve auroralar', 'NASA’nın Juno uzay aracı, kutupların çevresindeki büyük siklonları incelemiştir. Güçlü manyetik alan ve yüklü parçacıklar, kutup ışıklarının oluşmasına katkıda bulunur.'],
+    ['Güney kutbu', -76, 0, 'Kutup bölgesi · Temsili konum', 'Güçlü manyetik etkinlik', 'Güney kutbunda da uzun ömürlü siklonlar ve kutup ışıkları gözlemlenir. Bu atmosfer olaylarının anlık hareketi modelde canlandırılmaz.']
+  ];
   const rad = Math.PI / 180, clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   // The original NASA VTAD model for solar-system resource 2366.
   const moonSources = [
@@ -38,10 +47,15 @@
     'https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/gltf_files/24881_Mars_1_6792.glb',
     'https://raw.githubusercontent.com/lkubler/NASA-SpaceApp-26/3dcfef90f731bc70ad51aa3fcbd0676c2a9f7bbb/app/public/models/mars.glb'
   ];
+  const jupiterSources = [
+    'https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/j/Jupiter_1_142984.glb',
+    'https://raw.githubusercontent.com/sillybird-01/Nasa_Space_App_Challenge_2026/e104a50ed6d051f36557480f127b6360aca9e610/assets/planets/jupiter.glb'
+  ];
   const presets = {
     moon: { title: 'Ay', sources: moonSources, points: moonPoints },
     sun: { title: 'Güneş', sources: sunSources, points: sunPoints },
-    mars: { title: 'Mars', sources: marsSources, points: marsPoints }
+    mars: { title: 'Mars', sources: marsSources, points: marsPoints },
+    jupiter: { title: 'Jüpiter', sources: jupiterSources, points: jupiterPoints }
   };
   const modelPromises = new Map();
   async function getModel(preset) {
