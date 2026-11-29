@@ -75,11 +75,19 @@ out float u0,out float p0,out float t0,out float a0,out float u1,out float p1,ou
 vec3 Doppler(vec3 rgb,float factor){return rgb;}
 float Noise(vec2 uv){return 3.*(texture(noiseMap,uv).r-.5)+1.;}
 vec4 DiscColor(vec2 p,float t,bool topSide,float factor){
-  vec4 color=DefaultDiscColor(p,t,topSide,clamp(factor,.1,4.),3000.,blackBody);
-  // The upstream black-body texture contains HDR radiance, not RGB in [0,1].
-  // Normalize its exposure before tone mapping, preserving the warm spectral
-  // differences and the Doppler-shifted brightness of the two disk sides.
-  return vec4(max(color.rgb,vec3(0.))*.000045, color.a*.90);
+  // Use Bruneton's original density, particle orbits and temperature profile.
+  // Limit display exposure separately from the spectral shift: even the
+  // approaching side must retain orange/brown texture instead of white clipping.
+  float shift=clamp(factor,.65,1.35);
+  vec4 emission=DefaultDiscColor(p,t,topSide,shift,2500.,blackBody);
+  vec3 rgb=max(emission.rgb,vec3(0.));
+  float peak=max(max(rgb.r,rgb.g),rgb.b);
+  float intensity=log(1.+peak*.00016);
+  float warmth=clamp((shift-.65)/.70,0.,1.);
+  vec3 hue=mix(vec3(1.,.135,.013),vec3(1.,.43,.105),warmth);
+  // Preserve variation in the upstream disk's density without a hard clip.
+  float light=intensity/(1.+intensity*.44);
+  return vec4(hue*light,emission.a*.94);
 }
 vec3 StarTextureColor(vec3 d){return vec3(0.);}
 vec3 StarTextureColor(vec3 d,float lod,out vec2 sub){sub=vec2(0.);return vec3(0.);}
@@ -105,11 +113,34 @@ void main(){
   // Hue-preserving HDR compression. Independent channel clipping washed out
   // the original cloud texture and rendered much of the disk plain white.
   float peak=max(max(color.r,color.g),color.b);
-  color=color/(1.+peak);
+  color=color/(.82+peak);
   color=pow(clamp(color,0.,1.),vec3(1./2.2));
   fragColor=vec4(color,1.);
 }`;
 }
+// A small, separable-looking multi-radius glare pass in display space.
+// Unlike clipping the source, it leaves the central black silhouette dark.
+const glareSource=`#version 300 es
+precision highp float;
+uniform sampler2D source;
+uniform vec2 size;
+uniform float glowRadius;
+out vec4 fragColor;
+vec3 bright(vec2 uv){
+  vec3 c=texture(source,uv).rgb;
+  return c*smoothstep(.48,.88,c.r);
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/size, d=vec2(glowRadius)/size;
+  vec3 base=texture(source,uv).rgb;
+  vec3 g=vec3(0.);
+  g+=bright(uv+vec2(d.x,0.))+bright(uv-vec2(d.x,0.));
+  g+=bright(uv+vec2(0.,d.y))+bright(uv-vec2(0.,d.y));
+  g+=.55*(bright(uv+2.2*vec2(d.x,d.y))+bright(uv-2.2*vec2(d.x,d.y))
+          +bright(uv+2.2*vec2(d.x,-d.y))+bright(uv-2.2*vec2(d.x,-d.y)));
+  g*=.12;
+  fragColor=vec4(base+(1.-base)*g*.27,1.);
+}`;
 function compile(gl,type,src){
   const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const error=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw Error(error);}
@@ -154,12 +185,42 @@ export async function createBlackholeRenderer(sourceCanvas){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,noise);gl.generateMipmap(gl.TEXTURE_2D);noise.close();
   for(const [n,v] of [['rayDeflection',0],['rayRadius',1],['blackBody',2],['noiseMap',3]])gl.uniform1i(u(n),v);
   const vp=u('viewport'),fo=u('focal'),la=u('latitude'),lo=u('longitude'),ti=u('clockTime');
+  const gv=compile(gl,gl.VERTEX_SHADER,vertexSource),gf=compile(gl,gl.FRAGMENT_SHADER,glareSource);
+  const glare=gl.createProgram();gl.attachShader(glare,gv);gl.attachShader(glare,gf);gl.linkProgram(glare);
+  gl.deleteShader(gv);gl.deleteShader(gf);
+  if(!gl.getProgramParameter(glare,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(glare));
+  const gs=gl.getUniformLocation(glare,'size'),gr=gl.getUniformLocation(glare,'glowRadius');
+  gl.useProgram(glare);gl.uniform1i(gl.getUniformLocation(glare,'source'),4);
+  const sceneTex=gl.createTexture(),fbo=gl.createFramebuffer();
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  let targetW=0,targetH=0,usable=false;
   const draw=(w,h,r,sl,cl,sp,cp)=>{
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    if(targetW!==w||targetH!==h){
+      targetW=w;targetH=h;
+      gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sceneTex,0);
+      usable=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    }
+    // Keep the texture being rendered out of the sampled texture units.
+    gl.bindFramebuffer(gl.FRAMEBUFFER,usable?fbo:null);
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);
     gl.viewport(0,0,w,h);gl.useProgram(program);gl.bindVertexArray(vao);
     gl.uniform2f(vp,w,h);gl.uniform1f(fo,Math.max(1,r)*40/9.5);
     gl.uniform1f(la,Math.atan2(sp,cp));gl.uniform1f(lo,Math.atan2(sl,cl));gl.uniform1f(ti,0);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if(usable){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
+      gl.useProgram(glare);gl.uniform2f(gs,w,h);gl.uniform1f(gr,Math.max(1.5,r*.017));
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }
   };
   draw(64,64,22,0,1,.2,Math.sqrt(.96));
   if(gl.getError()!==gl.NO_ERROR)throw Error('Kara delik GPU çizimi başarısız');

@@ -128,7 +128,7 @@
     }
     throw new Error('Jüpiter renk haritası yüklenemedi');
   }
-  const brunetonModuleUrl=new URL('bruneton-blackhole/renderer.js?v=2',document.currentScript.src).href;
+  const brunetonModuleUrl=new URL('bruneton-blackhole/renderer.js?v=3',document.currentScript.src).href;
   async function makeBlackholeRenderer(sourceCanvas) {
     const {createBlackholeRenderer}=await import(brunetonModuleUrl);
     return createBlackholeRenderer(sourceCanvas);
