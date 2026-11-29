@@ -4771,8 +4771,8 @@ p {
     --glass-cool: rgb(110 175 247 / 44%);
     --glass-depth: rgb(30 61 101 / 29%);
     --glass-contact: rgb(20 43 72 / 26%);
-    --glass-droplet-top: rgb(249 253 255 / 62%);
-    --glass-droplet-bottom: rgb(169 210 250 / 40%);
+    --glass-droplet-top: rgb(249 253 255 / 35%);
+    --glass-droplet-bottom: rgb(169 210 250 / 21%);
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     position: fixed;
@@ -4799,8 +4799,8 @@ p {
     --glass-cool: rgb(110 164 251 / 37%);
     --glass-depth: rgb(0 5 17 / 65%);
     --glass-contact: rgb(0 0 0 / 58%);
-    --glass-droplet-top: rgb(85 123 171 / 57%);
-    --glass-droplet-bottom: rgb(35 60 94 / 70%);
+    --glass-droplet-top: rgb(85 123 171 / 34%);
+    --glass-droplet-bottom: rgb(35 60 94 / 46%);
   }
 
   .mobmenu.is-scroll-aware {
@@ -4821,13 +4821,23 @@ p {
     transition-delay: 0s, 0s, 0.35s;
   }
 
+  .mobmenu__optics {
+    position: absolute;
+    pointer-events: none;
+  }
+
   .mobmenu__content {
+    --dock-gap: 4px;
+    --dock-inset: 5px;
+    --dock-slot: 0;
+    --dock-offset: calc((100% + var(--dock-gap)) * var(--dock-slot));
+
     position: relative;
     display: grid;
     min-height: 60px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding: 5px;
+    gap: var(--dock-gap);
+    padding: var(--dock-inset);
     border-radius: 9999px;
     pointer-events: auto;
   }
@@ -4909,13 +4919,14 @@ p {
     cursor: pointer;
   }
 
-  .mobmenu__link::before {
-    content: "";
+  .mobmenu__droplet {
     position: absolute;
-    inset: 0;
+    inset-block: var(--dock-inset);
+    left: var(--dock-inset);
+    width: calc((100% - 2 * var(--dock-inset) - 2 * var(--dock-gap)) / 3);
     border-radius: inherit;
     background:
-      radial-gradient(ellipse at 22% 0%, var(--glass-light), transparent 68%),
+      radial-gradient(ellipse at 22% 0%, var(--glass-surface-shine), transparent 68%),
       linear-gradient(165deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
     box-shadow:
       inset 0 1px 1px var(--glass-light),
@@ -4923,21 +4934,52 @@ p {
       0 2px 5px var(--glass-contact);
     opacity: 0;
     pointer-events: none;
-    transform: translateZ(0) scale(0.86);
+    transform: translate3d(var(--dock-offset), 0, 0);
     transition: transform 360ms var(--glass-ease), opacity 150ms ease;
+  }
+
+  /* SVG backdrop filters are enabled on the Chromium rendering path.
+     Safari retains the translucent tint, bevel and sliding indicator. */
+  @supports (backdrop-filter: url("#ografi-dock-refraction")) and (not (-webkit-touch-callout: none)) {
+    .mobmenu__content:has(.mobmenu__link:is(.is-active, [aria-expanded="true"], :active, :focus-visible)) .mobmenu__lens {
+      backdrop-filter: blur(8px) saturate(150%) brightness(1.08);
+    }
+
+    .mobmenu__droplet {
+      backdrop-filter: url("#ografi-dock-refraction");
+    }
+  }
+
+  .mobmenu__content:has([data-dock-tab="channels"].is-active) {
+    --dock-slot: 2;
+  }
+
+  .mobmenu__content:has([data-dock-tab="menu"][aria-expanded="true"]) {
+    --dock-slot: 1;
+  }
+
+  .mobmenu__content:has([data-dock-tab="home"]:is(:active, :focus-visible)) {
+    --dock-slot: 0;
+  }
+
+  .mobmenu__content:has([data-dock-tab="menu"]:is(:active, :focus-visible)) {
+    --dock-slot: 1;
+  }
+
+  .mobmenu__content:has([data-dock-tab="channels"]:is(:active, :focus-visible)) {
+    --dock-slot: 2;
+  }
+
+  .mobmenu__content:has(.mobmenu__link:is(.is-active, [aria-expanded="true"], :active, :focus-visible)) .mobmenu__droplet {
+    opacity: 1;
+  }
+
+  .mobmenu__content:has(.mobmenu__link:active) .mobmenu__droplet {
+    transform: translate3d(var(--dock-offset), 0, 0) scale(0.96);
   }
 
   .mobmenu__link:is(.is-active, [aria-expanded="true"], :active) {
     color: var(--glass-accent);
-  }
-
-  .mobmenu__link:is(.is-active, [aria-expanded="true"], :active)::before {
-    opacity: 1;
-    transform: translateZ(0) scale(1);
-  }
-
-  .mobmenu__link:active::before {
-    transform: translateZ(0) scale(0.94);
   }
 
   .mobmenu__link:focus-visible {
@@ -4980,7 +5022,8 @@ p {
       backdrop-filter: none;
     }
 
-    .mobmenu__link:is(.is-active, [aria-expanded="true"])::before {
+    .mobmenu__droplet {
+      backdrop-filter: none;
       border: 2px solid Highlight;
     }
 
@@ -5040,7 +5083,7 @@ p {
 }
 @media (prefers-reduced-motion: reduce) {
   .mobmenu,
-  .mobmenu__link::before {
+  .mobmenu__droplet {
     transition: none !important;
   }
 }
