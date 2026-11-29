@@ -85,8 +85,21 @@
     }
     return modelPromises.get(preset);
   }
-  async function makeGpuRenderer(sourceCanvas,preset) {
+  // Cassini's full cylindrical color mosaic, independent of the GLB's material extensions.
+  let jupiterTexturePromise;
+  function loadJupiterTexture(THREE,url) {
+    if (!jupiterTexturePromise) jupiterTexturePromise = new THREE.TextureLoader().loadAsync(url).then(texture => {
+      texture.colorSpace=THREE.SRGBColorSpace;
+      texture.wrapS=THREE.RepeatWrapping;
+      texture.wrapT=THREE.ClampToEdgeWrapping;
+      texture.anisotropy=4;
+      return texture;
+    }).catch(error=>{jupiterTexturePromise=null;throw error;});
+    return jupiterTexturePromise;
+  }
+  async function makeGpuRenderer(sourceCanvas,preset,textureUrl) {
     const {THREE,model}=await getModel(preset);
+    const jupiterTexture = preset === 'jupiter' ? await loadJupiterTexture(THREE,textureUrl) : null;
     const canvas=sourceCanvas.cloneNode(false);
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
     renderer.setPixelRatio(1);
@@ -113,6 +126,38 @@
     moon.position.sub(center);
     normalized.add(moon);normalized.scale.setScalar(2/diameter);
     scene.add(normalized);
+    if (jupiterTexture) {
+      // Keep NASA's original geometry. Calculate cylindrical coordinates from the
+      // normalized mesh position, rather than relying on its original UV atlas.
+      // Use controlled lighting so the cloud belts cannot be washed out.
+      const material = new THREE.ShaderMaterial({
+        uniforms: {colorMap:{value:jupiterTexture}},
+        vertexShader: `
+          varying vec3 planetPosition;
+          varying vec3 viewNormal;
+          void main() {
+            planetPosition = (modelMatrix * vec4(position,1.0)).xyz;
+            viewNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D colorMap;
+          varying vec3 planetPosition;
+          varying vec3 viewNormal;
+          void main() {
+            vec3 p = normalize(planetPosition);
+            float u = fract(0.5 + atan(p.x,p.z) / 6.28318530718);
+            float v = 0.5 + asin(clamp(p.y,-1.0,1.0)) / 3.14159265359;
+            vec3 clouds = texture2D(colorMap,vec2(u,v)).rgb;
+            float light = 0.52 + 0.48 * max(0.0,dot(normalize(viewNormal),normalize(vec3(-0.45,0.35,0.82))));
+            gl_FragColor = vec4(clouds * light,1.0);
+            #include <colorspace_fragment>
+          }
+        `
+      });
+      moon.traverse(node=>{if(node.isMesh) node.material=material;});
+    }
     const camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,20);
     const ambient=new THREE.AmbientLight(0xffffff,0.65);
     const sunlight=new THREE.DirectionalLight(0xffffff,2.3);
@@ -154,7 +199,7 @@
       active = true; start.hidden = true; start.disabled = true;
       status.textContent = title+' modeli yükleniyor…';
       try {
-        const gpu = await makeGpuRenderer(canvas,preset);
+        const gpu = await makeGpuRenderer(canvas,preset,root.dataset.jupiterTexture);
         canvas = gpu.canvas;
         let w = 0, h = 0, scale = 1;
         let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;

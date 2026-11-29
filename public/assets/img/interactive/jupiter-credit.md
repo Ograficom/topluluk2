@@ -6,3 +6,10 @@ GLB: https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/j/Jup
 Pinned alternate: https://github.com/sillybird-01/Nasa_Space_App_Challenge_2026/blob/e104a50ed6d051f36557480f127b6360aca9e610/assets/planets/jupiter.glb
 Facts: https://science.nasa.gov/jupiter/jupiter-facts/
 Markers are illustrative; exact alignment and current atmospheric positions are not verified. The model does not show live weather or physical surface terrain.
+
+## Local color map
+
+NASA/JPL/Space Science Institute, PIA07782, Cassini's Best Maps of Jupiter (Cylindrical Map), December 11–12, 2000 observations, released March 27, 2006.
+Source: https://www.jpl.nasa.gov/images/pia07782-cassinis-best-maps-of-jupiter-cylindrical-map/
+Original JPEG: https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.jpg
+Bundled copy from https://github.com/karolswdev/HoldSpeak/blob/72e9f40b4700107f70d1464d417a264cc5808287/web/src/desk/gl/textures/jupiter-cassini.jpg (441285 bytes). Applied to original GLB geometry using cylindrical projection and display lighting; longitude alignment remains illustrative.

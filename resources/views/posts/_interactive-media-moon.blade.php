@@ -3,7 +3,7 @@
     $viewerPreset = array_key_exists($interactivePreset ?? 'moon', $viewerTitles) ? ($interactivePreset ?? 'moon') : 'moon';
     $viewerTitle = $viewerTitles[$viewerPreset];
 @endphp
-<div class="ogra-interactive" data-ogra-moon data-preset="{{ $viewerPreset }}">
+<div class="ogra-interactive" data-ogra-moon data-preset="{{ $viewerPreset }}" @if($viewerPreset === 'jupiter') data-jupiter-texture="{{ asset('assets/img/interactive/jupiter-cassini.jpg') }}" @endif>
     <div class="ogra-interactive__stage">
         <div class="ogra-interactive__heading"><strong>{{ $viewerTitle }}</strong></div>
         <div class="ogra-interactive__start" data-moon-loading>
