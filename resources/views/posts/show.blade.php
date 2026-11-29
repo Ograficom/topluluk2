@@ -11,6 +11,10 @@
 @endif
 
 @push('head')
+    @if (str_contains((string) $post->body, 'interactiveMedia'))
+        <link rel="stylesheet" href="{{ asset('assets/css/post-interactive-media.css') }}">
+        <script defer src="{{ asset('assets/js/post-interactive-media.js') }}"></script>
+    @endif
     <style>
         /* Article-only contents panel using Repost's existing theme palette. */
         .post-toc{box-sizing:border-box;width:100%;min-width:0;margin:16px 0 20px;border:1px solid var(--border-color);border-radius:16px;background:var(--gray-100);color:var(--text-color);}
@@ -246,6 +250,11 @@
                             @break
                         @case('code')
                             <pre><code>{{ $blockData['code'] ?? '' }}</code></pre>
+                            @break
+                        @case('interactiveMedia')
+                            @if (($blockData['preset'] ?? null) === 'moon')
+                                @include('posts._interactive-media-moon')
+                            @endif
                             @break
                         @case('embed')
                             @php

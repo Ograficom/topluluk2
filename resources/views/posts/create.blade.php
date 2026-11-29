@@ -1157,6 +1157,30 @@
       }
     }
 
+    class ComposerInteractiveMediaTool {
+      static get toolbox() { return { title: '3D oynatıcı', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>' }; }
+      static get isReadOnlySupported() { return true; }
+      constructor({ data, readOnly }) { this.data = data || {}; this.readOnly = readOnly; }
+      render() {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:flex;flex-direction:column;gap:8px;border:1px solid var(--border-color,#d5deea);border-radius:12px;padding:14px;color:inherit;';
+        const label = document.createElement('strong');
+        label.textContent = 'Etkileşimli 3D oynatıcı';
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', '3D model seç');
+        select.style.cssText = 'padding:9px;border:1px solid var(--border-color,#d5deea);border-radius:8px;background:var(--gray-100,#fff);color:var(--text-color,#202633);';
+        const option = document.createElement('option');
+        option.value = 'moon'; option.textContent = 'Ay — kraterler ve iniş noktaları'; select.append(option);
+        select.disabled = this.readOnly;
+        const note = document.createElement('small'); note.textContent = 'Yayımlandığında döndürme, yakınlaştırma ve bilgi noktaları kullanılabilir.';
+        box.append(label, select, note);
+        this.select = select;
+        return box;
+      }
+      save() { return { preset: 'moon' }; }
+      validate(data) { return data.preset === 'moon'; }
+    }
+
     const errorField = form.querySelector('[data-editor-error]');
     const setStatus = (message, isError = false) => {
       if (status) status.textContent = message;
@@ -1286,6 +1310,7 @@
         if (available.Delimiter) tools.delimiter = available.Delimiter;
         if (available.Table) tools.table = { class: available.Table, inlineToolbar: true, config: { rows: 2, cols: 2 } };
         tools.embed = ComposerEmbedTool;
+        tools.interactiveMedia = ComposerInteractiveMediaTool;
         tools.postImage = ComposerImageTool;
         if (available.InlineCode) tools.inlineCode = available.InlineCode;
         if (available.Marker) tools.marker = available.Marker;
