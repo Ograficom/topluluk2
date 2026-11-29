@@ -41,9 +41,35 @@
     </section>
     {{-- Moon texture: NASA SVS / LRO; see assets/img/interactive/README.md. --}}
     @if($viewerPreset === 'jupiter')
-        <details style="font-size:11px;margin:4px 0;color:inherit">
-            <summary style="cursor:pointer">Görsel kaynakları</summary>
-            <p>NASA/JPL-Caltech/SSI/SwRI/MSSS/ASI/INAF/JIRAM/Björn Jónsson — <a href="https://www.planetary.org/space-images/merged-cassini-and-juno" target="_blank" rel="noopener noreferrer">Cassini ve Juno bileşik haritası</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. 8K/4K boyutlarına ölçeklenmiş ve 3D modelde aydınlatılmıştır. Yedek harita: NASA/JPL/Space Science Institute, PIA07782.</p>
+        <details class="ogra-source-card">
+            <summary class="ogra-source-card__summary">
+                <span class="ogra-source-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14"/><path d="M8 7h8M8 11h6"/></svg>
+                </span>
+                <span class="ogra-source-card__heading">
+                    <strong>Görsel kaynakları</strong>
+                    <small>3D model ve gezegen haritası</small>
+                </span>
+                <svg class="ogra-source-card__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="ogra-source-card__body">
+                <a class="ogra-source-card__item" href="https://science.nasa.gov/resource/jupiter-3d-model/" target="_blank" rel="noopener noreferrer">
+                    <span class="ogra-source-card__item-text"><strong>NASA · Jüpiter 3D modeli</strong><small>Visualization Technology Applications and Development</small></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                </a>
+                <a class="ogra-source-card__item" href="https://www.planetary.org/space-images/merged-cassini-and-juno" target="_blank" rel="noopener noreferrer">
+                    <span class="ogra-source-card__item-text"><strong>Cassini ve Juno</strong><small>Yüksek çözünürlüklü bileşik renk haritası</small></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                </a>
+                <a class="ogra-source-card__item" href="https://www.jpl.nasa.gov/images/pia07782-cassinis-best-maps-of-jupiter-cylindrical-map/" target="_blank" rel="noopener noreferrer">
+                    <span class="ogra-source-card__item-text"><strong>Cassini · PIA07782</strong><small>Yedek Jüpiter renk haritası</small></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                </a>
+                <div class="ogra-source-card__credit">
+                    <p>NASA/JPL-Caltech/SSI/SwRI/MSSS/ASI/INAF/JIRAM/Björn Jónsson · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p>
+                    <p>Bileşik harita 8K/4K boyutlarına ölçeklenmiş ve 3D modelde aydınlatılmıştır. Yedek harita: NASA/JPL/Space Science Institute.</p>
+                </div>
+            </div>
         </details>
     @endif
     <noscript>3D oynatıcı için JavaScript gereklidir.</noscript>
