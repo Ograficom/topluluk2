@@ -57,8 +57,8 @@ SVG;
         </defs>
     </svg>
     <nav class="mobmenu__content" aria-label="Ana gezinme">
-        <span class="mobmenu__rim" aria-hidden="true"></span>
         <span class="mobmenu__lens" aria-hidden="true"></span>
+        <span class="mobmenu__rim" aria-hidden="true"></span>
         <span class="mobmenu__droplet" aria-hidden="true"></span>
         <a class="mobmenu__link {{ request()->routeIs('posts.index') ? 'is-active' : '' }}" data-dock-tab="home" href="{{ route('posts.index') }}" @if (request()->routeIs('posts.index')) aria-current="page" @endif>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -78,8 +78,8 @@ SVG;
         </a>
     </nav>
     <button class="mobmenu__search" type="button" data-modal-btn="search" aria-label="Ara" aria-haspopup="dialog" aria-controls="searchModal">
-        <span class="mobmenu__rim" aria-hidden="true"></span>
         <span class="mobmenu__lens" aria-hidden="true"></span>
+        <span class="mobmenu__rim" aria-hidden="true"></span>
         <x-repost-icon name="search" size="22" />
     </button>
 </section>
