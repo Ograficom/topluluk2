@@ -128,14 +128,48 @@
     }
     throw new Error('Jüpiter renk haritası yüklenemedi');
   }
+  // Precompute radial null geodesics once instead of integrating them separately
+  // for each screen pixel. Red float textures use nearest sampling in WebGL2;
+  // the shader interpolates the valid orbit samples explicitly.
+  const orbitWidth=2048, orbitHeight=512, orbitMaxB=27, orbitMaxPhi=Math.PI*3;
+  let blackholeOrbitTable;
+  function buildBlackholeOrbitTable() {
+    if(blackholeOrbitTable)return blackholeOrbitTable;
+    const table=new Float32Array(orbitWidth*orbitHeight);
+    const dt=orbitMaxPhi/(orbitHeight-1);
+    for(let x=0;x<orbitWidth;x++){
+      const b=Math.max(.025,x*orbitMaxB/(orbitWidth-1));
+      let u=0,v=1/b;
+      for(let y=1;y<orbitHeight;y++){
+        const k1u=v,k1v=3*u*u-u;
+        const u2=u+k1u*dt*.5,v2=v+k1v*dt*.5;
+        const k2u=v2,k2v=3*u2*u2-u2;
+        const u3=u+k2u*dt*.5,v3=v+k2v*dt*.5;
+        const k3u=v3,k3v=3*u3*u3-u3;
+        const u4=u+k3u*dt,v4=v+k3v*dt;
+        const k4u=v4,k4v=3*u4*u4-u4;
+        u+=dt*(k1u+2*k2u+2*k3u+k4u)/6;
+        v+=dt*(k1v+2*k2v+2*k3v+k4v)/6;
+        if(!Number.isFinite(u)||u<=0||u>=.5)break;
+        table[y*orbitWidth+x]=u;
+      }
+    }
+    blackholeOrbitTable=table;
+    return table;
+  }
   async function makeBlackholeRenderer(sourceCanvas) {
     const THREE = await import('https://esm.sh/three@0.170.0');
     const canvas = sourceCanvas.cloneNode(false);
-    const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+    const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(1);
     renderer.setClearColor(0,0);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
-    const uniforms={viewport:{value:new THREE.Vector2(1,1)},radius:{value:1},inclination:{value:.2},azimuth:{value:0}};
+    const orbitTexture=new THREE.DataTexture(buildBlackholeOrbitTable(),orbitWidth,orbitHeight,THREE.RedFormat,THREE.FloatType);
+    orbitTexture.minFilter=THREE.NearestFilter;
+    orbitTexture.magFilter=THREE.NearestFilter;
+    orbitTexture.generateMipmaps=false;
+    orbitTexture.needsUpdate=true;
+    const uniforms={viewport:{value:new THREE.Vector2(1,1)},radius:{value:1},inclination:{value:.2},azimuth:{value:0},orbitMap:{value:orbitTexture},quality:{value:1}};
     const material=new THREE.ShaderMaterial({
       uniforms,transparent:true,depthTest:false,depthWrite:false,
       vertexShader:`
@@ -143,33 +177,50 @@
       `,
       fragmentShader:`
         uniform vec2 viewport;
-        uniform float radius, inclination, azimuth;
+        uniform float radius, inclination, azimuth, quality;
+        uniform sampler2D orbitMap;
         const float PI=3.14159265359;
         float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
         float noise2(vec2 p){
           vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
           return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
         }
-        float fbm(vec2 p){return .55*noise2(p)+.28*noise2(p*2.03)+.12*noise2(p*4.11)+.05*noise2(p*8.17);}
-        // Null geodesics of Schwarzschild spacetime, G=c=M=1.
-        // u=1/r, d²u/dphi²=3u²-u; integrate from a distant observer.
-        vec2 orbit(vec2 s){return vec2(s.y,3.*s.x*s.x-s.x);}
+        // Band-limit the disk texture instead of creating pixel-sized noise.
+        float fbm(vec2 p){
+          return .62*noise2(p)+.27*noise2(p*2.03)+.11*noise2(p*4.11);
+        }
+        float orbitSample(float b,float phi){
+          vec2 coord=clamp(vec2(b/27.,phi/(3.*PI)),0.,1.)*vec2(2047.,511.);
+          ivec2 p=ivec2(floor(coord));
+          ivec2 p1=min(p+ivec2(1),ivec2(2047,511));
+          vec2 f=fract(coord);
+          float a=texelFetch(orbitMap,p,0).r;
+          float c=texelFetch(orbitMap,ivec2(p1.x,p.y),0).r;
+          float d=texelFetch(orbitMap,ivec2(p.x,p1.y),0).r;
+          float e=texelFetch(orbitMap,p1,0).r;
+          // Do not blend captured and escaped photon paths.
+          if(min(min(a,c),min(d,e))<=0. || (b>5.17&&b<5.22)){
+            ivec2 nearest=ivec2(floor(coord+.5));
+            return texelFetch(orbitMap,nearest,0).r;
+          }
+          return mix(mix(a,c,f.x),mix(d,e,f.x),f.y);
+        }
         vec3 diskColor(float r,float angle,float horizontal,float ci){
-          float n=fbm(vec2(r*3.8,angle*8.+r*.45));
-          float lanes=.77+.18*sin(r*18.+n*7.)+.05*sin(r*47.+n*5.);
+          // Sample in a periodic angular domain to avoid a texture seam.
+          vec2 ring=vec2(cos(angle),sin(angle));
+          float n=fbm(ring*(4.5+r*.12)+vec2(r*1.4,-r*.6));
+          float lanes=.85+.12*sin(r*12.+n*5.)+.03*sin(r*24.+n*3.);
           float t=pow(6./r,.75);
           float beam=pow(1./max(.62,1.-.33*horizontal*ci*sqrt(6./r)),2.5);
           vec3 color=mix(vec3(.47,.075,.012),vec3(1.,.62,.24),smoothstep(.38,.9,t));
           color=mix(color,vec3(1.,.94,.77),smoothstep(.72,1.,t));
-          return color*lanes*(.6+.4*n)*beam*pow(t,1.35)*1.45;
+          return color*lanes*(.76+.24*n)*beam*pow(t,1.35)*1.45;
         }
-        void main(){
-          vec2 p=(gl_FragCoord.xy-viewport*.5)/max(radius,1.);
+        vec4 tracePixel(vec2 frag){
+          vec2 p=(frag-viewport*.5)/max(radius,1.);
           float rho=length(p),b=rho*18.;
-          if(b>27.) discard;
-          vec3 light=vec3(0.);
-          float coverage=0.;
-          if(b<.025){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+          if(b>27.)return vec4(0.);
+          if(b<.025)return vec4(0.,0.,0.,1.);
           float sy=p.y/max(rho,.00001),sx=p.x/max(rho,.00001);
           float si=clamp(inclination,-.99999,.99999);
           if(abs(si)<.008)si=si<0.?-.008:.008;
@@ -177,38 +228,36 @@
           float crossing=atan(-si,sy*ci);
           if(crossing<=.0001)crossing+=PI;
           if(crossing<=.0001)crossing+=PI;
-          vec2 s=vec2(0.,1./b);
-          float phi=0.;
-          bool captured=false;
-          const float stepSize=.055;
-          for(int i=0;i<170;i++){
-            vec2 k1=orbit(s),k2=orbit(s+k1*stepSize*.5),k3=orbit(s+k2*stepSize*.5),k4=orbit(s+k3*stepSize);
-            vec2 next=s+stepSize*(k1+2.*k2+2.*k3+k4)/6.;
-            float endPhi=phi+stepSize;
-            if(crossing>=phi&&crossing<=endPhi){
-              float u=mix(s.x,next.x,(crossing-phi)/stepSize);
-              if(u>0.){
-                float r=1./u;
-                if(r>=6.&&r<=23.){
-                  float angle=atan(sx*sin(crossing),ci*cos(crossing)-si*sy*sin(crossing))+azimuth;
-                  light=diskColor(r,angle,sx,ci);
-                  coverage=(1.-smoothstep(17.,23.,r))*smoothstep(5.99,6.18,r);
-                  break;
-                }
+          for(int i=0;i<3;i++){
+            float u=orbitSample(b,crossing+float(i)*PI);
+            if(u>0.){
+              float r=1./u;
+              if(r>=6.&&r<=23.){
+                float angle=atan(sx*sin(crossing+float(i)*PI),ci*cos(crossing+float(i)*PI)-si*sy*sin(crossing+float(i)*PI))+azimuth;
+                vec3 light=diskColor(r,angle,sx,ci);
+                float coverage=(1.-smoothstep(17.,23.,r))*smoothstep(5.99,6.30,r);
+                if(b<5.196)coverage=1.;
+                return vec4((1.-exp(-light*1.45))*coverage,coverage);
               }
-              crossing+=PI;
             }
-            s=next;phi=endPhi;
-            if(s.x>=.5){captured=true;break;}
-            if(s.x<=0.&&i>2)break;
           }
-          if(coverage>.001){
-            gl_FragColor=vec4(1.-exp(-light*1.45),b<5.196?1.:coverage);
-            #include <colorspace_fragment>
-            return;
-          }
-          if(captured||b<5.196){gl_FragColor=vec4(0.,0.,0.,1.);return;}
-          discard;
+          // Analytic antialiasing of the capture silhouette, even during motion.
+          float edge=9./max(radius,1.);
+          float shadow=1.-smoothstep(5.196-edge,5.196+edge,b);
+          return vec4(0.,0.,0.,shadow);
+        }
+        void main(){
+          vec4 c;
+          if(quality>.5){
+            // Rotated-grid four-sample AA: average in linear, premultiplied space.
+            c=.25*(tracePixel(gl_FragCoord.xy+vec2(-.375,-.125))
+                  +tracePixel(gl_FragCoord.xy+vec2(.125,-.375))
+                  +tracePixel(gl_FragCoord.xy+vec2(.375,.125))
+                  +tracePixel(gl_FragCoord.xy+vec2(-.125,.375)));
+          }else c=tracePixel(gl_FragCoord.xy);
+          if(c.a<.001)discard;
+          gl_FragColor=vec4(c.rgb/max(c.a,.0001),c.a);
+          #include <colorspace_fragment>
         }
       `
     });
@@ -219,12 +268,13 @@
     renderer.compile(scene,camera);
     sourceCanvas.replaceWith(canvas);
     let width=0,height=0;
-    return {canvas,draw(w,h,r,sl,cl,sp,cp){
+    return {canvas,draw(w,h,r,sl,cl,sp,cp,interactive=false){
       if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);}
       uniforms.viewport.value.set(w,h);
       uniforms.radius.value=r*.98;
       uniforms.inclination.value=sp;
       uniforms.azimuth.value=Math.atan2(sl,cl);
+      uniforms.quality.value=interactive?0:1;
       renderer.render(scene,camera);
     }};
   }
@@ -380,9 +430,15 @@
           const vw = globe.clientWidth, vh = globe.clientHeight;
           if (!vw || !vh) return;
           const mobile = touchDevice || vw <= 540;
-          const dpr = Math.min(window.devicePixelRatio || 1, preset === 'blackhole' ? (mobile ? 1.5 : 2) : preset === 'jupiter' ? (mobile && lowPower ? 2 : 3) : (mobile && lowPower ? 1.5 : 2));
+          const blackholeMoving = preset === 'blackhole' && (moving() || spinning);
+          const nativeDpr=window.devicePixelRatio || 1;
+          const dpr = preset === 'blackhole'
+            ? (blackholeMoving ? Math.min(Math.max(nativeDpr,1.5),2) : Math.min(Math.max(nativeDpr,2),3))
+            : Math.min(nativeDpr,preset === 'jupiter' ? (mobile && lowPower ? 2 : 3) : (mobile && lowPower ? 1.5 : 2));
           // Preserve native detail on the GPU; use a smaller CPU raster only during movement.
-          const budget = preset === 'blackhole' ? (mobile ? 800000 : 1800000) : preset === 'jupiter' ? (mobile ? 4000000 : 12000000) : (mobile ? 2400000 : 8000000);
+          const budget = preset === 'blackhole'
+            ? (blackholeMoving ? (mobile ? 1600000 : 2500000) : (mobile ? 3200000 : 6000000))
+            : preset === 'jupiter' ? (mobile ? 4000000 : 12000000) : (mobile ? 2400000 : 8000000);
           scale = Math.min(dpr,4096/Math.max(vw,vh),Math.sqrt(budget/(vw*vh)));
           const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
           w = nextW; h = nextH;
@@ -390,7 +446,7 @@
           const fullscreen = document.fullscreenElement === root || root.classList.contains('ogra-interactive--full');
           const r = Math.min(w,h,fullscreen ? Infinity : 440 * scale) * .3625 * zoom;
           const sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
-          gpu.draw(w,h,r,sl,cl,sp,cp);
+          gpu.draw(w,h,r,sl,cl,sp,cp,blackholeMoving);
           points.forEach((p,i) => {
             if (preset === 'blackhole') {
               // Anchors move with the projected disk and lensed arc. They are
