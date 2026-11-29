@@ -4760,19 +4760,19 @@ p {
   }
   .mobmenu {
     --glass-ink: #272727;
-    --glass-accent: #08468e;
+    --glass-accent: #0864cb;
     --glass-focus: #135db0;
-    --glass-tint: rgb(255 255 255 / 85%);
+    --glass-tint: rgb(255 255 255 / 72%);
     --glass-surface-shine: rgb(255 255 255 / 28%);
-    --glass-surface-edge: rgb(166 166 166 / 17%);
+    --glass-surface-edge: rgb(255 255 255 / 25%);
     --glass-fallback: #f6f6f6;
     --glass-light: rgb(255 255 255 / 75%);
     --glass-pearl: rgb(250 250 250 / 55%);
-    --glass-cool: rgb(166 166 166 / 44%);
-    --glass-depth: rgb(57 57 57 / 29%);
-    --glass-contact: rgb(61 61 61 / 17%);
-    --glass-droplet-top: rgb(129 192 239 / 36%);
-    --glass-droplet-bottom: rgb(203 203 203 / 46%);
+    --glass-cool: rgb(255 255 255 / 52%);
+    --glass-depth: rgb(55 65 81 / 12%);
+    --glass-contact: rgb(55 65 81 / 16%);
+    --glass-droplet-top: rgb(220 237 255 / 86%);
+    --glass-droplet-bottom: rgb(203 226 255 / 74%);
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     position: fixed;
@@ -4894,9 +4894,9 @@ p {
       inset 0 1px 1px rgba(255, 255, 255, 0.65),
       inset 2px 1px 4px var(--glass-light),
       inset -2px -2px 5px var(--glass-cool),
-      inset 0 -6px 10px -6px var(--glass-depth),
-      0 2px 4px var(--glass-contact),
-      0 12px 28px -9px var(--glass-contact);
+      inset 0 -2px 4px -2px var(--glass-depth),
+      0 2px 5px -2px var(--glass-contact),
+      0 8px 20px -7px var(--glass-contact);
   }
 
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -4952,11 +4952,11 @@ p {
   }
 
   .mobmenu__content > .mobmenu__lens {
-    inset-block: 4px;
+    inset-block: 2px;
   }
 
   .mobmenu__search > .mobmenu__lens {
-    inset: 3px;
+    inset: 2px;
   }
 
   .mobmenu__droplet {
@@ -4973,12 +4973,12 @@ p {
   .mobmenu__droplet::before {
     content: "";
     position: absolute;
-    width: 29px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     left: 50%;
-    top: calc(50% - 17px);
+    top: calc(50% - 18px);
     transform: translateX(-50%);
-    border-radius: 9px;
+    border-radius: 7px;
     background: linear-gradient(160deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
     box-shadow: inset 0 1px 1px var(--glass-light);
   }
@@ -5021,7 +5021,6 @@ p {
 
   .mobmenu__content:has(.mobmenu__link:active) .mobmenu__droplet {
     transform: translate3d(var(--dock-offset), 0, 0) scale(0.98, 0.94);
-
   }
 
   .mobmenu__link:is(.is-active, [aria-expanded="true"], :active) {

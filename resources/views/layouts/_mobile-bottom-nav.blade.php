@@ -61,13 +61,20 @@ SVG;
         <span class="mobmenu__lens" aria-hidden="true"></span>
         <span class="mobmenu__droplet" aria-hidden="true"></span>
         <a class="mobmenu__link {{ request()->routeIs('posts.index') ? 'is-active' : '' }}" data-dock-tab="home" href="{{ route('posts.index') }}" @if (request()->routeIs('posts.index')) aria-current="page" @endif>
-            <x-repost-icon name="home" size="20" /><span>Ana sayfa</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/>
+            </svg><span>Ana sayfa</span>
         </a>
         <button class="mobmenu__link" type="button" data-dock-tab="menu" data-side-panel-open="mobileAside" aria-controls="mobileAside" aria-expanded="false" aria-haspopup="dialog" title="Gezinme">
             <x-repost-icon name="compass" size="20" /><span>Gezinme</span>
         </button>
         <a class="mobmenu__link {{ request()->routeIs('channels.*') ? 'is-active' : '' }}" data-dock-tab="channels" href="{{ route('channels.index') }}" @if (request()->routeIs('channels.index')) aria-current="page" @elseif (request()->routeIs('channels.*')) aria-current="location" @endif>
-            <x-repost-icon name="channels" size="20" /><span>Kanallar</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+                <rect x="3" y="3" width="7" height="7" rx="1.6"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.6"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.6"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.6"/>
+            </svg><span>Kanallar</span>
         </a>
     </nav>
     <button class="mobmenu__search" type="button" data-modal-btn="search" aria-label="Ara" aria-haspopup="dialog" aria-controls="searchModal">
