@@ -1,6 +1,6 @@
 @php
     $mediaUrls = collect(array_merge(
-        array_filter([$post->coverImageUrl()]),
+        ($hideCover ?? false) ? [] : array_filter([$post->coverImageUrl()]),
         ($coverOnly ?? false) ? [] : $post->galleryImageUrls(),
     ))->unique()->values();
     $mediaGroup = 'post-images-'.$post->id;
@@ -11,7 +11,7 @@
 
 @if (filled($post->video_path))
     <div class="post__media post__media-video post-uploaded-video">
-        <video controls playsinline preload="metadata" @if ($post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
+        <video controls playsinline preload="metadata" @if (! ($hideCover ?? false) && $post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
             <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
             Tarayıcınız video oynatmayı desteklemiyor.
         </video>

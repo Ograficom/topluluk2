@@ -138,12 +138,16 @@
 
         <h1 class="post__title-full">{{ $post->title }}</h1>
 
-        @if ($post->coverImageUrl() || filled($post->video_url) || filled($post->video_path))
-            <div class="post__media-full">@include('posts._media', ['post' => $post, 'coverOnly' => true])</div>
+        @php
+            $editorContent = json_decode($post->body, true);
+            $hasInteractive3d = collect(data_get($editorContent, 'blocks', []))
+                ->contains(fn ($block) => data_get($block, 'type') === 'interactiveMedia');
+        @endphp
+        @if ((! $hasInteractive3d && $post->coverImageUrl()) || filled($post->video_url) || filled($post->video_path))
+            <div class="post__media-full">@include('posts._media', ['post' => $post, 'coverOnly' => true, 'hideCover' => $hasInteractive3d])</div>
         @endif
 
         @php
-                $editorContent = json_decode($post->body, true);
                 $editorBlocks = is_array($editorContent) && isset($editorContent['blocks']) && is_array($editorContent['blocks']) ? array_values(array_filter(
                     $editorContent['blocks'],
                     fn ($block) => ! str_starts_with(
