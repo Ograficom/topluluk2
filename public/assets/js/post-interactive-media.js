@@ -143,64 +143,72 @@
       `,
       fragmentShader:`
         uniform vec2 viewport;
-        uniform float radius;
-        uniform float inclination;
-        uniform float azimuth;
+        uniform float radius, inclination, azimuth;
         const float PI=3.14159265359;
         float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
         float noise2(vec2 p){
-          vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+          vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
           return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
         }
-        float turbulence(vec2 p){
-          return .57*noise2(p)+.28*noise2(p*2.07)+.15*noise2(p*4.13);
-        }
-        vec3 heat(float t){
-          vec3 red=vec3(.48,.047,.006), gold=vec3(1.0,.36,.055), white=vec3(1.0,.86,.59);
-          return mix(mix(red,gold,smoothstep(.0,.65,t)),white,smoothstep(.65,1.0,t));
-        }
-        vec4 over(vec4 back,vec3 color,float alpha){
-          return vec4(color*alpha+back.rgb*(1.0-alpha),alpha+back.a*(1.0-alpha));
+        float fbm(vec2 p){return .55*noise2(p)+.28*noise2(p*2.03)+.12*noise2(p*4.11)+.05*noise2(p*8.17);}
+        // Null geodesics of Schwarzschild spacetime, G=c=M=1.
+        // u=1/r, d²u/dphi²=3u²-u; integrate from a distant observer.
+        vec2 orbit(vec2 s){return vec2(s.y,3.*s.x*s.x-s.x);}
+        vec3 diskColor(float r,float angle,float horizontal,float ci){
+          float n=fbm(vec2(r*3.8,angle*8.+r*.45));
+          float lanes=.77+.18*sin(r*18.+n*7.)+.05*sin(r*47.+n*5.);
+          float t=pow(6./r,.75);
+          float beam=pow(1./max(.62,1.-.33*horizontal*ci*sqrt(6./r)),2.5);
+          vec3 color=mix(vec3(.47,.075,.012),vec3(1.,.62,.24),smoothstep(.38,.9,t));
+          color=mix(color,vec3(1.,.94,.77),smoothstep(.72,1.,t));
+          return color*lanes*(.6+.4*n)*beam*pow(t,1.35)*1.45;
         }
         void main(){
-          vec2 p=(gl_FragCoord.xy-viewport*.5)/max(radius,1.0);
-          float d=length(p), aa=max(1.2/radius,.001);
-          float tilt=clamp(abs(inclination),0.0,1.0);
-          float edge=1.0-tilt;
-          float squash=max(.072,tilt);
-          float y=p.y*mix(-1.0,1.0,step(0.0,inclination));
-          vec2 disk=vec2(p.x,y/squash);
-          float dr=length(disk), da=atan(disk.y,disk.x)+azimuth;
-          float swirl=da+dr*7.5;
-          float n=turbulence(vec2(dr*64.0+sin(swirl)*2.0,swirl*6.0));
-          float bands=.68+.24*sin(dr*134.0+n*6.0)+.08*sin(dr*297.0+n*3.0);
-          float inner=smoothstep(.48-aa,.57+aa,dr);
-          float outer=1.0-smoothstep(1.05,1.34,dr);
-          float diskAlpha=inner*outer*clamp(.65+bands*.35,0.0,1.0);
-          float brightness=exp(-1.85*max(dr-.52,0.0))*(.57+.43*n);
-          float beaming=mix(1.0,.66+.34*tanh(p.x*3.2),edge);
-          vec3 diskColor=heat(clamp(brightness*bands*1.38,0.0,1.0))*beaming*1.12;
-          float shadow=1.0-smoothstep(.355-aa,.355+aa,d);
-          float angle=atan(p.y,p.x);
-          float arctop=clamp(y/max(d,.001),0.0,1.0);
-          float arcbottom=clamp(-y/max(d,.001),0.0,1.0);
-          float arcRadius=.39+edge*.36*pow(arctop,1.5)+edge*.18*pow(arcbottom,1.5);
-          float arcWidth=.028+edge*.085*arctop+edge*.024*arcbottom;
-          float arcDist=(d-arcRadius)/max(arcWidth,aa);
-          float arc=exp(-arcDist*arcDist*2.0)*smoothstep(.05,.45,edge);
-          float arcTexture=.72+.28*turbulence(vec2(angle*10.0+azimuth,d*91.0));
-          float ring=exp(-pow((d-.372)/max(.012,aa),2.0)*1.6);
-          float glow=exp(-pow((d-.48)/.34,2.0))*.10;
-          vec4 c=vec4(0.0);
-          c=over(c,vec3(.58,.10,.012),glow);
-          c=over(c,diskColor,diskAlpha*step(0.0,y));
-          c=over(c,vec3(.002,.002,.004),shadow);
-          c=over(c,heat(.78)*beaming*arcTexture,clamp(arc*(.28+.72*arctop+.35*arcbottom),0.0,.95));
-          c=over(c,heat(.93)*beaming,ring*.88);
-          c=over(c,diskColor,diskAlpha*step(y,0.0));
-          if(c.a<.003) discard;
-          gl_FragColor=vec4(c.rgb/max(c.a,.0001),c.a);
-          #include <colorspace_fragment>
+          vec2 p=(gl_FragCoord.xy-viewport*.5)/max(radius,1.);
+          float rho=length(p),b=rho*18.;
+          if(b>27.) discard;
+          vec3 light=vec3(0.);
+          float coverage=0.;
+          if(b<.025){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+          float sy=p.y/max(rho,.00001),sx=p.x/max(rho,.00001);
+          float si=clamp(inclination,-.99999,.99999);
+          if(abs(si)<.008)si=si<0.?-.008:.008;
+          float ci=sqrt(max(0.,1.-si*si));
+          float crossing=atan(-si,sy*ci);
+          if(crossing<=.0001)crossing+=PI;
+          if(crossing<=.0001)crossing+=PI;
+          vec2 s=vec2(0.,1./b);
+          float phi=0.;
+          bool captured=false;
+          const float stepSize=.055;
+          for(int i=0;i<170;i++){
+            vec2 k1=orbit(s),k2=orbit(s+k1*stepSize*.5),k3=orbit(s+k2*stepSize*.5),k4=orbit(s+k3*stepSize);
+            vec2 next=s+stepSize*(k1+2.*k2+2.*k3+k4)/6.;
+            float endPhi=phi+stepSize;
+            if(crossing>=phi&&crossing<=endPhi){
+              float u=mix(s.x,next.x,(crossing-phi)/stepSize);
+              if(u>0.){
+                float r=1./u;
+                if(r>=6.&&r<=23.){
+                  float angle=atan(sx*sin(crossing),ci*cos(crossing)-si*sy*sin(crossing))+azimuth;
+                  light=diskColor(r,angle,sx,ci);
+                  coverage=(1.-smoothstep(17.,23.,r))*smoothstep(5.99,6.18,r);
+                  break;
+                }
+              }
+              crossing+=PI;
+            }
+            s=next;phi=endPhi;
+            if(s.x>=.5){captured=true;break;}
+            if(s.x<=0.&&i>2)break;
+          }
+          if(coverage>.001){
+            gl_FragColor=vec4(1.-exp(-light*1.45),b<5.196?1.:coverage);
+            #include <colorspace_fragment>
+            return;
+          }
+          if(captured||b<5.196){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+          discard;
         }
       `
     });
@@ -335,7 +343,7 @@
         const gpu = await makeGpuRenderer(canvas,preset,root.dataset.jupiterTexture);
         canvas = gpu.canvas;
         let w = 0, h = 0, scale = 1;
-        const defaultLat = (preset === 'blackhole' ? 13 : -8)*rad;
+        const defaultLat = (preset === 'blackhole' ? 10 : -8)*rad;
         let lon = 0, lat = defaultLat, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
         const touchDevice = window.matchMedia('(pointer: coarse)').matches;
         const lowPower = touchDevice && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
@@ -372,9 +380,9 @@
           const vw = globe.clientWidth, vh = globe.clientHeight;
           if (!vw || !vh) return;
           const mobile = touchDevice || vw <= 540;
-          const dpr = Math.min(window.devicePixelRatio || 1, preset === 'jupiter' ? (mobile && lowPower ? 2 : 3) : (mobile && lowPower ? 1.5 : 2));
+          const dpr = Math.min(window.devicePixelRatio || 1, preset === 'blackhole' ? (mobile ? 1.5 : 2) : preset === 'jupiter' ? (mobile && lowPower ? 2 : 3) : (mobile && lowPower ? 1.5 : 2));
           // Preserve native detail on the GPU; use a smaller CPU raster only during movement.
-          const budget = preset === 'jupiter' ? (mobile ? 4000000 : 12000000) : (mobile ? 2400000 : 8000000);
+          const budget = preset === 'blackhole' ? (mobile ? 800000 : 1800000) : preset === 'jupiter' ? (mobile ? 4000000 : 12000000) : (mobile ? 2400000 : 8000000);
           scale = Math.min(dpr,4096/Math.max(vw,vh),Math.sqrt(budget/(vw*vh)));
           const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
           w = nextW; h = nextH;
@@ -388,7 +396,7 @@
               // Anchors move with the projected disk and lensed arc. They are
               // illustrative callouts, so do not use a spherical visibility test.
               const direction=sp<0?-1:1, tilt=Math.abs(sp), edge=1-tilt;
-              const anchors=[[0,.04],[.95,-.13*direction],[-.12,direction*(.39+.32*edge)],[-.30,.22*direction],[.65,.09*direction]];
+              const anchors=[[0,.02],[.91,-.15*direction],[-.14,direction*(.32+.24*edge)],[-.27,.11*direction],[.57,.08*direction]];
               const [x,y]=anchors[i];
               const px=cx+r*.98*x,py=cy-r*.98*y,btn=buttons[i];
               btn.hidden=!labels||px<0||px>w||py<0||py>h;
