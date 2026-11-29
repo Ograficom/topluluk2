@@ -4762,17 +4762,17 @@ p {
     --glass-ink: #172a43;
     --glass-accent: #08468e;
     --glass-focus: #135db0;
-    --glass-tint: rgb(245 250 255 / 27%);
+    --glass-tint: rgb(246 250 255 / 56%);
     --glass-surface-shine: rgb(255 255 255 / 28%);
     --glass-surface-edge: rgb(110 175 247 / 17%);
     --glass-fallback: #edf4fb;
     --glass-light: rgb(255 255 255 / 75%);
-    --glass-warm: rgb(255 217 189 / 40%);
+    --glass-pearl: rgb(244 251 255 / 55%);
     --glass-cool: rgb(110 175 247 / 44%);
     --glass-depth: rgb(30 61 101 / 29%);
-    --glass-contact: rgb(20 43 72 / 26%);
-    --glass-droplet-top: rgb(249 253 255 / 35%);
-    --glass-droplet-bottom: rgb(169 210 250 / 21%);
+    --glass-contact: rgb(34 65 96 / 17%);
+    --glass-droplet-top: rgb(222 241 255 / 64%);
+    --glass-droplet-bottom: rgb(167 209 244 / 46%);
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     position: fixed;
@@ -4780,8 +4780,11 @@ p {
     right: max(12px, env(safe-area-inset-right, 0px));
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: max(12px, env(safe-area-inset-left, 0px));
-    display: block;
-    max-width: 316px;
+    display: grid;
+    max-width: 376px;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    align-items: center;
+    gap: 8px;
     margin-inline: auto;
     pointer-events: none;
   }
@@ -4790,15 +4793,15 @@ p {
     --glass-ink: #f1f6ff;
     --glass-accent: #d8eaff;
     --glass-focus: #a2cdff;
-    --glass-tint: rgb(17 24 38 / 42%);
+    --glass-tint: rgb(22 33 49 / 60%);
     --glass-surface-shine: rgb(217 232 255 / 15%);
     --glass-surface-edge: rgb(110 164 251 / 14%);
     --glass-fallback: #192433;
     --glass-light: rgb(217 232 255 / 38%);
-    --glass-warm: rgb(249 184 169 / 25%);
+    --glass-pearl: rgb(192 217 245 / 20%);
     --glass-cool: rgb(110 164 251 / 37%);
     --glass-depth: rgb(0 5 17 / 65%);
-    --glass-contact: rgb(0 0 0 / 58%);
+    --glass-contact: rgb(0 9 22 / 36%);
     --glass-droplet-top: rgb(85 123 171 / 34%);
     --glass-droplet-bottom: rgb(35 60 94 / 46%);
   }
@@ -4842,7 +4845,34 @@ p {
     pointer-events: auto;
   }
 
-  .mobmenu.is-hidden:not(:focus-within) .mobmenu__content {
+  .mobmenu__search {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--glass-ink);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .mobmenu__search > svg {
+    position: relative;
+  }
+
+  .mobmenu__search:focus-visible {
+    outline: 2px solid var(--glass-focus);
+    outline-offset: 2px;
+  }
+
+  .mobmenu__search:active {
+    transform: scale(.96);
+  }
+
+  .mobmenu.is-hidden:not(:focus-within) :is(.mobmenu__content, .mobmenu__search) {
     pointer-events: none;
   }
 
@@ -4854,7 +4884,7 @@ p {
     border-radius: inherit;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 14% 92% at 0% 28%, var(--glass-warm), transparent 90%),
+      radial-gradient(ellipse 14% 92% at 0% 28%, var(--glass-pearl), transparent 90%),
       radial-gradient(ellipse 16% 94% at 100% 82%, var(--glass-cool), transparent 90%),
       linear-gradient(174deg, var(--glass-surface-shine), transparent 25% 68%, var(--glass-surface-edge)),
       var(--glass-fallback);
@@ -4943,8 +4973,8 @@ p {
   /* SVG backdrop filters are enabled on the Chromium rendering path.
      Safari retains the translucent tint, bevel and sliding indicator. */
   @supports (backdrop-filter: url("#ografi-dock-refraction")) {
-    .dock-svg-backdrop .mobmenu__lens {
-      backdrop-filter: url("#ografi-dock-rim") blur(2px) saturate(165%) brightness(1.08);
+    .dock-svg-backdrop .mobmenu__content > .mobmenu__lens {
+      backdrop-filter: url("#ografi-dock-rim") blur(6px) saturate(145%) brightness(1.05);
     }
 
     .dock-svg-backdrop .mobmenu__droplet {

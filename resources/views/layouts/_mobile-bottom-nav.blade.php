@@ -70,4 +70,8 @@ SVG;
             <x-repost-icon name="channels" size="20" /><span>Kanallar</span>
         </a>
     </nav>
+    <button class="mobmenu__search" type="button" data-modal-btn="search" aria-label="Ara" aria-haspopup="dialog" aria-controls="searchModal">
+        <span class="mobmenu__lens" aria-hidden="true"></span>
+        <x-repost-icon name="search" size="22" />
+    </button>
 </section>
