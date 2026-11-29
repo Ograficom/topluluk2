@@ -1173,7 +1173,7 @@
         const option = document.createElement('option');
         option.value = 'moon'; option.textContent = 'Ay — bilgi noktaları ve NASA 3D'; select.append(option);
         select.disabled = this.readOnly;
-        const note = document.createElement('small'); note.textContent = 'Türkçe bilgi noktaları ve NASA'nın orijinal 3D oynatıcısı kullanılabilir.';
+        const note = document.createElement('small'); note.textContent = "Türkçe bilgi noktaları ve NASA'nın orijinal 3D oynatıcısı kullanılabilir.";
         box.append(label, select, note);
         this.select = select;
         return box;
