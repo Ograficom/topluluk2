@@ -31,6 +31,17 @@
     const globe = root.querySelector('.ogra-interactive__globe'), canvas = globe.querySelector('canvas');
     const controls = root.querySelector('.ogra-interactive__controls'), markerLayer = root.querySelector('.ogra-interactive__markers');
     const info = root.querySelector('.ogra-interactive__info'), range = root.querySelector('[data-moon-zoom]');
+    const mode = root.querySelector('[data-moon-mode]'), nasa = root.querySelector('.ogra-interactive__nasa-panel');
+    mode.addEventListener('click', () => {
+      const showNasa = nasa.hidden;
+      if (showNasa) {
+        const iframe = nasa.querySelector('iframe');
+        if (!iframe.hasAttribute('src')) iframe.src = iframe.dataset.src;
+      }
+      nasa.hidden = !showNasa;
+      mode.textContent = showNasa ? 'Bilgi noktaları' : 'NASA 3D';
+      mode.setAttribute('aria-pressed', String(showNasa));
+    });
     let active = false;
     start.addEventListener('click', async () => {
       if (active) return;
@@ -44,7 +55,12 @@
         let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
         let drag = null, selected = null;
         const buttons = points.map(p => {
-          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = p[0]; btn.title = p[0];
+          const btn = document.createElement('button'); btn.type = 'button'; btn.title = p[0];
+          btn.setAttribute('aria-label', p[0]);
+          const dot = document.createElement('span'); dot.className = 'moon-point'; dot.setAttribute('aria-hidden','true');
+          const line = document.createElement('span'); line.className = 'moon-line'; line.setAttribute('aria-hidden','true');
+          const name = document.createElement('span'); name.className = 'moon-name'; name.textContent = p[0];
+          btn.append(dot,line,name);
           btn.addEventListener('click', () => { selected = selected === p ? null : p; info.hidden = !selected; info.textContent = selected ? selected[0] + ' — ' + selected[3] : ''; });
           markerLayer.append(btn); return btn;
         });
@@ -84,13 +100,22 @@
             const x=c*Math.sin(theta), y=Math.sin(phi)*cp-c*Math.cos(theta)*sp, z=Math.sin(phi)*sp+c*Math.cos(theta)*cp;
             const px=cx+r*x, py=cy-r*y, btn=buttons[i];
             btn.hidden=!labels || z<.03 || px<0 || px>w || py<0 || py>h;
+            const side = px < cx ? 'left' : 'right';
+            btn.dataset.side = side;
             btn.style.left=(px/w*100)+'%'; btn.style.top=(py/h*100)+'%';
+            const avail=(side==='left'?px:w-px)/scale;
+            const labelWidth=btn.querySelector('.moon-name').offsetWidth || 95;
+            btn.style.setProperty('--leader',Math.max(0,Math.min(140,avail-labelWidth-12))+'px');
+            if (avail < labelWidth+10) {
+              btn.dataset.side = side==='left'?'right':'left';
+              btn.style.setProperty('--leader','15px');
+            }
           });
         }
         function tick(t) {
           raf=0;
           if (!root.isConnected) return;
-          if (spinning && visible && !document.hidden && !drag) {
+          if (spinning && visible && nasa.hidden && !document.hidden && !drag) {
             if(lastTime) lon+=(Math.min(60,t-lastTime))*.00025;
             lastTime=t; draw(); raf=requestAnimationFrame(tick);
           } else {lastTime=0; draw();}
@@ -130,6 +155,7 @@
             case 'full':full();break;
           }
         });
+        mode.addEventListener('click',schedule);
         root.addEventListener('keydown',keyHandler);
         document.addEventListener('visibilitychange',()=>{lastTime=0;if(visible)schedule();});
         if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;lastTime=0;if(visible)schedule();if(!root.isConnected)observer.disconnect();});observer.observe(root);}

@@ -1171,9 +1171,9 @@
         select.setAttribute('aria-label', '3D model seç');
         select.style.cssText = 'padding:9px;border:1px solid var(--border-color,#d5deea);border-radius:8px;background:var(--gray-100,#fff);color:var(--text-color,#202633);';
         const option = document.createElement('option');
-        option.value = 'moon'; option.textContent = 'Ay — NASA 3D modeli'; select.append(option);
+        option.value = 'moon'; option.textContent = 'Ay — bilgi noktaları ve NASA 3D'; select.append(option);
         select.disabled = this.readOnly;
-        const note = document.createElement('small'); note.textContent = 'NASA'nın orijinal etkileşimli Ay oynatıcısı gönderiye yerleştirilecek.';
+        const note = document.createElement('small'); note.textContent = 'Türkçe bilgi noktaları ve NASA'nın orijinal 3D oynatıcısı kullanılabilir.';
         box.append(label, select, note);
         this.select = select;
         return box;

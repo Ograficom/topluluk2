@@ -1,3 +1,40 @@
-.ogra-interactive{margin:20px 0;width:100%;max-width:100%;min-width:0;overflow:hidden;border-radius:16px;background:#171b2b}
-.ogra-interactive .ogra-interactive__nasa{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:4/3;min-height:340px;border:0;margin:0;padding:0;background:#171b2b}
-@media(max-width:480px){.ogra-interactive{border-radius:12px}.ogra-interactive .ogra-interactive__nasa{min-height:320px}}
+.ogra-interactive{margin:20px 0;max-width:100%;min-width:0}
+.ogra-interactive [hidden]{display:none!important}
+.ogra-interactive__stage{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:360px;aspect-ratio:1.3;background-color:#171b2b;background-image:radial-gradient(circle at 13% 22%,#fff9 0 1px,transparent 1.6px),radial-gradient(circle at 71% 49%,#fff7 0 1px,transparent 1.7px),radial-gradient(circle at 31% 83%,#fff8 0 .8px,transparent 1.5px);background-size:97px 89px,137px 113px,67px 147px;border-radius:20px;color:#fff}
+.ogra-interactive__heading{position:absolute;z-index:2;top:14px;left:16px;display:grid;gap:3px;pointer-events:none}
+.ogra-interactive__heading strong{font-size:16px;color:#fff}.ogra-interactive__heading span{font-size:11px;color:#bec9df}
+.ogra-interactive__start{display:grid;justify-items:center;gap:12px;text-align:center;padding:16px}
+.ogra-interactive__start button,.ogra-interactive__controls button,.ogra-interactive__markers button{font:inherit;color:#fff;cursor:pointer;border:0;background:#10131e;border-radius:10px}
+.ogra-interactive__start button{padding:12px 20px;font-weight:700}.ogra-interactive__start small{color:#dce2ed;font-size:12px}
+.ogra-interactive__globe{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0}
+.ogra-interactive__globe canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.ogra-interactive__globe canvas:active{cursor:grabbing}
+.ogra-interactive__markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ogra-interactive__markers button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-size:10px;font-weight:650;padding:4px 7px;border:1px solid #ffffffb0;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 5px #0007}
+.ogra-interactive__info{position:absolute;z-index:3;bottom:66px;left:12px;right:12px;background:#111625ed;border:1px solid #fff3;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.45}
+.ogra-interactive__controls{position:absolute;z-index:4;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;width:max-content;max-width:calc(100% - 16px);padding:5px 8px;background:#0d101bdc;border-radius:28px}
+.ogra-interactive__controls button{display:grid;place-items:center;flex:none;width:32px;height:34px;border-radius:50%;font-size:18px;background:transparent}
+.ogra-interactive__controls button[aria-pressed=true]{background:#fff;color:#151a29}
+.ogra-interactive__controls input{width:clamp(40px,19vw,130px);min-width:0;accent-color:white;cursor:pointer}
+.ogra-interactive button:focus-visible,.ogra-interactive canvas:focus-visible{outline:2px solid #77b6ff;outline-offset:2px}
+.ogra-interactive__controls button svg,.ogra-interactive__start button svg{width:18px;height:18px;display:block;flex:none}
+.ogra-interactive__start button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ogra-interactive__stage:fullscreen,.ogra-interactive__stage.ogra-interactive--full{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background-color:#171b2b}
+.ogra-interactive__stage.ogra-interactive--full{position:fixed;inset:0;z-index:2147483647}
+
+@media(max-width:480px){.ogra-interactive__stage{min-height:340px;border-radius:16px}.ogra-interactive__controls{gap:1px;padding:4px}.ogra-interactive__controls button{width:30px}.ogra-interactive__markers button{font-size:9px;padding:3px 5px}}
+
+.ogra-interactive__mode{position:absolute;z-index:6;top:12px;right:12px;padding:7px 10px;border:1px solid #ffffff45;border-radius:9px;background:#10131e;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.ogra-interactive__nasa-panel{position:absolute;inset:0;z-index:5;background:#171b2b}
+.ogra-interactive__nasa-panel iframe{display:block;width:100%;height:100%;border:0}
+.ogra-interactive__markers button{overflow:visible;max-width:none;transform:none;border:0;padding:0;background:transparent;box-shadow:none;display:flex;align-items:center;width:var(--leader);height:20px;margin-top:-10px;white-space:nowrap}
+.ogra-interactive__markers button[data-side=left]{flex-direction:row-reverse;transform:translateX(-100%)}
+.ogra-interactive__markers button .moon-point{position:absolute;top:50%;width:17px;height:17px;border:2px solid white;border-radius:50%;background:#14182499;transform:translate(-50%,-50%);box-sizing:border-box}
+.ogra-interactive__markers button .moon-point:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.ogra-interactive__markers button[data-side=left] .moon-point{left:100%}
+.ogra-interactive__markers button[data-side=right] .moon-point{left:0}
+.ogra-interactive__markers button .moon-line{flex:1;height:1px;background:#dfe4ef}
+.ogra-interactive__markers button .moon-name{position:absolute;top:50%;transform:translateY(-50%);padding:4px 6px;border-radius:5px;background:#10131ee8;color:#fff;font-weight:650;font-size:11px}
+.ogra-interactive__markers button[data-side=left] .moon-name{right:100%}
+.ogra-interactive__markers button[data-side=right] .moon-name{left:100%}
+@media(max-width:480px){.ogra-interactive__markers button .moon-name{font-size:9px;padding:3px 4px}}
