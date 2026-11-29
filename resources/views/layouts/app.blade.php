@@ -205,7 +205,6 @@
             .header .header__end > .header__search { display: none !important; }
         }
     </style>
-    @include('layouts._post-tags-style')
     @stack('head')
     @if (! request()->routeIs('cp.*'))
         <script type="application/ld+json">
