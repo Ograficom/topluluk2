@@ -13,21 +13,8 @@ class ContactSpamProtection
 {
     public function validateSubmission(Request $request, array $validated): void
     {
+        $email = $this->validateSender($request, $validated);
         $ip = (string) $request->ip();
-        $email = mb_strtolower(trim((string) ($request->user()?->email ?? $validated['email'] ?? '')));
-
-        // Never accept the site's own mailboxes as a contact sender.
-        if (preg_match('/@(?:[a-z0-9-]+\.)*ografi\.com\.?$/iD', $email)) {
-            throw ValidationException::withMessages([
-                $request->user() ? 'contact_security' : 'email' => 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz. Başka bir e-posta adresi kullan.',
-            ]);
-        }
-
-        if ($request->filled('company_website')
-            || in_array($ip, $this->configuredList('blocked_ips'), true)
-            || in_array($email, $this->configuredList('blocked_emails'), true)) {
-            $this->reject('Mesaj güvenlik kontrolünden geçemedi.');
-        }
 
         // Use Laravel's resolved IP, never a client-supplied forwarding header.
         $ipKey = 'contact:ip:'.hash('sha256', $ip);
@@ -49,6 +36,27 @@ class ContactSpamProtection
         if (! Cache::add('contact:duplicate:'.$fingerprint, true, 900)) {
             $this->reject('Bu mesaj kısa süre önce gönderildi. Lütfen tekrar göndermeden önce bekle.');
         }
+    }
+
+    public function validateSender(Request $request, array $validated): string
+    {
+        $ip = (string) $request->ip();
+        $email = mb_strtolower(trim((string) ($request->user()?->email ?? $validated['email'] ?? '')));
+
+        // Never accept the site's own mailboxes as a contact sender.
+        if (preg_match('/@(?:[a-z0-9-]+\.)*ografi\.com\.?$/iD', $email)) {
+            throw ValidationException::withMessages([
+                $request->user() ? 'contact_security' : 'email' => 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz. Başka bir e-posta adresi kullan.',
+            ]);
+        }
+
+        if ($request->filled('company_website')
+            || in_array($ip, $this->configuredList('blocked_ips'), true)
+            || in_array($email, $this->configuredList('blocked_emails'), true)) {
+            $this->reject('Mesaj güvenlik kontrolünden geçemedi.');
+        }
+
+        return $email;
     }
 
     public function verifyTurnstile(Request $request): void

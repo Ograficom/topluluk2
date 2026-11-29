@@ -15,9 +15,11 @@ use App\Models\User;
 use App\Notifications\SiteActivityNotification;
 use App\Services\AdminNotificationService;
 use App\Services\ContactSpamProtection;
+use App\Services\ContactEmailVerification;
 use App\Services\UserNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -310,6 +312,17 @@ class CommunityController extends Controller
         return view('pages.contacts', ['supportEmail' => config('mail.from.address')]);
     }
 
+    public function sendContactCode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => [$request->user() ? 'nullable' : 'required', 'string', 'email', 'max:254'],
+        ]);
+
+        app(ContactEmailVerification::class)->send($request, $validated);
+
+        return response()->json(['message' => 'Doğrulama kodu e-posta adresine gönderildi.']);
+    }
+
     public function sendContact(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -318,12 +331,15 @@ class CommunityController extends Controller
             'subject' => ['required', 'string', 'max:45'],
             'recipient' => ['required', 'in:support,editorial,marketing,partnerships,bug,suggestion'],
             'message' => ['required', 'string', 'max:10000'],
+            'verification_code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
             'attachments' => ['nullable', 'array', 'max:5'],
             'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,pdf,txt,doc,docx'],
         ]);
 
         $protection = app(ContactSpamProtection::class);
-        $protection->validateSubmission($request, $validated);
+        app(ContactEmailVerification::class)->consume($request, $validated, function () use ($protection, $request, $validated): void {
+            $protection->validateSubmission($request, $validated);
+        });
         $isSpam = $protection->isSuspicious($validated);
 
         $departments = [

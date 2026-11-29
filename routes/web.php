@@ -263,6 +263,7 @@ Route::get('/santral', function () {
         'santralSettings' => $santralSettings,
     ]);
 })->name('santral');
+Route::post('/contacts/code', [CommunityController::class, 'sendContactCode'])->middleware('throttle:10,1,contact-code')->name('contacts.code');
 Route::post('/contacts', [CommunityController::class, 'sendContact'])->middleware('throttle:5,1')->name('contacts.send');
 
 Route::get('/support-tickets/{supportTicket}/attachments/{index}/preview', function (SupportTicket $supportTicket, int $index) {

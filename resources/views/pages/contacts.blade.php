@@ -3,7 +3,7 @@
 @section('title', 'İletişim')
 
 @section('content')
-    <form action="{{ route('contacts.send') }}" method="POST" enctype="multipart/form-data" class="card card-body">
+    <form id="contact-form" action="{{ route('contacts.send') }}" method="POST" enctype="multipart/form-data" class="card card-body">
         @csrf
         <div hidden aria-hidden="true">
             <label for="contact-company-website">Bu alanı boş bırakın</label>
@@ -18,7 +18,7 @@
                         <img src="{{ auth()->user()->avatarUrl() }}" alt="" width="46" height="46" style="width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:50%;">
                         <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
                             <strong style="font-size:.95rem;line-height:1.35;color:var(--title-color);">{{ auth()->user()->displayName() }}</strong>
-                            <span style="font-size:.8rem;color:var(--color-gray);">Oturum açmış hesap</span>
+                            <span style="font-size:.8rem;color:var(--color-gray);overflow-wrap:anywhere;">{{ auth()->user()->email }}</span>
                         </div>
                         <span aria-hidden="true" style="margin-left:auto;color:var(--color-primary);font-size:.8rem;font-weight:600;">Hesabın</span>
                     </div>
@@ -35,6 +35,18 @@
                     @error('email')<span class="small color-red">{{ $message }}</span>@enderror
                 </li>
             @endauth
+            <li class="form-group">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:140px;">
+                        <label class="visually-hidden" for="contact-code">E-posta doğrulama kodu</label>
+                        <input id="contact-code" name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" required>
+                    </div>
+                    <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}">Kod gönder</button>
+                </div>
+                <p id="contact-code-status" class="small color-gray" role="status" aria-live="polite">Mesaj göndermeden önce e-posta adresini doğrula.</p>
+                @error('verification_code')<span class="small color-red" role="alert">{{ $message }}</span>@enderror
+                <noscript><p class="small color-red">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
+            </li>
             <li class="form-group">
                 <label class="visually-hidden" for="contact-sub">Konu</label>
                 <input id="contact-sub" name="subject" type="text" value="{{ old('subject', request('subject')) }}" maxlength="45" placeholder="Konu" required>
@@ -71,7 +83,7 @@
                 </li>
             @endif
             <li>
-                <button class="btn btn-primary" name="send_btn" type="submit">Mesajı gönder</button>
+                <button id="contact-submit" class="btn btn-primary" name="send_btn" type="submit">Mesajı gönder</button>
             </li>
         </ul>
         @if (blank($supportEmail))
@@ -86,20 +98,105 @@
     @endpush
 @endif
 
-@guest
-    @push('scripts')
-        <script>
-            (() => {
-                const email = document.getElementById('contact-email');
+@push('scripts')
+    <script>
+        (() => {
+            const form = document.getElementById('contact-form');
+            const email = document.getElementById('contact-email');
+            const code = document.getElementById('contact-code');
+            const send = document.getElementById('contact-send-code');
+            const submit = document.getElementById('contact-submit');
+            const status = document.getElementById('contact-code-status');
+            if (!form || !code || !send || !submit || !status) return;
+
+            let busy = false;
+            let cooldownUntil = 0;
+            let cooldownTimer;
+            const validateEmail = () => {
                 if (!email) return;
-                const validate = () => {
-                    const blocked = /@(?:[a-z0-9-]+\.)*ografi\.com\.?$/i.test(email.value.trim());
-                    email.setCustomValidity(blocked ? 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz.' : '');
-                };
-                email.addEventListener('input', validate);
-                email.addEventListener('change', validate);
-                validate();
-            })();
-        </script>
-    @endpush
-@endguest
+                const blocked = /@(?:[a-z0-9-]+\.)*ografi\.com\.?$/i.test(email.value.trim());
+                email.setCustomValidity(blocked ? 'Bu e-posta adresi kullanılamaz.' : '');
+            };
+            const sync = () => {
+                const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
+                send.disabled = busy || seconds > 0;
+                send.textContent = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' sn' : 'Kod gönder');
+                submit.disabled = busy || !/^[0-9]{6}$/.test(code.value);
+                if (seconds && !cooldownTimer) cooldownTimer = setInterval(sync, 1000);
+                if (!seconds && cooldownTimer) {
+                    clearInterval(cooldownTimer);
+                    cooldownTimer = undefined;
+                }
+            };
+            const show = (message, error = false) => {
+                status.textContent = message;
+                status.classList.toggle('color-red', error);
+                status.classList.toggle('color-gray', !error);
+            };
+
+            email?.addEventListener('input', () => {
+                validateEmail();
+                code.value = '';
+                show('Yeni e-posta adresin için kod iste.');
+                sync();
+            });
+            code.addEventListener('input', () => {
+                code.value = code.value.replace(/[^0-9]/g, '').slice(0, 6);
+                sync();
+            });
+            send.addEventListener('click', async () => {
+                validateEmail();
+                if (email && !email.reportValidity()) return;
+                const requestedEmail = email?.value.trim();
+                const widget = form.querySelector('.cf-turnstile');
+                const token = form.querySelector('[name="cf-turnstile-response"]')?.value || '';
+                if (widget && !token) {
+                    show('Önce sayfadaki güvenlik doğrulamasını tamamla.', true);
+                    widget.scrollIntoView({block: 'nearest'});
+                    return;
+                }
+
+                const data = new FormData();
+                data.set('_token', form.querySelector('[name="_token"]').value);
+                data.set('company_website', form.querySelector('[name="company_website"]').value);
+                if (email) data.set('email', requestedEmail);
+                if (token) data.set('cf-turnstile-response', token);
+                busy = true;
+                sync();
+                try {
+                    const response = await fetch(send.dataset.url, {
+                        method: 'POST', body: data, credentials: 'same-origin',
+                        headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        if (response.status === 429) cooldownUntil = Date.now() + 60000;
+                        const message = Object.values(payload.errors || {}).flat()[0]
+                            || (response.status === 419 ? 'Oturum süren doldu. Sayfayı yenile.' : 'Kod gönderilemedi. Lütfen tekrar dene.');
+                        show(message, true);
+                        return;
+                    }
+                    cooldownUntil = Date.now() + 60000;
+                    code.value = '';
+                    if (email && email.value.trim() !== requestedEmail) {
+                        show('E-posta adresi değişti. Yeni adres için kod iste.', true);
+                    } else {
+                        show('Kod gönderildi. Gelen kutunu ve spam klasörünü kontrol et.');
+                        code.focus();
+                    }
+                } catch {
+                    show('Bağlantı hatası. Lütfen tekrar dene.', true);
+                } finally {
+                    // Turnstile tokens are single-use; obtain a fresh token for final submission.
+                    if (widget && window.turnstile) {
+                        try { window.turnstile.reset(); } catch {}
+                    }
+                    busy = false;
+                    sync();
+                }
+            });
+            validateEmail();
+            sync();
+        })();
+    </script>
+@endpush

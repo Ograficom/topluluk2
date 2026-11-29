@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\UpdateLastSeenAt::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->dontFlash(['verification_code', 'cf-turnstile-response']);
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $exception, \Illuminate\Http\Request $request) {
             return response()->view('errors.419', [], 419);
         });
