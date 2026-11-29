@@ -24,11 +24,73 @@
     }).catch(e => { texturePromise = null; throw e; });
     return texturePromise;
   }
+  // GPU rendering keeps the globe sharp at native screen resolution.
+  // Use a separate candidate canvas so WebGL failure leaves the 2D fallback usable.
+  function makeGpuRenderer(sourceCanvas, tex) {
+    const canvas = sourceCanvas.cloneNode(false);
+    const gl = canvas.getContext('webgl', {alpha:true, antialias:false, premultipliedAlpha:false});
+    if (!gl) return null;
+    try {
+      const shader = (type, source) => {
+        const object = gl.createShader(type);
+        gl.shaderSource(object,source); gl.compileShader(object);
+        if (!gl.getShaderParameter(object,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(object));
+        return object;
+      };
+      const vertex = shader(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){gl_Position=vec4(a,0.0,1.0);}');
+      const fragment = shader(gl.FRAGMENT_SHADER, `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+        uniform vec2 size;
+        uniform float radius;
+        uniform vec4 rotation;
+        uniform sampler2D surface;
+        void main(){
+          vec2 p=(gl_FragCoord.xy-size*0.5)/radius;
+          float d=length(p);
+          if(d>1.0){gl_FragColor=vec4(0.0);return;}
+          float z=sqrt(max(0.0,1.0-dot(p,p)));
+          float sl=rotation.x,cl=rotation.y,sp=rotation.z,cp=rotation.w;
+          float wy=p.y*cp+z*sp,hz=z*cp-p.y*sp;
+          float wx=p.x*cl+hz*sl,wz=hz*cl-p.x*sl;
+          vec2 uv=vec2(fract(atan(wx,wz)/6.28318530718+0.5),0.5-asin(clamp(wy,-1.0,1.0))/3.14159265359);
+          float light=0.36+0.76*max(0.0,-0.42*p.x+0.42*p.y+0.80*z);
+          float edge=1.0-smoothstep(1.0-1.4/radius,1.0,d);
+          gl_FragColor=vec4(texture2D(surface,uv).rgb*light,edge);
+        }
+      `);
+      const program=gl.createProgram();
+      gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
+      if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+      const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,tex.w,tex.h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(tex.data.buffer,tex.data.byteOffset,tex.data.byteLength));
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.uniform1i(gl.getUniformLocation(program,'surface'),0);
+      const size=gl.getUniformLocation(program,'size'),radius=gl.getUniformLocation(program,'radius'),rotation=gl.getUniformLocation(program,'rotation');
+      sourceCanvas.replaceWith(canvas);
+      return {canvas, draw(w,h,r,sl,cl,sp,cp){
+        gl.viewport(0,0,w,h);
+        gl.uniform2f(size,w,h);gl.uniform1f(radius,r);gl.uniform4f(rotation,sl,cl,sp,cp);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      }};
+    } catch(error) { console.warn('Ografi WebGL fallback:',error);return null; }
+  }
   function prepare(root) {
     if (root.dataset.moonReady) return;
     root.dataset.moonReady = '1';
     const start = root.querySelector('[data-moon-start]'), stage = root.querySelector('.ogra-interactive__stage');
-    const globe = root.querySelector('.ogra-interactive__globe'), canvas = globe.querySelector('canvas');
+    const globe = root.querySelector('.ogra-interactive__globe');
+    let canvas = globe.querySelector('canvas');
     const controls = root.querySelector('.ogra-interactive__controls'), markerLayer = root.querySelector('.ogra-interactive__markers');
     const info = root.querySelector('.ogra-interactive__info'), range = root.querySelector('[data-moon-zoom]');
     const mode = root.querySelector('[data-moon-mode]'), nasa = root.querySelector('.ogra-interactive__nasa-panel');
@@ -48,8 +110,10 @@
       active = true; start.disabled = true; start.textContent = 'Yükleniyor…';
       try {
         const tex = await loadTexture(root.dataset.texture);
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Canvas desteklenmiyor');
+        const gpu = makeGpuRenderer(canvas,tex);
+        if (gpu) canvas = gpu.canvas;
+        const ctx = gpu ? null : canvas.getContext('2d');
+        if (!gpu && !ctx) throw new Error('Canvas desteklenmiyor');
         let frame = null;
         let w = 0, h = 0, scale = 1;
         let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
@@ -66,18 +130,23 @@
         });
         function draw() {
           // The canvas covers the complete stage instead of a fixed square.
-          // Cap the raster size to keep the CPU renderer responsive on mobile.
+          // Match physical screen pixels on the GPU; bound only the CPU fallback.
           const vw = globe.clientWidth, vh = globe.clientHeight;
           if (!vw || !vh) return;
-          scale = Math.min(1, 840 / Math.max(vw, vh), Math.sqrt(320000 / (vw * vh)));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          scale = gpu ? Math.min(dpr,4096/Math.max(vw,vh),Math.sqrt(8000000/(vw*vh))) : Math.min(dpr,1800/Math.max(vw,vh),Math.sqrt(1500000/(vw*vh)));
           const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
-          if (!frame || w !== nextW || h !== nextH) {
+          if (w !== nextW || h !== nextH || (!gpu && !frame)) {
             w = canvas.width = nextW; h = canvas.height = nextH;
-            frame = ctx.createImageData(w,h);
+            if (!gpu) frame = ctx.createImageData(w,h);
           }
-          const pixels = frame.data, cx = w / 2, cy = h / 2;
-          const r = Math.min(w,h,440 * scale) * .3625 * zoom;
+          const cx = w / 2, cy = h / 2;
+          const fullscreen = document.fullscreenElement === stage || stage.classList.contains('ogra-interactive--full');
+          const r = Math.min(w,h,fullscreen ? Infinity : 440 * scale) * .3625 * zoom;
           const sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
+          if (gpu) gpu.draw(w,h,r,sl,cl,sp,cp);
+          else {
+          const pixels = frame.data;
           pixels.fill(0);
           const x0 = Math.max(0,Math.floor(cx-r)), x1 = Math.min(w-1,Math.ceil(cx+r));
           const y0 = Math.max(0,Math.floor(cy-r)), y1 = Math.min(h-1,Math.ceil(cy+r));
@@ -89,12 +158,17 @@
               const z=Math.sqrt(zz), wy=sy*cp+z*sp, hz=z*cp-sy*sp;
               const wx=sx*cl+hz*sl, wz=hz*cl-sx*sl;
               const u=(Math.atan2(wx,wz)/(2*Math.PI)+.5+1)%1, v=.5-Math.asin(clamp(wy,-1,1))/Math.PI;
-              const i=(Math.min(tex.h-1,Math.floor(v*tex.h))*tex.w+Math.floor(u*tex.w))*4, j=(y*w+x)*4;
+              const tx=u*tex.w-.5, ty=clamp(v*tex.h-.5,0,tex.h-1);
+              const ix=Math.floor(tx), iy=Math.floor(ty), fx=tx-ix, fy=ty-iy;
+              const xa=(ix+tex.w)%tex.w, xb=(xa+1)%tex.w, yb=Math.min(tex.h-1,iy+1);
+              const a=(iy*tex.w+xa)*4,b=(iy*tex.w+xb)*4,c=(yb*tex.w+xa)*4,d=(yb*tex.w+xb)*4,j=(y*w+x)*4;
               const light=.36+.76*Math.max(0,-.42*sx+.42*sy+.80*z);
-              pixels[j]=tex.data[i]*light; pixels[j+1]=tex.data[i+1]*light; pixels[j+2]=tex.data[i+2]*light; pixels[j+3]=255;
+              for(let k=0;k<3;k++) pixels[j+k]=((tex.data[a+k]*(1-fx)+tex.data[b+k]*fx)*(1-fy)+(tex.data[c+k]*(1-fx)+tex.data[d+k]*fx)*fy)*light;
+              pixels[j+3]=255*clamp((1-Math.sqrt(sx*sx+sy*sy))*r,0,1);
             }
           }
           ctx.putImageData(frame,0,0);
+          }
           points.forEach((p,i) => {
             const phi=p[1]*rad, theta=p[2]*rad-lon, c=Math.cos(phi);
             const x=c*Math.sin(theta), y=Math.sin(phi)*cp-c*Math.cos(theta)*sp, z=Math.sin(phi)*sp+c*Math.cos(theta)*cp;

@@ -13,7 +13,7 @@
 @push('head')
     @if (str_contains((string) $post->body, 'interactiveMedia'))
         <link rel="stylesheet" href="{{ asset('assets/css/post-interactive-media.css') }}?v=5">
-        <script defer src="{{ asset('assets/js/post-interactive-media.js') }}?v=5"></script>
+        <script defer src="{{ asset('assets/js/post-interactive-media.js') }}?v=6"></script>
     @endif
     <style>
         /* Article-only contents panel using Repost's existing theme palette. */
