@@ -21,6 +21,9 @@
                             <span style="font-size:.8rem;color:var(--color-gray);overflow-wrap:anywhere;">{{ auth()->user()->email }}</span>
                         </div>
                         <span aria-hidden="true" style="margin-left:auto;color:var(--color-primary);font-size:.8rem;font-weight:600;">Hesabın</span>
+                        <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}" aria-label="E-postayı doğrula" title="E-postayı doğrula" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--color-primary);flex:0 0 34px;">
+                            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 7 17"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+                        </button>
                     </div>
                 </li>
             @else
@@ -31,7 +34,14 @@
                 </li>
                 <li class="form-group">
                     <label class="visually-hidden" for="contact-email">E-posta adresin</label>
-                    <input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required>
+                    <div style="position:relative;width:100%;">
+                        <input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" style="width:100%;padding-right:48px;" required>
+                        <div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;">
+                            <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}" aria-label="E-postayı doğrula" title="E-postayı doğrula" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--color-primary);flex:0 0 34px;">
+                            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 7 17"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+                        </button>
+                        </div>
+                    </div>
                     @error('email')<span class="small color-red">{{ $message }}</span>@enderror
                 </li>
             @endauth
@@ -41,7 +51,6 @@
                         <label class="visually-hidden" for="contact-code">E-posta doğrulama kodu</label>
                         <input id="contact-code" name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" @if ($contactCodePending) required @else disabled @endif>
                     </div>
-                    <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}">E-postayı doğrula</button>
                 </div>
                 <p id="contact-code-status" class="small color-gray" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
                 @error('verification_code')<span class="small color-red" role="alert">{{ $message }}</span>@enderror
@@ -131,7 +140,11 @@
             const sync = () => {
                 const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
                 send.disabled = busy || seconds > 0;
-                send.textContent = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' sn' : (codeRequested ? 'Tekrar kod gönder' : 'E-postayı doğrula'));
+                const sendLabel = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' saniye sonra tekrar kod gönder' : (codeRequested ? 'Tekrar kod gönder' : 'E-postayı doğrula'));
+                send.setAttribute('aria-label', sendLabel);
+                send.title = sendLabel;
+                send.style.opacity = send.disabled ? '.45' : '1';
+                send.style.cursor = send.disabled ? 'not-allowed' : 'pointer';
                 submit.disabled = busy || !codeRequested || !/^[0-9]{6}$/.test(code.value);
                 if (seconds && !cooldownTimer) cooldownTimer = setInterval(sync, 1000);
                 if (!seconds && cooldownTimer) {
