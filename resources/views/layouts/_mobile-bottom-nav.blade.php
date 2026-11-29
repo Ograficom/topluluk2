@@ -1,6 +1,6 @@
 @php
-    $dockRefractionMap = <<<'SVG'
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="50" viewBox="0 0 100 50" preserveAspectRatio="none">
+    $capsuleMap = <<<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="50" viewBox="0 0 {width} 50" preserveAspectRatio="none">
     <defs>
         <!-- Red and green encode the horizontal and vertical surface normals. -->
         <linearGradient id="horizontal">
@@ -30,20 +30,29 @@
             <circle r="25" fill="url(#flatCenter)"/>
         </g>
     </defs>
-    <rect width="100" height="50" fill="#808000"/>
+    <rect width="{width}" height="50" fill="#808000"/>
     <use xlink:href="#cap" x="25" y="25"/>
-    <use xlink:href="#cap" x="75" y="25"/>
-    <rect x="25" width="50" height="50" fill="url(#straightRim)"/>
+    <use xlink:href="#cap" x="{rightCap}" y="25"/>
+    <rect x="25" width="{straight}" height="50" fill="url(#straightRim)"/>
 </svg>
 SVG;
+    $encodeCapsule = static fn (int $width) => rawurlencode(strtr($capsuleMap, [
+        '{width}' => (string) $width,
+        '{rightCap}' => (string) ($width - 25),
+        '{straight}' => (string) ($width - 50),
+    ]));
 @endphp
 
 <section class="mobmenu" data-scroll-menu>
     <svg class="mobmenu__optics" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
+            <filter id="ografi-dock-rim" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage href="data:image/svg+xml,{{ $encodeCapsule(260) }}" preserveAspectRatio="none" result="rim"/>
+                <feDisplacementMap in="SourceGraphic" in2="rim" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
             <filter id="ografi-dock-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" edgeMode="duplicate" result="softBackdrop"/>
-                <feImage href="data:image/svg+xml,{{ rawurlencode($dockRefractionMap) }}" preserveAspectRatio="none" result="refractionMap"/>
+                <feImage href="data:image/svg+xml,{{ $encodeCapsule(100) }}" preserveAspectRatio="none" result="refractionMap"/>
                 <feDisplacementMap in="softBackdrop" in2="refractionMap" scale="18" xChannelSelector="R" yChannelSelector="G"/>
             </filter>
         </defs>

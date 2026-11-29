@@ -4930,7 +4930,9 @@ p {
       linear-gradient(165deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
     box-shadow:
       inset 0 1px 1px var(--glass-light),
-      inset 0 -2px 4px var(--glass-cool),
+      inset 2px 3px 1px -2px var(--glass-light),
+      inset -2px -3px 1px -2px var(--glass-cool),
+      inset 0 -1px 3px var(--glass-depth),
       0 2px 5px var(--glass-contact);
     opacity: 0;
     pointer-events: none;
@@ -4942,7 +4944,7 @@ p {
      Safari retains the translucent tint, bevel and sliding indicator. */
   @supports (backdrop-filter: url("#ografi-dock-refraction")) {
     .dock-svg-backdrop .mobmenu__lens {
-      backdrop-filter: blur(4px) saturate(165%) brightness(1.08);
+      backdrop-filter: url("#ografi-dock-rim") blur(2px) saturate(165%) brightness(1.08);
     }
 
     .dock-svg-backdrop .mobmenu__droplet {
@@ -4981,6 +4983,29 @@ p {
 
   .mobmenu__link:is(.is-active, [aria-expanded="true"], :active) {
     color: var(--glass-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobmenu:not(.is-hidden) .mobmenu__content:has([aria-current]) .mobmenu__droplet {
+      view-transition-name: ografi-dock-selection;
+    }
+
+    ::view-transition-group(ografi-dock-selection) {
+      animation-duration: 340ms;
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .mobmenu .mobmenu__lens,
+    .mobmenu .mobmenu__droplet {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .mobmenu__lens {
+      background-color: var(--glass-fallback);
+    }
   }
 
   .mobmenu__link:focus-visible {

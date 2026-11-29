@@ -1156,11 +1156,7 @@ function initMobileScrollMenu() {
   let frame = 0;
 
   menu.dataset.scrollMenuInit = "true";
-  menu.classList.add("is-scroll-aware", "is-hidden");
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => menu.classList.remove("is-hidden"));
-  });
+  menu.classList.add("is-scroll-aware");
 
   window.addEventListener(
     "scroll",

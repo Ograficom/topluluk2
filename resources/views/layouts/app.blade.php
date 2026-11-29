@@ -150,7 +150,7 @@
     <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/carousel.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/kit.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-kit-extensions.css') }}?v=20261124-v1">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20261129-glass-bevel">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20261129-glass-rim">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-app-extensions.css') }}?v=20261125-gallery-visible-v2">
     <link rel="stylesheet" href="{{ asset('assets/css/engine.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-engine-extensions.css') }}?v=20261124-v1">
@@ -1044,7 +1044,7 @@
     <script src="{{ asset('assets/libs/fancyapp/fancybox.umd.js') }}"></script>
     <script src="{{ asset('assets/libs/fancyapp/carousel.umd.js') }}"></script>
     <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
-    <script src="{{ asset('assets/js/app.js') }}?v=20261110-santral-art-top-centered"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v=20261129-glass-rim"></script>
     <script src="{{ asset('assets/js/init.js') }}?v=20261126-panorama-toolbar"></script>
 
     @auth
