@@ -14,6 +14,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Notifications\SiteActivityNotification;
 use App\Services\AdminNotificationService;
+use App\Services\ContactSpamProtection;
 use App\Services\UserNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -321,6 +322,10 @@ class CommunityController extends Controller
             'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,pdf,txt,doc,docx'],
         ]);
 
+        $protection = app(ContactSpamProtection::class);
+        $protection->validateSubmission($request, $validated);
+        $isSpam = $protection->isSuspicious($validated);
+
         $departments = [
             'support' => 'Teknik destek',
             'editorial' => 'Editör ekibi',
@@ -343,8 +348,12 @@ class CommunityController extends Controller
             'department' => $validated['recipient'],
             'message' => trim($validated['message']),
             'attachments' => $attachmentPaths,
-            'status' => SupportTicket::STATUS_NEW,
+            'status' => $isSpam ? SupportTicket::STATUS_SPAM : SupportTicket::STATUS_NEW,
         ]);
+
+        if ($isSpam) {
+            return back()->with('status', 'Mesajın alındı.');
+        }
 
         AdminNotificationService::sendToAdmins(
             'Yeni destek talebi',

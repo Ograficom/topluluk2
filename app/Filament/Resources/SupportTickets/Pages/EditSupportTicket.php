@@ -25,10 +25,11 @@ class EditSupportTicket extends EditRecord
                 ->requiresConfirmation()
                 ->modalHeading('Yanıt e-postası gönderilsin mi?')
                 ->modalDescription('Kaydedilmiş cevap, talebi gönderen kişinin e-posta adresine iletilecek.')
-                ->visible(fn (): bool => filled($this->record->admin_reply))
+                ->visible(fn (): bool => $this->record->status !== SupportTicket::STATUS_SPAM && filled($this->record->admin_reply))
                 ->action(function (): void {
                     /** @var SupportTicket $ticket */
                     $ticket = $this->record;
+                    abort_if($ticket->status === SupportTicket::STATUS_SPAM, 403);
 
                     try {
                         Mail::raw($ticket->admin_reply, function ($mail) use ($ticket): void {

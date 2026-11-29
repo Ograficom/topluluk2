@@ -5,6 +5,11 @@
 @section('content')
     <form action="{{ route('contacts.send') }}" method="POST" enctype="multipart/form-data" class="card card-body">
         @csrf
+        <div hidden aria-hidden="true">
+            <label for="contact-company-website">Bu alanı boş bırakın</label>
+            <input id="contact-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off" value="">
+        </div>
+        @error('contact_security')<p class="small color-red" role="alert">{{ $message }}</p>@enderror
         <h1 class="h3">Destek ekibiyle iletişim</h1>
         <ul class="feedback__list">
             @auth
@@ -59,12 +64,24 @@
                 @error('attachments')<span class="small color-red">{{ $message }}</span>@enderror
                 @error('attachments.*')<span class="small color-red">{{ $message }}</span>@enderror
             </li>
+            @if (filled(config('services.turnstile.site_key')))
+                <li class="form-group">
+                    <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-action="contact" data-theme="auto" data-size="flexible" data-language="tr" data-refresh-expired="auto"></div>
+                    <noscript><p class="small color-red">Güvenlik doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
+                </li>
+            @endif
             <li>
                 <button class="btn btn-primary" name="send_btn" type="submit">Mesajı gönder</button>
             </li>
         </ul>
         @if (blank($supportEmail))
-            <p class="small color-gray">Destek e-posta adresi yapılandırılmamış. Şu anda mesaj gönderilemez.</p>
+            <p class="small color-gray">Destek e-posta bildirimi yapılandırılmamış. Mesajın yönetim paneline kaydedilir.</p>
         @endif
     </form>
 @endsection
+
+@if (filled(config('services.turnstile.site_key')))
+    @push('head')
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endpush
+@endif

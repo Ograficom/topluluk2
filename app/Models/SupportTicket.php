@@ -11,6 +11,7 @@ class SupportTicket extends Model
     public const STATUS_REVIEWING = 'reviewing';
     public const STATUS_REPLIED = 'replied';
     public const STATUS_RESOLVED = 'resolved';
+    public const STATUS_SPAM = 'spam';
 
     protected $fillable = [
         'user_id',

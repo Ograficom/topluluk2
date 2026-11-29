@@ -32,12 +32,14 @@ class SupportTicketsTable
                     'reviewing' => 'İnceleniyor',
                     'replied' => 'Yanıtlandı',
                     'resolved' => 'Çözüldü',
+                    'spam' => 'Spam / Karantina',
                     default => $state,
                 })->color(fn (string $state): string => match ($state) {
                     'new' => 'warning',
                     'reviewing' => 'info',
                     'replied' => 'success',
                     'resolved' => 'gray',
+                    'spam' => 'danger',
                     default => 'gray',
                 }),
                 TextColumn::make('created_at')->label('Tarih')->dateTime('d.m.Y H:i')->sortable(),
@@ -48,6 +50,7 @@ class SupportTicketsTable
                     'reviewing' => 'İnceleniyor',
                     'replied' => 'Yanıtlandı',
                     'resolved' => 'Çözüldü',
+                    'spam' => 'Spam / Karantina',
                 ]),
                 SelectFilter::make('department')->label('Birim')->options([
                     'support' => 'Teknik destek',

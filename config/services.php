@@ -14,6 +14,17 @@ return [
     |
     */
 
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'hostname' => env('TURNSTILE_HOSTNAME', 'ografi.com'),
+    ],
+
+    'contact_spam' => [
+        'blocked_ips' => env('CONTACT_BLOCKED_IPS', ''),
+        'blocked_emails' => env('CONTACT_BLOCKED_EMAILS', ''),
+    ],
+
     'giphy' => ['key' => env('GIPHY_API_KEY', env('GIF_API_KEY'))],
 
     'facebook' => [

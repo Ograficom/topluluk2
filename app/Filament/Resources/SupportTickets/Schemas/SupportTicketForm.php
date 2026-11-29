@@ -53,6 +53,7 @@ class SupportTicketForm
                             SupportTicket::STATUS_REVIEWING => 'İnceleniyor',
                             SupportTicket::STATUS_REPLIED => 'Yanıtlandı',
                             SupportTicket::STATUS_RESOLVED => 'Çözüldü',
+                            SupportTicket::STATUS_SPAM => 'Spam / Karantina',
                         ])
                         ->required(),
                     Textarea::make('admin_reply')
