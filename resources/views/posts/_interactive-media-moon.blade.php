@@ -2,7 +2,7 @@
     <div class="ogra-interactive__stage">
         <div class="ogra-interactive__heading"><strong>Ay</strong><span>3D keşif</span></div>
         <div class="ogra-interactive__start">
-            <button type="button" data-moon-start>▶ Ay'ı keşfet</button>
+            <button type="button" data-moon-start><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 11 7-11 7z"/></svg> Ay'ı keşfet</button>
             <small>360° döndür · Yakınlaştır · Bilgi noktaları</small>
         </div>
         <div class="ogra-interactive__globe" hidden>
@@ -11,15 +11,15 @@
         </div>
         <div class="ogra-interactive__info" role="status" hidden></div>
         <div class="ogra-interactive__controls" hidden>
-            <button type="button" data-moon-action="reset" aria-label="Görünümü sıfırla" title="Sıfırla">↻</button>
-            <button type="button" data-moon-action="spin" aria-pressed="false" aria-label="Otomatik döndür" title="Otomatik döndür">▶</button>
-            <button type="button" data-moon-action="labels" aria-pressed="true" aria-label="Bilgi noktaları" title="Bilgi noktaları">◎</button>
-            <button type="button" data-moon-action="out" aria-label="Uzaklaştır" title="Uzaklaştır">−</button>
+            <button type="button" data-moon-action="reset" aria-label="Görünümü sıfırla" title="Sıfırla"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/></svg></button>
+            <button type="button" data-moon-action="spin" aria-pressed="false" aria-label="Otomatik döndür" title="Otomatik döndür"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-moon-play><path d="m9 5 11 7-11 7z"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-moon-pause hidden><path d="M9 5v14M15 5v14"/></svg></button>
+            <button type="button" data-moon-action="labels" aria-pressed="true" aria-label="Bilgi noktaları" title="Bilgi noktaları"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1"/></svg></button>
+            <button type="button" data-moon-action="out" aria-label="Uzaklaştır" title="Uzaklaştır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
             <input type="range" min="1" max="2.5" step=".05" value="1" aria-label="Yakınlaştırma" data-moon-zoom>
-            <button type="button" data-moon-action="in" aria-label="Yakınlaştır" title="Yakınlaştır">+</button>
-            <button type="button" data-moon-action="full" aria-label="Tam ekran" title="Tam ekran">⛶</button>
+            <button type="button" data-moon-action="in" aria-label="Yakınlaştır" title="Yakınlaştır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></button>
+            <button type="button" data-moon-action="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
         </div>
     </div>
-    <div class="ogra-interactive__credit">Ay yüzeyi: <a href="https://svs.gsfc.nasa.gov/4720/" rel="noopener noreferrer" target="_blank">NASA SVS / LRO</a> · Eğitim amaçlı küresel model</div>
+    {{-- Moon texture: NASA SVS / LRO; see assets/img/interactive/README.md. --}}
     <noscript>3D oynatıcı için JavaScript gereklidir.</noscript>
 </div>

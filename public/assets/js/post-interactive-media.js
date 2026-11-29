@@ -109,7 +109,7 @@
           const btn=e.target.closest('[data-moon-action]'); if(!btn)return;
           switch(btn.dataset.moonAction){
             case 'reset':lon=0;lat=-8*rad;selected=null;info.hidden=true;setZoom(1);break;
-            case 'spin':spinning=!spinning;lastTime=0;btn.setAttribute('aria-pressed',String(spinning));btn.textContent=spinning?'Ⅱ':'▶';schedule();break;
+            case 'spin':spinning=!spinning;lastTime=0;btn.setAttribute('aria-pressed',String(spinning));btn.querySelector('[data-moon-play]').hidden=spinning;btn.querySelector('[data-moon-pause]').hidden=!spinning;schedule();break;
             case 'labels':labels=!labels;btn.setAttribute('aria-pressed',String(labels));info.hidden=true;selected=null;schedule();break;
             case 'out':setZoom(zoom-.15);break;
             case 'in':setZoom(zoom+.15);break;

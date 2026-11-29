@@ -17,7 +17,8 @@
 .ogra-interactive__controls button[aria-pressed=true]{background:#fff;color:#151a29}
 .ogra-interactive__controls input{width:clamp(40px,19vw,130px);min-width:0;accent-color:white;cursor:pointer}
 .ogra-interactive button:focus-visible,.ogra-interactive canvas:focus-visible{outline:2px solid #77b6ff;outline-offset:2px}
-.ogra-interactive__credit{font-size:11px;color:var(--color-gray,#777);margin:6px 4px}
+.ogra-interactive__controls button svg,.ogra-interactive__start button svg{width:18px;height:18px;display:block;flex:none}
+.ogra-interactive__start button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .ogra-interactive__stage:fullscreen,.ogra-interactive__stage.ogra-interactive--full{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background-color:#171b2b}
 .ogra-interactive__stage.ogra-interactive--full{position:fixed;inset:0;z-index:2147483647}
 .ogra-interactive__stage:fullscreen .ogra-interactive__globe,.ogra-interactive--full .ogra-interactive__globe{width:min(92vw,80vh,800px)}
