@@ -11,7 +11,6 @@
             <canvas width="400" height="400" aria-label="Etkileşimli Ay modeli" tabindex="0"></canvas>
             <div class="ogra-interactive__markers"></div>
         </div>
-        <div class="ogra-interactive__info" role="status" hidden></div>
         <div class="ogra-interactive__controls" hidden>
             <button type="button" data-moon-action="reset" aria-label="Görünümü sıfırla" title="Sıfırla"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/></svg></button>
             <button type="button" data-moon-action="spin" aria-pressed="false" aria-label="Otomatik döndür" title="Otomatik döndür"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-moon-play><path d="m9 5 11 7-11 7z"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-moon-pause hidden><path d="M9 5v14M15 5v14"/></svg></button>
@@ -22,6 +21,17 @@
             <button type="button" data-moon-action="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
         </div>
     </div>
+    <section class="ogra-interactive__info" aria-label="Seçilen Ay noktası" hidden>
+        <div class="ogra-interactive__info-head">
+            <div aria-live="polite" aria-atomic="true">
+                <div class="ogra-interactive__info-type" data-moon-info-type></div>
+                <strong class="ogra-interactive__info-title" data-moon-info-title></strong>
+            </div>
+            <button type="button" data-moon-info-close aria-label="Bilgiyi kapat" title="Kapat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="ogra-interactive__info-fact" data-moon-info-fact></div>
+        <p class="ogra-interactive__info-text" data-moon-info-text></p>
+    </section>
     {{-- Moon texture: NASA SVS / LRO; see assets/img/interactive/README.md. --}}
     <noscript>3D oynatıcı için JavaScript gereklidir.</noscript>
 </div>

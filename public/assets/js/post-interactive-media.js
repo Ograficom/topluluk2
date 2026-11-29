@@ -1,11 +1,11 @@
 (() => {
   'use strict';
   const points = [
-    ['Yağmurlar Denizi', 32.8, -15.6, 'Mare Imbrium: büyük bir çarpma havzasını dolduran bazalt düzlükleri.'],
-    ['Kopernik Krateri', 9.7, -20.0, 'Belirgin ışın sistemine sahip bir çarpma krateri.'],
-    ['Apollo 11', 0.674, 23.473, 'İlk insanlı Ay inişi, 20 Temmuz 1969.'],
-    ['Tycho Krateri', -43.3, -11.2, 'Ayın güneyindeki parlak ışınlarıyla tanınan krater.'],
-    ['Güney Kutbu', -90, 0, 'Kalıcı gölgeli bölgeleriyle bilimsel araştırmalar için önemli.']
+    ['Yağmurlar Denizi (Mare Imbrium)', 32.8, -15.6, 'Ay denizi · Çarpma havzası', 'Yaklaşık 1.160 km (havza çapı)', 'Ay’ın Dünya’dan görülen yüzündeki en büyük çarpma havzasıdır. Büyük bir gök cisminin çarpmasıyla oluşan havza, daha sonra bazaltik lavlarla dolmuştur. Bugün koyu renkli ve geniş düzlükleriyle tanınır. Adındaki deniz ifadesi su bulunduğu anlamına gelmez. Havzanın çevresindeki dağlık alanlar, Ay’ın erken jeolojik tarihinin izlerini taşır.'],
+    ['Kopernik Krateri', 9.7, -20.0, 'Çarpma krateri', 'Yaklaşık 93 km çap', 'Ay’ın Dünya’ya bakan yüzünde bulunan belirgin bir çarpma krateridir. Merkezindeki tepeler, basamaklı iç duvarlar ve çevreye yayılan parlak malzeme izleri, çarpmanın etkisini ortaya koyar. Krater, Ay yüzeyinin çarpma olaylarıyla nasıl şekillendiğini incelemek için önemli bir örnektir.'],
+    ['Apollo 11 İniş Yeri', 0.674, 23.473, 'Uzay araştırmaları · Tarihî iniş alanı', '20 Temmuz 1969', 'İnsanlığın Ay’a ilk başarılı insanlı inişinin gerçekleştiği bölgedir. Sükûnet Denizi (Mare Tranquillitatis) üzerinde yer alır. Neil Armstrong ve Buzz Aldrin Ay yüzeyine inerken Michael Collins yörüngede kalmıştır. Astronotların topladığı kaya ve toprak örnekleri, Ay’ın volkanik ve jeolojik geçmişini anlamamıza yardımcı olmuştur.'],
+    ['Tycho Krateri', -43.3, -11.2, 'Çarpma krateri', 'Yaklaşık 85 km çap · 110 milyon yıl', 'Ay’ın güneyindeki en belirgin kraterlerden biridir. Çarpma sırasında fırlayan malzemeler, kraterden çevreye uzanan parlak ışınlar oluşturmuştur. Merkezindeki dağlık yapı ve ışın sistemiyle dikkat çeken Tycho, diğer büyük Ay kraterlerine göre jeolojik açıdan gençtir.'],
+    ['Güney Kutbu', -90, 0, 'Kutup bölgesi', '90° güney enlemi', 'Ay’ın güney kutbu, yoğun kraterli ve engebeli bir bölgedir. Güneş ışığının çok düşük açılarla ulaşması nedeniyle bazı krater tabanları sürekli gölgede kalır. Bu soğuk bölgelerde su buzu bulunması, gelecekteki Ay görevleri için bilimsel ve lojistik önem taşır.']
   ];
   const rad = Math.PI / 180, clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   // The original NASA VTAD model for solar-system resource 2366.
@@ -80,6 +80,11 @@
     let canvas = globe.querySelector('canvas');
     const controls = root.querySelector('.ogra-interactive__controls'), markerLayer = root.querySelector('.ogra-interactive__markers');
     const info = root.querySelector('.ogra-interactive__info'), range = root.querySelector('[data-moon-zoom]');
+    const infoTitle = info.querySelector('[data-moon-info-title]');
+    const infoType = info.querySelector('[data-moon-info-type]');
+    const infoFact = info.querySelector('[data-moon-info-fact]');
+    const infoText = info.querySelector('[data-moon-info-text]');
+    const infoClose = info.querySelector('[data-moon-info-close]');
     const mode = root.querySelector('[data-moon-mode]'), nasa = root.querySelector('.ogra-interactive__nasa-panel');
     mode.addEventListener('click', () => {
       const showNasa = nasa.hidden;
@@ -110,15 +115,25 @@
           return a && b ? Math.hypot(a.x-b.x,a.y-b.y) : 0;
         }
         const buttons = points.map(p => {
-          const btn = document.createElement('button'); btn.type = 'button'; btn.title = p[0];
+          const btn = document.createElement('button'); btn.type = 'button';
           btn.setAttribute('aria-label', p[0]);
+          btn.setAttribute('aria-expanded','false');
           const dot = document.createElement('span'); dot.className = 'moon-point'; dot.setAttribute('aria-hidden','true');
-          const line = document.createElement('span'); line.className = 'moon-line'; line.setAttribute('aria-hidden','true');
-          const name = document.createElement('span'); name.className = 'moon-name'; name.textContent = p[0];
-          btn.append(dot,line,name);
-          btn.addEventListener('click', () => { selected = selected === p ? null : p; info.hidden = !selected; info.textContent = selected ? selected[0] + ' — ' + selected[3] : ''; });
+          btn.append(dot);
+          btn.addEventListener('click', () => selectPoint(selected === p ? null : p));
           markerLayer.append(btn); return btn;
         });
+        function selectPoint(point) {
+          selected=point;
+          buttons.forEach((button,i)=>button.setAttribute('aria-expanded',String(points[i]===point)));
+          if (!point) {info.hidden=true;return;}
+          infoTitle.textContent=point[0];
+          infoType.textContent=point[3];
+          infoFact.textContent=point[4];
+          infoText.textContent=point[5];
+          info.hidden=false;
+        }
+        infoClose.addEventListener('click',()=>{const old=selected;selectPoint(null);if(old)buttons[points.indexOf(old)]?.focus({preventScroll:true});});
         function draw() {
           // The canvas covers the complete stage instead of a fixed square.
           // Match physical screen pixels on the GPU; bound only the CPU fallback.
@@ -132,7 +147,7 @@
           const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
           w = nextW; h = nextH;
           const cx = w / 2, cy = h / 2;
-          const fullscreen = document.fullscreenElement === stage || stage.classList.contains('ogra-interactive--full');
+          const fullscreen = document.fullscreenElement === root || root.classList.contains('ogra-interactive--full');
           const r = Math.min(w,h,fullscreen ? Infinity : 440 * scale) * .3625 * zoom;
           const sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
           gpu.draw(w,h,r,sl,cl,sp,cp);
@@ -142,20 +157,7 @@
             const px=cx+r*x, py=cy-r*y, btn=buttons[i];
             btn.hidden=!labels || z<.03 || px<0 || px>w || py<0 || py>h;
             if (btn.hidden) return;
-            let side = px < cx ? 'left' : 'right';
-            const left = px/scale, right = (w-px)/scale;
-            const name = btn.querySelector('.moon-name');
-            const labelWidth = name.scrollWidth || 95;
-            let avail = side==='left'?left:right;
-            if (avail < labelWidth+20 && Math.max(left,right)>avail) {
-              side=left>right?'left':'right'; avail=Math.max(left,right);
-            }
-            btn.dataset.side = side;
             btn.style.left=(px/w*100)+'%'; btn.style.top=(py/h*100)+'%';
-            const maxLeader = vw<=540 ? 45 : 140;
-            const leader = Math.max(8,Math.min(maxLeader,avail-labelWidth-12));
-            btn.style.setProperty('--leader',leader+'px');
-            btn.style.setProperty('--label-max',Math.max(24,avail-leader-8)+'px');
           });
         }
         function tick(t) {
@@ -177,16 +179,16 @@
         function setFallbackFull(on){
           if(on && previousOverflow===null){previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';}
           if(!on && previousOverflow!==null){document.body.style.overflow=previousOverflow;previousOverflow=null;}
-          stage.classList.toggle('ogra-interactive--full',on);schedule();
+          root.classList.toggle('ogra-interactive--full',on);schedule();
         }
         function full(){
-          if(document.fullscreenElement===stage){document.exitFullscreen().catch(()=>{});return;}
-          if(stage.classList.contains('ogra-interactive--full')){setFallbackFull(false);return;}
-          if(stage.requestFullscreen) stage.requestFullscreen().catch(()=>setFallbackFull(true));
+          if(document.fullscreenElement===root){document.exitFullscreen().catch(()=>{});return;}
+          if(root.classList.contains('ogra-interactive--full')){setFallbackFull(false);return;}
+          if(root.requestFullscreen) root.requestFullscreen().catch(()=>setFallbackFull(true));
           else setFallbackFull(true);
         }
         const keyHandler = e => {
-          if(e.key==='Escape' && stage.classList.contains('ogra-interactive--full')) setFallbackFull(false);
+          if(e.key==='Escape' && root.classList.contains('ogra-interactive--full')) setFallbackFull(false);
           if(e.target!==canvas) return;
           if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key)){
             e.preventDefault();
@@ -222,9 +224,9 @@
         controls.addEventListener('click',e=>{
           const btn=e.target.closest('[data-moon-action]'); if(!btn)return;
           switch(btn.dataset.moonAction){
-            case 'reset':lon=0;lat=-8*rad;selected=null;info.hidden=true;setZoom(1);break;
+            case 'reset':lon=0;lat=-8*rad;selectPoint(null);setZoom(1);break;
             case 'spin':spinning=!spinning;lastTime=0;btn.setAttribute('aria-pressed',String(spinning));btn.querySelector('[data-moon-play]')?.toggleAttribute('hidden',spinning);btn.querySelector('[data-moon-pause]')?.toggleAttribute('hidden',!spinning);schedule();break;
-            case 'labels':labels=!labels;btn.setAttribute('aria-pressed',String(labels));info.hidden=true;selected=null;schedule();break;
+            case 'labels':labels=!labels;btn.setAttribute('aria-pressed',String(labels));selectPoint(null);schedule();break;
             case 'out':setZoom(zoom-.15);break;
             case 'in':setZoom(zoom+.15);break;
             case 'full':full();break;
