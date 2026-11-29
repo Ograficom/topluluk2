@@ -1,5 +1,5 @@
 @php
-    $viewerTitles = ['moon' => 'Ay', 'sun' => 'Güneş', 'mars' => 'Mars', 'jupiter' => 'Jüpiter'];
+    $viewerTitles = ['moon' => 'Ay', 'sun' => 'Güneş', 'mars' => 'Mars', 'jupiter' => 'Jüpiter', 'blackhole' => 'Kara delik'];
     $viewerPreset = array_key_exists($interactivePreset ?? 'moon', $viewerTitles) ? ($interactivePreset ?? 'moon') : 'moon';
     $viewerTitle = $viewerTitles[$viewerPreset];
 @endphp
@@ -66,6 +66,21 @@
                     <p>NASA/JPL-Caltech/SSI/SwRI/MSSS/ASI/INAF/JIRAM/Björn Jónsson · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p>
                     <p>Bileşik harita 8K/4K boyutlarına ölçeklenmiş ve 3D modelde aydınlatılmıştır. Yedek harita: NASA/JPL/Space Science Institute.</p>
                 </div>
+            </div>
+        </details>
+    @endif
+    @if($viewerPreset === 'blackhole')
+        <details class="ogra-source-card">
+            <summary class="ogra-source-card__summary">
+                <span class="ogra-source-card__heading"><small>GÖRSEL KAYNAKLARI</small><strong>Kara delik · Eğitsel görselleştirme</strong></span>
+                <svg class="ogra-source-card__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="ogra-source-card__body">
+                <a class="ogra-source-card__item" href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noopener noreferrer">
+                    <span class="ogra-source-card__item-text"><strong>NASA · Kara delik anatomisi</strong><small>Olay ufku, yığılma diski ve kütleçekimsel merceklenme</small></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                </a>
+                <div class="ogra-source-card__credit"><p>Ografi tarafından oluşturulmuş temsili WebGL görselleştirmesi. Gerçek gözlem görüntüsü veya genel görelilik ışın izleme simülasyonu değildir. Ölçek ve ışık bükülmesi yaklaşık gösterilir.</p></div>
             </div>
         </details>
     @endif

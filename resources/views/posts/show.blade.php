@@ -13,7 +13,7 @@
 @push('head')
     @if (str_contains((string) $post->body, 'interactiveMedia'))
         <link rel="stylesheet" href="{{ asset('assets/css/post-interactive-media.css') }}?v=15">
-        <script defer src="{{ asset('assets/js/post-interactive-media.js') }}?v=16"></script>
+        <script defer src="{{ asset('assets/js/post-interactive-media.js') }}?v=17"></script>
     @endif
     <style>
         /* Article-only contents panel using Repost's existing theme palette. */
@@ -256,7 +256,7 @@
                             <pre><code>{{ $blockData['code'] ?? '' }}</code></pre>
                             @break
                         @case('interactiveMedia')
-                            @if (in_array($blockData['preset'] ?? null, ['moon', 'sun', 'mars', 'jupiter'], true))
+                            @if (in_array($blockData['preset'] ?? null, ['moon', 'sun', 'mars', 'jupiter', 'blackhole'], true))
                                 @include('posts._interactive-media-moon', ['interactivePreset' => $blockData['preset']])
                             @endif
                             @break

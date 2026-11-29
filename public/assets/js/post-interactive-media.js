@@ -33,6 +33,14 @@
     ['Kuzey kutbu', 76, 0, 'Kutup bölgesi · Temsili konum', 'Kutup siklonları ve auroralar', 'NASA’nın Juno uzay aracı, kutupların çevresindeki büyük siklonları incelemiştir. Güçlü manyetik alan ve yüklü parçacıklar, kutup ışıklarının oluşmasına katkıda bulunur.'],
     ['Güney kutbu', -76, 0, 'Kutup bölgesi · Temsili konum', 'Güçlü manyetik etkinlik', 'Güney kutbunda da uzun ömürlü siklonlar ve kutup ışıkları gözlemlenir. Bu atmosfer olaylarının anlık hareketi modelde canlandırılmaz.']
   ];
+  // Black hole points are screen-space educational callouts, not surface coordinates.
+  const blackholePoints = [
+    ['Olay ufku ve gölge', 0, 0, 'Geri dönüşü olmayan sınır', 'Işık dahi kaçamaz', 'Olay ufku, dışarıya hiçbir sinyalin ulaşamadığı sınırdır. Görselleştirmedeki karanlık gölge, ışığın yakalanması ve bükülmesi nedeniyle gerçek olay ufkundan daha büyük görünür.'],
+    ['Yığılma diski', 0, 0, 'Sıcak gaz ve plazma', 'Işık yayan çevresel madde', 'Kara deliğin çevresinde dolanan madde, enerji kaybederek içeri doğru ilerler. Isınan gaz güçlü ışınım yayabilir. Her kara deliğin yığılma diski bulunmaz.'],
+    ['Kütleçekimsel merceklenme', 0, 0, 'Uzay-zaman eğriliği', 'Arka taraftaki diskin görünür hâle gelmesi', 'Kara deliğin güçlü kütleçekimi ışığın izlediği yolları değiştirir. Bu yüzden diskin arka tarafı üstte veya altta bir yay biçiminde görülebilir. Modelde bu etki yaklaşık olarak temsil edilir.'],
+    ['Foton halkası', 0, 0, 'Bükülen ışık', 'Gölgenin çevresindeki ince halkalar', 'Kara deliğin yakınında dolaşan bazı ışınlar, dışarıdaki gözlemciye ulaşmadan önce birden fazla tur atabilir. Bu durum gölgenin kenarında ince görüntüler oluşturur.'],
+    ['Doppler parlaklığı', 0, 0, 'Göreli hareket', 'Yaklaşan taraf daha parlak görünür', 'Diskin gözlemciye doğru hareket eden kısmı daha parlak, uzaklaşan kısmı daha sönük görülebilir. Bu görselleştirme parlaklık farkını temsili olarak gösterir.']
+  ];
   const rad = Math.PI / 180, clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   // The original NASA VTAD model for solar-system resource 2366.
   const moonSources = [
@@ -55,7 +63,8 @@
     moon: { title: 'Ay', sources: moonSources, points: moonPoints },
     sun: { title: 'Güneş', sources: sunSources, points: sunPoints },
     mars: { title: 'Mars', sources: marsSources, points: marsPoints },
-    jupiter: { title: 'Jüpiter', sources: jupiterSources, points: jupiterPoints }
+    jupiter: { title: 'Jüpiter', sources: jupiterSources, points: jupiterPoints },
+    blackhole: { title: 'Kara delik', points: blackholePoints }
   };
   const modelPromises = new Map();
   async function getModel(preset) {
@@ -119,7 +128,100 @@
     }
     throw new Error('Jüpiter renk haritası yüklenemedi');
   }
+  async function makeBlackholeRenderer(sourceCanvas) {
+    const THREE = await import('https://esm.sh/three@0.170.0');
+    const canvas = sourceCanvas.cloneNode(false);
+    const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+    renderer.setPixelRatio(1);
+    renderer.setClearColor(0,0);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    const uniforms={viewport:{value:new THREE.Vector2(1,1)},radius:{value:1},inclination:{value:.2},azimuth:{value:0}};
+    const material=new THREE.ShaderMaterial({
+      uniforms,transparent:true,depthTest:false,depthWrite:false,
+      vertexShader:`
+        void main(){gl_Position=vec4(position.xy,0.0,1.0);}
+      `,
+      fragmentShader:`
+        uniform vec2 viewport;
+        uniform float radius;
+        uniform float inclination;
+        uniform float azimuth;
+        const float PI=3.14159265359;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float noise2(vec2 p){
+          vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+          return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+        }
+        float turbulence(vec2 p){
+          return .57*noise2(p)+.28*noise2(p*2.07)+.15*noise2(p*4.13);
+        }
+        vec3 heat(float t){
+          vec3 red=vec3(.48,.047,.006), gold=vec3(1.0,.36,.055), white=vec3(1.0,.86,.59);
+          return mix(mix(red,gold,smoothstep(.0,.65,t)),white,smoothstep(.65,1.0,t));
+        }
+        vec4 over(vec4 back,vec3 color,float alpha){
+          return vec4(color*alpha+back.rgb*(1.0-alpha),alpha+back.a*(1.0-alpha));
+        }
+        void main(){
+          vec2 p=(gl_FragCoord.xy-viewport*.5)/max(radius,1.0);
+          float d=length(p), aa=max(1.2/radius,.001);
+          float tilt=clamp(abs(inclination),0.0,1.0);
+          float edge=1.0-tilt;
+          float squash=max(.072,tilt);
+          float y=p.y*mix(-1.0,1.0,step(0.0,inclination));
+          vec2 disk=vec2(p.x,y/squash);
+          float dr=length(disk), da=atan(disk.y,disk.x)+azimuth;
+          float swirl=da+dr*7.5;
+          float n=turbulence(vec2(dr*64.0+sin(swirl)*2.0,swirl*6.0));
+          float bands=.68+.24*sin(dr*134.0+n*6.0)+.08*sin(dr*297.0+n*3.0);
+          float inner=smoothstep(.48-aa,.57+aa,dr);
+          float outer=1.0-smoothstep(1.05,1.34,dr);
+          float diskAlpha=inner*outer*clamp(.65+bands*.35,0.0,1.0);
+          float brightness=exp(-1.85*max(dr-.52,0.0))*(.57+.43*n);
+          float beaming=mix(1.0,.66+.34*tanh(p.x*3.2),edge);
+          vec3 diskColor=heat(clamp(brightness*bands*1.38,0.0,1.0))*beaming*1.12;
+          float shadow=1.0-smoothstep(.355-aa,.355+aa,d);
+          float angle=atan(p.y,p.x);
+          float arctop=clamp(y/max(d,.001),0.0,1.0);
+          float arcbottom=clamp(-y/max(d,.001),0.0,1.0);
+          float arcRadius=.39+edge*.36*pow(arctop,1.5)+edge*.18*pow(arcbottom,1.5);
+          float arcWidth=.028+edge*.085*arctop+edge*.024*arcbottom;
+          float arcDist=(d-arcRadius)/max(arcWidth,aa);
+          float arc=exp(-arcDist*arcDist*2.0)*smoothstep(.05,.45,edge);
+          float arcTexture=.72+.28*turbulence(vec2(angle*10.0+azimuth,d*91.0));
+          float ring=exp(-pow((d-.372)/max(.012,aa),2.0)*1.6);
+          float glow=exp(-pow((d-.48)/.34,2.0))*.10;
+          vec4 c=vec4(0.0);
+          c=over(c,vec3(.58,.10,.012),glow);
+          c=over(c,diskColor,diskAlpha*step(0.0,y));
+          c=over(c,vec3(.002,.002,.004),shadow);
+          c=over(c,heat(.78)*beaming*arcTexture,clamp(arc*(.28+.72*arctop+.35*arcbottom),0.0,.95));
+          c=over(c,heat(.93)*beaming,ring*.88);
+          c=over(c,diskColor,diskAlpha*step(y,0.0));
+          if(c.a<.003) discard;
+          gl_FragColor=vec4(c.rgb/max(c.a,.0001),c.a);
+          #include <colorspace_fragment>
+        }
+      `
+    });
+    const scene=new THREE.Scene(),camera=new THREE.Camera();
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
+    mesh.frustumCulled=false;scene.add(mesh);
+    // Compile before swapping the visible canvas; failures retain the normal retry UI.
+    renderer.compile(scene,camera);
+    sourceCanvas.replaceWith(canvas);
+    let width=0,height=0;
+    return {canvas,draw(w,h,r,sl,cl,sp,cp){
+      if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);}
+      uniforms.viewport.value.set(w,h);
+      uniforms.radius.value=r*.98;
+      uniforms.inclination.value=sp;
+      uniforms.azimuth.value=Math.atan2(sl,cl);
+      renderer.render(scene,camera);
+    }};
+  }
   async function makeGpuRenderer(sourceCanvas,preset,textureUrl) {
+    if (preset === 'blackhole') return makeBlackholeRenderer(sourceCanvas);
     const {THREE,model}=await getModel(preset);
     const canvas=sourceCanvas.cloneNode(false);
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -233,7 +335,8 @@
         const gpu = await makeGpuRenderer(canvas,preset,root.dataset.jupiterTexture);
         canvas = gpu.canvas;
         let w = 0, h = 0, scale = 1;
-        let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
+        const defaultLat = (preset === 'blackhole' ? 13 : -8)*rad;
+        let lon = 0, lat = defaultLat, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
         const touchDevice = window.matchMedia('(pointer: coarse)').matches;
         const lowPower = touchDevice && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
         const pointers = new Map();
@@ -281,6 +384,17 @@
           const sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
           gpu.draw(w,h,r,sl,cl,sp,cp);
           points.forEach((p,i) => {
+            if (preset === 'blackhole') {
+              // Anchors move with the projected disk and lensed arc. They are
+              // illustrative callouts, so do not use a spherical visibility test.
+              const direction=sp<0?-1:1, tilt=Math.abs(sp), edge=1-tilt;
+              const anchors=[[0,.04],[.95,-.13*direction],[-.12,direction*(.39+.32*edge)],[-.30,.22*direction],[.65,.09*direction]];
+              const [x,y]=anchors[i];
+              const px=cx+r*.98*x,py=cy-r*.98*y,btn=buttons[i];
+              btn.hidden=!labels||px<0||px>w||py<0||py>h;
+              if(!btn.hidden){btn.style.left=(px/w*100)+'%';btn.style.top=(py/h*100)+'%';}
+              return;
+            }
             const phi=p[1]*rad, theta=p[2]*rad-lon, c=Math.cos(phi);
             const x=c*Math.sin(theta), y=Math.sin(phi)*cp-c*Math.cos(theta)*sp, z=Math.sin(phi)*sp+c*Math.cos(theta)*cp;
             const px=cx+r*x, py=cy-r*y, btn=buttons[i];
@@ -353,7 +467,7 @@
         controls.addEventListener('click',e=>{
           const btn=e.target.closest('[data-moon-action]'); if(!btn)return;
           switch(btn.dataset.moonAction){
-            case 'reset':lon=0;lat=-8*rad;selectPoint(null);setZoom(1);break;
+            case 'reset':lon=0;lat=defaultLat;selectPoint(null);setZoom(1);break;
             case 'spin':spinning=!spinning;lastTime=0;btn.setAttribute('aria-pressed',String(spinning));btn.querySelector('[data-moon-play]')?.toggleAttribute('hidden',spinning);btn.querySelector('[data-moon-pause]')?.toggleAttribute('hidden',!spinning);schedule();break;
             case 'labels':labels=!labels;btn.setAttribute('aria-pressed',String(labels));selectPoint(null);schedule();break;
             case 'out':setZoom(zoom-.15);break;
@@ -384,7 +498,7 @@
         schedule();
       } catch(e) {
         active=false; loading.hidden=false; start.hidden=false; start.disabled=false;
-        status.textContent='NASA '+title+' modeli yüklenemedi';
+        status.textContent=(preset==='blackhole'?'':'NASA ')+title+' modeli yüklenemedi';
         console.warn('Ografi 3D:',e);
       }
     }
