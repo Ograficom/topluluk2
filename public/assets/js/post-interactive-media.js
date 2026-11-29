@@ -73,7 +73,12 @@
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,tex.w,tex.h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(tex.data.buffer,tex.data.byteOffset,tex.data.byteLength));
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      const pot = n => n > 0 && (n & (n-1)) === 0;
+      if (pot(tex.w) && pot(tex.h)) {
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      } else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
       gl.uniform1i(gl.getUniformLocation(program,'surface'),0);
       const size=gl.getUniformLocation(program,'size'),radius=gl.getUniformLocation(program,'radius'),rotation=gl.getUniformLocation(program,'rotation');
@@ -117,7 +122,15 @@
         let frame = null;
         let w = 0, h = 0, scale = 1;
         let lon = 0, lat = -8 * rad, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
-        let drag = null, selected = null;
+        const touchDevice = window.matchMedia('(pointer: coarse)').matches;
+        const lowPower = touchDevice && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
+        const pointers = new Map();
+        let pinch = null, selected = null, lastDraw = -Infinity;
+        const moving = () => pointers.size > 0;
+        function distance() {
+          const [a,b] = pointers.values();
+          return a && b ? Math.hypot(a.x-b.x,a.y-b.y) : 0;
+        }
         const buttons = points.map(p => {
           const btn = document.createElement('button'); btn.type = 'button'; btn.title = p[0];
           btn.setAttribute('aria-label', p[0]);
@@ -133,8 +146,12 @@
           // Match physical screen pixels on the GPU; bound only the CPU fallback.
           const vw = globe.clientWidth, vh = globe.clientHeight;
           if (!vw || !vh) return;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          scale = gpu ? Math.min(dpr,4096/Math.max(vw,vh),Math.sqrt(8000000/(vw*vh))) : Math.min(dpr,1800/Math.max(vw,vh),Math.sqrt(1500000/(vw*vh)));
+          const mobile = touchDevice || vw <= 540;
+          const dpr = Math.min(window.devicePixelRatio || 1, mobile && lowPower ? 1.5 : 2);
+          // Preserve native detail on the GPU; use a smaller CPU raster only during movement.
+          const budget = gpu ? (mobile ? 2400000 : 8000000) :
+            (mobile ? (moving() || spinning ? 220000 : 750000) : 1500000);
+          scale = Math.min(dpr,(gpu ? 4096 : 1800)/Math.max(vw,vh),Math.sqrt(budget/(vw*vh)));
           const nextW = Math.max(1, Math.round(vw * scale)), nextH = Math.max(1, Math.round(vh * scale));
           if (w !== nextW || h !== nextH || (!gpu && !frame)) {
             w = canvas.width = nextW; h = canvas.height = nextH;
@@ -174,36 +191,52 @@
             const x=c*Math.sin(theta), y=Math.sin(phi)*cp-c*Math.cos(theta)*sp, z=Math.sin(phi)*sp+c*Math.cos(theta)*cp;
             const px=cx+r*x, py=cy-r*y, btn=buttons[i];
             btn.hidden=!labels || z<.03 || px<0 || px>w || py<0 || py>h;
-            const side = px < cx ? 'left' : 'right';
+            if (btn.hidden) return;
+            let side = px < cx ? 'left' : 'right';
+            const left = px/scale, right = (w-px)/scale;
+            const name = btn.querySelector('.moon-name');
+            const labelWidth = name.scrollWidth || 95;
+            let avail = side==='left'?left:right;
+            if (avail < labelWidth+20 && Math.max(left,right)>avail) {
+              side=left>right?'left':'right'; avail=Math.max(left,right);
+            }
             btn.dataset.side = side;
             btn.style.left=(px/w*100)+'%'; btn.style.top=(py/h*100)+'%';
-            const avail=(side==='left'?px:w-px)/scale;
-            const labelWidth=btn.querySelector('.moon-name').offsetWidth || 95;
-            btn.style.setProperty('--leader',Math.max(0,Math.min(140,avail-labelWidth-12))+'px');
-            if (avail < labelWidth+10) {
-              btn.dataset.side = side==='left'?'right':'left';
-              btn.style.setProperty('--leader','15px');
-            }
+            const maxLeader = vw<=540 ? 45 : 140;
+            const leader = Math.max(8,Math.min(maxLeader,avail-labelWidth-12));
+            btn.style.setProperty('--leader',leader+'px');
+            btn.style.setProperty('--label-max',Math.max(24,avail-leader-8)+'px');
           });
         }
         function tick(t) {
           raf=0;
           if (!root.isConnected) return;
-          if (spinning && visible && nasa.hidden && !document.hidden && !drag) {
-            if(lastTime) lon+=(Math.min(60,t-lastTime))*.00025;
-            lastTime=t; draw(); raf=requestAnimationFrame(tick);
-          } else {lastTime=0; draw();}
+          if (!visible || !nasa.hidden || document.hidden) {lastTime=0;return;}
+          if (spinning && !moving()) {
+            const interval = touchDevice ? (gpu ? 1000/30 : 1000/18) : (gpu ? 0 : 1000/25);
+            if (t-lastDraw>=interval) {
+              if(lastTime) lon+=(Math.min(100,t-lastTime))*.00025;
+              lastTime=t; lastDraw=t; draw();
+            }
+            raf=requestAnimationFrame(tick);
+          } else {lastTime=0; lastDraw=t; draw();}
         }
         function schedule(){if(!raf) raf=requestAnimationFrame(tick);}
         function setZoom(v){zoom=clamp(v,1,2.5);range.value=zoom;schedule();}
+        let previousOverflow = null;
+        function setFallbackFull(on){
+          if(on && previousOverflow===null){previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';}
+          if(!on && previousOverflow!==null){document.body.style.overflow=previousOverflow;previousOverflow=null;}
+          stage.classList.toggle('ogra-interactive--full',on);schedule();
+        }
         function full(){
           if(document.fullscreenElement===stage){document.exitFullscreen().catch(()=>{});return;}
-          if(stage.classList.contains('ogra-interactive--full')){stage.classList.remove('ogra-interactive--full');return;}
-          if(stage.requestFullscreen) stage.requestFullscreen().catch(()=>stage.classList.add('ogra-interactive--full'));
-          else stage.classList.add('ogra-interactive--full');
+          if(stage.classList.contains('ogra-interactive--full')){setFallbackFull(false);return;}
+          if(stage.requestFullscreen) stage.requestFullscreen().catch(()=>setFallbackFull(true));
+          else setFallbackFull(true);
         }
         const keyHandler = e => {
-          if(e.key==='Escape') stage.classList.remove('ogra-interactive--full');
+          if(e.key==='Escape' && stage.classList.contains('ogra-interactive--full')) setFallbackFull(false);
           if(e.target!==canvas) return;
           if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key)){
             e.preventDefault();
@@ -213,9 +246,27 @@
             if(e.key==='+')setZoom(zoom+.15); if(e.key==='-')setZoom(zoom-.15); schedule();
           }
         };
-        canvas.addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
-        canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;lon-=(e.clientX-drag.x)*.008/zoom;lat=clamp(lat+(e.clientY-drag.y)*.008/zoom,-Math.PI/2,Math.PI/2);drag.x=e.clientX;drag.y=e.clientY;schedule();});
-        ['pointerup','pointercancel','lostpointercapture'].forEach(event=>canvas.addEventListener(event,e=>{if(drag?.id===e.pointerId){drag=null;lastTime=0;schedule();}}));
+        canvas.addEventListener('pointerdown',e=>{
+          if (e.pointerType==='mouse' && e.button!==0) return;
+          if (pointers.size>=2) return;
+          pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          if (pointers.size===2) pinch={distance:Math.max(1,distance()),zoom};
+          lastTime=0;schedule();
+        });
+        canvas.addEventListener('pointermove',e=>{
+          const p=pointers.get(e.pointerId);if(!p)return;
+          const dx=e.clientX-p.x,dy=e.clientY-p.y;
+          p.x=e.clientX;p.y=e.clientY;
+          if (pointers.size===2 && pinch) setZoom(pinch.zoom*distance()/pinch.distance);
+          else if(pointers.size===1){
+            lon-=dx*.008/zoom;lat=clamp(lat+dy*.008/zoom,-Math.PI/2,Math.PI/2);schedule();
+          }
+        });
+        ['pointerup','pointercancel','lostpointercapture'].forEach(event=>canvas.addEventListener(event,e=>{
+          if(!pointers.delete(e.pointerId))return;
+          pinch=null;lastTime=0;schedule();
+        }));
         canvas.addEventListener('wheel',e=>{if(!e.ctrlKey && document.activeElement!==canvas)return;e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.002));},{passive:false});
         range.addEventListener('input',()=>setZoom(Number(range.value)));
         controls.addEventListener('click',e=>{
