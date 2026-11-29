@@ -170,26 +170,25 @@
   .ogra-interactive .ogra-interactive__controls > button[data-moon-action] > svg{width:16px;height:16px}
 }
 
-/* Compact source disclosure, using the same theme tokens as the viewer information panel. */
-.ogra-interactive > .ogra-source-card{box-sizing:border-box;min-width:0;width:100%;margin:10px 0 0;border:1px solid var(--border-color,#e5e7eb);border-radius:14px;background:var(--card-bg,#fff);color:var(--text-color,#202633);overflow:hidden}
-.ogra-source-card > .ogra-source-card__summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;box-sizing:border-box;padding:11px 13px;min-height:58px;color:inherit;user-select:none;-webkit-tap-highlight-color:transparent}
+/* Source disclosure styled to match the existing gray post-source-card. */
+.ogra-interactive > .ogra-source-card{box-sizing:border-box;min-width:0;width:100%;margin:10px 0 0;border:1px solid #e8edf3;border-radius:14px;background:#f5f6f8;color:#202733;overflow:hidden}
+.ogra-source-card > .ogra-source-card__summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;box-sizing:border-box;padding:14px 16px;min-height:68px;color:inherit;user-select:none;-webkit-tap-highlight-color:transparent}
 .ogra-source-card__summary::-webkit-details-marker{display:none}
 .ogra-source-card__summary::marker{content:""}
 .ogra-source-card__summary:hover,.ogra-source-card__item:hover{background:color-mix(in srgb,currentColor 4%,transparent)}
 .ogra-source-card__summary:focus-visible,.ogra-source-card__item:focus-visible{outline:2px solid #2878f0;outline-offset:-3px;border-radius:10px}
-.ogra-source-card__icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:rgba(40,120,240,.09);color:#2878f0}
-.ogra-source-card__icon svg{display:block;width:19px;height:19px}
 .ogra-source-card__heading,.ogra-source-card__item-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.ogra-source-card__heading strong,.ogra-source-card__item-text strong{font-size:13px;font-weight:650;line-height:1.4;color:inherit}
-.ogra-source-card__heading small,.ogra-source-card__item-text small{font-size:11.5px;line-height:1.4;color:inherit;opacity:.7;overflow-wrap:anywhere}
+.ogra-source-card__heading strong,.ogra-source-card__item-text strong{font-size:14px;font-weight:700;line-height:1.4;color:inherit}
+.ogra-source-card__heading small{font-size:10px;font-weight:700;letter-spacing:.08em;line-height:1.4;color:#778399;margin-bottom:2px}.ogra-source-card__item-text small{font-size:12px;line-height:1.4;color:inherit;opacity:.7;overflow-wrap:anywhere}
 .ogra-source-card__chevron{width:17px;height:17px;flex:none;opacity:.65;transition:transform .18s ease}
 .ogra-source-card[open] .ogra-source-card__chevron{transform:rotate(180deg)}
 .ogra-source-card__body{padding:5px 12px 12px;border-top:1px solid var(--border-color,#e5e7eb)}
+[data-theme='dark'] .ogra-interactive > .ogra-source-card,.dark .ogra-interactive > .ogra-source-card,.dark-mode .ogra-interactive > .ogra-source-card{background:var(--card-bg,#242833);border-color:var(--border-color,#363c48);color:var(--text-color,#e5e7eb)}
 .ogra-source-card__body > .ogra-source-card__item{display:flex;align-items:center;gap:12px;padding:11px 8px;border-radius:8px;color:inherit;text-decoration:none!important}
 .ogra-source-card__item > svg{width:16px;height:16px;flex:none;opacity:.7}
 .ogra-source-card__credit{padding:10px 9px 2px;border-top:1px solid var(--border-color,#e5e7eb);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 .ogra-source-card__credit p{font-size:inherit!important;line-height:inherit!important;margin:0 0 5px!important;color:inherit;opacity:.78}
 .ogra-source-card__credit a{color:inherit;text-decoration:underline}
 .ogra-interactive:fullscreen > .ogra-source-card,.ogra-interactive.ogra-interactive--full > .ogra-source-card{display:none}
-@media(max-width:600px){.ogra-source-card > .ogra-source-card__summary{padding:10px 11px;gap:9px}.ogra-source-card__body{padding:5px 8px 10px}.ogra-source-card__heading small{font-size:11px}}
+@media(max-width:600px){.ogra-source-card > .ogra-source-card__summary{padding:12px 13px;gap:9px}.ogra-source-card__body{padding:5px 8px 10px} .ogra-source-card__heading small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.ogra-source-card__chevron{transition:none}}

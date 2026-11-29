@@ -43,12 +43,9 @@
     @if($viewerPreset === 'jupiter')
         <details class="ogra-source-card">
             <summary class="ogra-source-card__summary">
-                <span class="ogra-source-card__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14"/><path d="M8 7h8M8 11h6"/></svg>
-                </span>
                 <span class="ogra-source-card__heading">
-                    <strong>Görsel kaynakları</strong>
-                    <small>3D model ve gezegen haritası</small>
+                    <small>GÖRSEL KAYNAKLARI</small>
+                    <strong>3D model ve gezegen haritası</strong>
                 </span>
                 <svg class="ogra-source-card__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
