@@ -1,0 +1,58 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SiteSetting;
+use App\Support\NewYearMode;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class YearReviewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function saveReview(array $overrides): void
+    {
+        $site = SiteSetting::current() ?? new SiteSetting();
+        $site->id = 1;
+        $site->setAttribute('new_year_settings', json_encode($overrides, JSON_THROW_ON_ERROR));
+        $site->save();
+    }
+
+    public function test_review_uses_saved_content_even_when_seasonal_mode_is_disabled(): void
+    {
+        $this->saveReview([
+            'enabled' => false,
+            'review_enabled' => true,
+            'review_title' => 'Yıllık değerlendirme testi',
+            'review_intro' => 'Özel giriş yazısı',
+            'review_stats' => [['value' => '42', 'label' => 'Deneme istatistiği']],
+            'review_milestones' => [['period' => 'Kasım', 'title' => 'Yeni özellik', 'description' => 'Gelişme açıklaması']],
+            'review_closing' => 'Özel kapanış mesajı',
+        ]);
+
+        $this->get(route('year-review.2026'))
+            ->assertOk()
+            ->assertSee('Yıllık değerlendirme testi')
+            ->assertSee('Özel giriş yazısı')
+            ->assertSee('Deneme istatistiği')
+            ->assertSee('Yeni özellik')
+            ->assertSee('Özel kapanış mesajı');
+    }
+
+    public function test_unpublished_review_is_not_accessible(): void
+    {
+        $this->saveReview(['review_enabled' => false]);
+        $this->get(route('year-review.2026'))->assertNotFound();
+    }
+
+    public function test_old_settings_receive_review_defaults(): void
+    {
+        $this->saveReview(['snow' => false]);
+        $settings = NewYearMode::settings(SiteSetting::current());
+
+        $this->assertFalse($settings['snow']);
+        $this->assertTrue($settings['review_enabled']);
+        $this->assertSame([], $settings['review_stats']);
+    }
+}
