@@ -18,6 +18,7 @@ final class NewYearMode
             'logo' => true,
             'countdown' => true,
             'confetti' => true,
+            'corner_scene' => true,
             'start_date' => '2026-12-01',
             'end_date' => '2027-01-05',
             'target_year' => 2027,
