@@ -5,6 +5,8 @@ namespace App\Filament\Pages;
 use App\Models\SiteSetting;
 use App\Support\NewYearMode;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -48,6 +50,27 @@ class NewYearManagement extends Page
                     Toggle::make('countdown')->label('Ana sayfada geri sayım ve kutlama kartı'),
                     Toggle::make('confetti')->label('1 Ocak kutlama konfetisi'),
                     Toggle::make('corner_scene')->label('Sağ altta karlı çam ağacı ve hediyeler'),
+                ])->columns(2),
+            Section::make('2026’da yaptıklarımız')
+                ->description('Geri sayım kartındaki butonu ve herkese açık yıllık değerlendirme sayfasını yönetin. Sayfa yeni yıl modu bitse de yayında kalır.')
+                ->schema([
+                    Toggle::make('review_enabled')->label('2026 değerlendirme sayfası yayında'),
+                    TextInput::make('review_button')->label('Geri sayım kartındaki buton')->required()->maxLength(60),
+                    TextInput::make('review_title')->label('Sayfa başlığı')->required()->maxLength(150)->columnSpanFull(),
+                    Textarea::make('review_intro')->label('Giriş yazısı')->required()->rows(4)->maxLength(3000)->columnSpanFull(),
+                    Repeater::make('review_stats')->label('Rakamlarla 2026')->addActionLabel('İstatistik ekle')
+                        ->schema([
+                            TextInput::make('value')->label('Değer')->required()->maxLength(40),
+                            TextInput::make('label')->label('Açıklama')->required()->maxLength(100),
+                        ])->columns(2)->defaultItems(0)->maxItems(12)->reorderable()->collapsible()->columnSpanFull(),
+                    Repeater::make('review_milestones')->label('Öne çıkan gelişmeler')->addActionLabel('Gelişme ekle')
+                        ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'Yeni gelişme')
+                        ->schema([
+                            TextInput::make('period')->label('Tarih / dönem')->maxLength(80),
+                            TextInput::make('title')->label('Başlık')->required()->maxLength(150),
+                            Textarea::make('description')->label('Açıklama')->required()->rows(3)->maxLength(3000)->columnSpanFull(),
+                        ])->columns(2)->defaultItems(0)->maxItems(40)->reorderable()->collapsible()->columnSpanFull(),
+                    Textarea::make('review_closing')->label('2027 mesajı')->required()->rows(4)->maxLength(3000)->columnSpanFull(),
                 ])->columns(2),
         ])->statePath('data');
     }
