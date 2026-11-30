@@ -8,7 +8,12 @@
         .ografi-ny-corner{display:block;box-sizing:border-box;width:min(44vw,200px);margin:0 max(8px,env(safe-area-inset-right,0px)) 12px auto;pointer-events:none;user-select:none}
     }
     @media(max-width:720px){
-        .ografi-ny-corner{position:fixed;right:0;bottom:0;width:clamp(120px,42vw,175px);margin:0;z-index:1}
+        .ografi-ny-corner{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:clamp(120px,42vw,175px);margin:0;z-index:1;transform:translate3d(0,0,0);visibility:visible;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s linear}
+        .mobmenu.is-scroll-aware.is-hidden:not(:focus-within) ~ .ografi-ny-corner{transform:translate3d(0,calc(100% + 88px + env(safe-area-inset-bottom,0px)),0);visibility:hidden;transition-delay:0s,.35s}
+        body:not(:has(.mobmenu)) .ografi-ny-corner,body:has(.ografi-pbx-page) .ografi-ny-corner{display:none}
+    }
+    @media(max-width:720px) and (prefers-reduced-motion:reduce){
+        .ografi-ny-corner{transition:none!important}
     }
     @media(min-width:1500px){
         .ografi-ny-corner{display:block;position:fixed;right:0;bottom:0;width:min(430px,calc((100vw - 1220px)/2));height:auto;z-index:1;pointer-events:none;user-select:none}
