@@ -8,7 +8,7 @@
         .ografi-ny-corner{display:block;box-sizing:border-box;width:min(44vw,200px);margin:0 max(8px,env(safe-area-inset-right,0px)) 12px auto;pointer-events:none;user-select:none}
     }
     @media(max-width:720px){
-        .ografi-ny-corner{width:clamp(120px,42vw,175px);margin-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+        .ografi-ny-corner{position:fixed;right:0;bottom:0;width:clamp(120px,42vw,175px);margin:0;z-index:1}
     }
     @media(min-width:1500px){
         .ografi-ny-corner{display:block;position:fixed;right:0;bottom:0;width:min(430px,calc((100vw - 1220px)/2));height:auto;z-index:1;pointer-events:none;user-select:none}
