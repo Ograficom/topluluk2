@@ -66,7 +66,8 @@ class NewYearManagement extends Page
                     Repeater::make('review_milestones')->label('Öne çıkan gelişmeler')->addActionLabel('Gelişme ekle')
                         ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'Yeni gelişme')
                         ->schema([
-                            TextInput::make('period')->label('Tarih / dönem')->maxLength(80),
+                            DatePicker::make('date')->label('Gün ve ay')->native(false)->displayFormat('d/m/Y')->minDate('2026-01-01')->maxDate('2026-12-31')->helperText('2026 yılı içinden tarih seçin. Sayfada gün ve ay gösterilir.'),
+                            TextInput::make('period')->label('Alternatif dönem (isteğe bağlı)')->maxLength(80)->helperText('Tarih seçilmemişse gösterilir.'),
                             TextInput::make('title')->label('Başlık')->required()->maxLength(150),
                             Textarea::make('description')->label('Açıklama')->required()->rows(3)->maxLength(3000)->columnSpanFull(),
                         ])->columns(2)->defaultItems(0)->maxItems(40)->reorderable()->collapsible()->columnSpanFull(),
