@@ -210,6 +210,13 @@ Route::get('/robots.txt', function () {
     ]);
 });
 
+Route::get('/2026-yil-ozeti', function () {
+    $review = \App\Support\NewYearMode::settings(\App\Models\SiteSetting::current());
+    abort_unless($review['review_enabled'], 404);
+
+    return view('pages.year-review-2026', compact('review'));
+})->name('year-review.2026');
+
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
 Route::get('/index.html', [PostController::class, 'index'])->name('legacy.home');
 Route::get('/channels.html', [ChannelController::class, 'index'])->name('legacy.channels');
