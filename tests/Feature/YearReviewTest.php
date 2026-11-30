@@ -27,7 +27,7 @@ class YearReviewTest extends TestCase
             'review_title' => 'Yıllık değerlendirme testi',
             'review_intro' => 'Özel giriş yazısı',
             'review_stats' => [['value' => '42', 'label' => 'Deneme istatistiği']],
-            'review_milestones' => [['period' => 'Kasım', 'title' => 'Yeni özellik', 'description' => 'Gelişme açıklaması']],
+            'review_milestones' => [['date' => '2026-11-25', 'period' => 'Kasım', 'title' => 'Yeni özellik', 'description' => 'Gelişme açıklaması']],
             'review_closing' => 'Özel kapanış mesajı',
         ]);
 
@@ -36,6 +36,7 @@ class YearReviewTest extends TestCase
             ->assertSee('Yıllık değerlendirme testi')
             ->assertSee('Özel giriş yazısı')
             ->assertSee('Deneme istatistiği')
+            ->assertSee('25 Kasım')
             ->assertSee('Yeni özellik')
             ->assertSee('Özel kapanış mesajı');
     }
