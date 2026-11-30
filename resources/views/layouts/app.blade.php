@@ -150,7 +150,7 @@
     <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/carousel.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/kit.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-kit-extensions.css') }}?v=20261124-v1">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20261130-dock-alignment">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20261130-dock-size">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-app-extensions.css') }}?v=20261125-gallery-visible-v2">
     <link rel="stylesheet" href="{{ asset('assets/css/engine.css') }}?v=20261129-liquid-glass">
     <link rel="stylesheet" href="{{ asset('assets/css/ografi-engine-extensions.css') }}?v=20261124-v1">
