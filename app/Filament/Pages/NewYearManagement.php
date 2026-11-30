@@ -47,6 +47,7 @@ class NewYearManagement extends Page
                     Toggle::make('logo')->label('Logo üzerinde yılbaşı şapkası'),
                     Toggle::make('countdown')->label('Ana sayfada geri sayım ve kutlama kartı'),
                     Toggle::make('confetti')->label('1 Ocak kutlama konfetisi'),
+                    Toggle::make('corner_scene')->label('Sağ altta karlı çam ağacı ve hediyeler'),
                 ])->columns(2),
         ])->statePath('data');
     }
