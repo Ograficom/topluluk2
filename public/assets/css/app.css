@@ -4779,7 +4779,7 @@ p {
     left: max(12px, env(safe-area-inset-left, 0px));
     display: grid;
     max-width: none;
-    grid-template-columns: minmax(0, 228px) 44px;
+    grid-template-columns: minmax(0, 254px) 44px;
     justify-content: space-between;
     align-items: center;
     gap: 6px;
@@ -4831,7 +4831,7 @@ p {
 
     position: relative;
     display: grid;
-    min-height: 48px;
+    min-height: 54px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--dock-gap);
     padding: var(--dock-inset);
