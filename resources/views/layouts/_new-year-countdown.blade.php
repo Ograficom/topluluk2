@@ -82,4 +82,10 @@
             <span><b data-ny-number>00</b><small>{{ $label }}</small></span>
         @endforeach
     </div>
+    @if ($newYearSettings['review_enabled'])
+        <a class="ografi-ny-review-link" href="{{ route('year-review.2026') }}">
+            {{ $newYearSettings['review_button'] }}
+            <span aria-hidden="true">→</span>
+        </a>
+    @endif
 </section>
