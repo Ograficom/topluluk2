@@ -13,6 +13,10 @@
     .ografi-ny-clock>span{display:grid;gap:3px;min-width:0;flex:1;padding:8px 3px;border:1px solid #8dcaff80;border-radius:10px;background:#092957d9;color:white}
     .ografi-ny-clock b{font-size:clamp(16px,4vw,25px);font-variant-numeric:tabular-nums;line-height:1.15}
     .ografi-ny-clock small{font-size:11px;color:#dbeafe;white-space:nowrap}
+    .ografi-ny-review-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;position:relative;max-width:100%;margin-top:14px;padding:10px 17px;border:1px solid #bfe0ff80;border-radius:999px;background:#ffffffeb;color:#123c73;text-decoration:none;font-weight:700;font-size:13px;line-height:1.4;box-shadow:0 3px 12px #0a28564d;transition:background .15s,transform .15s}
+    .ografi-ny-review-link:hover{background:#fff;color:#123c73;transform:translateY(-1px)}
+    .ografi-ny-review-link:focus-visible{outline:2px solid #b5e4ff;outline-offset:3px}
+    @media(prefers-reduced-motion:reduce){.ografi-ny-review-link{transition:none}.ografi-ny-review-link:hover{transform:none}}
     .ografi-ny-card [hidden]{display:none!important}
     .ografi-ny-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:35}
     .ografi-ny-flake{position:absolute;top:-20px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 5px #8db7df;opacity:.85;animation:ografi-ny-fall var(--duration) linear var(--delay) infinite}
