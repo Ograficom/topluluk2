@@ -1360,6 +1360,9 @@
 @stack('scripts')
 @if ($newYearActive)
     @include('layouts._new-year-effects')
+    @if ($newYearSettings['corner_scene'] ?? false)
+        @include('layouts._new-year-corner')
+    @endif
 @endif
 </body>
 </html>
