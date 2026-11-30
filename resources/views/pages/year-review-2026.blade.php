@@ -21,6 +21,8 @@
     .ografi-review__stat strong{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.1;color:#2879d8}
     [data-theme="dark"] .ografi-review__stat strong{color:#8dc5ff}
     .ografi-review__stat span,.ografi-review__date{color:var(--rv-muted);font-size:13px}
+    .ografi-review__date{display:inline-flex;align-items:center;gap:5px;font-weight:650;line-height:1.4;color:#216bc4;margin-bottom:3px}
+    [data-theme="dark"] .ografi-review__date{color:#8dc5ff}
     .ografi-review__timeline{display:grid;gap:0}
     .ografi-review__entry{position:relative;padding:0 0 24px 22px;margin-left:5px;border-left:2px solid var(--rv-border)}
     .ografi-review__entry:last-child{padding-bottom:0;border-left-color:transparent}
@@ -58,7 +60,9 @@
             <div class="ografi-review__timeline">
                 @foreach ($review['review_milestones'] as $milestone)
                     <div class="ografi-review__entry">
-                        @if (filled($milestone['period'] ?? null))
+                        @if (filled($milestone['date'] ?? null))
+                            <time class="ografi-review__date" datetime="{{ $milestone['date'] }}">{{ \Carbon\CarbonImmutable::parse($milestone['date'])->locale('tr')->isoFormat('D MMMM') }}</time>
+                        @elseif (filled($milestone['period'] ?? null))
                             <span class="ografi-review__date">{{ $milestone['period'] }}</span>
                         @endif
                         <h3>{{ $milestone['title'] ?? '' }}</h3>
