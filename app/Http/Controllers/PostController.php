@@ -59,6 +59,19 @@ class PostController extends Controller
 
         $this->setViewerReactions($posts);
         $view = $request->routeIs('home.preview') ? 'posts.home-preview' : 'posts.index';
+        if ($request->routeIs('home.preview')) {
+            $previewComments = \App\Models\Comment::query()
+                ->where('is_spam', false)->whereNull('parent_id')
+                ->with(['user', 'post'])
+                ->whereHas('post', fn (Builder $q) => $q->published()
+                    ->when(! $viewer?->show_adult_content, fn (Builder $q) => $q->where('is_adult', false))
+                    ->when($viewer, fn (Builder $q) => $q->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
+                        ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id'))))
+                ->when($viewer, fn (Builder $q) => $q->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
+                    ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
+                ->latest()->limit(8)->get();
+            return view($view, compact('posts', 'ads', 'search', 'sort', 'period', 'previewComments'));
+        }
         return view($view, compact('posts', 'ads', 'search', 'sort', 'period'));
     }
 
