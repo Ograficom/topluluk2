@@ -59,4 +59,41 @@ html[data-theme=dark]{--header:#243848;--bg:#181818;--surface:#222;--ink:#eee;--
 #preview-feed-status{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 18px}
 #preview-pagination [data-next-page]{color:var(--blue);font-weight:600;border-radius:22px;padding:11px 22px}
 @media(max-width:720px){#preview-posts>.box{border-radius:17px;margin-bottom:8px}}
+
+/* DTF reference — post card only */
+#preview-posts>.preview-card{padding:20px 22px 15px;border-radius:24px;margin-bottom:9px}
+.preview-card .content-header{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.preview-card .preview-avatar-wrap{position:relative;flex:0 0 42px;width:42px;height:42px}
+.preview-card .author .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.preview-card .preview-channel-avatar{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;border:2px solid var(--surface);object-fit:cover}
+.preview-card .author-info strong{display:flex;align-items:center;gap:5px;font-weight:650;font-size:14px}
+.preview-card .preview-verified{color:var(--blue);flex:none}
+.preview-card .author-meta{margin-top:3px;gap:5px;color:var(--muted);font-size:12px}
+.preview-card .preview-profile-link{padding:6px 11px;border-radius:20px;background:var(--bg);font-size:12px;font-weight:550;white-space:nowrap}
+.preview-card .post-more{margin-left:0}
+.preview-card .post-more summary{font-size:18px;background:var(--bg);border-radius:50%;width:28px;height:28px;padding:0}
+.preview-card .preview-card-copy h2{font-size:21px;font-weight:650;line-height:1.35;letter-spacing:-.25px;margin:0 0 7px;overflow-wrap:anywhere}
+.preview-card .excerpt{font-size:16px;line-height:1.5;margin:0 0 16px;-webkit-line-clamp:4;overflow-wrap:anywhere}
+.preview-card .preview-media{margin:14px 0 0;border-radius:10px;overflow:hidden}
+.preview-card .preview-media-tile{display:block;position:relative;overflow:hidden;background:var(--bg)}
+.preview-card .preview-media-tile img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain}
+.preview-card .preview-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.preview-card .preview-media-grid .preview-media-tile img{height:100%;aspect-ratio:4/3;object-fit:cover}
+.preview-card .preview-media-grid .preview-media-tile:last-child:nth-child(odd){grid-column:1/-1}
+.preview-card .preview-media-more{position:absolute;inset:0;display:grid;place-items:center;background:#0007;color:white;font-size:28px;font-weight:600}
+.preview-card .tags{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 0}
+.preview-card .tag{color:var(--muted);background:none;padding:0;font-size:12px}
+.preview-card .read-full{margin:15px 0 13px;font-size:15px}
+.preview-card .reaction-row{gap:6px;margin:0 0 9px}
+.preview-card .reaction-chip{padding:5px 10px;background:var(--bg);border-radius:18px;font-size:13px;min-height:29px}
+.preview-card .reaction-chip.chosen{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
+.preview-card .content-footer{padding:3px 0 0;gap:19px;min-height:29px}
+.preview-card .stat-action{padding:4px 0;min-height:30px;color:var(--ink)}
+.preview-card .stat-action.chosen{color:var(--blue)}
+.preview-card .preview-comment-snippet{display:flex;gap:10px;border-top:1px solid var(--line);padding:12px 0 0;margin:12px 0 0;font-size:13px;color:var(--ink)}
+.preview-card .preview-comment-snippet>img{width:29px;height:29px;border-radius:50%;object-fit:cover}
+.preview-card .preview-comment-snippet>div{min-width:0;flex:1}
+.preview-card .preview-comment-snippet strong{font-size:12px;font-weight:650}
+.preview-card .preview-comment-snippet p{margin:3px 0 0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+@media(max-width:720px){#preview-posts>.preview-card{padding:15px;border-radius:17px}.preview-card .preview-card-copy h2{font-size:19px}.preview-card .excerpt{font-size:15px}.preview-card .preview-avatar-wrap,.preview-card .author .avatar{width:36px;height:36px;flex-basis:36px}.preview-card .content-footer{gap:15px}.preview-card .preview-media-tile img{max-height:440px}.preview-card .preview-profile-link{font-size:11px;padding:5px 8px}}
 </style>
