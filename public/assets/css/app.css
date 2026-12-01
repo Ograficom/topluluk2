@@ -4768,7 +4768,7 @@ p {
     --glass-light: rgb(255 255 255 / 75%);
     --glass-cool: rgb(255 255 255 / 52%);
     --glass-contact: rgb(55 65 81 / 16%);
-    --glass-selection: #e9e9eb;
+    --glass-selection: transparent;
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     position: fixed;
@@ -4789,7 +4789,7 @@ p {
 
   [data-theme="dark"] .mobmenu {
     --glass-ink: #f6f6f6;
-    --glass-accent: #d8eaff;
+    --glass-accent: #68aaff;
     --glass-focus: #a2cdff;
     --glass-tint: rgb(32 32 32 / 60%);
     --glass-surface-shine: rgb(230 230 230 / 15%);
@@ -4797,7 +4797,7 @@ p {
     --glass-light: rgb(230 230 230 / 38%);
     --glass-cool: rgb(159 159 159 / 37%);
     --glass-contact: rgb(8 8 8 / 36%);
-    --glass-selection: #414143;
+    --glass-selection: transparent;
   }
 
   /* Opacity on an ancestor creates a backdrop root and interrupts the glass
@@ -5011,7 +5011,7 @@ p {
     transform: translate3d(var(--dock-offset), 0, 0) scale(0.98, 0.94);
   }
 
-  .mobmenu__link:is(.is-active, [aria-expanded="true"], :active) {
+  .mobmenu__link:is(.is-active, [aria-expanded="true"], :active) > svg {
     color: var(--glass-accent);
   }
 
@@ -5040,12 +5040,12 @@ p {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .mobmenu__link:hover { background: var(--glass-selection); }
-    .mobmenu__search:hover > .mobmenu__lens { background: var(--glass-selection); }
+    .mobmenu__link:hover > svg,
+    .mobmenu__search:hover > svg { color: var(--glass-accent); }
     .mobmenu__content:has(.mobmenu__link:hover) .mobmenu__droplet { opacity: 0; }
   }
 
-  .mobmenu__search:active > .mobmenu__lens { background: var(--glass-selection); }
+  .mobmenu__search:active > svg { color: var(--glass-accent); }
 
   .mobmenu__link:focus-visible {
     outline: 2px solid var(--glass-focus);
