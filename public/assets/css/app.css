@@ -4777,12 +4777,12 @@ p {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: max(12px, env(safe-area-inset-left, 0px));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 46px;
+    grid-template-columns: minmax(0, 220px) 46px;
     justify-content: center;
     align-items: center;
     gap: 7px;
     width: auto;
-    max-width: 340px;
+    max-width: 273px;
     margin-inline: auto;
     pointer-events: none;
   }
