@@ -1049,7 +1049,7 @@
     <script src="{{ asset('assets/libs/fancyapp/fancybox.umd.js') }}"></script>
     <script src="{{ asset('assets/libs/fancyapp/carousel.umd.js') }}"></script>
     <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
-    <script src="{{ asset('assets/js/app.js') }}?v=20261129-glass-rim"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v=20261202-scroll-dock"></script>
     <script src="{{ asset('assets/js/init.js') }}?v=20261126-panorama-toolbar"></script>
 
     @auth
