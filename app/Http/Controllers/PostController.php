@@ -58,7 +58,8 @@ class PostController extends Controller
         $ads = $search === '' ? Advertisement::query()->deliverable()->with(['user', 'post'])->inRandomOrder()->limit(2)->get() : collect();
 
         $this->setViewerReactions($posts);
-        return view('posts.index', compact('posts', 'ads', 'search', 'sort', 'period'));
+        $view = $request->routeIs('home.preview') ? 'posts.home-preview' : 'posts.index';
+        return view($view, compact('posts', 'ads', 'search', 'sort', 'period'));
     }
 
     public function tagSuggestions(Request $request): \Illuminate\Http\JsonResponse
