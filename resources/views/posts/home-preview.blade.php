@@ -19,10 +19,13 @@
 @include('posts.preview.sidebar')
 <main class="feed layout__content">
 @include('posts.preview.news-widget')
+<div id="preview-posts">
 @forelse($posts as $post)
 @include('posts.preview.post')
 @empty<section class="box">Henüz gösterilecek yazı bulunamadı.</section>@endforelse
-<nav class="pagination">@if($posts->previousPageUrl())<a href="{{ $posts->previousPageUrl() }}">Önceki</a>@endif @if($posts->nextPageUrl())<a href="{{ $posts->nextPageUrl() }}">Sonraki</a>@endif</nav>
+</div>
+<nav class="pagination" id="preview-pagination">@if($posts->previousPageUrl())<a href="{{ $posts->previousPageUrl() }}">Önceki</a>@endif @if($posts->nextPageUrl())<a data-next-page href="{{ $posts->nextPageUrl() }}">Daha fazla göster</a>@endif</nav>
+<p id="preview-feed-status" role="status"></p>
 </main>
 @include('posts.preview.live-feed')
 </div>
