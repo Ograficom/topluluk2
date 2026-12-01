@@ -1148,42 +1148,62 @@ document.addEventListener("DOMContentLoaded", () => {
 // Mobile menu on scroll
 function initMobileScrollMenu() {
   const menu = document.querySelector("[data-scroll-menu]");
-
   if (!menu || menu.dataset.scrollMenuInit) return;
 
   const SCROLL_THRESHOLD = 8;
+  const mobile = window.matchMedia("(max-width: 720px)");
   let lastScrollY = Math.max(window.scrollY, 0);
+  let lastTarget = null;
   let frame = 0;
+  let pending = null;
 
   menu.dataset.scrollMenuInit = "true";
   menu.classList.add("is-scroll-aware");
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (frame) return;
+  function getScrollY(target) {
+    if (target === document || target === window || target === document.documentElement || target === document.body) {
+      return Math.max(window.scrollY, document.scrollingElement?.scrollTop || 0, 0);
+    }
+    return Math.max(target.scrollTop || 0, 0);
+  }
 
-      frame = requestAnimationFrame(() => {
-        const currentScrollY = Math.max(window.scrollY, 0);
-        const scrollDelta = currentScrollY - lastScrollY;
-
-        if (currentScrollY === 0) {
-          menu.classList.remove("is-hidden");
-        } else if (scrollDelta > SCROLL_THRESHOLD) {
-          menu.classList.add("is-hidden");
-        } else if (scrollDelta < -SCROLL_THRESHOLD) {
-          menu.classList.remove("is-hidden");
+  function onScroll(event) {
+    if (!mobile.matches) return;
+    const target = event.target;
+    if (target instanceof Element && (menu.contains(target) || target.closest('[role="dialog"], [data-side-panel], .modal, .dropdown-menu'))) return;
+    if (target !== window && target !== document && !(target instanceof Element)) return;
+    pending = target === window || target === document.documentElement || target === document.body ? document : target;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const target = pending;
+      const y = getScrollY(target);
+      if (lastTarget !== target) {
+        lastTarget = target;
+        lastScrollY = target === document ? lastScrollY : 0;
+      }
+      const delta = y - lastScrollY;
+      if (y <= 8 || delta < -SCROLL_THRESHOLD) {
+        menu.classList.remove("is-hidden");
+      } else if (delta > SCROLL_THRESHOLD) {
+        // Touch activation can leave a link focused, preventing the CSS hide rule.
+        if (menu.contains(document.activeElement) && !document.activeElement.matches(":focus-visible")) {
+          document.activeElement.blur();
         }
+        menu.classList.add("is-hidden");
+      }
+      if (Math.abs(delta) > SCROLL_THRESHOLD || y <= 8) lastScrollY = y;
+    });
+  }
 
-        if (Math.abs(scrollDelta) > SCROLL_THRESHOLD || currentScrollY === 0) {
-          lastScrollY = currentScrollY;
-        }
-
-        frame = 0;
-      });
-    },
-    { passive: true },
-  );
+  // Capture also handles scrolling within a page container.
+  document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  mobile.addEventListener("change", () => {
+    menu.classList.remove("is-hidden");
+    lastTarget = null;
+    lastScrollY = Math.max(window.scrollY, 0);
+  });
 }
 
 if (document.readyState === "loading") {
