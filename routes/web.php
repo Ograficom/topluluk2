@@ -218,6 +218,7 @@ Route::get('/2026-yil-ozeti', function () {
 })->name('year-review.2026');
 
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
+Route::get('/yeni-ana-sayfa', [PostController::class, 'index'])->middleware('auth')->name('home.preview');
 Route::get('/index.html', [PostController::class, 'index'])->name('legacy.home');
 Route::get('/channels.html', [ChannelController::class, 'index'])->name('legacy.channels');
 Route::get('/channel/{channel:slug}', [ChannelController::class, 'show'])->name('legacy.channel');
