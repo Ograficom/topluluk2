@@ -4,46 +4,32 @@
     $pictures = collect(array_merge([$post->coverImageUrl()], $post->galleryImageUrls()))->filter()->unique()->values();
     $latestComment = $post->relationLoaded('comments') ? $post->comments->where('is_spam', false)->first() : null;
 @endphp
-<article class="box post feed__item l-island-round preview-card" data-post-id="{{ $post->id }}">
+<article class="box post feed__item l-island-round preview-card pc-v2" data-post-id="{{ $post->id }}">
     <div class="post-inner">
-        <header class="author content-header">
-            @if($post->user)
-                <a class="preview-avatar-wrap" href="{{ route('profiles.show',$post->user) }}">
-                    <img class="avatar" src="{{ $post->user->avatarUrl() }}" alt="" loading="lazy">
-                    @if($post->channel?->image_path)
-                        <img class="preview-channel-avatar" src="{{ asset('storage/'.$post->channel->image_path) }}" alt="">
-                    @endif
-                </a>
-            @else
-                <img class="avatar" src="{{ asset('assets/img/noavatar.png') }}" alt="">
+        <header class="pc-heading">
+    @if($post->channel)
+        <a class="pc-avatar" href="{{ route('channels.show',$post->channel) }}">
+            @if($post->channel->image_path)<img src="{{ asset('storage/'.$post->channel->image_path) }}" alt="" loading="lazy">
+            @else<span>{{ mb_substr($post->channel->name,0,1) }}</span>@endif
+        </a>
+        <a class="pc-channel" href="{{ route('channels.show',$post->channel) }}">{{ $post->channel->name }}</a>
+        <span class="pc-separator" aria-hidden="true"></span>
+    @elseif($post->user)
+        <a class="pc-avatar" href="{{ route('profiles.show',$post->user) }}"><img src="{{ $post->user->avatarUrl() }}" alt="" loading="lazy"></a>
+    @endif
+    <div class="pc-byline">
+        @if($post->user)
+            <a class="pc-author" href="{{ route('profiles.show',$post->user) }}">{{ $post->user->displayName() }}</a>
+            @if($post->user->hasVerifiedBadge() || $post->user->hasVerifiedCompanyBadge())
+                <svg class="pc-verified" width="16" height="16" viewBox="0 0 24 24" aria-label="Doğrulanmış hesap"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
             @endif
-            <div class="author-info">
-                <strong>
-                    @if($post->user)
-                        <a href="{{ route('profiles.show',$post->user) }}">{{ $post->user->displayName() }}</a>
-                        @if($post->user->hasVerifiedBadge() || $post->user->hasVerifiedCompanyBadge())
-                            <svg class="preview-verified" width="15" height="15" viewBox="0 0 24 24" aria-label="Doğrulanmış hesap"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
-                        @endif
-                    @else Ografi yazarı @endif
-                </strong>
-                <div class="muted author-meta">
-                    @if($post->channel)<a href="{{ route('channels.show',$post->channel) }}">{{ $post->channel->name }}</a><span>·</span>@endif
-                    <time datetime="{{ $post->published_at?->toAtomString() }}">{{ $post->published_at?->diffForHumans() }}</time>
-                </div>
-            </div>
-            @if($post->user && $post->user->id !== auth()->id())
-                <a class="preview-profile-link" href="{{ route('profiles.show',$post->user) }}">Profil</a>
-            @endif
-            <details class="post-more">
-                <summary aria-label="Gönderi seçenekleri">···</summary>
-                <div class="more-menu">
-                    <a href="{{ route('posts.show',$post) }}">Gönderiyi aç</a>
-                    <button type="button" data-copy-url="{{ route('posts.show',$post) }}">Bağlantıyı kopyala</button>
-                    @if($post->user_id === auth()->id())<a href="{{ route('posts.edit',$post) }}">Düzenle</a>@endif
-                </div>
-            </details>
-        </header>
-        <div class="preview-card-copy">
+        @else <span>Ografi yazarı</span> @endif
+        <span class="pc-dot">·</span>
+        <time datetime="{{ $post->published_at?->toAtomString() }}">{{ $post->published_at?->diffForHumans() }}</time>
+    </div>
+    <details class="post-more pc-more"><summary aria-label="Gönderi seçenekleri">•••</summary><div class="more-menu"><a href="{{ route('posts.show',$post) }}">Gönderiyi aç</a><button type="button" data-copy-url="{{ route('posts.show',$post) }}">Bağlantıyı kopyala</button>@if($post->user_id === auth()->id())<a href="{{ route('posts.edit',$post) }}">Düzenle</a>@endif</div></details>
+</header>
+<div class="preview-card-copy">
             <h2><a href="{{ route('posts.show',$post) }}">{{ $post->title }}</a></h2>
             @if(filled($post->excerpt))<p class="excerpt">{{ $post->excerpt }}</p>@endif
         </div>
