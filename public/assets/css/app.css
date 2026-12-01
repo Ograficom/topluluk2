@@ -4768,8 +4768,7 @@ p {
     --glass-light: rgb(255 255 255 / 75%);
     --glass-cool: rgb(255 255 255 / 52%);
     --glass-contact: rgb(55 65 81 / 16%);
-    --glass-droplet-top: rgb(242 247 252 / 98%);
-    --glass-droplet-bottom: rgb(223 233 244 / 90%);
+    --glass-selection: #e9e9eb;
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     position: fixed;
@@ -4798,8 +4797,7 @@ p {
     --glass-light: rgb(230 230 230 / 38%);
     --glass-cool: rgb(159 159 159 / 37%);
     --glass-contact: rgb(8 8 8 / 36%);
-    --glass-droplet-top: rgb(154 206 245 / 32%);
-    --glass-droplet-bottom: rgb(57 57 57 / 46%);
+    --glass-selection: #414143;
   }
 
   /* Opacity on an ancestor creates a backdrop root and interrupts the glass
@@ -4882,11 +4880,7 @@ p {
     inset: 2px 0;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow:
-      inset 0 1px 1px rgb(255 255 255 / 65%),
-      0 0 0 1px var(--glass-contact),
-      0 4px 10px -4px var(--glass-contact),
-      0 12px 28px -9px var(--glass-contact);
+    box-shadow: none;
   }
 
   .mobmenu__search::before {
@@ -4904,7 +4898,7 @@ p {
     background:
       radial-gradient(ellipse at 24% 0%, var(--glass-surface-shine), transparent 65%);
     background-color: var(--glass-fallback);
-    box-shadow: inset 0 1px 1px var(--glass-light), inset 0 -1px 2px rgb(255 255 255 / 16%);
+    box-shadow: none;
   }
 
   .mobmenu__rim {
@@ -4975,8 +4969,8 @@ p {
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    background: linear-gradient(160deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
-    box-shadow: inset 0 1px 2px var(--glass-light), inset 0 -1px 3px var(--glass-contact), 0 2px 5px -3px var(--glass-contact);
+    background: var(--glass-selection);
+    box-shadow: none;
   }
 
   @supports (backdrop-filter: url("#ografi-dock-rim")) {
@@ -5044,6 +5038,14 @@ p {
       background-color: var(--glass-fallback);
     }
   }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mobmenu__link:hover { background: var(--glass-selection); }
+    .mobmenu__search:hover > .mobmenu__lens { background: var(--glass-selection); }
+    .mobmenu__content:has(.mobmenu__link:hover) .mobmenu__droplet { opacity: 0; }
+  }
+
+  .mobmenu__search:active > .mobmenu__lens { background: var(--glass-selection); }
 
   .mobmenu__link:focus-visible {
     outline: 2px solid var(--glass-focus);
