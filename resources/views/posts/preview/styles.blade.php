@@ -53,4 +53,10 @@ html[data-theme=dark]{--header:#243848;--bg:#181818;--surface:#222;--ink:#eee;--
 /* Component alignment, adapted from DTF-clone layout conventions. */
 .header-menu{display:grid!important}.brand{min-width:145px}.shell{grid-template-columns:200px minmax(0,640px) 300px;gap:0 52px;max-width:1300px}.more-channels summary{cursor:pointer;padding:10px 12px;color:var(--muted);font-size:14px}.content-footer{display:flex;align-items:center}.profile-options{z-index:10}.news_widget .digest-line:hover{color:var(--blue)}.content-header .post-more summary{background:var(--bg);border-radius:50%;width:30px;height:30px;display:grid;place-items:center}.feed__item .post-main{padding-bottom:14px}.feed__item .post h2{letter-spacing:normal}@media(max-width:1100px){.shell{grid-template-columns:190px minmax(0,640px);gap:26px}}@media(max-width:720px){.shell,.shell.sidebar-collapsed{display:block}.header-menu{display:none!important}.brand{min-width:0}}
 
+
+/* Progressive feed keeps the original card rhythm. */
+#preview-posts>.box{background:var(--surface);border:0!important;border-radius:24px;box-shadow:none;margin-bottom:8px}
+#preview-feed-status{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 18px}
+#preview-pagination [data-next-page]{color:var(--blue);font-weight:600;border-radius:22px;padding:11px 22px}
+@media(max-width:720px){#preview-posts>.box{border-radius:17px;margin-bottom:8px}}
 </style>
