@@ -4762,14 +4762,14 @@ p {
     --glass-ink: #272727;
     --glass-accent: #0864cb;
     --glass-focus: #135db0;
-    --glass-tint: rgb(255 255 255 / 86%);
+    --glass-tint: rgb(255 255 255 / 92%);
     --glass-surface-shine: rgb(255 255 255 / 36%);
     --glass-fallback: #f6f6f6;
     --glass-light: rgb(255 255 255 / 75%);
     --glass-cool: rgb(255 255 255 / 52%);
     --glass-contact: rgb(55 65 81 / 16%);
-    --glass-droplet-top: rgb(220 237 255 / 86%);
-    --glass-droplet-bottom: rgb(203 226 255 / 74%);
+    --glass-droplet-top: rgb(242 247 252 / 98%);
+    --glass-droplet-bottom: rgb(223 233 244 / 90%);
     --glass-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     position: fixed;
@@ -4778,12 +4778,13 @@ p {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: max(12px, env(safe-area-inset-left, 0px));
     display: grid;
-    max-width: none;
-    grid-template-columns: minmax(0, 254px) 44px;
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1fr) 60px;
+    justify-content: center;
     align-items: center;
-    gap: 6px;
-    margin-inline: 0;
+    gap: 9px;
+    width: auto;
+    max-width: 440px;
+    margin-inline: auto;
     pointer-events: none;
   }
 
@@ -4824,14 +4825,14 @@ p {
   }
 
   .mobmenu__content {
-    --dock-gap: 2px;
-    --dock-inset: 2px;
+    --dock-gap: 3px;
+    --dock-inset: 5px;
     --dock-slot: 0;
     --dock-offset: calc((100% + var(--dock-gap)) * var(--dock-slot));
 
     position: relative;
     display: grid;
-    min-height: 54px;
+    min-height: 64px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--dock-gap);
     padding: var(--dock-inset);
@@ -4843,7 +4844,7 @@ p {
     position: relative;
     display: grid;
     place-items: center;
-    height: 44px;
+    height: 60px;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -4854,8 +4855,8 @@ p {
   }
 
   .mobmenu__search > svg {
-    width: 18px;
-    height: 18px;
+    width: 25px;
+    height: 25px;
     position: relative;
   }
 
@@ -4883,8 +4884,9 @@ p {
     pointer-events: none;
     box-shadow:
       inset 0 1px 1px rgb(255 255 255 / 65%),
-      0 2px 5px -2px var(--glass-contact),
-      0 7px 16px -6px var(--glass-contact);
+      0 0 0 1px var(--glass-contact),
+      0 4px 10px -4px var(--glass-contact),
+      0 12px 28px -9px var(--glass-contact);
   }
 
   .mobmenu__search::before {
@@ -4900,8 +4902,8 @@ p {
 
   .mobmenu__lens {
     background:
-      radial-gradient(ellipse at 24% 0%, var(--glass-surface-shine), transparent 65%),
-      var(--glass-fallback);
+      radial-gradient(ellipse at 24% 0%, var(--glass-surface-shine), transparent 65%);
+    background-color: var(--glass-fallback);
     box-shadow: inset 0 1px 1px var(--glass-light), inset 0 -1px 2px rgb(255 255 255 / 16%);
   }
 
@@ -4931,12 +4933,12 @@ p {
     position: relative;
     display: flex;
     min-width: 0;
-    min-height: 44px;
-    padding: 2px;
+    min-height: 54px;
+    padding: 4px 2px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
     border: 0;
     border-radius: 9999px;
     appearance: none;
@@ -4971,14 +4973,10 @@ p {
   .mobmenu__droplet::before {
     content: "";
     position: absolute;
-    width: 22px;
-    height: 22px;
-    left: 50%;
-    top: calc(50% - 18px);
-    transform: translateX(-50%);
-    border-radius: 7px;
+    inset: 0;
+    border-radius: 9999px;
     background: linear-gradient(160deg, var(--glass-droplet-top), var(--glass-droplet-bottom));
-    box-shadow: inset 0 1px 1px var(--glass-light);
+    box-shadow: inset 0 1px 2px var(--glass-light), inset 0 -1px 3px var(--glass-contact), 0 2px 5px -3px var(--glass-contact);
   }
 
   @supports (backdrop-filter: url("#ografi-dock-rim")) {
@@ -5058,25 +5056,25 @@ p {
 
   .mobmenu__link svg {
     display: block;
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
   }
 
   .mobmenu__link span {
     max-width: 100%;
-    font-size: 0.65625rem;
+    font-size: 0.6875rem;
     font-weight: 650;
     line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
   .feed {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobmenu ~ .gotop {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   @media (forced-colors: active) {
