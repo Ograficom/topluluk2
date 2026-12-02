@@ -69,7 +69,7 @@ class CommunityController extends Controller
         return view('posts.favorites', compact('posts'));
     }
 
-    public function toggleBookmark(Request $request, Post $post): RedirectResponse
+    public function toggleBookmark(Request $request, Post $post): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         abort_unless($post->is_published && (! $post->published_at || $post->published_at->isPast()), 404);
         $bookmarks = $request->user()->bookmarks();
@@ -80,10 +80,13 @@ class CommunityController extends Controller
             $bookmarks->syncWithoutDetaching([$post->id]);
             $message = 'Yazı favorilerine eklendi.';
         }
+        if ($request->expectsJson()) {
+            return response()->json(['bookmarked' => $bookmarks->whereKey($post->id)->exists(), 'message' => $message]);
+        }
         return back()->with('status', $message);
     }
 
-    public function toggleFollow(Request $request, User $target): RedirectResponse
+    public function toggleFollow(Request $request, User $target): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $viewer = $request->user();
         abort_if($viewer->is($target), 422, 'Kendi hesabınızı takip edemezsiniz.');
@@ -101,6 +104,9 @@ class CommunityController extends Controller
                 $viewer->username ? '/@'.$viewer->username : '/users/'.$viewer->id,
             );
             $message = 'Kullanıcı takip ediliyor.';
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['following' => $viewer->following()->whereKey($target->id)->exists(), 'message' => $message]);
         }
         return back()->with('status', $message);
     }
