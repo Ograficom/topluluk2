@@ -58,7 +58,7 @@ class PostController extends Controller
         $ads = $search === '' ? Advertisement::query()->deliverable()->with(['user', 'post'])->inRandomOrder()->limit(2)->get() : collect();
 
         $this->setViewerReactions($posts);
-        $view = $request->routeIs('home.preview') ? 'posts.home-preview' : 'posts.index';
+        $view = $request->routeIs('home.preview') ? 'posts.dtf-home' : 'posts.index';
         if ($request->routeIs('home.preview')) {
             $previewComments = \App\Models\Comment::query()
                 ->where('is_spam', false)->whereNull('parent_id')
