@@ -16,21 +16,32 @@
 .post .stats a:hover,.post .stats button:hover{background:var(--page);color:var(--accent)}
 .post .views{gap:6px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.post .stats{gap:12px}}
-/* Simplified left navigation */
+/* Refined, compact left rail */
 .left{padding:0 0 16px}
-.left .nav{min-height:42px;padding:9px 12px;gap:12px;font-size:15px;border-radius:10px;margin:2px 0}
-.left .nav svg{width:20px;height:20px;stroke-width:1.7}
-.left .nav.active{font-weight:600;color:var(--text)}
+.left .nav-group{display:grid;gap:3px}
+.left .nav{position:relative;min-height:44px;padding:9px 13px;gap:12px;font-size:15px;line-height:1.35;border-radius:12px;margin:0;color:var(--text);transition:background .15s,color .15s}
+.left .nav svg{width:21px;height:21px;stroke-width:1.65;color:var(--muted)}
+.left .nav:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.left .nav.active{background:var(--card);font-weight:650;color:var(--accent)}
+.left .nav.active:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
 .left .nav.active svg{color:var(--accent)}
-.left .nav-topics{margin-top:18px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}
-.left .rail-label{display:flex;align-items:center;justify-content:space-between;margin:0 12px 7px;padding:0;font-size:13px;color:var(--muted)}
-.left .rail-label a{display:grid;place-items:center;width:25px;height:25px;border-radius:7px}
-.left .rail-label a:hover{background:var(--card)}
-.left .topic-avatar{position:relative;display:block;width:27px;height:27px;flex:0 0 27px;border-radius:50%;overflow:hidden}
-.left .topic-avatar .channel-fallback{position:absolute;inset:0;display:grid;place-items:center;background:var(--card)}
-.left .topic-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.left .nav-topics{margin-top:19px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}
+.left .rail-label{display:flex;align-items:center;justify-content:space-between;margin:0 11px 8px;padding:0;font-size:12px;font-weight:650;letter-spacing:.015em;color:var(--muted)}
+.left .rail-label a{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--muted)}
+.left .rail-label a:hover{background:var(--card);color:var(--accent)}
+.left .topic{min-height:42px;gap:11px;padding:7px 11px;font-size:14px}
+.left .topic-avatar{position:relative;display:block;width:30px;height:30px;flex:0 0 30px;border-radius:9px;overflow:hidden;background:var(--card)}
+.left .topic-avatar .channel-fallback{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 9%,var(--card));color:var(--accent);font-size:13px;font-weight:650}
+.left .topic-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
 .left .topic-avatar img[hidden]{display:none}
-.left .all-channels{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--muted);font-size:14px}
+.left .topic>span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.left .topic-chevron{width:14px!important;height:14px!important;opacity:0;transition:opacity .15s}
+.left .topic:hover .topic-chevron,.left .topic:focus-visible .topic-chevron{opacity:1}
+.left .all-channels{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--muted);font-size:13px;border-radius:10px}
+.left .all-channels:hover{background:var(--card)}
+.left details[open] .all-channels svg{transform:rotate(180deg)}
+.left .nav:focus-visible{outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.left .nav,.left .topic-chevron{transition:none}}
 /* Compact refinement, keep the existing layout and 16px card rhythm. */
 .mast-inner{gap:14px}.header-actions{gap:13px}.header-actions .icon{border-radius:9px}.header-actions .icon:hover{background:#ffffff55}.notification-link{position:relative}.notification-dot{position:absolute;width:8px;height:8px;right:3px;top:5px;background:#ed414a;border-radius:50%;border:1px solid var(--top)}.write{display:inline-flex;align-items:center;gap:7px}.profile .account-summary{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:5px;padding:9px}.profile .account-summary img{width:34px;height:34px}.account-summary strong,.account-summary small{display:block}.account-summary small{color:var(--muted);font-size:12px}.profile .dropdown{min-width:205px}
 .card.post .post-header{margin-bottom:13px}.post h2{letter-spacing:-.25px;line-height:1.3}.post h2 a:hover{color:var(--accent)}.post .excerpt{line-height:1.55}.post .media{margin-top:16px}.post .meta time{white-space:nowrap}.post .tags a:hover{color:var(--accent)}.post .author-picture .mini[hidden]{display:none}.post .read{display:flex;align-items:center;gap:4px;font-size:15px;margin:15px 0 13px}.post .stats{padding-top:3px}.post .follow:hover{background:var(--line)}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.right .panel-heading .heading{margin:0}.right .comment+.comment{border-top:1px solid var(--line);padding-top:13px}.right .comment{margin-bottom:13px}.right .comment:last-child{margin-bottom:0}.trend:hover,.digest a:hover{color:var(--accent)}.search-result{display:flex;align-items:center;gap:5px;font-size:14px;padding:9px 15px 12px;overflow-wrap:anywhere}.search-result a{margin-left:auto;color:var(--accent);white-space:nowrap}.mobile-sorts{display:none}#page-toast{position:fixed;z-index:70;bottom:25px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--card);border-radius:12px;padding:10px 18px;font-size:14px;box-shadow:0 3px 12px #0002;white-space:nowrap}
@@ -63,16 +74,16 @@ $footerIcon = fn($name,$size=22) => '<svg width="'.(int)$size.'" height="'.(int)
 <aside class="rail left"><nav aria-label="Ana menü">
 <div class="nav-group">
 @foreach([['Popüler','popular',route('home.preview',['sort'=>'popular']),'popular'],['Taze','clock',route('home.preview',['sort'=>'latest']),'latest'],['Akışım','home',route('community.following'),null],['Mesajlar','chat',route('messenger.index'),null],['Kaydedilenler','bookmark',route('favorites.index'),null]] as [$label,$glyph,$href,$key])
-<a @class(['nav','active'=>$key && $sort===$key]) href="{{ $href }}">{!! $icon($glyph) !!}<span>{{ $label }}</span></a>
+<a @class(['nav','active'=>$key && $sort===$key]) href="{{ $href }}" @if($key && $sort===$key) aria-current="page" @endif>{!! $icon($glyph) !!}<span>{{ $label }}</span></a>
 @endforeach
 </div>
 @if($channels->isNotEmpty())
 <div class="nav-topics">
-<h3 class="rail-label">Konular <a href="{{ route('channels.index') }}" aria-label="Tüm kanallar">{!! $icon('grid',16) !!}</a></h3>
+<h3 class="rail-label">Konular <a href="{{ route('channels.index') }}" aria-label="Tüm kanallar" title="Tüm kanallar">{!! $icon('grid',16) !!}</a></h3>
 @foreach($channels->take(7) as $channel)
-<a class="nav topic" href="{{ route('channels.show',$channel) }}"><span class="topic-avatar"><span class="channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@if($channel->image_path)<img src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy" onerror="this.hidden=true">@endif</span><span>{{ $channel->name }}</span></a>
+<a class="nav topic" href="{{ route('channels.show',$channel) }}"><span class="topic-avatar"><span class="channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@if($channel->image_path)<img src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy" onerror="this.hidden=true">@endif</span><span>{{ $channel->name }}</span><svg class="topic-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 @endforeach
-@if($channels->count()>7)<details><summary class="all-channels">{!! $icon('chevron-down',16) !!} Tümünü göster</summary>@foreach($channels->skip(7) as $channel)<a class="nav topic" href="{{ route('channels.show',$channel) }}"><span class="topic-avatar"><span class="channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@if($channel->image_path)<img src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy" onerror="this.hidden=true">@endif</span><span>{{ $channel->name }}</span></a>@endforeach</details>@endif
+@if($channels->count()>7)<details><summary class="all-channels">{!! $icon('chevron-down',16) !!} Tümünü göster</summary>@foreach($channels->skip(7) as $channel)<a class="nav topic" href="{{ route('channels.show',$channel) }}"><span class="topic-avatar"><span class="channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@if($channel->image_path)<img src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy" onerror="this.hidden=true">@endif</span><span>{{ $channel->name }}</span><svg class="topic-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>@endforeach</details>@endif
 </div>
 @endif
 </nav></aside>
