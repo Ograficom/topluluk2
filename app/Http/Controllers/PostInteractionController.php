@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 class PostInteractionController extends Controller
 {
-    public function react(Request $request, Post $post, string $type): RedirectResponse
+    public function react(Request $request, Post $post, string $type): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         abort_unless(in_array($type, [PostReaction::LIKE, PostReaction::DISLIKE], true), 404);
         $this->ensurePublished($post);
@@ -79,6 +79,13 @@ class PostInteractionController extends Controller
             );
         }
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'reaction' => $post->reactions()->where('user_id', $request->user()->id)->value('type'),
+                'likes' => $post->reactions()->where('type', PostReaction::LIKE)->count(),
+                'dislikes' => $post->reactions()->where('type', PostReaction::DISLIKE)->count(),
+            ]);
+        }
         return back();
     }
 
