@@ -40,4 +40,6 @@ const sidebarToggle=document.getElementById('desktop-menu');sidebarToggle.addEve
  setInterval(refreshComments,45000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshComments()});
 })();
+document.getElementById('desktop-search')?.addEventListener('click',()=>document.getElementById('mobile-search').showModal());
+document.addEventListener('click',e=>{const close=e.target.closest('[data-close-ad]');if(close)close.closest('.sponsored-preview').hidden=true;});
 </script>
