@@ -7,27 +7,15 @@
 <article class="box post feed__item l-island-round preview-card pc-v2" data-post-id="{{ $post->id }}">
     <div class="post-inner">
         <header class="pc-heading">
-    @if($post->channel)
-        <a class="pc-avatar" href="{{ route('channels.show',$post->channel) }}">
-            @if($post->channel->image_path)<img src="{{ asset('storage/'.$post->channel->image_path) }}" alt="" loading="lazy">
-            @else<span>{{ mb_substr($post->channel->name,0,1) }}</span>@endif
-        </a>
-        <a class="pc-channel" href="{{ route('channels.show',$post->channel) }}">{{ $post->channel->name }}</a>
-        <span class="pc-separator" aria-hidden="true"></span>
-    @elseif($post->user)
-        <a class="pc-avatar" href="{{ route('profiles.show',$post->user) }}"><img src="{{ $post->user->avatarUrl() }}" alt="" loading="lazy"></a>
-    @endif
-    <div class="pc-byline">
-        @if($post->user)
-            <a class="pc-author" href="{{ route('profiles.show',$post->user) }}">{{ $post->user->displayName() }}</a>
-            @if($post->user->hasVerifiedBadge() || $post->user->hasVerifiedCompanyBadge())
-                <svg class="pc-verified" width="16" height="16" viewBox="0 0 24 24" aria-label="Doğrulanmış hesap"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
-            @endif
-        @else <span>Ografi yazarı</span> @endif
-        <span class="pc-dot">·</span>
-        <time datetime="{{ $post->published_at?->toAtomString() }}">{{ $post->published_at?->diffForHumans() }}</time>
-    </div>
-    <details class="post-more pc-more"><summary aria-label="Gönderi seçenekleri">•••</summary><div class="more-menu"><a href="{{ route('posts.show',$post) }}">Gönderiyi aç</a><button type="button" data-copy-url="{{ route('posts.show',$post) }}">Bağlantıyı kopyala</button>@if($post->user_id === auth()->id())<a href="{{ route('posts.edit',$post) }}">Düzenle</a>@endif</div></details>
+@if($post->user)
+<a class="pc-avatar" href="{{ route('profiles.show',$post->user) }}"><img src="{{ $post->user->avatarUrl() }}" alt="" loading="lazy">@if($post->channel?->image_path)<img class="channel-mini" src="{{ asset('storage/'.$post->channel->image_path) }}" alt="">@endif</a>
+@else <span class="pc-avatar"><img src="{{ asset('assets/img/noavatar.png') }}" alt=""></span> @endif
+<div class="pc-byline"><div class="pc-name">@if($post->user)<a href="{{ route('profiles.show',$post->user) }}">{{ $post->user->displayName() }}</a>@if($post->user->hasVerifiedBadge() || $post->user->hasVerifiedCompanyBadge())<svg class="pc-verified" width="15" height="15" viewBox="0 0 24 24" aria-label="Doğrulanmış hesap"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2"/></svg>@endif @else Ografi yazarı @endif</div><div class="pc-meta">@if($post->channel)<a href="{{ route('channels.show',$post->channel) }}">{{ $post->channel->name }}</a>@endif <time datetime="{{ $post->published_at?->toAtomString() }}">{{ $post->published_at?->diffForHumans() }}</time></div></div>
+@if($post->user && $post->user_id !== auth()->id())
+@php($followingAuthor = auth()->user()->following()->whereKey($post->user_id)->exists())
+<form method="post" action="{{ route('users.follow',$post->user) }}">@csrf<button class="pc-follow" type="submit" aria-pressed="{{ $followingAuthor?'true':'false' }}">{{ $followingAuthor?'Takipte':'Abone ol' }}</button></form>
+@endif
+<details class="pc-more"><summary aria-label="Gönderi seçenekleri">···</summary><div class="more-menu"><a href="{{ route('posts.show',$post) }}">Gönderiyi aç</a><button type="button" data-copy-url="{{ route('posts.show',$post) }}">Bağlantıyı kopyala</button>@if($post->user_id===auth()->id())<a href="{{ route('posts.edit',$post) }}">Düzenle</a>@endif</div></details>
 </header>
 <div class="preview-card-copy">
             <h2><a href="{{ route('posts.show',$post) }}">{{ $post->title }}</a></h2>
