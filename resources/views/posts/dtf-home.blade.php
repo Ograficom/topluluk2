@@ -16,6 +16,21 @@
 .post .stats a:hover,.post .stats button:hover{background:var(--page);color:var(--accent)}
 .post .views{gap:6px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.post .stats{gap:12px}}
+/* Simplified left navigation */
+.left{padding:0 0 16px}
+.left .nav{min-height:42px;padding:9px 12px;gap:12px;font-size:15px;border-radius:10px;margin:2px 0}
+.left .nav svg{width:20px;height:20px;stroke-width:1.7}
+.left .nav.active{font-weight:600;color:var(--text)}
+.left .nav.active svg{color:var(--accent)}
+.left .nav-topics{margin-top:18px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}
+.left .rail-label{display:flex;align-items:center;justify-content:space-between;margin:0 12px 7px;padding:0;font-size:13px;color:var(--muted)}
+.left .rail-label a{display:grid;place-items:center;width:25px;height:25px;border-radius:7px}
+.left .rail-label a:hover{background:var(--card)}
+.left .topic-avatar{position:relative;display:block;width:27px;height:27px;flex:0 0 27px;border-radius:50%;overflow:hidden}
+.left .topic-avatar .channel-fallback{position:absolute;inset:0;display:grid;place-items:center;background:var(--card)}
+.left .topic-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.left .topic-avatar img[hidden]{display:none}
+.left .all-channels{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--muted);font-size:14px}
 </style></head>
 @php
 $viewer = auth()->user();
@@ -29,18 +44,24 @@ $footerIcons = ['heart'=>'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.0
 $footerIcon = fn($name,$size=22) => '<svg width="'.(int)$size.'" height="'.(int)$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$footerIcons[$name].'</svg>';
 @endphp
 <body>
-<header class="mast"><div class="mast-inner"><a class="logo" href="{{ route('home.preview') }}"><img src="{{ route('site-branding.logo') }}" alt=""><span>Ogra<b>fi</b></span></a><span class="motto">Gerçekleşmiş Hayaller</span><div class="header-actions"><button class="icon" data-search aria-label="Ara">{!! $icon('search') !!}</button><a class="icon" href="{{ route('notifications.index') }}" aria-label="Bildirimler">{!! $icon('bell') !!}</a><a class="write" href="{{ route('posts.create') }}">✎ Yazmak</a><details class="profile"><summary aria-label="Profil menüsü"><img src="{{ $viewer->avatarUrl() }}" alt="">⌄</summary><div class="dropdown"><a href="{{ route('profiles.show',$viewer) }}">Profilim</a><a href="{{ route('settings.edit') }}">Ayarlar</a><a href="{{ route('favorites.index') }}">Kaydedilenler</a><button id="theme" type="button">Temayı değiştir</button><form action="{{ route('logout') }}" method="post">@csrf<button>Çıkış yap</button></form></div></details></div></div></header>
+<header class="mast"><div class="mast-inner"><a class="logo" href="{{ route('home.preview') }}"><img src="{{ route('site-branding.logo') }}" alt=""><span>Ogra<b>fi</b></span></a><span class="motto">Gerçekleşmiş Hayaller</span><div class="header-actions"><button class="icon" data-search aria-label="Ara">{!! $icon('search') !!}</button><a class="icon" href="{{ route('notifications.index') }}" aria-label="Bildirimler">{!! $icon('bell') !!}</a><a class="write" href="{{ route('posts.create') }}">✎ Yazmak</a><details class="profile"><summary aria-label="Profil menüsü"><img src="{{ $viewer->avatarUrl() }}" alt="">⌄</summary><div class="dropdown"><a href="{{ route('profiles.show',$viewer) }}">Profilim</a><a href="{{ route('settings.edit') }}">Ayarlar</a><a href="{{ route('favorites.index') }}">Kaydedilenler</a><a href="{{ route('subscriptions.index') }}">Abonelikler</a><a href="{{ route('home.preview',['sort'=>'views']) }}">En çok okunan</a><a href="{{ route('contacts') }}">İletişim</a><a href="{{ route('advertisements.index') }}">Reklam</a><a href="{{ route('posts.index') }}">Mevcut site</a><button id="theme" type="button">Temayı değiştir</button><form action="{{ route('logout') }}" method="post">@csrf<button>Çıkış yap</button></form></div></details></div></div></header>
 <div class="layout">
 <aside class="rail left"><nav aria-label="Ana menü">
-@foreach([['Popüler','popular',route('home.preview',['sort'=>'popular']),'popular'],['Taze','clock',route('home.preview',['sort'=>'latest']),'latest'],['Akışım','home',route('community.following'),null],['Mesajlar','chat',route('messenger.index'),null],['En çok okunan','eye',route('home.preview',['sort'=>'views']),'views']] as [$label,$glyph,$href,$key])
+<div class="nav-group">
+@foreach([['Popüler','popular',route('home.preview',['sort'=>'popular']),'popular'],['Taze','clock',route('home.preview',['sort'=>'latest']),'latest'],['Akışım','home',route('community.following'),null],['Mesajlar','chat',route('messenger.index'),null],['Kaydedilenler','bookmark',route('favorites.index'),null]] as [$label,$glyph,$href,$key])
 <a @class(['nav','active'=>$key && $sort===$key]) href="{{ $href }}">{!! $icon($glyph) !!}<span>{{ $label }}</span></a>
 @endforeach
-<h3 class="rail-label">Benim Ografi'm</h3><a class="nav" href="{{ route('favorites.index') }}">{!! $icon('bookmark') !!}<span>Kaydedilenler</span></a><a class="nav" href="{{ route('subscriptions.index') }}">{!! $icon('grid') !!}<span>Abonelikler</span></a>
-<h3 class="rail-label">Konular</h3>
-@foreach($channels->take(7) as $channel)<a class="nav" href="{{ route('channels.show',$channel) }}">@if($channel->image_path)<img class="channel-icon" src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy">@else<span class="channel-icon channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@endif<span>{{ $channel->name }}</span></a>@endforeach
-@if($channels->count()>7)<details><summary class="all-channels">⌄ Tümünü göster</summary>@foreach($channels->skip(7) as $channel)<a class="nav" href="{{ route('channels.show',$channel) }}"><span class="channel-icon channel-fallback">{{ mb_substr($channel->name,0,1) }}</span><span>{{ $channel->name }}</span></a>@endforeach</details>@endif
-<h3 class="rail-label">Ografi</h3><a class="nav" href="{{ route('contacts') }}">{!! $icon('info') !!}<span>İletişim</span></a><a class="nav" href="{{ route('advertisements.index') }}">{!! $icon('grid') !!}<span>Reklam</span></a><a class="nav" href="{{ route('posts.index') }}">{!! $icon('home') !!}<span>Mevcut site</span></a>
-<div class="app-link"><img src="{{ route('site-branding.logo') }}" alt="">Uygulamamızla her yerden erişin.<a href="https://play.google.com/store/apps/details?id=com.ografi.twa" target="_blank" rel="noopener">Google Play</a></div></nav></aside>
+</div>
+@if($channels->isNotEmpty())
+<div class="nav-topics">
+<h3 class="rail-label">Konular <a href="{{ route('channels.index') }}" aria-label="Tüm kanallar">{!! $icon('grid',16) !!}</a></h3>
+@foreach($channels->take(7) as $channel)
+<a class="nav topic" href="{{ route('channels.show',$channel) }}"><span class="topic-avatar"><span class="channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@if($channel->image_path)<img src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy" onerror="this.hidden=true">@endif</span><span>{{ $channel->name }}</span></a>
+@endforeach
+@if($channels->count()>7)<details><summary class="all-channels">{!! $icon('chevron-down',16) !!} Tümünü göster</summary>@foreach($channels->skip(7) as $channel)<a class="nav topic" href="{{ route('channels.show',$channel) }}"><span class="topic-avatar"><span class="channel-fallback">{{ mb_substr($channel->name,0,1) }}</span>@if($channel->image_path)<img src="{{ asset('storage/'.$channel->image_path) }}" alt="" loading="lazy" onerror="this.hidden=true">@endif</span><span>{{ $channel->name }}</span></a>@endforeach</details>@endif
+</div>
+@endif
+</nav></aside>
 <main class="feed"><div class="datebar"><span>{{ now()->translatedFormat('j F') }}</span><form method="get" action="{{ route('home.preview') }}"><input type="hidden" name="sort" value="{{ $sort }}"><input type="hidden" name="q" value="{{ $search }}"><select name="period" aria-label="Zaman aralığı" onchange="this.form.submit()">@foreach([''=>'Tüm zamanlar','day'=>'Son 24 saat','week'=>'Bu hafta','month'=>'Bu ay'] as $k=>$v)<option value="{{ $k }}" @selected(($period??'')===$k)>{{ $v }}</option>@endforeach</select></form></div>
 @if($posts->isNotEmpty() && $posts->currentPage()===1)<section class="card digest">@foreach($posts->take(4) as $item)<a href="{{ route('posts.show',$item) }}">{{ $item->title }} <small>{!! $icon('chat',13) !!} {{ number_format($item->comments_count??0) }}</small></a>@endforeach @if($posts->count()>4)<details><summary>Daha fazlasını göster ⌄</summary>@foreach($posts->skip(4) as $item)<a href="{{ route('posts.show',$item) }}">{{ $item->title }} <small>{!! $icon('chat',13) !!} {{ number_format($item->comments_count??0) }}</small></a>@endforeach</details>@endif</section>@endif
 <div id="feed-posts">@forelse($posts as $post)
