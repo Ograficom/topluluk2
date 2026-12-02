@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Ografi · Yeni ana sayfa</title>
-@php($manifest = json_decode(@file_get_contents(public_path('build/manifest.json')) ?: '{}', true) ?: [])
-@if(isset($manifest['resources/css/ui/flyonui.css'], $manifest['resources/js/ui/flyonui.js']))
-    @vite(['resources/css/ui/flyonui.css', 'resources/js/ui/flyonui.js'])
-@endif
 @include('posts.preview.styles')
 </head>
 <body>
