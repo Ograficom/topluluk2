@@ -34,7 +34,7 @@
                 </div>
             </div>
             @if (filled($sidebarAdvertisement->html_code))
-            @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 250])
+            @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 110])
         @elseif ($sidebarAdvertisement->imageUrl())
                 <a class="medya" href="{{ route('advertisements.show', ['advertisement' => $sidebarAdvertisement, 'source' => 'sidebar']) }}" style="margin:0 0 12px">
                     <img src="{{ $sidebarAdvertisement->imageUrl() }}" alt="{{ $sidebarAdvertisement->title }}" loading="lazy">
