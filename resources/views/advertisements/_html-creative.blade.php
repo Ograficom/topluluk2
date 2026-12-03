@@ -29,6 +29,13 @@
     new ResizeObserver(report).observe(document.body);
     new MutationObserver(report).observe(document.body,{subtree:true,attributes:true,childList:true});
     addEventListener('load',report);
+    document.addEventListener('click',function(event){
+        const button = event.target instanceof Element ? event.target.closest('#ogProModal #ogProBuy') : null;
+        if(!button || !event.isTrusted) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        parent.postMessage({type:'ografi-creative-pro-settings'},'*');
+    },true);
     document.addEventListener('click',report);
     document.addEventListener('close',report,true);
     addEventListener('message',function(event){
@@ -92,6 +99,12 @@ JS;
         if(event.origin !== 'null' || !event.data || typeof event.data !== 'object') return;
         const frame = Array.from(document.querySelectorAll('iframe[data-ografi-creative]')).find(f=>f.contentWindow===event.source);
         if(!frame) return;
+        // Only a fixed first-party destination is permitted; never accept a URL from creative code.
+        if(event.data.type==='ografi-creative-pro-settings'){
+            if(!navigator.userActivation?.isActive || document.activeElement !== frame) return;
+            window.location.assign('/settings/pro');
+            return;
+        }
         if(event.data.type==='ografi-creative-dialog' && typeof event.data.open==='boolean'){
             if(event.data.open) open(frame);
             else if(active===frame) close();
