@@ -19,6 +19,7 @@
         @method('PUT')
         <div class="addpost__content">
             <ul class="addpost__fields">
+                <li><label class="addpost__label" for="ad-html">HTML reklam kodu (isteğe bağlı)</label><textarea id="ad-html" name="html_code" rows="6" maxlength="30000">{{ old('html_code', $advertisement->html_code) }}</textarea><p class="small color-gray">HTML ve CSS desteklenir; JavaScript, formlar ve harici iframe çalışmaz.</p></li>
                 <li><label class="addpost__label" for="ad-company">Resmi şirket adı</label><input id="ad-company" name="advertiser_company_name" type="text" maxlength="255" value="{{ old('advertiser_company_name', $advertisement->advertiser_company_name) }}" required placeholder="Örn. Örnek Teknoloji A.Ş."><p class="small color-gray">Bu ad reklamveren hakkında bölümünde herkese gösterilir.</p></li>
                 <li>
                     <label class="addpost__label" for="ad-title">Reklam başlığı</label>

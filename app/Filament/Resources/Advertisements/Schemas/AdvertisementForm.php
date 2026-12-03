@@ -24,6 +24,7 @@ class AdvertisementForm
                     Select::make('user_id')->label('Reklamveren')->relationship('user', 'username')->searchable()->preload()->required(),
                     TextInput::make('advertiser_company_name')->label('Resmi şirket adı')->required()->maxLength(255)->helperText('Reklamveren hakkında penceresinde herkese gösterilir.')->columnSpanFull(),
                     TextInput::make('title')->label('Başlık')->required()->maxLength(160)->columnSpan(1),
+                    Textarea::make('html_code')->label('HTML reklam kodu')->rows(7)->maxLength(30000)->helperText('İsteğe bağlı. HTML ve CSS desteklenir; JavaScript, formlar ve harici iframe engellenir.')->columnSpanFull(),
                     Textarea::make('description')->label('Açıklama')->rows(5)->required()->maxLength(2000)->columnSpanFull(),
                     FileUpload::make('image_path')->label('Reklam görseli')->image()->disk('public')->directory('advertisements')->visibility('public')->imageEditor()->maxSize(5120),
                     TextInput::make('video_url')->label('Video bağlantısı')->url()->maxLength(2048),

@@ -44,6 +44,13 @@
             </div>
 
             <div class="alan">
+                <label class="et" for="ad-html">HTML reklam kodu <small>isteğe bağlı</small></label>
+                <textarea @class(['girdi', 'hata' => $errors->has('html_code')]) id="ad-html" name="html_code" rows="6" maxlength="30000" placeholder="HTML ve CSS kodunu buraya yapıştır">{{ old('html_code') }}</textarea>
+                <small>HTML ve CSS desteklenir. Güvenlik için JavaScript, formlar ve harici iframe çalışmaz.</small>
+                @error('html_code')<p class="hata-m">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="alan">
                 <label class="et" for="ad-title">Reklam başlığı</label>
                 <label @class(['girdi', 'hata' => $errors->has('title')])>
                     <input id="ad-title" type="text" name="title" maxlength="160" value="{{ old('title') }}" placeholder="Kısa ve net bir başlık" required @error('title') aria-invalid="true" aria-describedby="ad-title-hata" @enderror>

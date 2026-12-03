@@ -894,7 +894,9 @@
                                         <h2 class="widget__title h6">Sponsorlu içerik</h2>
                                         <span class="sidebar-ad-widget__label">Reklam</span>
                                     </header>
-                                    @if ($sidebarAdvertisement->imageUrl())
+                                    @if (filled($sidebarAdvertisement->html_code))
+            @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 250])
+        @elseif ($sidebarAdvertisement->imageUrl())
                                         <a class="sidebar-ad-widget__image" href="{{ route('advertisements.show', ['advertisement' => $sidebarAdvertisement, 'source' => 'sidebar']) }}" aria-label="{{ $sidebarAdvertisement->title }}">
                                             <img src="{{ $sidebarAdvertisement->imageUrl() }}" alt="{{ $sidebarAdvertisement->title }}" loading="lazy">
                                         </a>

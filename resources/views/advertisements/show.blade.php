@@ -38,7 +38,9 @@
             @endif
         </header>
 
-        @if ($advertisement->post && ($advertisement->post->coverImageUrl() || count($advertisement->post->galleryImageUrls()) > 0 || filled($advertisement->post->video_url)))
+        @if (filled($advertisement->html_code))
+            @include('advertisements._html-creative', ['creativeAd' => $advertisement, 'creativeHeight' => 360])
+        @elseif ($advertisement->post && ($advertisement->post->coverImageUrl() || count($advertisement->post->galleryImageUrls()) > 0 || filled($advertisement->post->video_url)))
             <div class="post__media-full">
                 @include('posts._media', ['post' => $advertisement->post])
             </div>

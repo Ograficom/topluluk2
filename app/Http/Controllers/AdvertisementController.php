@@ -86,6 +86,7 @@ class AdvertisementController extends Controller
     {
         $data = $request->validate([
             'advertiser_company_name' => ['required', 'string', 'max:255'],
+            'html_code' => ['nullable', 'string', 'max:30000'],
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -109,6 +110,7 @@ class AdvertisementController extends Controller
 
         $advertisement = $request->user()->advertisements()->create([
             'advertiser_company_name' => $data['advertiser_company_name'],
+            'html_code' => $data['html_code'] ?? null,
             'title' => $data['title'],
             'description' => $data['description'],
             'image_path' => $image,
@@ -148,6 +150,7 @@ class AdvertisementController extends Controller
 
         $data = $request->validate([
             'advertiser_company_name' => ['required', 'string', 'max:255'],
+            'html_code' => ['nullable', 'string', 'max:30000'],
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -176,6 +179,7 @@ class AdvertisementController extends Controller
 
         $advertisement->update([
             'advertiser_company_name' => $data['advertiser_company_name'],
+            'html_code' => $data['html_code'] ?? null,
             'title' => $data['title'],
             'description' => $data['description'],
             'image_path' => $image,
