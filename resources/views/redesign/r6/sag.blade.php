@@ -1,5 +1,6 @@
-{{-- Sağ sütun (320 px, yapışkan): reklam, son yorumlar, popüler yazılar, popüler yazarlar, etiketler. Bir sayfa
-     @section('r6-sag') ile kutuların yerine kendi kutularını koyabilir; alt bilgi kalır. --}}
+{{-- Sağ sütun (320 px): reklam, son yorumlar (dtf gibi iki tane), popüler yazılar, popüler yazarlar, etiketler. Ekrandan
+     uzunsa sayfayla birlikte kayar ve alt ucu görününce durur (redesign.js, "sağ sütun"). Bir sayfa @section('r6-sag') ile
+     kutuların yerine kendi kutularını koyabilir. Telif ve mağaza bağlantıları sol sütunun altında. --}}
 @php
     $r6CommentReactions = \App\Support\Reactions::forComments($sidebarComments->pluck('id'));
     $r6FollowingIds = auth()->check()
@@ -11,8 +12,8 @@
         {{-- Sayfanın kendi sağ sütunu (@section('r6-sag')), ör. reklam oluştur ve düzenle: önizleme ve "Nasıl işler?". --}}
         @yield('r6-sag')
     @else
-    @if (auth()->user()?->isPro())
-        {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. --}}
+    @if (auth()->user()?->isPro() && ! auth()->user()?->is_admin)
+        {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @elseif ($sidebarAdvertisement)
         <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}">
             <h3>Sponsorlu içerik<span class="cip-d">Reklam</span></h3>
@@ -37,7 +38,7 @@
     @if ($sidebarComments->isNotEmpty())
         <section class="kutu">
             <h3>Son yorumlar<a href="{{ route('comments.latest') }}">Tümü</a></h3>
-            @foreach ($sidebarComments as $comment)
+            @foreach ($sidebarComments->take(2) as $comment)
                 @php($summary = $r6CommentReactions[$comment->id] ?? [])
                 <a class="syorum" href="{{ $comment->post ? route('posts.show', $comment->post).'#comments' : '#' }}">
                     <div class="k">
@@ -77,7 +78,7 @@
                 <div class="yzr-s">
                     <a href="{{ route('profiles.show', $author) }}" tabindex="-1"><x-redesign.avatar :user="$author" :size="36" /></a>
                     <div>
-                        <b><a href="{{ route('profiles.show', $author) }}">{{ $author->displayName() }}</a>@if ($author->hasVerifiedBadge() || $author->hasVerifiedCompanyBadge())<x-redesign.icon name="badge-check" />@endif</b>
+                        <b><a href="{{ route('profiles.show', $author) }}">{{ $author->displayName() }}</a><x-redesign.dogrulama :user="$author" /></b>
                         <span>{{ number_format($author->posts_count, 0, ',', '.') }} yazı</span>
                     </div>
                     @auth
@@ -106,6 +107,4 @@
     @endif
 
     @endif
-
-    <div class="sag-alt">{{ $brandName }} © {{ now()->year }} · <a href="https://play.google.com/store/apps/details?id=com.ografi.twa" target="_blank" rel="noopener noreferrer">Google Play</a> · <a href="https://www.apple.com/app-store/" target="_blank" rel="noopener noreferrer">App Store</a></div>
 </aside>

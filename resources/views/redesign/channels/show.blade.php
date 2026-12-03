@@ -17,7 +17,7 @@
 @push('head')
     <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'CollectionPage',
             'name' => $channel->name.' Forumu',
             'description' => \Illuminate\Support\Str::limit(trim(strip_tags($channel->description ?: $channel->name.' forumundaki güncel konular ve topluluk paylaşımları.')), 300, ''),

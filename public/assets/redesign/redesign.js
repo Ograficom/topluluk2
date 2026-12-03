@@ -60,7 +60,7 @@
       event.preventDefault();
       const willOpen = menu.hidden;
       closeAllMenus(menu);
-      closeNotifications();
+      if (!opener.closest('.notification-dropdown')) closeNotifications(); // bildirim panelinin kendi "⋯" menüsü paneli kapatmaz
       if (willOpen) {
         menu.hidden = false;
         openMenus.add(menu);
@@ -479,4 +479,192 @@
     btn.querySelector('[data-r6-tumu-kapa]').hidden = !open;
     try { localStorage.setItem('r6-kanallar', open ? 'acik' : 'kapali'); } catch (error) { /* gizli pencere */ }
   });
+
+  // ---- sağ sütun: ekrana sığıyorsa üst çubuğun altında durur; uzunsa sayfayla kayar, alt ucu görününce durur ----
+  const rightColumn = document.querySelector('.sag');
+  if (rightColumn) {
+    const placeRightColumn = () => {
+      const height = rightColumn.offsetHeight;
+      if (!height) return; // telefonda gizli
+      rightColumn.style.setProperty('--sag-ust', Math.min(60, window.innerHeight - height) + 'px');
+    };
+    placeRightColumn();
+    window.addEventListener('resize', placeRightColumn);
+    window.addEventListener('load', placeRightColumn);
+    if ('ResizeObserver' in window) new ResizeObserver(placeRightColumn).observe(rightColumn);
+  }
+
+  // ---- yorumun "N yanıt" düğmesi: yanıtları kapar / açar ----
+  document.addEventListener('click', event => {
+    const btn = event.target.closest?.('[data-r6-yanitlar]');
+    if (!btn) return;
+    const box = document.getElementById(btn.dataset.r6Yanitlar);
+    if (!box) return;
+    event.preventDefault();
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    box.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+
+  // ---- yorum alanı (dtf gibi): yazdıkça büyür; görsel, GIF ve @; yazı ya da ek olunca gönder düğmesi ----
+  // Görseller sitenin kendi alanına (input#comment-images, images[], en çok 3, 2 MB) gider; seçilen GIF de oraya dosya olarak
+  // eklenir. "N resim seçildi" yazısını sitenin kendi betiği (app.js) yazar.
+  const commentForm = document.querySelector('[data-r6-yorum-formu]');
+  if (commentForm) {
+    const field = commentForm.querySelector('.yorum-alan');
+    const text = commentForm.querySelector('#comment-body');
+    const fileInput = commentForm.querySelector('#comment-images');
+    const preview = commentForm.querySelector('[data-r6-yorum-ekler]');
+    const gifButton = commentForm.querySelector('[data-r6-gif-ac]');
+    const gifPanel = commentForm.querySelector('[data-r6-gif-panel]');
+    const gifSearch = gifPanel?.querySelector('[data-r6-gif-ara]');
+    const gifResults = gifPanel?.querySelector('[data-r6-gif-sonuc]');
+    const MAX_FILES = 3;
+    const MAX_BYTES = 2 * 1024 * 1024;
+    let previewUrls = [];
+    commentForm.classList.add('js');
+
+    const grow = () => {
+      text.style.height = 'auto';
+      text.style.height = Math.min(text.scrollHeight, 320) + 'px';
+    };
+    const sync = () => {
+      const files = fileInput?.files?.length || 0;
+      field.classList.toggle('dolu', text.value.trim() !== '' || files > 0);
+    };
+    const setFiles = list => {
+      const dt = new DataTransfer();
+      list.slice(0, MAX_FILES).forEach(f => dt.items.add(f));
+      fileInput.files = dt.files;
+      fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const renderPreview = () => {
+      previewUrls.forEach(u => URL.revokeObjectURL(u));
+      previewUrls = [];
+      const files = [...(fileInput?.files || [])];
+      preview.hidden = files.length === 0;
+      preview.innerHTML = '';
+      files.forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+        const item = document.createElement('span');
+        item.className = 'ek';
+        item.innerHTML = `<img src="${url}" alt=""><button type="button" aria-label="Eki kaldır">×</button>`;
+        item.querySelector('button').addEventListener('click', () => setFiles([...fileInput.files].filter((_, j) => j !== i)));
+        preview.appendChild(item);
+      });
+      sync();
+    };
+
+    text.addEventListener('input', () => { grow(); sync(); });
+    fileInput?.addEventListener('change', () => {
+      if (fileInput.files.length > MAX_FILES) { setFiles([...fileInput.files]); return; }
+      renderPreview();
+    });
+    grow();
+    sync();
+
+    // @: imlecin yerine "@" koyar; ardından kullanıcı adı yazılır (sitenin bahsetme bildirimi @kullanıcıadı'nı tanır)
+    commentForm.querySelector('[data-r6-anma]')?.addEventListener('click', () => {
+      const start = text.selectionStart ?? text.value.length;
+      const before = text.value.slice(0, start);
+      const insert = (before && !/\s$/.test(before) ? ' @' : '@');
+      text.setRangeText(insert, start, text.selectionEnd ?? start, 'end');
+      text.focus();
+      grow();
+      sync();
+    });
+
+    // GIF: mesajlardaki GIF aramasını kullanır; seçilen GIF'in 200 px genişliğindeki hali dosya olarak eklenir
+    const closeGif = () => { if (gifPanel) gifPanel.hidden = true; gifButton?.setAttribute('aria-expanded', 'false'); };
+    const fallbackToFile = message => {
+      if (gifResults) gifResults.innerHTML = `<p class="bilgi">${escapeHtml(message)}</p>`;
+      setTimeout(() => { closeGif(); fileInput?.click(); }, 1400);
+    };
+    gifButton?.addEventListener('click', () => {
+      if (!gifPanel) return;
+      const open = gifPanel.hidden;
+      gifPanel.hidden = !open;
+      gifButton.setAttribute('aria-expanded', String(open));
+      if (open) gifSearch?.focus();
+    });
+    let gifTimer = null;
+    let gifRequest = 0;
+    gifSearch?.addEventListener('input', () => {
+      clearTimeout(gifTimer);
+      const q = gifSearch.value.trim();
+      if (q.length < 2) { gifResults.innerHTML = '<p class="bilgi">GIF aramak için yazın.</p>'; return; }
+      gifTimer = setTimeout(async () => {
+        const id = ++gifRequest;
+        gifResults.innerHTML = '<p class="bilgi">Aranıyor…</p>';
+        try {
+          const res = await fetch(`${gifPanel.dataset.ara}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+          if (id !== gifRequest) return;
+          if (!res.ok) { fallbackToFile('GIF araması şu an kullanılamıyor; bilgisayarından bir GIF seçebilirsin.'); return; }
+          const data = await res.json();
+          const results = Array.isArray(data.results) ? data.results : [];
+          if (!results.length) { gifResults.innerHTML = '<p class="bilgi">Sonuç yok.</p>'; return; }
+          gifResults.innerHTML = results.map(r => `<button type="button" data-gif="${escapeHtml(r.url)}" data-onizleme="${escapeHtml(r.preview)}" aria-label="${escapeHtml(r.title || 'GIF')}"><img src="${escapeHtml(r.preview)}" alt="" loading="lazy"></button>`).join('');
+        } catch (error) {
+          if (id === gifRequest) fallbackToFile('GIF araması şu an kullanılamıyor; bilgisayarından bir GIF seçebilirsin.');
+        }
+      }, 350);
+    });
+    gifResults?.addEventListener('click', async event => {
+      const choice = event.target.closest('[data-gif]');
+      if (!choice) return;
+      if ((fileInput.files?.length || 0) >= MAX_FILES) { gifResults.insertAdjacentHTML('afterbegin', '<p class="bilgi">En çok 3 ek eklenebilir.</p>'); return; }
+      const original = choice.dataset.gif;
+      const small = choice.dataset.onizleme;
+      const candidates = [original.replace(/\/(giphy|100w|200w)\.gif/, '/200w.gif'), small].filter(Boolean);
+      choice.classList.add('yukleniyor');
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { mode: 'cors' });
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (blob.size > MAX_BYTES) continue;
+          const file = new File([blob], `gif-${Date.now()}.gif`, { type: 'image/gif' });
+          setFiles([...fileInput.files, file]);
+          closeGif();
+          text.focus();
+          return;
+        } catch (error) { /* sıradaki */ }
+      }
+      choice.classList.remove('yukleniyor');
+      fallbackToFile('Bu GIF eklenemedi; bilgisayarından bir GIF seçebilirsin.');
+    });
+    document.addEventListener('click', event => {
+      if (gifPanel && !gifPanel.hidden && !event.target.closest?.('[data-r6-gif-panel], [data-r6-gif-ac]')) closeGif();
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeGif(); });
+  }
+
+  // ---- telefonda hesap sayfası (dtf gibi): alt menüdeki fotoğrafa dokununca tam ekran açılır, "Geri" ya da Esc kapatır ----
+  const accountSheet = document.getElementById('r6HesapSayfa');
+  if (accountSheet) {
+    const sheetOpener = document.querySelector('[data-r6-hesap-ac]');
+    const openSheet = () => {
+      accountSheet.hidden = false;
+      root.classList.add('hesap-acik');
+      sheetOpener?.setAttribute('aria-expanded', 'true');
+      accountSheet.querySelector('[data-r6-hesap-kapa]')?.focus({ preventScroll: true });
+    };
+    const closeSheet = () => {
+      if (accountSheet.hidden) return;
+      accountSheet.hidden = true;
+      root.classList.remove('hesap-acik');
+      sheetOpener?.setAttribute('aria-expanded', 'false');
+    };
+    document.addEventListener('click', event => {
+      if (event.target.closest?.('[data-r6-hesap-ac]') && window.matchMedia('(max-width: 700px)').matches) {
+        event.preventDefault();
+        if (accountSheet.hidden) openSheet(); else closeSheet();
+        return;
+      }
+      if (event.target.closest?.('[data-r6-hesap-kapa]')) { event.preventDefault(); closeSheet(); }
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSheet(); });
+    window.addEventListener('resize', () => { if (!window.matchMedia('(max-width: 700px)').matches) closeSheet(); });
+  }
 })();

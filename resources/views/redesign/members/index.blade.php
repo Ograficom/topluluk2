@@ -21,7 +21,7 @@
                     <span @class(['no', 'ilk3' => $r6Rank <= 3])>{{ $r6Rank }}</span>
                     <a href="{{ route('profiles.show', $member) }}" tabindex="-1"><x-redesign.avatar :user="$member" :size="44" /></a>
                     <div>
-                        <b><a href="{{ route('profiles.show', $member) }}">{{ $member->displayName() }}</a>@if ($member->hasVerifiedBadge() || $member->hasVerifiedCompanyBadge()) <x-redesign.icon name="badge-check" class="dogru" />@endif</b>
+                        <b><a href="{{ route('profiles.show', $member) }}">{{ $member->displayName() }}</a> <x-redesign.dogrulama :user="$member" /></b>
                         <span>{{ number_format($member->posts_count, 0, ',', '.') }} yazı</span>
                     </div>
                     @auth

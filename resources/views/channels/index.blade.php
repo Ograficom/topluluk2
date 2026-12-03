@@ -8,7 +8,7 @@
 @push('head')
     <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'CollectionPage',
             'name' => 'OgraFi Forum Kanalları',
             'description' => 'OgraFi topluluk forumundaki ilgi alanı kanalları ve kategoriler.',

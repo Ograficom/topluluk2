@@ -59,7 +59,7 @@
     @endif
     <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'Article',
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => route('posts.show', $post)],
             'headline' => $post->title,

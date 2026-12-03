@@ -23,7 +23,7 @@ class SettingsTest extends TestCase
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $this->assertDatabaseHas('users', [
             'name' => 'aylin_yilmaz',
@@ -40,7 +40,7 @@ class SettingsTest extends TestCase
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $this->assertDatabaseHas('users', [
             'username' => 'doğrulama.alfa_tire',
@@ -49,10 +49,11 @@ class SettingsTest extends TestCase
 
         $this->post('/logout')->assertRedirect('/');
 
+        // The new account has not confirmed its e-mail yet, so signing in leads to the verification notice.
         $this->post('/signin', [
             'login_name' => 'doğrulama.alfa_tire',
             'password' => 'a-strong-password-123',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $this->assertAuthenticated();
     }
@@ -67,7 +68,7 @@ class SettingsTest extends TestCase
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $this->assertDatabaseHas('users', [
             'username' => $username,
@@ -85,7 +86,7 @@ class SettingsTest extends TestCase
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $this->assertDatabaseHas('users', [
             'username' => $username,
@@ -118,7 +119,7 @@ class SettingsTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)
+        $response = $this->actingAs($user)
             ->get('/setting.html')
             ->assertOk()
             ->assertSee('data-tabs-container="settings"', false)
@@ -129,10 +130,12 @@ class SettingsTest extends TestCase
             ->assertSee('data-tab-panel="verify"', false)
             ->assertSee('<button class="btn btn-red" type="submit">Hesabı sil</button>', false)
             ->assertSee('Mavi tik doğrulaması')
-            ->assertSee('sprite.svg#trash', false)
             ->assertSee('Doğrulama başvurusu gönder')
             ->assertSee('Kullanıcı adı:')
             ->assertDontSee('Update password');
+
+        // Sprite icons carry a version query before the fragment.
+        $this->assertMatchesRegularExpression('~sprite\.svg(\?[^"#]*)?#trash"~', $response->getContent());
     }
 
     public function test_settings_page_handles_accounts_without_a_username(): void
@@ -265,7 +268,11 @@ class SettingsTest extends TestCase
 
     public function test_preferences_save_adult_content_and_timezone(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'notify_replies' => true,
+            'notify_posts' => true,
+            'notify_announcements' => true,
+        ]);
 
         $this->actingAs($user)
             ->from('/settings')
@@ -276,10 +283,30 @@ class SettingsTest extends TestCase
             ])
             ->assertRedirect('/settings');
 
+        // Notification switches the request does not send keep their saved values.
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'timezone' => 'Europe/Istanbul',
             'show_adult_content' => true,
+            'notify_replies' => true,
+            'notify_posts' => true,
+            'notify_announcements' => true,
+        ]);
+
+        $this->from('/settings')
+            ->patch('/settings/preferences', [
+                'activeTab' => 'site',
+                'timezone' => 'Europe/Istanbul',
+                'notify_replies' => '0',
+                'notify_posts' => '0',
+                'notify_announcements' => '0',
+            ])
+            ->assertRedirect('/settings');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'timezone' => 'Europe/Istanbul',
+            'show_adult_content' => false,
             'notify_replies' => false,
             'notify_posts' => false,
             'notify_announcements' => false,

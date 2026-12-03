@@ -134,7 +134,7 @@ class AdvertisementController extends Controller
 
     public function edit(Request $request, Advertisement $advertisement): View
     {
-        abort_unless($request->user()->is($advertisement->user), 403);
+        abort_unless($this->canEdit($request->user(), $advertisement), 403);
         $dailyPrice = (float) (SiteSetting::current()?->advertisement_daily_price ?? 200);
 
         return view('advertisements.edit', compact('advertisement', 'dailyPrice'));
@@ -142,7 +142,7 @@ class AdvertisementController extends Controller
 
     public function update(Request $request, Advertisement $advertisement): RedirectResponse
     {
-        abort_unless($request->user()->is($advertisement->user), 403);
+        abort_unless($this->canEdit($request->user(), $advertisement), 403);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
@@ -187,6 +187,12 @@ class AdvertisementController extends Controller
             'approved_at' => null,
             'rejection_reason' => null,
         ]);
+
+        // An admin editing someone else's ad lands where it can be approved again.
+        if (! $request->user()->is($advertisement->user)) {
+            return redirect(\App\Filament\Resources\Advertisements\AdvertisementResource::getUrl('edit', ['record' => $advertisement]))
+                ->with('status', 'Reklam güncellendi ve yeniden onay bekliyor.');
+        }
 
         return redirect()->route('advertisements.index')
             ->with('status', 'Reklamın güncellendi ve yeniden yönetici onayına gönderildi.');
@@ -248,5 +254,10 @@ class AdvertisementController extends Controller
 
         AdvertisementEvent::record($advertisement, $request, 'click');
         return redirect()->away($advertisement->target_url);
+    }
+
+    private function canEdit(User $user, Advertisement $advertisement): bool
+    {
+        return $user->is_admin || $user->is($advertisement->user);
     }
 }

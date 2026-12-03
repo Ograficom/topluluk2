@@ -26,3 +26,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::delete('/settings/pro/{subscription}', [AccountSettingsController::class, 'cancelPro'])
         ->whereNumber('subscription')->name('settings.pro.cancel');
 });
+
+// Sol sütundaki QR kod ve mağaza düğmeleri: telefonun mağazasına yönlendirir (config/redesign.php, "app").
+Route::get('/uygulama', function (\Illuminate\Http\Request $request) {
+    $ios = (bool) preg_match('/iPhone|iPad|iPod/i', (string) $request->userAgent());
+
+    return redirect()->away(config('redesign.app.'.($ios ? 'ios' : 'android')));
+})->name('redesign.app');

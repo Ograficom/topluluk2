@@ -31,7 +31,7 @@
         $r6KanalAcik = $r6AcikKanal && $r6Kanallar->search(fn ($c) => $c->is($r6AcikKanal)) >= $r6KanalIlk;
     @endphp
     @if ($r6Kanallar->isNotEmpty())
-        <div class="nav-bas">Kanallar<x-redesign.icon name="chevron-down" /></div>
+        <div class="nav-bas">Kanallar</div>
         <nav class="nav" aria-label="Kanallar" id="r6Kanallar" @if ($r6Kanallar->count() > $r6KanalIlk) data-r6-tumu-k @endif>
             @foreach ($r6Kanallar as $i => $channel)
                 <a href="{{ route('channels.show', $channel) }}" @class(['kanal', 'aktif' => $r6AcikKanal?->is($channel)]) @if ($i >= $r6KanalIlk) data-r6-fazla @unless ($r6KanalAcik) hidden @endunless @endif>
@@ -48,24 +48,7 @@
         </nav>
     @endif
 
-    @if ($sidebarAuthors->isNotEmpty())
-        <div class="nav-bas">Bloglar<x-redesign.icon name="chevron-down" /></div>
-        <nav class="nav" aria-label="Bloglar">
-            @foreach ($sidebarAuthors as $author)
-                <a class="kanal" href="{{ route('profiles.show', $author) }}">
-                    <x-redesign.avatar :user="$author" :size="28" class="kav" /><span>{{ $author->displayName() }}</span>
-                </a>
-            @endforeach
-        </nav>
-    @endif
-
-    <div class="nav-bas">{{ $brandName }}<x-redesign.icon name="chevron-down" /></div>
-    <nav class="nav" aria-label="{{ $brandName }}">
-        <a href="{{ route('tags.index') }}" @class(['aktif' => request()->routeIs('tags.*')])><x-redesign.icon name="hash" /><span>Etiketler</span></a>
-        <a href="{{ route('members.index') }}" @class(['aktif' => request()->routeIs('members.index')])><x-redesign.icon name="users-round" /><span>Üyeler</span></a>
-        <a href="{{ route('stats.index') }}" @class(['aktif' => request()->routeIs('stats.index')])><x-redesign.icon name="chart-column" /><span>İstatistikler</span></a>
-        <a href="{{ route('advertisements.create') }}" @class(['aktif' => request()->routeIs('advertisements.*')])><x-redesign.icon name="megaphone" /><span>Reklam ver</span></a>
-    </nav>
+    @include('r6._bolumler')
 
     @include('layouts._footer')
 </aside>

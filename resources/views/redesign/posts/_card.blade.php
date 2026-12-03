@@ -24,7 +24,8 @@
         @php($r6Latest = $post->comments->first())
         <a class="yorum-on" href="{{ route('posts.show', $post) }}#comment-{{ $r6Latest->id }}">
             <x-redesign.avatar :user="$r6Latest->user" :size="28" />
-            <div class="g"><b>{{ $r6Latest->user?->displayName() ?? 'OgraFi kullanıcısı' }}</b><p>{{ trim(strip_tags($r6Latest->body)) }}</p></div>
+            {{-- dtf gibi yalnız fotoğraf ve yorum; ad ekran okuyucuya söylenir --}}
+            <div class="g"><b class="sr">{{ $r6Latest->user?->displayName() ?? 'OgraFi kullanıcısı' }}</b><p>{{ trim(strip_tags($r6Latest->body)) }}</p></div>
         </a>
     @endif
 </article>

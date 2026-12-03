@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Advertisement;
+use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Tests\TestCase;
+
+class AdvertisementAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admins_can_edit_and_update_any_advertisement(): void
+    {
+        $owner = User::factory()->create();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $advertisement = $this->createAdvertisement($owner);
+
+        $this->actingAs($admin)
+            ->get(route('advertisements.edit', $advertisement))
+            ->assertOk()
+            ->assertSee('value="Kış kampanyası"', false)
+            ->assertSee('action="'.route('advertisements.update', $advertisement).'"', false);
+
+        // As for the owner, the edited ad goes back to approval; the admin is taken to where it can be approved.
+        $this->put(route('advertisements.update', $advertisement), $this->formData(['title' => 'Yöneticinin düzelttiği başlık']))
+            ->assertRedirect(url('/admin/advertisements/'.$advertisement->id.'/edit'));
+
+        $this->assertDatabaseHas('advertisements', [
+            'id' => $advertisement->id,
+            'user_id' => $owner->id,
+            'title' => 'Yöneticinin düzelttiği başlık',
+            'status' => 'pending',
+        ]);
+        $this->get(url('/admin/advertisements/'.$advertisement->id.'/edit'))->assertOk();
+    }
+
+    public function test_only_the_owner_and_admins_can_edit_an_advertisement(): void
+    {
+        $owner = User::factory()->create();
+        $advertisement = $this->createAdvertisement($owner);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('advertisements.edit', $advertisement))
+            ->assertForbidden();
+        $this->put(route('advertisements.update', $advertisement), $this->formData(['title' => 'Başkasının başlığı']))
+            ->assertForbidden();
+        $this->assertDatabaseHas('advertisements', ['id' => $advertisement->id, 'title' => 'Kış kampanyası']);
+
+        $this->actingAs($owner)
+            ->get(route('advertisements.edit', $advertisement))
+            ->assertOk();
+        $this->put(route('advertisements.update', $advertisement), $this->formData(['title' => 'Sahibin başlığı']))
+            ->assertRedirect(route('advertisements.index'));
+        $this->assertDatabaseHas('advertisements', ['id' => $advertisement->id, 'title' => 'Sahibin başlığı']);
+    }
+
+    public function test_ad_impressions_and_reads_skip_the_csrf_check(): void
+    {
+        // Tests normally skip CSRF checks, so the middleware runs here as it does on the site.
+        $middleware = new class(app(), app('encrypter')) extends ValidateCsrfToken
+        {
+            protected function runningUnitTests()
+            {
+                return false;
+            }
+        };
+        $passes = function (string $uri) use ($middleware): bool {
+            $request = Request::create($uri, 'POST');
+            $request->setLaravelSession(app('session')->driver());
+
+            try {
+                $middleware->handle($request, fn () => response()->noContent());
+            } catch (TokenMismatchException) {
+                return false;
+            }
+
+            return true;
+        };
+
+        $this->assertTrue($passes('/advertisements/7/impression'));
+        $this->assertTrue($passes('/advertisements/7/read'));
+        $this->assertFalse($passes('/advertisements'));
+        $this->assertFalse($passes('/contacts'));
+        $this->assertFalse($passes('/posts/ornek/comments'));
+    }
+
+    private function createAdvertisement(User $owner): Advertisement
+    {
+        return Advertisement::create([
+            'user_id' => $owner->id,
+            'title' => 'Kış kampanyası',
+            'description' => 'Kampanya açıklaması.',
+            'target_url' => 'https://example.com/kampanya',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDays(5),
+            'status' => 'approved',
+            'billing_type' => 'free',
+            'payment_status' => 'pending',
+        ]);
+    }
+
+    private function formData(array $overrides = []): array
+    {
+        return [
+            'title' => 'Kış kampanyası',
+            'description' => 'Kampanya açıklaması.',
+            'target_url' => 'https://example.com/kampanya',
+            'button_text' => 'İncele',
+            'starts_at' => now()->addDay()->format('Y-m-d\TH:i'),
+            'ends_at' => now()->addDays(5)->format('Y-m-d\TH:i'),
+            ...$overrides,
+        ];
+    }
+}

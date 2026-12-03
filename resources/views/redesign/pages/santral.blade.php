@@ -90,7 +90,7 @@
     <meta name="twitter:image:alt" content="{{ $santralSettings?->seo_title ?: 'OgraFi Santral' }}">
     <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'Service',
             'name' => 'OgraFi Santral',
             'serviceType' => 'Bulut santral ve kurumsal iletişim çözümleri',

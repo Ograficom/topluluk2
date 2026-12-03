@@ -45,4 +45,23 @@ class NotificationFeedTest extends TestCase
         $this->get(route('notifications.index'))->assertOk()->assertSee('Henüz bildirimin yok');
         $this->assertDatabaseHas('notifications', ['id' => $foreign->id]);
     }
+
+    public function test_pages_poll_the_feed_and_presence_only_for_verified_accounts(): void
+    {
+        $presenceUrl = json_encode(route('presence.ping'));
+
+        // Both routes are in the verified group, so an unverified account would only collect 403s.
+        $unverified = User::factory()->unverified()->create();
+        $this->actingAs($unverified)->getJson(route('notifications.feed'))->assertForbidden();
+        $this->postJson(route('presence.ping'))->assertForbidden();
+
+        $page = $this->get('/')->assertOk()
+            ->assertSee('id="notificationMenuButton"', false)
+            ->assertDontSee('data-notification-feed=', false);
+        $this->assertStringNotContainsString($presenceUrl, $page->getContent());
+
+        $page = $this->actingAs(User::factory()->create())->get('/')->assertOk()
+            ->assertSee('data-notification-feed="'.route('notifications.feed').'"', false);
+        $this->assertStringContainsString($presenceUrl, $page->getContent());
+    }
 }

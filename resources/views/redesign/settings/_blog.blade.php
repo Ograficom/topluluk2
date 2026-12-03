@@ -25,6 +25,23 @@
                 </div>
             </div>
         </div>
+        {{-- Kapak fotoğrafı: profilin üstündeki bant (users.cover_path). Aynı formla kaydedilir (SettingsController@updateProfile). --}}
+        <div class="alan">
+            <div class="dosya kapak-sec">
+                <span class="onizleme kapak-o" data-r6-onizleme>@if ($user->coverUrl())<img src="{{ $user->coverUrl() }}" alt="">@endif</span>
+                <div class="bilgi">
+                    <b>Kapak fotoğrafı</b>
+                    <span>Profilinin üstünde görünür. JPG, PNG veya WEBP, en fazla 4 MB; en iyisi 1280 × 400</span>
+                    <div class="secs">
+                        <label class="gri"><x-redesign.icon name="image-plus" />Kapak seç<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-r6-dosya></label>
+                        <span data-r6-dosya-ad>Dosya seçilmedi</span>
+                        @if ($user->cover_path ?? null)
+                            <label class="onay"><input type="checkbox" name="delete_cover" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Kapağı kaldır</label>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="alan">
             <label class="et" for="ayar-ad">Başlık<small>adın ya da blogunun adı</small></label>
             <span class="girdi"><input id="ayar-ad" type="text" name="full_name" value="{{ old('full_name', $user->full_name ?: $user->displayName()) }}" maxlength="255" required></span>

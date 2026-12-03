@@ -1930,3 +1930,182 @@ html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox .repost-modal-body
   html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > .post-gallery-modal:not([hidden]){padding:12px}
   .r6-yazi-sayfa > .card[role=alert]{border-radius:0}
 }
+
+/* ---- ek-tur2.css ---- */
+/* ===== Ikinci tur (2026-12-04): sitenin sahibinin notlari. Olculer dtf.ru'dan (masaustu 1920 px, 2026-12-03/04). ===== */
+
+/* --- sol sutun --- */
+/* bolum basliklarinda ok yok (dtf'de ok bolumu katlar; bizde bir ise yaramiyordu) */
+.nav-bas > svg{display:none}
+/* Hizmetler: ad 17/26, altinda yesil satir 13/16 (dtf "Servisler") */
+.nav.hizmetler a > span{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.nav.hizmetler a small{font:400 13px/16px var(--font);color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav.hizmetler a small.gri-n{color:var(--muted)}
+/* alt kisim: QR 72 px, not 15/22, magaza simgeleri 32 px kutuda 24 px (dtf) */
+.sol-alt.footer{margin:22px 0 0;padding:0 10px;font:400 15px/22px var(--font);color:var(--muted)}
+.sol-alt.footer a::after{content:none}
+.sol-alt .qr{position:relative;display:block;width:72px;height:72px;color:var(--muted)}
+.sol-alt .qr svg{display:block;width:72px;height:72px}
+.sol-alt .qr svg path{fill:currentColor}
+.sol-alt .qr img{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-12px 0 0 -12px;box-sizing:content-box;padding:3px;border-radius:6px;background:var(--page);object-fit:contain}
+.sol-alt .qr-not{margin:14px 0 10px;font:400 15px/22px var(--font);color:var(--muted)}
+.sol-alt .magaza{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 0 -4px}
+.sol-alt .magaza a{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.sol-alt .magaza a:hover{background:var(--card);color:var(--ink)}
+.sol-alt .magaza svg{width:24px;height:24px}
+.sol-alt .telif{display:block;margin-top:12px;font:400 13px/20px var(--font)}
+
+/* --- sag sutun: ekrandan uzunsa sayfayla kayar, alt ucu gorununce durur (top degerini redesign.js verir) --- */
+.sag{top:var(--sag-ust,60px)}
+
+/* --- arama penceresi: arkasi bulanik (dtf) --- */
+.ara-p{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* --- bildirim paneli (dtf): basligin yaninda "..." menusu, kapatma yalniz telefonun tam ekran panelinde; bosken yuz ve iki satir --- */
+#notificationMenu{border-radius:20px}
+#notificationMenu .notification-menu__head{height:52px;padding:0 8px 0 20px;box-shadow:none}
+#notificationMenu .notification-menu__head strong{font:500 15px/22px var(--font)}
+#notificationMenu .bild-sec{width:36px;height:36px;color:var(--muted)}
+#notificationMenu .bild-sec svg{width:20px;height:20px}
+#notificationMenu .bild-sec[aria-expanded=true],#notificationMenu .bild-sec:hover{background:var(--chip);color:var(--ink)}
+#notificationMenu .acilir > .menu-k{top:42px;left:auto;right:0;width:250px}
+@media (min-width:768px){#notificationMenu .notification-drawer-close{display:none}}
+.notification-empty{gap:4px;padding:24px 28px 36px}
+.notification-empty .bos-yuz{margin-bottom:10px;font-size:40px;line-height:48px;font-style:normal}
+.notification-empty b{font:500 17px/26px var(--font);color:var(--ink)}
+.notification-empty span{max-width:300px;font:400 15px/22px var(--font);color:var(--ink)}
+/* zil, panel acikken acik bir dairede (dtf) */
+.bild-k #notificationMenuButton[aria-expanded=true]{background:var(--btn2);color:var(--accent)}
+
+/* --- dogrulama rozeti: sitenin kendi rozetleri (sirket: kendi yukledigi muhur, kisi: simge setindeki "verify") --- */
+.dogru-r{display:inline-flex;flex:none;vertical-align:-3px;margin-left:4px}
+img.dogru-r{object-fit:contain}
+.dogru-r.kisi svg{width:100%;height:100%;fill:var(--accent);stroke:none}
+h1 .dogru-r{vertical-align:-2px;margin-left:6px}
+
+/* --- yazinin alt satiri: simgelerin altinda dtf kadar bosluk (22 px: satir 4 + 12 + kartin 6'si), kartta ve yazi sayfasinda --- */
+.kart > .alt:last-child{margin-bottom:12px}
+
+/* --- yorumlar (dtf): avatarin yaninda ad ve altinda zaman; metin tam genislikte 17/26; tepkiler hap hap (30 px);
+       altinda "N yanit" (mavi), "Yanitla" ve "..." (24 px) --- */
+.yorum{grid-template-columns:36px minmax(0,1fr);column-gap:10px;padding:14px 0 12px}
+.yorum > .g{display:contents}
+.yorum > .yorum-av{grid-column:1;grid-row:1;align-self:center;line-height:0}
+.yorum .yorum-bas{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.yorum .g .yorum-bas b{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0;font:500 15px/22px var(--font);color:var(--ink)}
+.yorum .g .yorum-bas b a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yorum .yorum-bas .zaman{width:max-content;font:400 13px/18px var(--font);color:var(--muted)}
+.yorum > .g > :not(.yorum-bas){grid-column:1 / -1}
+.yorum > .g > p{margin:10px 0 0;font:400 17px/26px var(--font);color:var(--ink)}
+.yorum > .g > .yorum-gorsel{margin:10px 0 0}
+.yorum > .g > .yorum-yazi{margin:8px 0 0}
+.yorum .yorum-tepki{margin-top:10px}
+.yorum .g .ye{height:24px;margin-top:10px;gap:20px;align-items:center;font:400 15px/22px var(--font);color:var(--muted)}
+.yorum .g .ye .ye-yanit{font:400 15px/22px var(--font);color:var(--accent)}
+.yorum .g .ye .ye-t{height:24px;padding:0;border-radius:6px;font:400 15px/22px var(--font);color:var(--muted)}
+.yorum .g .ye .ye-t:hover{color:var(--ink)}
+.yorum .g .ye .ye-menu{width:24px;justify-content:center;margin-left:-3px;border-radius:50%}
+.yorum .g .ye .ye-menu svg{width:16px;height:16px}
+.yorum .g .ye .ye-menu:hover,.yorum .g .ye .ye-menu[aria-expanded=true]{background:var(--chip)}
+.yorum .g .ye .acilir > .menu-k{top:30px;left:0;right:auto}
+.yorum > .g > .yanitlar{margin-top:6px;padding-left:46px}
+.yorum.yanit{padding:12px 0 6px}
+/* yoneticinin secim kutusu goze batmaz: yorumun uzerine gelince gorunur; secili yorum olunca "Secili yorumlar" cubugu cikar */
+.yorum{position:relative}
+.yorum .g .secim-y{position:absolute;left:-22px;top:24px;width:16px;height:16px;opacity:0;margin:0;transition:opacity .15s}
+.yorum:hover > .g > .yorum-bas .secim-y,.yorum .g .secim-y:checked,.yorum .g .secim-y:focus-visible{opacity:1}
+.yorumlar > .mod-b{display:none}
+.yorumlar:has(.secim-y:checked) > .mod-b{display:flex}
+@media (hover:none){.yorum .g .secim-y{opacity:1}}
+
+/* --- yorum alani (dtf): tek alan, yazdikca buyur (en cok 320 px); icinde gorsel, GIF, @ (28 px); gonder 34 px mavi --- */
+.yorum-formu{position:relative;margin:16px 0 8px}
+.yorum-alan{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;min-height:50px;padding:10px;border-radius:25px;background:var(--chip);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
+html[data-theme=dark] .yorum-alan{background:var(--btn2)}
+.yorum-alan textarea{flex:1;min-width:0;height:26px;min-height:26px;max-height:320px;margin:2px 0 2px 1px;padding:0;border:0;background:none;outline:0;resize:none;overflow-y:auto;font:400 17px/26px var(--font);color:var(--ink)}
+.yorum-alan textarea::placeholder{color:var(--muted)}
+.yorum-alan .yorum-dug{display:flex;align-items:center;gap:10px;flex:none}
+.yorum-alan .ydug{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.yorum-alan .ydug svg{width:20px;height:20px}
+.yorum-alan button.ydug:hover{background:var(--card)}
+.yorum-alan .ydug.gif span{display:block;padding:2px 2px 1px;border:1.6px solid currentColor;border-radius:4px;font:700 10px/1 var(--font);letter-spacing:.02em}
+.yorum-alan .gonder-y{width:34px;height:34px;margin:-3px -3px -3px 0;border-radius:34px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.yorum-alan .gonder-y svg{width:20px;height:20px;stroke-width:2.2}
+.yorum-formu.js .yorum-alan:not(.dolu) .gonder-y{display:none}
+.yorum-alan .yorum-ekler{order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.yorum-ekler .ek{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--card)}
+.yorum-ekler .ek img{width:100%;height:100%;object-fit:cover}
+.yorum-ekler .ek button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:500 16px/22px var(--font);text-align:center}
+a.yorum-alan.misafir{align-items:center;margin:16px 0 8px;color:var(--muted)}
+a.yorum-alan.misafir .yer{flex:1;margin-left:1px;font:400 17px/26px var(--font)}
+/* GIF paneli */
+.ygif-k{position:absolute;right:0;top:calc(100% + 6px);z-index:50;width:340px;max-width:100%;padding:10px;border-radius:16px;background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.14),0 0 0 1px var(--line)}
+.ygif-k .girdi{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:20px;background:var(--chip)}
+.ygif-k .girdi svg{width:18px;height:18px;color:var(--muted)}
+.ygif-k .girdi input{flex:1;min-width:0;border:0;background:none;outline:0;font:400 15px/22px var(--font);color:var(--ink)}
+.ygif-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:260px;margin-top:10px;overflow-y:auto}
+.ygif-s .bilgi{grid-column:1 / -1;margin:6px 4px;font:400 13px/18px var(--font);color:var(--muted)}
+.ygif-s button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--chip)}
+.ygif-s button img{width:100%;height:100%;object-fit:cover}
+.ygif-s button.yukleniyor{opacity:.5}
+
+/* --- profil ve kanal basligi: avatarin eksi ust boslugu ust3'u yukari cekiyordu, dugmeler kapagin kenarina biniyordu.
+       dtf: dugmeler kapagin 24 px altinda, alt uclari avatarin alt ucuyla hizali --- */
+.profil .ust3{display:flow-root}
+.profil .kapak{background-size:cover;background-position:center}
+/* kapak fotografi: ayarlardaki onizleme genis bir dikdortgen; profilde bant resimle dolar */
+.dosya .onizleme.kapak-o{width:160px;height:50px;border-radius:12px}
+.profil .kapak.resimli{background-color:var(--chip)}
+
+/* --- profil basligi telefonda: "+41.072 @ad Kasim 2026'den beri Top 1" satiri sigmazsa ogeler butun olarak alt satira gecer --- */
+.profil .tut{flex-wrap:wrap;column-gap:12px;row-gap:0}
+.profil .tut > *{white-space:nowrap}
+
+/* --- cerez bildirimi (dtf): masaustunde sol sutunun altinda kucuk bir kutu (yazi 13/18, gri "Tamam" 34 px);
+       telefonda alt menunun hemen ustunde ince bir serit, yazma dugmesi o sirada yukari kayar --- */
+body.r6 .cookie-consent{left:max(16px,calc((100vw - 1280px) / 2 + 10px))!important;right:auto!important;bottom:16px;transform:none;width:auto;max-width:300px}
+body.r6 .cookie-consent__notice{gap:8px;padding:8px 8px 8px 14px;border-radius:12px;box-shadow:0 0 25px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+body.r6 .cookie-consent__notice p{font:400 13px/18px var(--font)}
+body.r6 .cookie-consent__notice .cookie-consent__button{min-height:34px;padding:0 14px;border-radius:34px;font:500 15px/15px var(--font)}
+body.r6 .cookie-consent__notice .cookie-consent__button--primary{background:var(--chip);color:var(--ink)}
+@media (max-width:700px){
+  body.r6 .cookie-consent,body.r6:has(a.fab) .cookie-consent{left:16px!important;right:16px!important;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-width:none}
+  body.r6 .cookie-consent__notice{justify-content:space-between}
+  body.r6:has(.cookie-consent:not([hidden])) .fab{bottom:calc(126px + env(safe-area-inset-bottom))}
+}
+
+/* --- telefonda hesap sayfasi (dtf): alt menudeki fotografa dokununca tam ekran; ust cubuk, kullanici, hesap baglantilari,
+       Hizmetler ve sayfalar, cikis. Alt menu ustte kalir (dtf'deki gibi) --- */
+.hesap-s{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:var(--card)}
+.hesap-s-ust{flex:none;position:relative;height:60px;display:flex;align-items:center;justify-content:center;background:var(--header)}
+.hesap-s-ust .idug{position:absolute;left:8px;top:10px}
+.hesap-s-ust .logo{margin:0}
+.hesap-s-ic{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
+.hesap-s .kim{display:flex;align-items:center;gap:12px;padding:8px 10px 18px}
+.hesap-s .kim .kav{width:50px;height:50px;font-size:20px}
+.hesap-s .kim b{display:block;font:500 17px/26px var(--font);color:var(--ink)}
+.hesap-s .kim small{display:block;font:400 15px/22px var(--font);color:var(--muted)}
+.hesap-s .nav a,.hesap-s .nav .tema{height:50px}
+.hesap-s .nav .tema{display:flex;align-items:center;gap:12px;width:100%;padding:0 10px;border-radius:12px;font:400 17px/26px var(--font);color:var(--ink)}
+.hesap-s .nav .tema svg{color:var(--muted)}
+.hesap-s .nav .tema .anahtar{margin-left:auto}
+.hesap-s .nav-bas{margin:22px 10px 6px}
+.hesap-s .cikis-f{margin-top:18px}
+.hesap-s .cikis{display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 10px;border-radius:12px;font:400 17px/26px var(--font);color:var(--ink)}
+.hesap-s .cikis svg{color:var(--muted)}
+html.hesap-acik,html.hesap-acik body{overflow:hidden}
+html.hesap-acik .fab{display:none}
+@media (min-width:701px){.hesap-s{display:none!important}}
+/* alt menude oturum acikken kullanicinin fotografi (dtf), sayfasi acikken mavi halka */
+.alt-menu a.ben-h .kav{width:30px;height:30px;font-size:13px}
+.alt-menu a.ben-h.aktif .kav,.alt-menu a.ben-h[aria-expanded=true] .kav{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tab-aktif)}
+html[data-theme=dark] .hesap-s .anahtar{background:var(--accent)}
+html[data-theme=dark] .hesap-s .anahtar::after{left:21px}
+html:has(.cookie-consent:not([hidden])) .hesap-s-ic{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+
+/* --- kartin altindaki yorum onizlemesi (dtf): yalniz fotograf ve yorum (ad gizli), iki satir --- */
+.yorum-on{align-items:center}
+.yorum-on p{margin-top:0}
+
+/* --- icerikteki acilir kutular (tepki secici, menuler) sayfa kayinca ust cubugun altinda kalir, ustune binmez --- */
+main .tepki-sec,main .menu-k,main .ygif-k{z-index:19}

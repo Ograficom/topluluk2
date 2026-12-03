@@ -21,6 +21,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Yeni tasarım: genel ara katman, hata sayfaları da kapsansın diye (config/redesign.php).
         $middleware->append(\App\Http\Middleware\UseRedesign::class);
         $middleware->encryptCookies(except: ['ografi_tasarim']);
+        // Guests get no CSRF token on the page, so ad impressions and reads are counted without one.
+        $middleware->validateCsrfTokens(except: [
+            'advertisements/*/impression',
+            'advertisements/*/read',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['verification_code', 'cf-turnstile-response']);

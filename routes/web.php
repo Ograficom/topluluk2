@@ -251,9 +251,9 @@ Route::get('/page/{slug}', [CommunityController::class, 'page'])
     ->name('pages.show');
 
 Route::get('/page/{slug}/feedback', [\App\Http\Controllers\SitePageFeedbackController::class, 'show'])
-    ->where('slug', '[A-Za-z0-9_-]+')->middleware('throttle:60,1')->name('pages.feedback.show');
+    ->where('slug', '[A-Za-z0-9_-]+')->middleware('throttle:60,1,page-feedback-show')->name('pages.feedback.show');
 Route::post('/page/{slug}/feedback', [\App\Http\Controllers\SitePageFeedbackController::class, 'store'])
-    ->where('slug', '[A-Za-z0-9_-]+')->middleware('throttle:15,1')->name('pages.feedback.store');
+    ->where('slug', '[A-Za-z0-9_-]+')->middleware('throttle:15,1,page-feedback-store')->name('pages.feedback.store');
 
 // Keep previously shared plural URLs working.
 Route::get('/pages/{slug}', fn (string $slug) => redirect()->route('pages.show', ['slug' => $slug], 301))
@@ -272,7 +272,7 @@ Route::get('/santral', function () {
     ]);
 })->name('santral');
 Route::post('/contacts/code', [CommunityController::class, 'sendContactCode'])->middleware('throttle:10,1,contact-code')->name('contacts.code');
-Route::post('/contacts', [CommunityController::class, 'sendContact'])->middleware('throttle:5,1')->name('contacts.send');
+Route::post('/contacts', [CommunityController::class, 'sendContact'])->middleware('throttle:5,1,contact-send')->name('contacts.send');
 
 Route::get('/support-tickets/{supportTicket}/attachments/{index}/preview', function (SupportTicket $supportTicket, int $index) {
     abort_unless(auth()->user()?->is_admin, 403);
@@ -300,7 +300,7 @@ Route::get('/support-tickets/{supportTicket}/attachments/{index}', function (Sup
     return Storage::disk('local')->download($path, basename($path));
 })->middleware('auth')->whereNumber('index')->name('support-tickets.attachments.download');
 
-Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->middleware('throttle:10,1')->name('oauth.callback');
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->middleware('throttle:10,1,oauth-callback')->name('oauth.callback');
 
 Route::middleware('auth')->group(function (): void {
     // Users must be able to log out even when their email is not verified.
@@ -308,34 +308,34 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
-    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1')->name('verification.send');});
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1,verification-send')->name('verification.send');});
 
 Route::middleware('guest')->group(function (): void {
-    Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])->middleware('throttle:10,1')->name('oauth.redirect');
+    Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])->middleware('throttle:10,1,oauth-redirect')->name('oauth.redirect');
 
     Route::get('/signin', [AuthController::class, 'showLogin'])->name('login');
     Route::get('/signin.html', [AuthController::class, 'showLogin'])->name('legacy.signin');
-    Route::post('/signin', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
-    Route::get('/username/check', [AuthController::class, 'checkUsername'])->middleware('throttle:30,1')->name('username.check');
+    Route::post('/signin', [AuthController::class, 'login'])->middleware('throttle:10,1,signin')->name('login.store');
+    Route::get('/username/check', [AuthController::class, 'checkUsername'])->middleware('throttle:30,1,username-check')->name('username.check');
     Route::get('/signup', [AuthController::class, 'showRegister'])->name('register');
     Route::get('/signup.html', [AuthController::class, 'showRegister'])->name('legacy.signup');
-    Route::post('/signup', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
+    Route::post('/signup', [AuthController::class, 'register'])->middleware('throttle:5,1,signup')->name('register.store');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1,password-email')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1,password-reset')->name('password.update');
 });
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/two-factor-challenge', [AuthController::class, 'showTwoFactorChallenge'])->name('two-factor.challenge');
-    Route::post('/two-factor-challenge', [AuthController::class, 'verifyTwoFactorChallenge'])->middleware('throttle:10,1')->name('two-factor.challenge.verify');
+    Route::post('/two-factor-challenge', [AuthController::class, 'verifyTwoFactorChallenge'])->middleware('throttle:10,1,two-factor-challenge')->name('two-factor.challenge.verify');
 });
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
-    Route::post('/notifications/push-subscriptions', [NotificationController::class, 'storePushSubscription'])->middleware('throttle:10,1')->name('notifications.push-subscriptions.store');
-    Route::delete('/notifications/push-subscriptions', [NotificationController::class, 'destroyPushSubscription'])->middleware('throttle:10,1')->name('notifications.push-subscriptions.destroy');
-    Route::post('/gorevler/{taskKey}/katil', [TaskController::class, 'submit'])->middleware('throttle:10,1')->where('taskKey', '[A-Za-z0-9_-]{1,120}')->name('tasks.submit');
+    Route::post('/notifications/push-subscriptions', [NotificationController::class, 'storePushSubscription'])->middleware('throttle:10,1,push-subscribe')->name('notifications.push-subscriptions.store');
+    Route::delete('/notifications/push-subscriptions', [NotificationController::class, 'destroyPushSubscription'])->middleware('throttle:10,1,push-unsubscribe')->name('notifications.push-subscriptions.destroy');
+    Route::post('/gorevler/{taskKey}/katil', [TaskController::class, 'submit'])->middleware('throttle:10,1,tasks-submit')->where('taskKey', '[A-Za-z0-9_-]{1,120}')->name('tasks.submit');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1,notifications-feed')->name('notifications.feed');
     Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
@@ -355,39 +355,39 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/last-comments/moderate', [CommunityController::class, 'moderateLatestComments'])->name('comments.moderate');
     Route::get('/subscriptions', [CommunityController::class, 'subscriptions'])->name('subscriptions.index');
     Route::get('/favorites', [CommunityController::class, 'favorites'])->name('favorites.index');
-    Route::post('/users/{target}/follow', [CommunityController::class, 'toggleFollow'])->middleware('throttle:30,1')->name('users.follow');
-    Route::post('/channels/{channel:slug}/subscribe', [CommunityController::class, 'toggleChannelSubscription'])->middleware('throttle:30,1')->name('channels.subscribe');
-    Route::post('/users/{recipient}/message', [CommunityController::class, 'startConversation'])->middleware('throttle:20,1')->name('messenger.start');
+    Route::post('/users/{target}/follow', [CommunityController::class, 'toggleFollow'])->middleware('throttle:30,1,users-follow')->name('users.follow');
+    Route::post('/channels/{channel:slug}/subscribe', [CommunityController::class, 'toggleChannelSubscription'])->middleware('throttle:30,1,channels-subscribe')->name('channels.subscribe');
+    Route::post('/users/{recipient}/message', [CommunityController::class, 'startConversation'])->middleware('throttle:20,1,messenger-start')->name('messenger.start');
 
     Route::get('/messenger', [CommunityController::class, 'messenger'])->name('messenger.index');
-    Route::get('/messenger/gifs/search', [CommunityController::class, 'searchGifs'])->middleware('throttle:30,1')->name('messenger.gifs.search');
+    Route::get('/messenger/gifs/search', [CommunityController::class, 'searchGifs'])->middleware('throttle:30,1,messenger-gifs')->name('messenger.gifs.search');
     Route::get('/messenger/{conversation}/messages/{message}/attachment', [CommunityController::class, 'downloadMessageAttachment'])->name('messenger.messages.attachment');
-    Route::post('/messenger/{conversation}/action', [CommunityController::class, 'conversationAction'])->middleware('throttle:30,1')->name('messenger.conversations.action');
+    Route::post('/messenger/{conversation}/action', [CommunityController::class, 'conversationAction'])->middleware('throttle:30,1,messenger-action')->name('messenger.conversations.action');
     Route::get('/messenger/{conversation}', [CommunityController::class, 'showConversation'])->name('messenger.show');
-    Route::post('/messenger/{conversation}/messages', [CommunityController::class, 'sendMessage'])->middleware('throttle:30,1')->name('messenger.messages.store');
-    Route::patch('/messenger/{conversation}/messages/{message}', [CommunityController::class, 'updateMessage'])->middleware('throttle:30,1')->name('messenger.messages.update');
-    Route::delete('/messenger/{conversation}/messages/{message}', [CommunityController::class, 'deleteMessage'])->middleware('throttle:30,1')->name('messenger.messages.delete');
+    Route::post('/messenger/{conversation}/messages', [CommunityController::class, 'sendMessage'])->middleware('throttle:30,1,messages-store')->name('messenger.messages.store');
+    Route::patch('/messenger/{conversation}/messages/{message}', [CommunityController::class, 'updateMessage'])->middleware('throttle:30,1,messages-update')->name('messenger.messages.update');
+    Route::delete('/messenger/{conversation}/messages/{message}', [CommunityController::class, 'deleteMessage'])->middleware('throttle:30,1,messages-delete')->name('messenger.messages.delete');
 
-    Route::post('/posts/{post:slug}/bookmark', [CommunityController::class, 'toggleBookmark'])->middleware('throttle:30,1')->name('posts.bookmarks.toggle');
+    Route::post('/posts/{post:slug}/bookmark', [CommunityController::class, 'toggleBookmark'])->middleware('throttle:30,1,bookmarks')->name('posts.bookmarks.toggle');
     Route::get('/posts/{post:slug}/repost', [PostInteractionController::class, 'quoteForm'])->name('posts.reposts.create');
-    Route::post('/posts/{post:slug}/repost', [PostInteractionController::class, 'repost'])->middleware('throttle:20,1')->name('posts.reposts.toggle');
-    Route::post('/posts/{post:slug}/report', [PostReportController::class, 'store'])->middleware('throttle:5,10')->name('posts.report');
+    Route::post('/posts/{post:slug}/repost', [PostInteractionController::class, 'repost'])->middleware('throttle:20,1,reposts')->name('posts.reposts.toggle');
+    Route::post('/posts/{post:slug}/report', [PostReportController::class, 'store'])->middleware('throttle:5,10,posts-report')->name('posts.report');
     Route::get('/advertisements', [AdvertisementController::class, 'index'])->name('advertisements.index');
     Route::get('/advertisements/create', [AdvertisementController::class, 'create'])->name('advertisements.create');
     Route::get('/advertisements/{advertisement}/edit', [AdvertisementController::class, 'edit'])->name('advertisements.edit');
     Route::put('/advertisements/{advertisement}', [AdvertisementController::class, 'update'])->middleware('throttle:10,1,advertisements-update')->name('advertisements.update');
     Route::post('/advertisements', [AdvertisementController::class, 'store'])->middleware('throttle:5,1,advertisements-store')->name('advertisements.store');
 
-    Route::get('/composer/tag-suggestions', [PostController::class, 'tagSuggestions'])->middleware('throttle:90,1')->name('posts.tag-suggestions');
+    Route::get('/composer/tag-suggestions', [PostController::class, 'tagSuggestions'])->middleware('throttle:90,1,tag-suggestions')->name('posts.tag-suggestions');
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
-    Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1')->name('posts.store');
+    Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1,posts-store')->name('posts.store');
 
     Route::get('/posts/{post:slug}/edit', [PostController::class, 'edit'])->name('posts.edit');
     Route::patch('/posts/{post:slug}', [PostController::class, 'update'])->name('posts.update');
-    Route::delete('/posts/{post:slug}', [PostController::class, 'destroy'])->middleware('throttle:10,1')->name('posts.destroy');
+    Route::delete('/posts/{post:slug}', [PostController::class, 'destroy'])->middleware('throttle:10,1,posts-destroy')->name('posts.destroy');
 
-    Route::get('/settings/social/{provider}/redirect', [SocialAuthController::class, 'linkRedirect'])->middleware('throttle:10,1')->name('oauth.link.redirect');
-    Route::delete('/settings/social/{provider}', [SocialAuthController::class, 'unlink'])->middleware('throttle:10,1')->name('oauth.unlink');
+    Route::get('/settings/social/{provider}/redirect', [SocialAuthController::class, 'linkRedirect'])->middleware('throttle:10,1,oauth-link')->name('oauth.link.redirect');
+    Route::delete('/settings/social/{provider}', [SocialAuthController::class, 'unlink'])->middleware('throttle:10,1,oauth-unlink')->name('oauth.unlink');
 
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::get('/settings/two-factor', fn () => redirect()->route('settings.edit', ['tab' => 'security']))->name('settings.two-factor');
@@ -398,8 +398,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::patch('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
     Route::patch('/settings/email', [SettingsController::class, 'updateEmail'])->name('settings.email.update');
     Route::post('/settings/two-factor', [SettingsController::class, 'startTwoFactor'])->name('settings.two-factor.start');
-    Route::post('/settings/two-factor/confirm', [SettingsController::class, 'confirmTwoFactor'])->middleware('throttle:10,1')->name('settings.two-factor.confirm');
-    Route::delete('/settings/two-factor', [SettingsController::class, 'disableTwoFactor'])->middleware('throttle:10,1')->name('settings.two-factor.disable');
+    Route::post('/settings/two-factor/confirm', [SettingsController::class, 'confirmTwoFactor'])->middleware('throttle:10,1,two-factor-confirm')->name('settings.two-factor.confirm');
+    Route::delete('/settings/two-factor', [SettingsController::class, 'disableTwoFactor'])->middleware('throttle:10,1,two-factor-disable')->name('settings.two-factor.disable');
     Route::post('/settings/verification', [SettingsController::class, 'requestVerification'])->name('settings.verification.request');
     Route::delete('/settings/verification', [SettingsController::class, 'cancelVerification'])->name('settings.verification.cancel');
     Route::delete('/settings/blocked-users/{blockedUser}', [SettingsController::class, 'unblockUser'])->name('settings.blocked-users.destroy');
@@ -410,24 +410,24 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/posts/{post:slug}/comments', [PostInteractionController::class, 'comment'])->middleware('throttle:10,1,comments-store')->name('posts.comments.store');
     Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1,comments-update')->name('posts.comments.update');
     Route::post('/posts/{post:slug}/comments/moderate', [PostInteractionController::class, 'moderateComments'])->name('posts.comments.moderate');
-    Route::post('/posts/{post:slug}/comments/{comment}/reactions/like', [PostInteractionController::class, 'reactToComment'])->middleware('throttle:30,1')->name('posts.comments.reactions.like');
-    Route::post('/posts/{post:slug}/reactions/{type}', [PostInteractionController::class, 'react'])->whereIn('type', ['like', 'dislike'])->middleware('throttle:30,1')->name('posts.reactions.store');
+    Route::post('/posts/{post:slug}/comments/{comment}/reactions/like', [PostInteractionController::class, 'reactToComment'])->middleware('throttle:30,1,comment-reactions')->name('posts.comments.reactions.like');
+    Route::post('/posts/{post:slug}/reactions/{type}', [PostInteractionController::class, 'react'])->whereIn('type', ['like', 'dislike'])->middleware('throttle:30,1,post-reactions')->name('posts.reactions.store');
 
-    Route::post('/admin/site-branding/logo', [SiteBrandingController::class, 'updateLogo'])->middleware('throttle:10,1')->name('admin.site-branding.logo.update');
-    Route::post('/admin/site-branding/favicon', [SiteBrandingController::class, 'updateFavicon'])->middleware('throttle:10,1')->name('admin.site-branding.favicon.update');
+    Route::post('/admin/site-branding/logo', [SiteBrandingController::class, 'updateLogo'])->middleware('throttle:10,1,branding-logo')->name('admin.site-branding.logo.update');
+    Route::post('/admin/site-branding/favicon', [SiteBrandingController::class, 'updateFavicon'])->middleware('throttle:10,1,branding-favicon')->name('admin.site-branding.favicon.update');
 });
 
 Route::post('/advertisements/{advertisement}/impression', [AdvertisementController::class, 'trackImpression'])->middleware('throttle:120,1,advertisements-impression')->name('advertisements.impression');
 Route::get('/advertisements/{advertisement}', [AdvertisementController::class, 'show'])->name('advertisements.show');
 Route::post('/advertisements/{advertisement}/read', [AdvertisementController::class, 'trackRead'])->middleware('throttle:10,1,advertisements-read')->name('advertisements.read');
 Route::get('/advertisements/{advertisement}/click', [AdvertisementController::class, 'click'])->middleware('throttle:60,1,advertisements-click')->name('advertisements.click');
-Route::get('/posts/{post:slug}/edit-history', [PostController::class, 'editHistory'])->middleware('throttle:60,1')->name('posts.edit-history');
+Route::get('/posts/{post:slug}/edit-history', [PostController::class, 'editHistory'])->middleware('throttle:60,1,edit-history')->name('posts.edit-history');
 Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/channels', [ChannelController::class, 'index'])->name('channels.index');
 Route::get('/channels/create', [ChannelController::class, 'create'])->middleware('auth')->name('channels.create');
 Route::get('/channels/{channel:slug}/edit', [ChannelController::class, 'edit'])->middleware('auth')->name('channels.edit');
-Route::patch('/channels/{channel:slug}', [ChannelController::class, 'update'])->middleware(['auth', 'throttle:10,1'])->name('channels.update');
-Route::post('/channels', [ChannelController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('channels.store');
+Route::patch('/channels/{channel:slug}', [ChannelController::class, 'update'])->middleware(['auth', 'throttle:10,1,channels-update'])->name('channels.update');
+Route::post('/channels', [ChannelController::class, 'store'])->middleware(['auth', 'throttle:10,1,channels-store'])->name('channels.store');
 Route::get('/channels/{channel:slug}', [ChannelController::class, 'show'])->name('channels.show');
 Route::get('/@{identifier}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/users/{identifier}', [ProfileController::class, 'show'])->name('profiles.legacy');

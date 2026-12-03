@@ -61,7 +61,7 @@
     @endif
     <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'Article',
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => route('posts.show', $post)],
             'headline' => $post->title,
@@ -322,26 +322,39 @@
                 {{-- Ayarlar > Blog ayarları > Yorumlar: yazar yorumları kapattı ya da yalnız takipçilerine açtı. --}}
                 <p class="yaz-kutu kapali"><x-redesign.icon name="message-circle-off" />{{ \App\Support\CommentPolicy::reason($post) ?? 'Bu yazıya yorum yapamazsın.' }}</p>
             @else
-            <form class="yorum-formu" action="{{ route('posts.comments.store', $post) }}" method="POST" enctype="multipart/form-data">
+            {{-- dtf gibi tek alan: yazdıkça büyür; içinde görsel, GIF ve @ düğmeleri; yazı ya da ek olunca yuvarlak gönder düğmesi.
+                 Görseller sitenin kendi yorum eki alanına (images[], en çok 3) gider; GIF, mesajlardaki GIF aramasından seçilip
+                 aynı alana eklenir (redesign.js, "yorum alanı"). --}}
+            <form class="yorum-formu" action="{{ route('posts.comments.store', $post) }}" method="POST" enctype="multipart/form-data" data-r6-yorum-formu>
                 @csrf
                 <input type="hidden" name="parent_id" value="{{ $replyTo?->id }}">
                 @if ($replyTo)
                     <p class="yanit-bilgi"><x-redesign.icon name="corner-down-right" />{{ $replyTo->user?->displayName() ?? 'OgraFi kullanıcısı' }} kullanıcısına yanıt yazıyorsunuz. <a href="{{ route('posts.show', $post) }}#comments">Vazgeç</a></p>
                 @endif
-                <div class="yorum-yaz">
-                    <x-redesign.avatar :user="auth()->user()" :size="34" />
-                    <textarea class="girdi" id="comment-body" name="body" rows="2" maxlength="5000" placeholder="Yorum yaz" aria-label="Yorum yaz">{{ old('body') }}</textarea>
+                <div class="yorum-alan">
+                    <textarea id="comment-body" name="body" rows="1" maxlength="5000" placeholder="Yorum yaz…" aria-label="Yorum yaz">{{ old('body') }}</textarea>
+                    <div class="yorum-ekler" data-r6-yorum-ekler hidden></div>
+                    <div class="yorum-dug">
+                        <button type="button" class="ydug" data-comment-images-trigger aria-label="Görsel ekle" title="Görsel ekle"><x-redesign.icon name="image" /></button>
+                        <button type="button" class="ydug gif" data-r6-gif-ac aria-label="GIF ekle" title="GIF ekle" aria-expanded="false"><span aria-hidden="true">GIF</span></button>
+                        <button type="button" class="ydug" data-r6-anma aria-label="Birinden bahset" title="Birinden bahset: @kullanıcıadı"><x-redesign.icon name="at-sign" /></button>
+                        <button type="submit" class="gonder-y" aria-label="Gönder" title="Gönder"><x-redesign.icon name="arrow-up" /></button>
+                    </div>
                 </div>
                 <input id="comment-images" type="file" name="images[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
-                <div class="yorum-arac">
-                    <button class="gri" type="button" data-comment-images-trigger><x-redesign.icon name="image-plus" />Görsel ekle</button>
-                    <span class="secim-s" data-comment-images-selection aria-live="polite"></span>
-                    <button class="mavi" type="submit"><x-redesign.icon name="send-horizontal" />Gönder</button>
+                <span class="sr" data-comment-images-selection aria-live="polite"></span>
+                <div class="ygif-k" data-r6-gif-panel data-ara="{{ route('messenger.gifs.search') }}" hidden>
+                    <label class="girdi"><x-redesign.icon name="search" /><input type="search" placeholder="GIF ara…" aria-label="GIF ara" autocomplete="off" data-r6-gif-ara></label>
+                    <div class="ygif-s" data-r6-gif-sonuc><p class="bilgi">GIF aramak için yazın.</p></div>
                 </div>
             </form>
             @endunless
         @else
-            <a class="yaz-kutu" href="{{ route('login') }}"><x-redesign.icon name="message-circle" />Yorum yazmak için giriş yap<x-redesign.icon name="log-in" /></a>
+            {{-- giriş yapmamış ziyaretçiye de aynı alan; dokununca giriş sayfası --}}
+            <a class="yorum-alan misafir" href="{{ route('login') }}" aria-label="Yorum yazmak için giriş yap">
+                <span class="yer">Yorum yaz…</span>
+                <span class="yorum-dug" aria-hidden="true"><span class="ydug"><x-redesign.icon name="image" /></span><span class="ydug gif"><span>GIF</span></span><span class="ydug"><x-redesign.icon name="at-sign" /></span></span>
+            </a>
         @endauth
         <div class="yorum-liste comments-tree-list">
             @forelse ($post->comments as $comment)
@@ -514,20 +527,13 @@
         @endauth
     </dialog>
     <style>
+        /* "⋯" menüsü öteki menülerle aynı (.menu-k: yazı 15/22, simge 20 px ve yazıyla ortalı); burada yalnız yeri */
         .post-actions-menu{position:relative;display:inline-flex;flex:none}
-        .post-actions-menu__list{position:absolute;z-index:1000;top:calc(100% + 7px);right:0;min-width:190px;margin:0;padding:6px;list-style:none;border:1px solid #e5e7eb;border-radius:11px;background:#fff;box-shadow:0 10px 28px rgba(15,23,42,.14)}
+        .post-actions-menu__list{top:calc(100% + 6px);right:0;left:auto;width:240px;margin:0;list-style:none}
         .post-actions-menu__list[hidden]{display:none!important}
         .post-actions-menu__list li{display:block;margin:0;padding:0}
-        .post-actions-menu__list a,.post-actions-menu__list button{display:block;width:100%;padding:10px 11px;border:0;border-radius:7px;background:transparent;color:#263247;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
-        .post-actions-menu__list a:hover,.post-actions-menu__list button:hover{background:#eff6ff;color:#1d4ed8}
-        .post-actions-menu__list .post-delete-form{margin:0;padding:0}
-        .post-actions-menu__list .post-delete-trigger{color:#dc2626}
-        .post-actions-menu__list .post-delete-trigger:hover{background:#fef2f2;color:#b91c1c}
-        [data-theme="dark"] .post-actions-menu__list .post-delete-trigger{color:#f87171}
-        [data-theme="dark"] .post-actions-menu__list .post-delete-trigger:hover{background:rgba(239,68,68,.12);color:#fca5a5}
         #post-report-dialog::backdrop{background:rgba(15,23,42,.55)}
         #post-report-dialog .post-report-trigger{cursor:pointer}
-        .post-report-trigger{width:100%;border:0;background:transparent;text-align:left;padding:0;color:inherit;font:inherit;cursor:pointer}
         .post-report-select{position:relative;width:100%}
         .post-report-select__trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:0 13px;border:1px solid #d7dee8;border-radius:9px;background:#fff;color:#172033;text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
         .post-report-select__trigger:hover,.post-report-select.is-open .post-report-select__trigger{border-color:#2563eb}

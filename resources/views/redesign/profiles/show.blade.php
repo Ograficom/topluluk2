@@ -18,7 +18,8 @@
     @endphp
 
     <section class="kart profil">
-        <div class="kapak"></div>
+        {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
+        <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif></div>
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" /></span>
             <div class="dug">
@@ -57,7 +58,7 @@
                     @endunless
                 @endauth
             </div>
-            <h1>{{ $user->displayName() }}@if ($user->hasVerifiedBadge() || $user->hasVerifiedCompanyBadge())<x-redesign.icon name="badge-check" role="img" aria-label="Doğrulanmış profil" />@endif @if ($user->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif</h1>
+            <h1>{{ $user->displayName() }}<x-redesign.dogrulama :user="$user" :size="22" /> @if ($user->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif</h1>
             <div class="tut">
                 @if ($r6ShowScore)<b>+{{ number_format($reputationScore, 0, ',', '.') }}</b>@endif
                 @if ($publicUsername = $user->publicUsername())<span>{{ '@'.$publicUsername }}</span>@endif
