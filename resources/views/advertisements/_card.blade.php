@@ -48,7 +48,9 @@
         </div>
     </section>
 
-    @if ($post && ($post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url)))
+    @if (filled($ad->html_code))
+            @include('advertisements._html-creative', ['creativeAd' => $ad, 'creativeHeight' => 320])
+        @elseif ($post && ($post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url)))
         <section class="card-body post__short-media">
             @include('posts._media', ['post' => $post])
         </section>
