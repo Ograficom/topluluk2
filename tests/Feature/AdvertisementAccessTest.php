@@ -96,6 +96,23 @@ class AdvertisementAccessTest extends TestCase
             ->assertSessionHasErrors('advertiser_company_name');
     }
 
+    public function test_html_creative_is_saved_and_rendered_in_a_sandbox(): void
+    {
+        $owner = User::factory()->create();
+        $advertisement = $this->createAdvertisement($owner);
+        $html = '<div style="color:red">HTML campaign</div><script>alert(1)</script>';
+
+        $this->actingAs($owner)
+            ->put(route('advertisements.update', $advertisement), $this->formData(['html_code' => $html]))
+            ->assertRedirect(route('advertisements.index'));
+
+        $this->assertSame($html, $advertisement->fresh()->html_code);
+        $rendered = view('advertisements._html-creative', ['creativeAd' => $advertisement->fresh()])->render();
+        $this->assertStringContainsString('sandbox=""', $rendered);
+        $this->assertStringContainsString('srcdoc=', $rendered);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $rendered);
+    }
+
     private function createAdvertisement(User $owner): Advertisement
     {
         return Advertisement::create([
