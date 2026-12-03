@@ -337,7 +337,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::delete('/notifications/push-subscriptions', [NotificationController::class, 'destroyPushSubscription'])->middleware('throttle:10,1')->name('notifications.push-subscriptions.destroy');
     Route::post('/gorevler/{taskKey}/katil', [TaskController::class, 'submit'])->middleware('throttle:10,1')->where('taskKey', '[A-Za-z0-9_-]{1,120}')->name('tasks.submit');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1')->name('notifications.feed');
+    Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1,notifications-feed')->name('notifications.feed');
     Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('/notifications/unread-all', [NotificationController::class, 'markAllUnread'])->name('notifications.unread-all');
@@ -349,7 +349,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         auth()->user()->forceFill(['last_seen_at' => now()])->saveQuietly();
 
         return response()->noContent();
-    })->middleware('throttle:2,1')->name('presence.ping');
+    })->middleware('throttle:2,1,presence-ping')->name('presence.ping');
 
     Route::get('/following', [CommunityController::class, 'following'])->name('community.following');
     Route::post('/last-comments/moderate', [CommunityController::class, 'moderateLatestComments'])->name('comments.moderate');
@@ -407,8 +407,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::post('/users/{blockedUser}/block', [SettingsController::class, 'blockUser'])->name('users.block');
 
-    Route::post('/posts/{post:slug}/comments', [PostInteractionController::class, 'comment'])->middleware('throttle:10,1')->name('posts.comments.store');
-    Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1')->name('posts.comments.update');
+    Route::post('/posts/{post:slug}/comments', [PostInteractionController::class, 'comment'])->middleware('throttle:10,1,comments-store')->name('posts.comments.store');
+    Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1,comments-update')->name('posts.comments.update');
     Route::post('/posts/{post:slug}/comments/moderate', [PostInteractionController::class, 'moderateComments'])->name('posts.comments.moderate');
     Route::post('/posts/{post:slug}/comments/{comment}/reactions/like', [PostInteractionController::class, 'reactToComment'])->middleware('throttle:30,1')->name('posts.comments.reactions.like');
     Route::post('/posts/{post:slug}/reactions/{type}', [PostInteractionController::class, 'react'])->whereIn('type', ['like', 'dislike'])->middleware('throttle:30,1')->name('posts.reactions.store');
