@@ -375,8 +375,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/advertisements', [AdvertisementController::class, 'index'])->name('advertisements.index');
     Route::get('/advertisements/create', [AdvertisementController::class, 'create'])->name('advertisements.create');
     Route::get('/advertisements/{advertisement}/edit', [AdvertisementController::class, 'edit'])->name('advertisements.edit');
-    Route::put('/advertisements/{advertisement}', [AdvertisementController::class, 'update'])->middleware('throttle:10,1')->name('advertisements.update');
-    Route::post('/advertisements', [AdvertisementController::class, 'store'])->middleware('throttle:5,1')->name('advertisements.store');
+    Route::put('/advertisements/{advertisement}', [AdvertisementController::class, 'update'])->middleware('throttle:10,1,advertisements-update')->name('advertisements.update');
+    Route::post('/advertisements', [AdvertisementController::class, 'store'])->middleware('throttle:5,1,advertisements-store')->name('advertisements.store');
 
     Route::get('/composer/tag-suggestions', [PostController::class, 'tagSuggestions'])->middleware('throttle:90,1')->name('posts.tag-suggestions');
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
@@ -417,10 +417,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/admin/site-branding/favicon', [SiteBrandingController::class, 'updateFavicon'])->middleware('throttle:10,1')->name('admin.site-branding.favicon.update');
 });
 
-Route::post('/advertisements/{advertisement}/impression', [AdvertisementController::class, 'trackImpression'])->middleware('throttle:120,1')->name('advertisements.impression');
+Route::post('/advertisements/{advertisement}/impression', [AdvertisementController::class, 'trackImpression'])->middleware('throttle:120,1,advertisements-impression')->name('advertisements.impression');
 Route::get('/advertisements/{advertisement}', [AdvertisementController::class, 'show'])->name('advertisements.show');
-Route::post('/advertisements/{advertisement}/read', [AdvertisementController::class, 'trackRead'])->middleware('throttle:10,1')->name('advertisements.read');
-Route::get('/advertisements/{advertisement}/click', [AdvertisementController::class, 'click'])->middleware('throttle:60,1')->name('advertisements.click');
+Route::post('/advertisements/{advertisement}/read', [AdvertisementController::class, 'trackRead'])->middleware('throttle:10,1,advertisements-read')->name('advertisements.read');
+Route::get('/advertisements/{advertisement}/click', [AdvertisementController::class, 'click'])->middleware('throttle:60,1,advertisements-click')->name('advertisements.click');
 Route::get('/posts/{post:slug}/edit-history', [PostController::class, 'editHistory'])->middleware('throttle:60,1')->name('posts.edit-history');
 Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/channels', [ChannelController::class, 'index'])->name('channels.index');
