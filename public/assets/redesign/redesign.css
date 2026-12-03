@@ -1,4 +1,4 @@
-/* Ografi yeni tasarim (tasarim 6, DTF duzeni), 2026-12-03. Acmak / kapatmak: config/redesign.php
+/* Ografi yeni tasarim (tasarim 6, DTF duzeni), 2026-12-04. Acmak / kapatmak: config/redesign.php
    (OGRAFI_REDESIGN, OGRAFI_REDESIGN_PREVIEW). Bolumler: tasarimin temel stilleri, sitenin kendi parcalari, sayfa ekleri. */
 /* ===== Tasarim 6'nin temel stilleri (asagidaki yorumlarda "g.css") ===== */
 /* Ografi · DTF duzeni ("g"). Olculer dtf.ru'dan 2026-12-02'de olculdu.
@@ -2109,3 +2109,9 @@ html:has(.cookie-consent:not([hidden])) .hesap-s-ic{padding-bottom:calc(150px + 
 
 /* --- icerikteki acilir kutular (tepki secici, menuler) sayfa kayinca ust cubugun altinda kalir, ustune binmez --- */
 main .tepki-sec,main .menu-k,main .ygif-k{z-index:19}
+
+/* --- tepki animasyonu (dtf): secilen emojiden kopyalar haptan yukari ucup soner (redesign.js "burst"), sayi yuvarlanir --- */
+.tepki-patlama{position:fixed;width:0;height:0;pointer-events:none;z-index:19}
+.tepki-patlama .emo{position:absolute;left:0;top:0;display:grid;place-items:center;will-change:transform,opacity}
+.say-don{display:inline-grid;overflow:hidden;vertical-align:top}
+.say-don > span{grid-area:1 / 1}

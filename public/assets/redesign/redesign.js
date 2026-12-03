@@ -257,6 +257,65 @@
     return { list: updated, mine: next, before: { list, mine } };
   };
 
+  // ---- tepki animasyonu (dtf gibi): seçilen emojiden birkaç kopya haptan yukarı uçup söner, değişen sayılar yuvarlanır ----
+  // Hareket azaltılmak istenmişse (prefers-reduced-motion) hiçbiri çalışmaz. Uçanlar üst çubuğun altında kalır.
+  const burst = (pill, emoji) => {
+    if (reduceMotion() || !pill || !emoji) return;
+    const at = (pill.querySelector('.emo') || pill).getBoundingClientRect();
+    const layer = document.createElement('div');
+    layer.className = 'tepki-patlama';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.left = `${at.left + at.width / 2}px`;
+    layer.style.top = `${at.top + at.height / 2}px`;
+    document.body.appendChild(layer);
+    const count = 6;
+    let left = count;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('i');
+      p.className = 'emo';
+      p.textContent = emoji;
+      const size = Math.round(18 + Math.random() * 14);
+      p.style.cssText = `font-size:${size}px;width:${size + 6}px;height:${size + 6}px;line-height:${size + 6}px`;
+      layer.appendChild(p);
+      const dx = Math.round((Math.random() - 0.5) * 110);
+      const dy = -Math.round(70 + Math.random() * 90);
+      const rot = Math.round((Math.random() - 0.5) * 40);
+      p.animate([
+        { transform: 'translate(-50%, -50%) scale(.5)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${Math.round(dx * 0.25)}px), calc(-50% + ${Math.round(dy * 0.2)}px)) scale(1)`, opacity: 1, offset: 0.18 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg) scale(1.15)`, opacity: 0 },
+      ], { duration: 850 + Math.random() * 350, delay: i * 45 + Math.random() * 60, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' })
+        .finished.catch(() => {}).finally(() => { if (--left === 0) layer.remove(); });
+    }
+  };
+  const rollCount = (pill, from, to) => {
+    if (reduceMotion() || !pill || !from || from === to) return; // yeni hap yuvarlanmaz, yalnız zıplar
+    const node = [...pill.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (!node) return;
+    const wrap = document.createElement('span');
+    wrap.className = 'say-don';
+    const was = document.createElement('span');
+    const now = document.createElement('span');
+    was.textContent = formatCount(from);
+    now.textContent = formatCount(to);
+    wrap.append(was, now);
+    node.replaceWith(wrap);
+    const up = to > from;
+    const opts = { duration: 320, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' };
+    was.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? '-100%' : '100%'})`, opacity: 0 }], opts);
+    now.animate([{ transform: `translateY(${up ? '100%' : '-100%'})`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], opts)
+      .finished.then(() => { if (wrap.isConnected) wrap.replaceWith(document.createTextNode(formatCount(to))); }).catch(() => {});
+  };
+  const animateReaction = (box, before, after, mine) => {
+    const was = new Map(before.map(r => [r.emoji, r.count]));
+    after.forEach(r => rollCount(box.querySelector(`button[data-emo="${CSS.escape(r.emoji)}"]`), was.get(r.emoji) || 0, r.count));
+    if (mine) burst(box.querySelector(`button[data-emo="${CSS.escape(mine)}"]`), mine);
+  };
+  const sameReactions = (a, b) => {
+    const key = list => JSON.stringify([...list].map(r => [r.emoji, r.count]).sort((x, y) => (x[0] < y[0] ? -1 : 1)));
+    return key(a) === key(b);
+  };
+
   const react = async (box, emoji) => {
     if (box.dataset.r6Mesgul) return;
     const form = box.querySelector('form');
@@ -268,11 +327,15 @@
     box.dataset.r6Ozet = JSON.stringify(guess.list);
     const chosen = box.querySelector(`[data-emo="${CSS.escape(guess.mine)}"]`);
     if (chosen) pop(chosen);
+    if (!comment) animateReaction(box, guess.before.list, guess.list, guess.mine);
     box.dataset.r6Mesgul = '1';
     try {
       const data = await send(form, { emoji });
-      if (Array.isArray(data.reactions)) {
+      // sunucunun sonucu tahminle aynıysa yeniden çizilmez (sayının yuvarlanması yarıda kesilmesin)
+      if (Array.isArray(data.reactions) && !(sameReactions(data.reactions, guess.list) && (data.emoji || '') === guess.mine)) {
         render(box, data.reactions, data.emoji || '');
+        box.dataset.r6Ozet = JSON.stringify(data.reactions);
+      } else if (Array.isArray(data.reactions)) {
         box.dataset.r6Ozet = JSON.stringify(data.reactions);
       }
     } catch (error) {
