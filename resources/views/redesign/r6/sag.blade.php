@@ -17,7 +17,22 @@
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @elseif ($sidebarAdvertisement)
         <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}">
-            <h3>Sponsorlu içerik<span class="cip-d">Reklam</span></h3>
+            <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
+                <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
+                    <span style="color:var(--muted)">Reklam</span>
+                    <span style="color:var(--accent)">Kampanya</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                    <span class="acilir sag-ac" style="display:inline-flex">
+                        <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
+                        <span class="menu-k" id="r6AdOptions" role="menu" hidden>
+                            <a href="{{ route('advertisements.create') }}">Reklam ver</a>
+                            <button type="button" onclick="this.closest('section').hidden = true">Bu reklamı gizle</button>
+                        </span>
+                    </span>
+                    <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
+                </div>
+            </div>
             @if ($sidebarAdvertisement->imageUrl())
                 <a class="medya" href="{{ route('advertisements.show', ['advertisement' => $sidebarAdvertisement, 'source' => 'sidebar']) }}" style="margin:0 0 12px">
                     <img src="{{ $sidebarAdvertisement->imageUrl() }}" alt="{{ $sidebarAdvertisement->title }}" loading="lazy">
@@ -29,7 +44,22 @@
         </section>
     @else
         <section class="kutu reklam" data-r6-reklam-bos>
-            <h3>Reklam alanı<button type="button" class="kapat" aria-label="Kapat" onclick="this.closest('section').hidden = true"><x-redesign.icon name="x" /></button></h3>
+            <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
+                <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
+                    <span style="color:var(--muted)">Reklam</span>
+                    <span style="color:var(--accent)">Kampanya</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                    <span class="acilir sag-ac" style="display:inline-flex">
+                        <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
+                        <span class="menu-k" id="r6AdOptions" role="menu" hidden>
+                            <a href="{{ route('advertisements.create') }}">Reklam ver</a>
+                            <button type="button" onclick="this.closest('section').hidden = true">Bu reklamı gizle</button>
+                        </span>
+                    </span>
+                    <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
+                </div>
+            </div>
             <b>Markanı {{ $brandName }} topluluğuna tanıt</b>
             <p>Reklamını yayınla, daha fazla kişiye ulaş.</p>
             <a class="mavi tam" href="{{ route('advertisements.create') }}">Reklam ver</a>
