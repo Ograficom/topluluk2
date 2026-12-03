@@ -6,39 +6,65 @@
     $isOwner = ! $preview && auth()->check() && auth()->id() === $ad->user_id;
     $r6Target = $ad->target_url ? parse_url($ad->target_url, PHP_URL_HOST) : null;
 @endphp
-<article class="kart yazi sponsor" style="padding-bottom:20px" @unless ($preview) data-ad-impression-url="{{ route('advertisements.impression', $ad) }}" @endunless>
-    <div class="s-ust2">
+<article class="kart yazi sponsor r6-promotion" @if ($post) data-post-id="{{ $post->id }}" @endif @unless ($preview) data-ad-impression-url="{{ route('advertisements.impression', $ad) }}" @endunless>
+    <div class="yazar">
         @if ($ad->user)
-            <a href="{{ $preview ? '#' : route('profiles.show', $ad->user) }}" tabindex="-1"><x-redesign.avatar :user="$ad->user" :size="40" class="kav" /></a>
+            <a class="yavk" href="{{ $preview ? '#' : route('profiles.show', $ad->user) }}"><x-redesign.avatar :user="$ad->user" :size="40" /></a>
         @else
             <span class="kav yok" style="width:40px;height:40px"><x-redesign.icon name="megaphone" /></span>
         @endif
-        <div class="g"><b>{{ $ad->user?->displayName() ?? 'OgraFi reklamvereni' }}</b><span>Sponsorlu içerik · <time datetime="{{ $ad->created_at?->toAtomString() }}">{{ $ad->created_at?->diffForHumans() }}</time></span></div>
-        @if ($isOwner)
-            <a class="gri" href="{{ route('advertisements.edit', $ad) }}"><x-redesign.icon name="pencil" />Reklamı düzenle</a>
-        @endif
+        <div class="ad">
+            <b>{{ $ad->user?->displayName() ?? 'OgraFi reklamvereni' }}</b>
+            <span>Tanıtım</span>
+        </div>
+        @unless ($preview)
+            @if ($isOwner)
+                <a class="hap" href="{{ route('advertisements.edit', $ad) }}" aria-label="Reklamı düzenle"><x-redesign.icon name="pencil" /></a>
+            @elseif ($ad->user)
+                @auth
+                    @php($r6FollowAd = in_array((int) $ad->user_id, \App\Support\ViewerState::followingIds(), true))
+                    <form action="{{ route('users.follow', $ad->user) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="{{ $r6FollowAd ? '1' : '0' }}" data-r6-acik="Abonesin" data-r6-kapali="Abone ol">
+                        @csrf
+                        <button type="submit" @class(['hap', 'abone', 'oldu' => $r6FollowAd]) aria-pressed="{{ $r6FollowAd ? 'true' : 'false' }}"><span class="yazi-t">{{ $r6FollowAd ? 'Abonesin' : 'Abone ol' }}</span></button>
+                    </form>
+                @else
+                    <a class="hap" href="{{ route('login') }}">Abone ol</a>
+                @endauth
+            @endif
+            @php($promotionMenuId = 'promotionMenu'.$ad->id)
+            <span class="acilir sag-ac">
+                <button type="button" class="r6-promotion-icon" data-r6-ac="{{ $promotionMenuId }}" aria-expanded="false" aria-haspopup="menu" aria-label="Tanıtım seçenekleri"><x-redesign.icon name="ellipsis" /></button>
+                <span class="menu-k" id="{{ $promotionMenuId }}" role="menu" hidden>
+                    <button type="button" onclick="this.closest('article').hidden=true">Devre dışı bırak</button>
+                    <button type="button" onclick="this.closest('.menu-k').hidden=true;this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false');this.closest('article').querySelector('dialog').showModal()">Reklamveren hakkında</button>
+                </span>
+            </span>
+            <button type="button" class="r6-promotion-icon" aria-label="Tanıtımı kapat" onclick="this.closest('article').hidden=true"><x-redesign.icon name="x" /></button>
+        @endunless
     </div>
     @if (filled($ad->title))
-<h2 style="margin-top:16px">
-        @if ($preview){{ $ad->title }}@else<a href="{{ $detailUrl }}">{{ $ad->title }}</a>@endif
-    </h2>
-@endif
+        <h2>@if ($preview){{ $ad->title }}@else<a href="{{ $detailUrl }}">{{ $ad->title }}</a>@endif</h2>
+    @endif
     @if (filled($ad->description))<p class="ozet">{{ $ad->description }}</p>@endif
     @if (filled($ad->html_code))
-            @include('advertisements._html-creative', ['creativeAd' => $ad, 'creativeHeight' => 320])
-        @elseif ($post && ($post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url)))
+        @include('advertisements._html-creative', ['creativeAd' => $ad, 'creativeHeight' => 320])
+    @elseif ($post && ($post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url)))
         @include('posts._media', ['post' => $post])
     @elseif ($ad->imageUrl())
         <div class="medya-k"><a class="medya" href="{{ $detailUrl ?? '#' }}"><img src="{{ $ad->imageUrl() }}" alt="{{ $ad->title }}" loading="lazy"></a></div>
     @endif
-    <div class="cta">
-        <div>{{ $r6Target ?: $brandName ?? 'OgraFi' }}<span>Sponsorlu içerik</span></div>
-        @if ($preview)
-            <span class="mavi b">{{ $ad->button_text ?: 'Daha fazla bilgi al' }}<x-redesign.icon name="arrow-up-right" /></span>
-        @else
-            <a class="mavi b" href="{{ route('advertisements.click', $ad) }}" rel="sponsored nofollow">{{ $ad->button_text ?: 'Daha fazla bilgi al' }}<x-redesign.icon name="arrow-up-right" /></a>
+    @unless ($preview)
+        <a class="devam" href="{{ $detailUrl }}">Devamını oku</a>
+        @if ($post)
+            @php($post->loadCount('comments'))
+            @include('posts._reactions', ['post' => $post])
+            @include('posts._interactions', ['post' => $post, 'r6ShareSuffix' => '-promotion-'.$ad->id])
         @endif
-    </div>
+        <dialog class="r6-advertiser-dialog" aria-label="Reklamveren hakkında" onclick="if(event.target===this)this.close()">
+            <div class="r6-advertiser-header"><h2>Reklamveren hakkında</h2><button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><x-redesign.icon name="x" /></button></div>
+            <p>{{ $ad->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.' }}</p>
+        </dialog>
+    @endunless
 </article>
 @if (! $preview)
     @push('scripts')
