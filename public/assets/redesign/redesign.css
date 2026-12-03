@@ -2130,3 +2130,6 @@ main .tepki-sec,main .menu-k,main .ygif-k{z-index:19}
 
 /* Fit the declared HTML campaign width while preserving the feed and viewport. */
 @media (min-width:1301px){.duzen:not(.genis):not(.tek):has(.sag .sidebar-ad-widget iframe){--r6-ad-fit:min(var(--r6-ad-column,320px),max(320px,calc(100vw - 1000px)));width:calc(960px + var(--r6-ad-fit));grid-template-columns:220px minmax(0,640px) var(--r6-ad-fit)}}
+
+/* Native promotional post controls */
+.r6-promotion[hidden]{display:none!important}.r6-promotion .r6-promotion-icon{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer;flex:none}.r6-promotion-icon svg{width:17px;height:17px}.r6-promotion .yazar .acilir>.menu-k{width:230px;top:36px}.r6-promotion .yazar .menu-k button{white-space:nowrap}.r6-promotion .r6-advertiser-header h2{margin:0;font-size:18px}
