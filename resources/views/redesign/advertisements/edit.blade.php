@@ -43,6 +43,15 @@
             @method('PUT')
 
             <div class="alan">
+                <label class="et" for="ad-company">Resmi şirket adı</label>
+                <label @class(['girdi', 'hata' => $errors->has('advertiser_company_name')])>
+                    <input id="ad-company" type="text" name="advertiser_company_name" maxlength="255" value="{{ old('advertiser_company_name', $advertisement->advertiser_company_name) }}" placeholder="Örn. Örnek Teknoloji A.Ş." required>
+                </label>
+                <small>Bu ad reklamveren hakkında bölümünde herkese gösterilir.</small>
+                @error('advertiser_company_name')<p class="hata-m">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="alan">
                 <label class="et" for="ad-title">Reklam başlığı</label>
                 <label @class(['girdi', 'hata' => $errors->has('title')])>
                     <input id="ad-title" type="text" name="title" maxlength="160" value="{{ old('title', $advertisement->title) }}" placeholder="Kısa ve net bir başlık" required @error('title') aria-invalid="true" aria-describedby="ad-title-hata" @enderror>
