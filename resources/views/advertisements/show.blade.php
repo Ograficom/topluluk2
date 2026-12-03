@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $advertisement->title)
+@section('title', $advertisement->title ?: 'Sponsorlu içerik')
 @section('description', $advertisement->description)
 
 @section('content')
@@ -52,10 +52,10 @@
             </div>
         @endif
 
-        <h1 class="post__title-full">{{ $advertisement->title }}</h1>
+        @if (filled($advertisement->title))<h1 class="post__title-full">{{ $advertisement->title }}</h1>@endif
 
         <section class="editor">
-            @foreach (preg_split('/\R{2,}/', trim($advertisement->description)) ?: [] as $paragraph)
+            @foreach (preg_split('/\R{2,}/', trim((string) $advertisement->description)) ?: [] as $paragraph)
                 @if (filled($paragraph))<p>{!! nl2br(e($paragraph)) !!}</p>@endif
             @endforeach
         </section>
