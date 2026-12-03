@@ -35,6 +35,8 @@ class Advertisement extends Model
     protected static function booted(): void
     {
         static::saving(function (Advertisement $advertisement): void {
+            $advertisement->title = $advertisement->title ?? '';
+            $advertisement->description = $advertisement->description ?? '';
             if ($advertisement->isDirty('status') && $advertisement->status === 'approved') {
                 $advertisement->approved_by = auth()->id();
                 $advertisement->approved_at = now();
@@ -61,7 +63,7 @@ class Advertisement extends Model
 
         $attributes = [
             'user_id' => $this->user_id,
-            'title' => $this->title,
+            'title' => filled($this->title) ? $this->title : 'Sponsorlu içerik',
             'slug' => $slug,
             'excerpt' => Str::limit($this->description, 250),
             'body' => $this->description,
@@ -90,6 +92,24 @@ class Advertisement extends Model
         return $this->image_path && Storage::disk('public')->exists($this->image_path)
             ? Storage::disk('public')->url($this->image_path)
             : null;
+    }
+
+    public function creativeDimensions(): array
+    {
+        $dimensions = ['width' => null, 'height' => null];
+        $html = (string) $this->html_code;
+        // Read explicit pixel sizes from the first sized creative element, never evaluate the HTML.
+        preg_match_all('/<(?:div|section|article|table|img|svg|canvas|iframe)\b[^>]*>/i', $html, $tags);
+        foreach ($tags[0] as $tag) {
+            foreach (['width', 'height'] as $key) {
+                if (preg_match('/(?:^|[;\s"\'])'.$key.'\s*:\s*(\d{1,4})px\b/i', $tag, $match)
+                    || preg_match('/\s'.$key.'\s*=\s*["\']?(\d{1,4})(?:px)?(?=["\'\s>])/i', $tag, $match)) {
+                    $dimensions[$key] = max(40, min($key === 'width' ? 1200 : 1600, (int) $match[1]));
+                }
+            }
+            if ($dimensions['width'] || $dimensions['height']) break;
+        }
+        return $dimensions;
     }
 
     public function scopeDeliverable(Builder $query): Builder
