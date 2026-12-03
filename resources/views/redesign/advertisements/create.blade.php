@@ -53,7 +53,7 @@
             <div class="alan">
                 <label class="et" for="ad-title">Reklam başlığı</label>
                 <label @class(['girdi', 'hata' => $errors->has('title')])>
-                    <input id="ad-title" type="text" name="title" maxlength="160" value="{{ old('title') }}" placeholder="Kısa ve net bir başlık" required @error('title') aria-invalid="true" aria-describedby="ad-title-hata" @enderror>
+                    <input id="ad-title" type="text" name="title" maxlength="160" value="{{ old('title') }}" placeholder="Kısa ve net bir başlık" @error('title') aria-invalid="true" aria-describedby="ad-title-hata" @enderror>
                 </label>
                 @error('title')<p class="hata-m" id="ad-title-hata"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
             </div>
