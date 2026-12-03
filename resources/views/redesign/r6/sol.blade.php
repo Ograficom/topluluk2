@@ -23,6 +23,8 @@
         <a href="{{ route('channels.index') }}" @class(['aktif' => request()->routeIs('channels.index', 'legacy.channels')])><x-redesign.icon name="compass" /><span>Keşfet</span></a>
     </nav>
 
+    @include('r6._hizmetler')
+
     @php
         // Kanalların hepsi; ilk $r6KanalIlk tanesi görünür, kalanı "Tümünü göster" ile açılır. Açık olan kanal gizli kısımdaysa liste açık başlar.
         $r6Kanallar = \App\Support\RedesignData::navigationChannels();
@@ -48,7 +50,7 @@
         </nav>
     @endif
 
-    @include('r6._bolumler')
+    @include('r6._bolumler', ['r6ServicesShown' => true])
 
     @include('layouts._footer')
 </aside>
