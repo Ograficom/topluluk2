@@ -33,7 +33,9 @@
                     <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
                 </div>
             </div>
-            @if ($sidebarAdvertisement->imageUrl())
+            @if (filled($sidebarAdvertisement->html_code))
+            @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 250])
+        @elseif ($sidebarAdvertisement->imageUrl())
                 <a class="medya" href="{{ route('advertisements.show', ['advertisement' => $sidebarAdvertisement, 'source' => 'sidebar']) }}" style="margin:0 0 12px">
                     <img src="{{ $sidebarAdvertisement->imageUrl() }}" alt="{{ $sidebarAdvertisement->title }}" loading="lazy">
                 </a>
