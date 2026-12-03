@@ -2,12 +2,12 @@
 @php
     $creativeSize = $creativeAd->creativeDimensions();
     $creativeWidth = $creativeSize['width'];
-    $creativeFrameHeight = $creativeSize['height'] ?? ($creativeHeight ?? 250);
+    $creativeFrameHeight = $creativeSize['height'] ?? ($creativeHeight ?? 110);
     $creativeDocument = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src https: data:; font-src https: data:; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-src &#39;none&#39;; connect-src &#39;none&#39;; script-src &#39;unsafe-inline&#39;"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;overflow-wrap:anywhere}body:has(dialog[open]) > :not(dialog):not(style):not(script):not(svg){visibility:hidden}img,video{max-width:100%;height:auto}</style></head><body>'.$creativeAd->html_code.'</body></html>';
     $resizeScript = <<<'JS'
 <script>
 (function(){
-    let last = 0, lastOpen = false;
+    let lastOpen = false;
     function report(){
         const dialogs = Array.from(document.querySelectorAll('dialog[open]'));
         let height = 0;
@@ -24,11 +24,15 @@
         // In the site overlay the iframe fills the viewport; do not resize it.
         if(open) return;
         height=Math.ceil(height);
-        if(height>0 && height!==last){last=height;parent.postMessage({type:'ografi-creative-size',height:height},'*');}
+        if(height>0) parent.postMessage({type:'ografi-creative-size',height:height},'*');
     }
     new ResizeObserver(report).observe(document.body);
     new MutationObserver(report).observe(document.body,{subtree:true,attributes:true,childList:true});
     addEventListener('load',report);
+    addEventListener('resize',report);
+    addEventListener('message',function(event){
+        if(event.source===parent && event.data?.type==='ografi-creative-measure') report();
+    });
     document.addEventListener('click',function(event){
         const button = event.target instanceof Element ? event.target.closest('#ogProModal #ogProBuy') : null;
         if(!button || !event.isTrusted) return;
@@ -49,10 +53,12 @@
 JS;
     $creativeDocument = str_replace('</body></html>', $resizeScript.'</body></html>', $creativeDocument);
 @endphp
-<iframe title="Reklam içeriği" data-ografi-creative sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" srcdoc="{{ $creativeDocument }}" style="display:block;width:100%;max-width:{{ $creativeWidth ? $creativeWidth.'px' : '100%' }};height:{{ $creativeFrameHeight }}px;border:0;border-radius:10px;margin:0 0 12px;background:transparent"></iframe>
+<iframe title="Reklam içeriği" data-ografi-creative sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" onload="this.contentWindow.postMessage({type:'ografi-creative-measure'},'*')" srcdoc="{{ $creativeDocument }}" style="display:block;width:100%;max-width:{{ $creativeWidth ? $creativeWidth.'px' : '100%' }};height:{{ $creativeFrameHeight }}px;border:0;border-radius:10px;margin:0 0 12px;background:transparent"></iframe>
 @once
 <script>
 (function(){
+    if(window.__ografiCreativeBridgeBound) return;
+    window.__ografiCreativeBridgeBound=true;
     let active = null;
     let previousOverflow = '';
     let originalStyle = '';
@@ -113,7 +119,8 @@ JS;
         if(event.data.type!=='ografi-creative-size' || active===frame) return;
         const height=event.data.height;
         if(typeof height!=='number'||!Number.isFinite(height)) return;
-        frame.style.height=Math.max(40,Math.min(1000,Math.ceil(height)))+'px';
+        const nextHeight=Math.max(40,Math.min(1600,Math.ceil(height)))+'px';
+        if(frame.style.height!==nextHeight) frame.style.height=nextHeight;
     });
     document.addEventListener('keydown',function(event){
         if(event.key==='Escape' && active){
