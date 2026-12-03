@@ -3,11 +3,11 @@
     $creativeSize = $creativeAd->creativeDimensions();
     $creativeWidth = $creativeSize['width'];
     $creativeFrameHeight = $creativeSize['height'] ?? ($creativeHeight ?? 250);
-    $creativeDocument = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src https: data:; font-src https: data:; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-src &#39;none&#39;; connect-src &#39;none&#39;; script-src &#39;unsafe-inline&#39;"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}</style></head><body>'.$creativeAd->html_code.'</body></html>';
+    $creativeDocument = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src https: data:; font-src https: data:; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-src &#39;none&#39;; connect-src &#39;none&#39;; script-src &#39;unsafe-inline&#39;"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;overflow-wrap:anywhere}body:has(dialog[open]) > :not(dialog):not(style):not(script):not(svg){visibility:hidden}img,video{max-width:100%;height:auto}</style></head><body>'.$creativeAd->html_code.'</body></html>';
     $resizeScript = <<<'JS'
 <script>
 (function(){
-    let last = 0;
+    let last = 0, lastOpen = false;
     function report(){
         const dialogs = Array.from(document.querySelectorAll('dialog[open]'));
         let height = 0;
@@ -16,13 +16,26 @@
             const r=el.getBoundingClientRect();
             if(r.height>0) height=Math.max(height,r.bottom+window.scrollY);
         }
-        if(dialogs.length) height=Math.max(height,Math.min(1000,Math.max(600,...dialogs.map(d=>d.scrollHeight+64))));
+        const open = dialogs.length > 0;
+        if(open !== lastOpen){
+            lastOpen = open;
+            parent.postMessage({type:'ografi-creative-dialog',open:open},'*');
+        }
+        // In the site overlay the iframe fills the viewport; do not resize it.
+        if(open) return;
         height=Math.ceil(height);
         if(height>0 && height!==last){last=height;parent.postMessage({type:'ografi-creative-size',height:height},'*');}
     }
     new ResizeObserver(report).observe(document.body);
     new MutationObserver(report).observe(document.body,{subtree:true,attributes:true,childList:true});
     addEventListener('load',report);
+    document.addEventListener('click',report);
+    document.addEventListener('close',report,true);
+    addEventListener('message',function(event){
+        if(event.source !== parent || event.data?.type !== 'ografi-creative-close') return;
+        document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+        report();
+    });
     report();
 })();
 </script>
@@ -32,12 +45,69 @@ JS;
 <iframe title="Reklam içeriği" data-ografi-creative sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" srcdoc="{{ $creativeDocument }}" style="display:block;width:100%;max-width:{{ $creativeWidth ? $creativeWidth.'px' : '100%' }};height:{{ $creativeFrameHeight }}px;border:0;border-radius:10px;margin:0 0 12px;background:transparent"></iframe>
 @once
 <script>
-window.addEventListener('message', function(event) {
-    if(event.origin !== 'null' || event.data?.type !== 'ografi-creative-size') return;
-    const frame = Array.from(document.querySelectorAll('iframe[data-ografi-creative]')).find(f => f.contentWindow === event.source);
-    const height = event.data.height;
-    if(!frame || typeof height !== 'number' || !Number.isFinite(height)) return;
-    frame.style.height = Math.max(40, Math.min(1000, Math.ceil(height))) + 'px';
-});
+(function(){
+    let active = null;
+    let previousOverflow = '';
+    let originalStyle = '';
+    let previousFocus = null;
+    function restore(){
+        if(!active) return;
+        active.style.cssText = originalStyle;
+        active = null;
+        document.body.style.overflow = previousOverflow;
+        if(previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+    }
+    function requestClose(){
+        if(!active) return;
+        active.contentWindow?.postMessage({type:'ografi-creative-close'},'*');
+        close();
+    }
+    function open(frame){
+        if(active === frame) return;
+        if(!navigator.userActivation?.isActive || document.activeElement !== frame) return;
+        if(active) requestClose();
+        active = frame;
+        originalStyle = frame.style.cssText;
+        previousOverflow = document.body.style.overflow;
+        previousFocus = document.activeElement;
+        // The iframe stays in its original DOM location to avoid reloading its document.
+        // A manual popover promotes it to the browser top layer without reparenting.
+        if(typeof frame.showPopover !== 'function'){
+            active = null;
+            return;
+        }
+        frame.setAttribute('popover','manual');
+        frame.style.cssText = 'position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;z-index:2147483647!important;';
+        frame.showPopover();
+        document.body.style.overflow = 'hidden';
+        frame.focus({preventScroll:true});
+    }
+    function close(){
+        if(!active) return;
+        if(active.matches(':popover-open')) active.hidePopover();
+        active.removeAttribute('popover');
+        restore();
+    }
+    window.addEventListener('message',function(event){
+        if(event.origin !== 'null' || !event.data || typeof event.data !== 'object') return;
+        const frame = Array.from(document.querySelectorAll('iframe[data-ografi-creative]')).find(f=>f.contentWindow===event.source);
+        if(!frame) return;
+        if(event.data.type==='ografi-creative-dialog' && typeof event.data.open==='boolean'){
+            if(event.data.open) open(frame);
+            else if(active===frame) close();
+            return;
+        }
+        if(event.data.type!=='ografi-creative-size' || active===frame) return;
+        const height=event.data.height;
+        if(typeof height!=='number'||!Number.isFinite(height)) return;
+        frame.style.height=Math.max(40,Math.min(1000,Math.ceil(height)))+'px';
+    });
+    document.addEventListener('keydown',function(event){
+        if(event.key==='Escape' && active){
+            active.contentWindow?.postMessage({type:'ografi-creative-close'},'*');
+            close();
+        }
+    });
+})();
 </script>
 @endonce
