@@ -1,0 +1,49 @@
+{{-- Yazının görseli, galerisi ya da videosu (yeni tasarım). Tam ekran görüntüleyici: Fancybox ([data-fancybox]). --}}
+@php
+    $mediaUrls = collect(array_merge(
+        ($hideCover ?? false) ? [] : array_filter([$post->coverImageUrl()]),
+        ($coverOnly ?? false) ? [] : $post->galleryImageUrls(),
+    ))->unique()->values();
+    $mediaGroup = 'post-images-'.$post->id;
+    $censored = $post->is_adult && ! auth()->user()?->show_adult_content;
+    $r6Link = $r6MediaLink ?? null;
+@endphp
+
+@if (filled($post->video_path))
+    <div class="medya video">
+        <video controls playsinline preload="metadata" @if (! ($hideCover ?? false) && $post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
+            <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
+            Tarayıcınız video oynatmayı desteklemiyor.
+        </video>
+    </div>
+@endif
+
+@if (filled($post->video_url))
+    <div class="medya video post__media post__media-video is-media-loading" data-player-url="{{ $post->video_url }}" data-player-script="{{ asset('assets/libs/playerjs/playerjs.js') }}">
+        @if ($censored)
+            <div class="sansur post__censored" data-censored="post-{{ $post->id }}-video">
+                <span>18+ içerik</span>
+                <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-video"><x-redesign.icon name="eye" />Göster</button>
+            </div>
+        @endif
+        <div class="post__media-player-slide"></div>
+        <div class="post__media-loader" aria-hidden="true"><span class="loader"></span></div>
+    </div>
+@endif
+
+@if ($mediaUrls->isNotEmpty())
+    <div @class(['medya-k', 'galeri' => $mediaUrls->count() > 1]) @if ($mediaUrls->count() > 1) aria-label="Görsel galerisi" @endif>
+        @if ($censored)
+            <div class="sansur post__censored" data-censored="post-{{ $post->id }}-images">
+                <span>18+ içerik</span>
+                <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-images"><x-redesign.icon name="eye" />Göster</button>
+            </div>
+        @endif
+        @foreach ($mediaUrls as $mediaUrl)
+            <a class="medya" href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
+                <img src="{{ $mediaUrl }}" alt="{{ $post->title }}{{ $mediaUrls->count() > 1 ? ' - '.$loop->iteration : '' }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
+                @if ($mediaUrls->count() > 1)<span class="galeri-say">{{ $loop->iteration }}/{{ $mediaUrls->count() }}</span>@endif
+            </a>
+        @endforeach
+    </div>
+@endif

@@ -1,0 +1,28 @@
+<?php
+
+/*
+| Yeni tasarımın ayarlar bölümü (2026-12-03). web.php'den sonra yüklenir (bootstrap/app.php, withRouting "then").
+|
+| /settings/{bölüm} sayfaları SettingsController@edit ile açılır: yeni tasarımda resources/views/redesign/settings/index
+| bölümü adresten okur; eski tasarımda aynı adres eski ayarlar sayfasını gösterir. Yeni kayıtlar AccountSettingsController'da.
+| İstek sınırlarına kendi önekleri verildi: Laravel'de öneksiz sınırlar oturum açmış kullanıcı için tek sayaç paylaşır.
+*/
+
+use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\SettingsController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('/settings/{section}', [SettingsController::class, 'edit'])
+        ->where('section', 'blog|akis|engellenenler|genel|tasarim|bildirimler|pro')
+        ->name('settings.section');
+
+    Route::patch('/settings/comments', [AccountSettingsController::class, 'updateComments'])->name('settings.comments.update');
+    Route::patch('/settings/feed', [AccountSettingsController::class, 'updateFeed'])->name('settings.feed.update');
+    Route::patch('/settings/appearance', [AccountSettingsController::class, 'updateAppearance'])
+        ->middleware('throttle:60,1,gorunus')->name('settings.appearance.update');
+    Route::post('/settings/pro', [AccountSettingsController::class, 'subscribePro'])
+        ->middleware('throttle:10,1,pro-talep')->name('settings.pro.subscribe');
+    Route::delete('/settings/pro/{subscription}', [AccountSettingsController::class, 'cancelPro'])
+        ->whereNumber('subscription')->name('settings.pro.cancel');
+});

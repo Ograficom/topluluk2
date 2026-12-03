@@ -1,0 +1,263 @@
+@extends('layouts.app')
+
+{{--
+    İletişim (yeni tasarım, tasarım 6'nın iletisim.html'i). Form eskisi gibi: contacts.send'e POST (dosya ekleriyle), aynı alan
+    adları, gizli tuzak alanı (company_website), e-posta doğrulama kodu (contacts.code, adlı istek sınırı "contact-code"),
+    Cloudflare Turnstile (yapılandırılmışsa) ve hata mesajları. Kod alanı tasarımdaki gibi hep görünür; kod istenmeden kapalıdır.
+    Kod düğmesinin, gönder düğmesinin ve bekleme süresinin kuralları eski sayfanın betiğindeki gibi.
+--}}
+
+@section('r6', '1')
+@section('r6-fab-yok', '1')
+@section('title', 'İletişim')
+
+@if (filled(config('services.turnstile.site_key')))
+    @push('head')
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endpush
+@endif
+
+@section('content')
+    @php
+        $r6Ben = auth()->user();
+        $r6Birim = old('recipient', request('recipient'));
+        $r6Birimler = [
+            'support' => 'Teknik destek',
+            'editorial' => 'Editör ekibi',
+            'marketing' => 'Pazarlama',
+            'partnerships' => 'İş birlikleri',
+            'bug' => 'Hata bildirimi',
+            'suggestion' => 'Görüş ve öneri',
+        ];
+    @endphp
+    <form id="contact-form" class="kart bolum-k iletisim-k" action="{{ route('contacts.send') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div hidden aria-hidden="true">
+            <label for="contact-company-website">Bu alanı boş bırakın</label>
+            <input id="contact-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off" value="">
+        </div>
+        <h1>Destek ekibiyle iletişim</h1>
+        <p class="acik">Sorunu ya da önerini yaz, ekibimiz e-posta ile dönüş yapsın.</p>
+        @error('contact_security')
+            <div class="durum-m hata" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</div>
+        @enderror
+
+        @if ($r6Ben)
+            <div class="kisa-b">
+                <x-redesign.icon name="user-round" />
+                <div class="g"><b>Hesabın</b><span>{{ $r6Ben->displayName() }} · {{ $r6Ben->email }}</span></div>
+                <span class="cip-d yesil"><x-redesign.icon name="check" />Giriş yapıldı</span>
+            </div>
+        @else
+            <div class="iki">
+                <div class="alan">
+                    <label class="et" for="contact-name">Adın</label>
+                    <span @class(['girdi', 'hata' => $errors->has('name')])><input id="contact-name" name="name" type="text" value="{{ old('name') }}" maxlength="35" autocomplete="name" placeholder="Adın" required></span>
+                    @error('name')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+                </div>
+                <div class="alan">
+                    <label class="et" for="contact-email">E-posta adresin</label>
+                    <span @class(['girdi', 'hata' => $errors->has('email')])><input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required></span>
+                    @error('email')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+                </div>
+            </div>
+        @endif
+
+        <div class="alan">
+            <label class="et" for="contact-code">E-posta doğrulama kodu</label>
+            <span @class(['girdi', 'kod-a', 'hata' => $errors->has('verification_code')]) id="contact-code-field">
+                <input id="contact-code" name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" aria-describedby="contact-code-status" @if ($contactCodePending) required @else disabled @endif>
+                <button id="contact-send-code" class="sag-y" type="button" data-url="{{ route('contacts.code') }}" aria-label="E-postayı doğrula" title="E-postayı doğrula">{{ $contactCodePending ? 'Tekrar gönder' : 'Kodu gönder' }}</button>
+            </span>
+            <p id="contact-code-status" class="ipucu" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
+            @error('verification_code')<p class="hata-m" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            <noscript><p class="hata-m">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
+        </div>
+
+        <div class="alan">
+            <label class="et" for="contact-sub">Konu</label>
+            <span @class(['girdi', 'hata' => $errors->has('subject')])><input id="contact-sub" name="subject" type="text" value="{{ old('subject', request('subject')) }}" maxlength="45" placeholder="Konu" required></span>
+            @error('subject')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+        </div>
+
+        <div class="alan">
+            <label class="et" for="contact-recipient">İlgili birim</label>
+            <span @class(['girdi', 'hata' => $errors->has('recipient')])>
+                <select id="contact-recipient" name="recipient" required>
+                    <option value="" disabled @selected($r6Birim === null)>Bir birim seç</option>
+                    @foreach ($r6Birimler as $r6Deger => $r6Ad)
+                        <option value="{{ $r6Deger }}" @selected($r6Birim === $r6Deger)>{{ $r6Ad }}</option>
+                    @endforeach
+                </select>
+                <x-redesign.icon name="chevron-down" class="ok" />
+            </span>
+            @error('recipient')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+        </div>
+
+        <div class="alan">
+            <label class="et" for="contact-message">Mesajın</label>
+            <textarea @class(['girdi', 'hata' => $errors->has('message')]) id="contact-message" name="message" rows="6" maxlength="10000" placeholder="Mesajını yaz..." required>{{ old('message') }}</textarea>
+            @error('message')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+        </div>
+
+        <div class="alan">
+            <div class="et">Dosya ekleri<small>isteğe bağlı</small></div>
+            <div class="dosya">
+                <span class="onizleme"><x-redesign.icon name="image-plus" /></span>
+                <div class="bilgi">
+                    <b>Ekran görüntüsü ya da belge</b>
+                    <span>En fazla 5 dosya, her biri 2 MB · JPG, PNG, PDF, TXT, DOC</span>
+                    <div class="secs">
+                        <label class="gri dosya-sec"><x-redesign.icon name="upload" />Dosya seç<input id="contact-attachments" class="form-attachments" name="attachments[]" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,.txt,.doc,.docx" aria-label="Dosya ekleri (en fazla 5 dosya, her biri 2 MB)"></label>
+                        <span data-contact-files aria-live="polite">Henüz dosya seçilmedi</span>
+                    </div>
+                </div>
+            </div>
+            @error('attachments')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('attachments.*')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+        </div>
+
+        @if (filled(config('services.turnstile.site_key')))
+            <div class="alan">
+                <div class="et">Güvenlik doğrulaması</div>
+                <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-action="contact" data-theme="auto" data-size="flexible" data-language="tr" data-refresh-expired="auto"></div>
+                <noscript><p class="hata-m">Güvenlik doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
+            </div>
+        @endif
+
+        <div class="dug-sira">
+            <button id="contact-submit" class="mavi b" name="send_btn" type="submit" disabled><x-redesign.icon name="send" />Mesajı gönder</button>
+        </div>
+        @if (blank($supportEmail))
+            <p class="ipucu iletisim-not">Destek e-posta bildirimi yapılandırılmamış. Mesajın yönetim paneline kaydedilir.</p>
+        @endif
+    </form>
+@endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            // Eski sayfanın betiği; yeni tasarımda kod alanı hep görünür, kod istenmeden kapalı durur.
+            const form = document.getElementById('contact-form');
+            const email = document.getElementById('contact-email');
+            const code = document.getElementById('contact-code');
+            const codeField = document.getElementById('contact-code-field');
+            const send = document.getElementById('contact-send-code');
+            const submit = document.getElementById('contact-submit');
+            const status = document.getElementById('contact-code-status');
+            const files = document.getElementById('contact-attachments');
+            const fileNames = form?.querySelector('[data-contact-files]');
+            if (files && fileNames) {
+                files.addEventListener('change', () => {
+                    const list = Array.from(files.files || []);
+                    fileNames.textContent = !list.length ? 'Henüz dosya seçilmedi'
+                        : (list.length === 1 ? list[0].name : list.length + ' dosya: ' + list.map(file => file.name).join(', '));
+                });
+            }
+            if (!form || !code || !codeField || !send || !submit || !status) return;
+
+            let codeRequested = !code.disabled;
+            const setCodeRequested = (value) => {
+                codeRequested = value;
+                codeField.classList.toggle('kapali', !value);
+                code.disabled = !value;
+                code.required = value;
+                if (!value) code.value = '';
+            };
+
+            let busy = false;
+            let cooldownUntil = 0;
+            let cooldownTimer;
+            const validateEmail = () => {
+                if (!email) return;
+                const blocked = /@(?:[a-z0-9-]+\.)*ografi\.com\.?$/i.test(email.value.trim());
+                email.setCustomValidity(blocked ? 'Bu e-posta adresi kullanılamaz.' : '');
+            };
+            const sync = () => {
+                const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
+                send.disabled = busy || seconds > 0;
+                const sendLabel = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' saniye sonra tekrar kod gönder' : (codeRequested ? 'Tekrar kod gönder' : 'E-postayı doğrula'));
+                send.setAttribute('aria-label', sendLabel);
+                send.title = sendLabel;
+                send.textContent = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' sn' : (codeRequested ? 'Tekrar gönder' : 'Kodu gönder'));
+                submit.disabled = busy || !codeRequested || !/^[0-9]{6}$/.test(code.value);
+                if (seconds && !cooldownTimer) cooldownTimer = setInterval(sync, 1000);
+                if (!seconds && cooldownTimer) {
+                    clearInterval(cooldownTimer);
+                    cooldownTimer = undefined;
+                }
+            };
+            const show = (message, error = false) => {
+                status.textContent = message;
+                status.classList.toggle('hata', error);
+            };
+
+            setCodeRequested(codeRequested);
+            email?.addEventListener('input', () => {
+                validateEmail();
+                setCodeRequested(false);
+                show('Yeni e-posta adresin için kod iste.');
+                sync();
+            });
+            code.addEventListener('input', () => {
+                code.value = code.value.replace(/[^0-9]/g, '').slice(0, 6);
+                sync();
+            });
+            send.addEventListener('click', async () => {
+                validateEmail();
+                if (email && !email.reportValidity()) return;
+                const requestedEmail = email?.value.trim();
+                const widget = form.querySelector('.cf-turnstile');
+                const token = form.querySelector('[name="cf-turnstile-response"]')?.value || '';
+                if (widget && !token) {
+                    show('Önce sayfadaki güvenlik doğrulamasını tamamla.', true);
+                    widget.scrollIntoView({block: 'nearest'});
+                    return;
+                }
+
+                const data = new FormData();
+                data.set('_token', form.querySelector('[name="_token"]').value);
+                data.set('company_website', form.querySelector('[name="company_website"]').value);
+                if (email) data.set('email', requestedEmail);
+                if (token) data.set('cf-turnstile-response', token);
+                busy = true;
+                sync();
+                try {
+                    const response = await fetch(send.dataset.url, {
+                        method: 'POST', body: data, credentials: 'same-origin',
+                        headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        if (response.status === 429) cooldownUntil = Date.now() + 60000;
+                        const message = Object.values(payload.errors || {}).flat()[0]
+                            || (response.status === 419 ? 'Oturum süren doldu. Sayfayı yenile.' : 'Kod gönderilemedi. Lütfen tekrar dene.');
+                        show(message, true);
+                        return;
+                    }
+                    cooldownUntil = Date.now() + 60000;
+                    code.value = '';
+                    if (email && email.value.trim() !== requestedEmail) {
+                        setCodeRequested(false);
+                        show('E-posta adresi değişti. Yeni adres için kod iste.', true);
+                    } else {
+                        setCodeRequested(true);
+                        show('Kod gönderildi. Gelen kutunu ve spam klasörünü kontrol et.');
+                        code.focus();
+                    }
+                } catch {
+                    show('Bağlantı hatası. Lütfen tekrar dene.', true);
+                } finally {
+                    // Turnstile jetonları tek kullanımlık; son gönderim için yenisi alınır.
+                    if (widget && window.turnstile) {
+                        try { window.turnstile.reset(); } catch {}
+                    }
+                    busy = false;
+                    sync();
+                }
+            });
+            validateEmail();
+            sync();
+        })();
+    </script>
+@endpush

@@ -1,0 +1,16 @@
+@extends('layouts.app')
+
+@section('r6', '1')
+@section('title', '#'.$tag)
+@section('description', 'OgraFi üzerinde #'.$tag.' etiketiyle yayınlanan yazılar.')
+
+@section('content')
+    @php(\App\Support\ViewerState::prime($posts->pluck('id')))
+    @include('r6.sayfa-basi', ['ikon' => 'hash', 'baslik' => '#'.$tag, 'aciklama' => 'Bu etiketle yayınlanan yazılar.', 'sagMetin' => 'Tüm etiketler', 'sagUrl' => route('tags.index')])
+    @forelse ($posts as $post)
+        @include('posts._card', ['post' => $post])
+    @empty
+        @include('r6.bos', ['ikon' => 'hash', 'baslik' => 'Bu etikette henüz yazı yok', 'dugme' => 'Tüm etiketler', 'url' => route('tags.index')])
+    @endforelse
+    @include('layouts._pagination', ['paginator' => $posts])
+@endsection

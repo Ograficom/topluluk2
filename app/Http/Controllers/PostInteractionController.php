@@ -11,6 +11,7 @@ use App\Services\CommentSpamFilter;
 use App\Notifications\SiteActivityNotification;
 use App\Services\AdminNotificationService;
 use App\Services\UserNotificationService;
+use App\Support\Reactions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,27 +25,40 @@ class PostInteractionController extends Controller
         abort_unless(in_array($type, [PostReaction::LIKE, PostReaction::DISLIKE], true), 404);
         $this->ensurePublished($post);
 
+        // Yeni tasarım: emoji tepkisi. 👎 beğenmeme, ötekiler beğeni sayılır (config/redesign.php).
+        $emoji = $request->input('emoji');
+        if ($emoji !== null) {
+            abort_unless(Reactions::isAllowed($emoji), 422);
+            $type = Reactions::typeFor($emoji);
+        }
+        $storesEmoji = Reactions::hasEmojiColumn('post_reactions');
+
         $notifyLike = false;
         $likeRemoved = false;
 
-        DB::transaction(function () use ($request, $post, $type, &$notifyLike, &$likeRemoved): void {
+        DB::transaction(function () use ($request, $post, $type, $emoji, $storesEmoji, &$notifyLike, &$likeRemoved): void {
             $reaction = PostReaction::query()
                 ->where('post_id', $post->id)
                 ->where('user_id', $request->user()->id)
                 ->lockForUpdate()
                 ->first();
 
-            if ($reaction?->type === $type) {
-                $likeRemoved = $type === PostReaction::LIKE;
+            $sameReaction = $reaction && ($emoji !== null && $storesEmoji
+                ? Reactions::display($reaction->emoji, $reaction->type) === $emoji
+                : $reaction->type === $type);
+
+            if ($sameReaction) {
+                $likeRemoved = $reaction->type === PostReaction::LIKE;
                 $reaction->delete();
 
                 return;
             }
 
             if ($reaction) {
-                $likeRemoved = $reaction->type === PostReaction::LIKE && $type !== PostReaction::LIKE;
-                $reaction->update(['type' => $type]);
-                $notifyLike = $type === PostReaction::LIKE;
+                $wasLike = $reaction->type === PostReaction::LIKE;
+                $likeRemoved = $wasLike && $type !== PostReaction::LIKE;
+                $reaction->update(['type' => $type] + ($storesEmoji ? ['emoji' => $emoji] : []));
+                $notifyLike = ! $wasLike && $type === PostReaction::LIKE;
 
                 return;
             }
@@ -53,7 +67,7 @@ class PostInteractionController extends Controller
                 'post_id' => $post->id,
                 'user_id' => $request->user()->id,
                 'type' => $type,
-            ]);
+            ] + ($storesEmoji ? ['emoji' => $emoji] : []));
 
             $notifyLike = $type === PostReaction::LIKE;
         });
@@ -80,10 +94,14 @@ class PostInteractionController extends Controller
         }
 
         if ($request->expectsJson()) {
+            $mine = $post->reactions()->where('user_id', $request->user()->id)->first();
+
             return response()->json([
-                'reaction' => $post->reactions()->where('user_id', $request->user()->id)->value('type'),
+                'reaction' => $mine?->type,
+                'emoji' => $mine ? Reactions::display($mine->emoji, $mine->type) : null,
                 'likes' => $post->reactions()->where('type', PostReaction::LIKE)->count(),
                 'dislikes' => $post->reactions()->where('type', PostReaction::DISLIKE)->count(),
+                'reactions' => Reactions::forPost($post->id),
             ]);
         }
         return back();
@@ -121,6 +139,10 @@ class PostInteractionController extends Controller
     public function comment(Request $request, Post $post): RedirectResponse
     {
         $this->ensurePublished($post);
+        // Ayarlar > Blog ayarları > Yorumlar: yazar yorumları kapattıysa ya da yalnız takipçilerine açtıysa.
+        if (! \App\Support\CommentPolicy::allows($request->user(), $post)) {
+            throw ValidationException::withMessages(['body' => \App\Support\CommentPolicy::reason($post) ?? 'Bu yazıya yorum yapamazsın.']);
+        }
 
         $validated = $request->validate([
             'body' => ['required_without:images', 'nullable', 'string', 'max:5000'],
@@ -254,36 +276,59 @@ class PostInteractionController extends Controller
             ->with('status', 'Yorum güncellendi.');
     }
 
-    public function reactToComment(Request $request, Post $post, Comment $comment): RedirectResponse
+    public function reactToComment(Request $request, Post $post, Comment $comment): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $this->ensurePublished($post);
         abort_unless($comment->post_id === $post->id, 404);
 
+        // Yeni tasarım: yorumda da emoji tepkisi; emojisiz istek eskisi gibi beğeniyi açar ya da kapatır.
+        $emoji = $request->input('emoji');
+        abort_unless($emoji === null || Reactions::isAllowed($emoji), 422);
+        if (! Reactions::hasEmojiColumn('comment_reactions')) {
+            $emoji = null;
+        }
+
         $removed = false;
-        DB::transaction(function () use ($request, $comment, &$removed): void {
+        $changed = false;
+        DB::transaction(function () use ($request, $comment, $emoji, &$removed, &$changed): void {
             $reaction = CommentReaction::query()
                 ->where('comment_id', $comment->id)
                 ->where('user_id', $request->user()->id)
                 ->lockForUpdate()
                 ->first();
 
-            if ($reaction) {
+            if ($reaction && ($emoji === null || Reactions::display($reaction->emoji) === $emoji)) {
                 $removed = true;
                 $reaction->delete();
+                return;
+            }
+
+            if ($reaction) {
+                $changed = true;
+                $reaction->update(['emoji' => $emoji]);
                 return;
             }
 
             CommentReaction::create([
                 'comment_id' => $comment->id,
                 'user_id' => $request->user()->id,
-            ]);
+            ] + ($emoji !== null ? ['emoji' => $emoji] : []));
         });
 
-        if ($comment->user && ! $comment->user->is($request->user())) {
+        if (! $changed && $comment->user && ! $comment->user->is($request->user())) {
             $reputation = app(\App\Services\ReputationService::class);
             $eventKey = 'comment-like:'.$comment->id.':'.$request->user()->id;
             if ($removed) $reputation->revoke($comment->user, \App\Services\ReputationService::COMMENT_LIKED, $eventKey, 'Yorum beğenisi geri alındı', Comment::class, $comment->id);
             else $reputation->award($comment->user, \App\Services\ReputationService::COMMENT_LIKED, $eventKey, 'Yorumu beğenildi', Comment::class, $comment->id);
+        }
+
+        if ($request->expectsJson()) {
+            $mine = CommentReaction::query()->where('comment_id', $comment->id)->where('user_id', $request->user()->id)->first();
+
+            return response()->json([
+                'emoji' => $mine ? Reactions::display($mine->emoji) : null,
+                'reactions' => Reactions::forComments([$comment->id])[$comment->id] ?? [],
+            ]);
         }
 
         return back();

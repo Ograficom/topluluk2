@@ -1,0 +1,46 @@
+{{-- Ayarlar > Tasarım: açık, koyu ya da sistemin teması; Pro için vurgu rengi (AccountSettingsController@updateAppearance).
+     Seçim kaydedilmeden önce sayfada hemen denenir (settings/_betikler). --}}
+@php
+    $r6Tema = old('theme', $user->theme ?? 'system');
+    $r6Pro = $user->isPro();
+    $r6Renk = old('accent', $user->accent ?? 'mavi');
+    $r6Renkler = config('redesign.accents', []);
+@endphp
+@include('settings._durum')
+<section class="kart bolum-k ayar-b">
+    @include('settings._bas', ['baslik' => 'Tasarım', 'aciklama' => 'Sitenin bu hesapta nasıl görüneceğini seç. Seçimin bütün cihazlarında geçerli olur.'])
+    <form method="POST" action="{{ route('settings.appearance.update') }}" data-r6-gorunus-form>
+        @csrf
+        @method('PATCH')
+        <div class="alan">
+            <div class="et">Tema</div>
+            <div class="tema-sec">
+                @foreach (['light' => 'Açık', 'dark' => 'Koyu', 'system' => 'Sistem'] as $r6Deger => $r6Ad)
+                    <label class="tema-k">
+                        <input type="radio" name="theme" value="{{ $r6Deger }}" @checked($r6Tema === $r6Deger)>
+                        <span @class(['tema-o', $r6Deger])><i></i><i></i><i></i></span>
+                        <span class="ad"><i class="nokta-r"></i>{{ $r6Ad }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <p class="ipucu">Sistem, telefonunun ya da bilgisayarının açık-koyu ayarını izler.</p>
+        </div>
+
+        <div class="alan">
+            <div class="et">Özel temalar @unless ($r6Pro)<span class="cip-d mavi-c">Pro</span>@endunless</div>
+            <div @class(['renk-sec', 'kapali' => ! $r6Pro])>
+                @foreach ($r6Renkler as $r6Anahtar => $r6R)
+                    <label class="renk-k" title="{{ $r6R['name'] }}">
+                        <input type="radio" name="accent" value="{{ $r6Anahtar }}" @checked($r6Renk === $r6Anahtar) @disabled(! $r6Pro && $r6Anahtar !== 'mavi') data-acik="{{ $r6R['light'] }}" data-koyu="{{ $r6R['dark'] }}">
+                        <span class="renk" style="--r-acik: {{ $r6R['light'] }}; --r-koyu: {{ $r6R['dark'] }}"><x-redesign.icon name="check" /></span>
+                        <span class="ad">{{ $r6R['name'] }}</span>
+                    </label>
+                @endforeach
+            </div>
+            @unless ($r6Pro)
+                <p class="ipucu">Vurgu rengini değiştirmek Pro aboneler içindir. <a href="{{ route('settings.section', 'pro') }}">Pro'ya bak</a></p>
+            @endunless
+        </div>
+        <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
+    </form>
+</section>

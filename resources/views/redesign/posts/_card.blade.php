@@ -1,0 +1,30 @@
+{{-- Akıştaki yazı kartı (dtf.ru'nun kartı): yazar satırı, başlık, özet, görsel, tepkiler, alt satır, son yorum. --}}
+@php
+    $r6HasMedia = $post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url) || filled($post->video_path);
+    $r6Long = mb_strlen(strip_tags((string) $post->body)) > mb_strlen((string) $post->excerpt) + 280;
+@endphp
+<article class="kart yazi" data-post-id="{{ $post->id }}">
+    @include('posts._author', ['post' => $post])
+    <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
+    @if (filled($post->excerpt))
+        <p class="ozet">{{ $post->excerpt }}</p>
+    @endif
+    @if ($post->quoted_post_id)
+        @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
+    @endif
+    @if ($r6HasMedia)
+        @include('posts._media', ['post' => $post])
+    @endif
+    @if ($r6Long)
+        <a class="devam" href="{{ route('posts.show', $post) }}">Devamını oku<x-redesign.icon name="chevron-down" /></a>
+    @endif
+    @include('posts._reactions', ['post' => $post])
+    @include('posts._interactions', ['post' => $post])
+    @if ($post->relationLoaded('comments') && $post->comments->isNotEmpty())
+        @php($r6Latest = $post->comments->first())
+        <a class="yorum-on" href="{{ route('posts.show', $post) }}#comment-{{ $r6Latest->id }}">
+            <x-redesign.avatar :user="$r6Latest->user" :size="28" />
+            <div class="g"><b>{{ $r6Latest->user?->displayName() ?? 'OgraFi kullanıcısı' }}</b><p>{{ trim(strip_tags($r6Latest->body)) }}</p></div>
+        </a>
+    @endif
+</article>

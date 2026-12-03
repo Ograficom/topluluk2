@@ -37,7 +37,7 @@ class CommunityController extends Controller
         return view('community.subscriptions', compact('channels', 'authors'));
     }
 
-    public function toggleChannelSubscription(Request $request, Channel $channel): RedirectResponse
+    public function toggleChannelSubscription(Request $request, Channel $channel): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         abort_unless($channel->is_active, 404);
         $subscriptions = $request->user()->channels();
@@ -47,6 +47,9 @@ class CommunityController extends Controller
         } else {
             $subscriptions->syncWithoutDetaching([$channel->id]);
             $message = 'Kanala abone oldunuz.';
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['subscribed' => $request->user()->channels()->whereKey($channel->id)->exists(), 'message' => $message]);
         }
         return back()->with('status', $message);
     }
