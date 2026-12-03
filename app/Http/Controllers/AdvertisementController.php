@@ -85,6 +85,7 @@ class AdvertisementController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'advertiser_company_name' => ['required', 'string', 'max:255'],
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -107,6 +108,7 @@ class AdvertisementController extends Controller
         $image = $request->file('image')?->store('advertisements', 'public');
 
         $advertisement = $request->user()->advertisements()->create([
+            'advertiser_company_name' => $data['advertiser_company_name'],
             'title' => $data['title'],
             'description' => $data['description'],
             'image_path' => $image,
@@ -145,6 +147,7 @@ class AdvertisementController extends Controller
         abort_unless($this->canEdit($request->user(), $advertisement), 403);
 
         $data = $request->validate([
+            'advertiser_company_name' => ['required', 'string', 'max:255'],
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -172,6 +175,7 @@ class AdvertisementController extends Controller
         $dailyPrice = (float) (SiteSetting::current()?->advertisement_daily_price ?? 200);
 
         $advertisement->update([
+            'advertiser_company_name' => $data['advertiser_company_name'],
             'title' => $data['title'],
             'description' => $data['description'],
             'image_path' => $image,

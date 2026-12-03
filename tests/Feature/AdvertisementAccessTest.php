@@ -89,10 +89,18 @@ class AdvertisementAccessTest extends TestCase
         $this->assertFalse($passes('/posts/ornek/comments'));
     }
 
+    public function test_company_name_is_required_when_creating_advertisement(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post(route('advertisements.store'), $this->formData(['advertiser_company_name' => '']))
+            ->assertSessionHasErrors('advertiser_company_name');
+    }
+
     private function createAdvertisement(User $owner): Advertisement
     {
         return Advertisement::create([
             'user_id' => $owner->id,
+            'advertiser_company_name' => 'Örnek Teknoloji A.Ş.',
             'title' => 'Kış kampanyası',
             'description' => 'Kampanya açıklaması.',
             'target_url' => 'https://example.com/kampanya',
@@ -107,6 +115,7 @@ class AdvertisementAccessTest extends TestCase
     private function formData(array $overrides = []): array
     {
         return [
+            'advertiser_company_name' => 'Örnek Teknoloji A.Ş.',
             'title' => 'Kış kampanyası',
             'description' => 'Kampanya açıklaması.',
             'target_url' => 'https://example.com/kampanya',
