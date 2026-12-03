@@ -28,7 +28,7 @@
             @forelse ($authors as $author)
                 <div class="kanal-s">
                     <a href="{{ route('profiles.show', $author) }}" tabindex="-1"><x-redesign.avatar :user="$author" :size="40" /></a>
-                    <div><b><a href="{{ route('profiles.show', $author) }}">{{ $author->displayName() }}</a>@if ($author->hasVerifiedBadge() || $author->hasVerifiedCompanyBadge()) <x-redesign.icon name="badge-check" class="dogru" />@endif</b><span>{{ number_format($author->posts_count ?? 0, 0, ',', '.') }} yazı</span></div>
+                    <div><b><a href="{{ route('profiles.show', $author) }}">{{ $author->displayName() }}</a> <x-redesign.dogrulama :user="$author" /></b><span>{{ number_format($author->posts_count ?? 0, 0, ',', '.') }} yazı</span></div>
                     <form action="{{ route('users.follow', $author) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="1" data-r6-acik="Takiptesin" data-r6-kapali="Takip et">
                         @csrf
                         <button type="submit" class="hap abone oldu" aria-pressed="true"><x-redesign.icon name="plus" class="kapali-i" /><x-redesign.icon name="check" class="acik-i" /><span class="yazi-t">Takiptesin</span></button>

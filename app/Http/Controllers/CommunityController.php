@@ -182,7 +182,10 @@ class CommunityController extends Controller
         $conversation->participants()->updateExistingPivot($viewer->id, ['last_read_at' => now()]);
         $conversation->load(['participants' => fn ($query) => $query->where('users.id', '<>', $viewer->id)]);
         $other = $conversation->participants->first();
-        $messages = $conversation->messages()->with('user')->paginate(50);
+        // Pages run from oldest to newest; without a page number the conversation opens on its newest page.
+        $messageCount = $conversation->messages()->count();
+        $newestPage = max(1, (int) ceil($messageCount / 50));
+        $messages = $conversation->messages()->with('user')->paginate(50, ['*'], 'page', $request->has('page') ? null : $newestPage, $messageCount);
         $messageUsageCount = Message::query()->where('user_id', $viewer->id)->count();
         $messageUsagePercent = min(100, (int) round(($messageUsageCount / 50) * 100));
         return view('messenger.show', compact('conversation', 'other', 'messages', 'messageUsageCount', 'messageUsagePercent'));
@@ -196,10 +199,20 @@ class CommunityController extends Controller
         abort_if(!filled($data['body']??null)&&!$request->hasFile('attachment')&&!filled($data['gif_url']??null),422,'Mesaj, dosya veya GIF eklemelisiniz.');
         $recipient=$conversation->participants()->where('users.id','<>',$viewer->id)->first();
         abort_if($recipient&&($viewer->blockedUsers()->whereKey($recipient->id)->exists()||$viewer->blockedByUsers()->whereKey($recipient->id)->exists()),403,'Bu kullanıcıyla mesajlaşma engellenmiş.');
-        $attrs=['user_id'=>$viewer->id,'body'=>trim((string)($data['body']??''))?:null];
-        if($request->hasFile('attachment')){$file=$request->file('attachment');$attrs['attachment_path']=$file->store('messages','local');$attrs['attachment_name']=$file->getClientOriginalName();$attrs['attachment_mime']=$file->getMimeType();$attrs['attachment_size']=$file->getSize();}
+        $body = trim((string) ($data['body'] ?? ''));
+        $attrs = ['user_id' => $viewer->id, 'body' => $body === '' ? null : $body];
         if(filled($data['gif_url']??null)){$host=parse_url($data['gif_url'],PHP_URL_HOST);abort_unless($host&&(str_ends_with($host,'.giphy.com')||$host==='giphy.com'),422,'Geçersiz GIF adresi.');$attrs['gif_url']=$data['gif_url'];}
-        $message = $conversation->messages()->create($attrs);
+        // The file is stored last, after every check, and removed again if the message cannot be saved.
+        if($request->hasFile('attachment')){$file=$request->file('attachment');$attrs['attachment_path']=$file->store('messages','local');$attrs['attachment_name']=$file->getClientOriginalName();$attrs['attachment_mime']=$file->getMimeType();$attrs['attachment_size']=$file->getSize();}
+        try {
+            $message = $conversation->messages()->create($attrs);
+        } catch (Throwable $exception) {
+            if (filled($attrs['attachment_path'] ?? null)) {
+                Storage::disk('local')->delete($attrs['attachment_path']);
+            }
+
+            throw $exception;
+        }
         $conversation->touch();
 
         if ($recipient) {

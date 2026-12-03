@@ -67,7 +67,7 @@
                                             <x-repost-icon name="more" size="18" />
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-end">
-                                            <div class="dropdown-menu-item dropdown-menu-item-sm"><button type="button" data-quote-message="{{ $message->body }}">Alıntıla</button></div>
+                                            @if (filled($message->body))<div class="dropdown-menu-item dropdown-menu-item-sm"><button type="button" data-quote-message="{{ $message->body }}">Alıntıla</button></div>@endif
                                             <div class="dropdown-menu-item dropdown-menu-item-sm"><button type="button" data-edit-message="{{ $message->id }}">Düzenle</button></div>
                                             <div class="dropdown-menu-item dropdown-menu-item-sm is-danger">
                                                 <form action="{{ route('messenger.messages.delete', [$conversation, $message]) }}" method="POST" data-delete-message>
@@ -88,7 +88,7 @@
                                             <x-repost-icon name="more" size="18" />
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-end">
-                                            <div class="dropdown-menu-item dropdown-menu-item-sm"><button type="button" data-quote-message="{{ $message->body }}">Alıntıla</button></div>
+                                            @if (filled($message->body))<div class="dropdown-menu-item dropdown-menu-item-sm"><button type="button" data-quote-message="{{ $message->body }}">Alıntıla</button></div>@endif
                                             @if ($message->user)
                                                 <div class="dropdown-menu-item dropdown-menu-item-sm"><a href="{{ route('profiles.show', $message->user) }}">Profili görüntüle</a></div>
                                             @endif

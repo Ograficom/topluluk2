@@ -170,6 +170,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             : asset('assets/img/noavatar.png');
     }
 
+    public function coverUrl(): ?string
+    {
+        return filled($this->cover_path ?? null) ? asset('storage/'.$this->cover_path) : null;
+    }
+
     public function isOnline(): bool
     {
         return $this->last_seen_at !== null && $this->last_seen_at->greaterThanOrEqualTo(now()->subMinutes(2));

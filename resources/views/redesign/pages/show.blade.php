@@ -10,7 +10,7 @@
 @push('head')
     <script type="application/ld+json">
         {!! json_encode([
-            '@context' => 'https://schema.org',
+            '@@context' => 'https://schema.org',
             '@type' => 'WebPage',
             'name' => $page->meta_title ?: $page->title,
             'description' => $page->meta_description ?: $page->title,

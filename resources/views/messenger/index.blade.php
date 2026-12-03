@@ -29,9 +29,14 @@
                             $person = $conversation->participants->first();
                             $lastMessage = $conversation->latestMessage;
                             $isUnread = (int) $conversation->unread_count > 0;
-                            $preview = $lastMessage?->body
-                                ? \Illuminate\Support\Str::limit($lastMessage->body, 110)
-                                : 'Henüz mesaj gönderilmedi';
+                            $preview = match (true) {
+                                filled($lastMessage?->body) => \Illuminate\Support\Str::limit($lastMessage->body, 110),
+                                filled($lastMessage?->attachment_path) => str_starts_with((string) $lastMessage->attachment_mime, 'image/')
+                                    ? 'Fotoğraf'
+                                    : (str_starts_with((string) $lastMessage->attachment_mime, 'video/') ? 'Video' : ($lastMessage->attachment_name ?: 'Dosya')),
+                                filled($lastMessage?->gif_url) => 'GIF',
+                                default => 'Henüz mesaj gönderilmedi',
+                            };
                         @endphp
                         <article class="pm-item {{ $isUnread ? 'is-unread' : 'is-read' }}" data-pm-id="{{ $conversation->id }}">
                             <a class="pm-item__link" href="{{ route('messenger.show', $conversation) }}" aria-label="{{ $person?->displayName() ?? 'Üye' }} ile konuşmayı aç"></a>

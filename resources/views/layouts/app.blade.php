@@ -209,7 +209,7 @@
     @if (! request()->routeIs('cp.*'))
         <script type="application/ld+json">
             {!! json_encode([
-                '@context' => 'https://schema.org',
+                '@@context' => 'https://schema.org',
                 '@type' => 'Organization',
                 '@id' => 'https://ografi.com/#organization',
                 'name' => 'OgraFi',
@@ -570,7 +570,7 @@
                                 </a>
                             </li>
                             <li class="dropdown-menu-item dropdown-menu-item-lg">
-                                <button id="notificationMenuButton" type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="notificationMenu" data-notification-user-id="{{ $notificationUser->id }}" data-notification-open-template="{{ route('notifications.open', ['notification' => '__NOTIFICATION__']) }}" data-unread-count="{{ $unreadNotificationCount }}" data-notification-feed="{{ \Illuminate\Support\Facades\Route::has('notifications.feed') ? route('notifications.feed') : '' }}" aria-label="Bildirimler{{ $unreadNotificationCount > 0 ? ', '.$unreadNotificationCount.' okunmamış' : '' }}">
+                                <button id="notificationMenuButton" type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="notificationMenu" data-notification-user-id="{{ $notificationUser->id }}" data-notification-open-template="{{ route('notifications.open', ['notification' => '__NOTIFICATION__']) }}" data-unread-count="{{ $unreadNotificationCount }}" @if ($notificationUser->hasVerifiedEmail() && \Illuminate\Support\Facades\Route::has('notifications.feed')) data-notification-feed="{{ route('notifications.feed') }}" @endif aria-label="Bildirimler{{ $unreadNotificationCount > 0 ? ', '.$unreadNotificationCount.' okunmamış' : '' }}">
                                     <svg class="color-gray" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     <span>Bildirimler</span>
                                     <span class="dropdown-menu-count" data-notification-count @if ($unreadNotificationCount === 0) hidden @endif>{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
@@ -1233,7 +1233,8 @@
     })();
     </script>
     @endguest
-    @auth
+    {{-- The presence route is in the verified group: an unverified account would only get 403s. --}}
+    @if (auth()->user()?->hasVerifiedEmail())
     <script>
     (() => {
         const ping = () => {
@@ -1259,7 +1260,7 @@
 
     })();
     </script>
-    @endauth
+    @endif
     @include('layouts._cookie-consent')
     @if ($sidebarAdvertisement)
     <script>

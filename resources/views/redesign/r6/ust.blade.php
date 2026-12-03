@@ -44,6 +44,15 @@
                             <div class="notification-menu__head">
                                 <strong id="notificationDrawerTitle">Bildirimler</strong>
                                 <div class="notification-menu__actions">
+                                    {{-- dtf gibi: başlığın yanında "⋯" menüsü; kapatma düğmesi yalnız telefonun tam ekran panelinde görünür. --}}
+                                    <span class="acilir">
+                                        <button type="button" class="idug bild-sec" data-r6-ac="r6BildirimMenu" aria-expanded="false" aria-haspopup="menu" aria-controls="r6BildirimMenu" aria-label="Bildirim seçenekleri"><x-redesign.icon name="ellipsis" /></button>
+                                        <span class="menu-k" id="r6BildirimMenu" role="menu" hidden>
+                                            <form method="POST" action="{{ route('notifications.read-all') }}">@csrf<button type="submit"><x-redesign.icon name="check-check" />Tümünü okundu say</button></form>
+                                            <a href="{{ route('notifications.index') }}"><x-redesign.icon name="bell" />Tüm bildirimler</a>
+                                            <a href="{{ route('settings.section', 'bildirimler') }}"><x-redesign.icon name="settings" />Bildirim ayarları</a>
+                                        </span>
+                                    </span>
                                     <button type="button" class="idug notification-drawer-close" data-notification-drawer-close aria-label="Bildirimleri kapat"><x-redesign.icon name="x" /></button>
                                 </div>
                             </div>
@@ -51,10 +60,6 @@
                                 @include('layouts._notification-items', ['headerNotifications' => $headerNotifications])
                             </div>
                             <p data-notification-error class="notification-menu__error" role="alert" hidden></p>
-                            <div class="notification-menu__footer">
-                                <a href="{{ route('notifications.index') }}" class="tumu">Tüm bildirimler</a>
-                                <form method="POST" action="{{ route('notifications.read-all') }}">@csrf<button type="submit" class="gri">Tümünü okundu say</button></form>
-                            </div>
                         </div>
                     </div>
                 </span>
@@ -70,7 +75,6 @@
                         <a href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}"><x-redesign.icon name="circle-user" />Profilim</a>
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
-                        <a href="{{ route('community.following') }}"><x-redesign.icon name="user-check" />Takip akışı</a>
                         <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
                         <a href="{{ route('advertisements.index') }}"><x-redesign.icon name="megaphone" />Reklam yöneticisi</a>
                         <a href="{{ route('settings.edit') }}"><x-redesign.icon name="settings" />Ayarlar</a>

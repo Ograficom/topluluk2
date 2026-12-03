@@ -75,7 +75,7 @@ class RepostFeedTest extends TestCase
 
         $filteredFeed = $this->get(route('posts.index', ['sort' => 'popular', 'period' => 'week']))
             ->assertOk()
-            ->assertSee('<aside class="main__widgets"', false)
+            ->assertSee('<aside class="main__widgets', false)
             ->assertDontSee('<aside class="profile__aside"', false)
             ->assertSee('data-loadpost="last"', false)
             ->assertSee('data-loadpost-limit="5"', false)
@@ -125,7 +125,7 @@ class RepostFeedTest extends TestCase
         ]);
         $commenter = User::factory()->create();
 
-        Comment::create([
+        $olderComment = Comment::create([
             'post_id' => $popularPost->id,
             'user_id' => $commenter->id,
             'body' => 'Popüler yazıdaki yorum.',
@@ -140,25 +140,31 @@ class RepostFeedTest extends TestCase
             'user_id' => User::factory()->create()->id,
             'body' => 'Daha az popüler yazıdaki yorum.',
         ]);
+        $olderComment->forceFill(['created_at' => now()->subMinutes(2)])->save();
 
         $admin = User::factory()->create(['is_admin' => true]);
         $response = $this->actingAs($admin)->get('/');
 
+        // The desktop widget is "Son yorumlar" (the mobile panel keeps "Popüler yorumlar");
+        // the admin shortcut in the header menu is the admin panel.
         $response->assertOk()
+            ->assertSee('Son yorumlar</h2>', false)
             ->assertSee('Popüler yorumlar')
             ->assertSee('Popüler yazıdaki yorum.')
             ->assertSee('Daha az popüler yazıdaki yorum.')
-            ->assertSee(route('channels.create'));
+            ->assertSee('href="'.url('/admin').'"', false);
 
+        // The widget lists the newest comments first.
         $content = $response->getContent();
+        $widget = substr($content, strpos($content, 'Son yorumlar</h2>'));
         $this->assertTrue(
-            strpos($content, 'Popüler yazıdaki yorum.') < strpos($content, 'Daha az popüler yazıdaki yorum.'),
+            strpos($widget, 'Daha az popüler yazıdaki yorum.') < strpos($widget, 'Popüler yazıdaki yorum.'),
         );
 
         auth()->logout();
         $this->get('/')
             ->assertOk()
-            ->assertDontSee(route('channels.create'));
+            ->assertDontSee('href="'.url('/admin').'"', false);
     }
 
     public function test_members_page_lists_members_by_published_post_count(): void
@@ -222,9 +228,9 @@ class RepostFeedTest extends TestCase
         $this->get(route('stats.index'))
             ->assertOk()
             ->assertSee('<article class="feed">', false)
-            ->assertSee('class="main__widgets"', false)
+            ->assertSee('class="main__widgets', false)
             ->assertSee('class="widget__content tagscloud"', false)
-            ->assertSee('href="'.route('posts.index', ['q' => 'örnek']).'"', false)
+            ->assertSee('href="'.route('tags.show', ['tag' => 'örnek']).'"', false)
             ->assertSee('stats__counts', false)
             ->assertSee('statsTimelineChart', false)
             ->assertSee('statsPostsChart', false)
@@ -243,7 +249,7 @@ class RepostFeedTest extends TestCase
         $this->actingAs($admin)
             ->get('/channels')
             ->assertOk()
-            ->assertSee('Henüz kategori yok.')
+            ->assertSee('Henüz kanal bulunmuyor.')
             ->assertSee(route('channels.create'), false)
             ->assertDontSee('<article class="subchannel">', false);
     }
@@ -286,7 +292,8 @@ class RepostFeedTest extends TestCase
         $this->actingAs($user)
             ->get('/')
             ->assertOk()
-            ->assertSee('<button type="submit" form="logoutForm">', false)
+            ->assertSee('<button type="submit" form="desktopLogoutForm">', false)
+            ->assertSee('<form id="desktopLogoutForm" action="'.route('logout').'" method="POST"', false)
             ->assertSee('<li class="dropdown-menu-item dropdown-menu-item-lg is-danger">', false);
     }
 
@@ -321,14 +328,14 @@ class RepostFeedTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'class="post__header"',
-                'href="'.asset('storage/posts/detail-cover.jpg').'" data-fancybox="full-post"',
                 'class="post__title-full"',
-                'class="editor"',
+                'href="'.asset('storage/posts/detail-cover.jpg').'" data-src="'.asset('storage/posts/detail-cover.jpg').'" data-fancybox="post-images-'.$published->id.'"',
+                'class="editor',
                 '<p>Yazının ilk paragrafı.</p>',
                 '<p>Yazının ikinci paragrafı.</p>',
                 'class="post__tags post__tags-full"',
                 'class="post__footer post__footer-full"',
-                'class="post__options card-body"',
+                '<div class="post__options',
                 'aria-label="Favorilere eklemek için giriş yap"',
                 'id="comments"',
             ], false)
@@ -424,7 +431,7 @@ class RepostFeedTest extends TestCase
             ->assertOk()
             ->assertSee('Güzel paylaşım.')
             ->assertSee('name="body"', false)
-            ->assertSee('aria-label="Dislike" aria-pressed="true"', false);
+            ->assertSee('aria-label="Beğenme" aria-pressed="true"', false);
 
         $this->get(route('profiles.show', $user->username))
             ->assertOk()
@@ -642,9 +649,8 @@ class RepostFeedTest extends TestCase
             ->get('/posts/create')
             ->assertOk()
             ->assertSee('action="'.route('posts.store').'"', false)
-            ->assertSee('class="main main__grid-full"', false)
-            ->assertSee('class="addpost main__grid-feed"', false)
-            ->assertDontSee('Popüler yazarlar')
+            ->assertSee('class="repost-modal-backdrop addpost post-create-simple post-create-modal-page" id="createPostModal"', false)
+            ->assertDontSee('<aside class="main__widgets', false)
             ->assertSee('name="title"', false)
             ->assertSee('name="body"', false);
 
@@ -1267,7 +1273,8 @@ class RepostFeedTest extends TestCase
         $this->get('/channels')
             ->assertOk()
             ->assertSee('Tasarım')
-            ->assertDontSee('<article class="feed">', false)
+            ->assertSee('<ul class="subscriptions__channels">', false)
+            ->assertDontSee('<article class="card post">', false)
             ->assertDontSee('Gizli kanal');
 
         $this->get('/channels/tasarim')
@@ -1556,7 +1563,7 @@ class RepostFeedTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Repost genel durumu')
+            ->assertSee('<h3 class="od-section-title">Genel durum</h3>', false)
             ->assertSee('Üyeler')
             ->assertSee('Taslaklar')
             ->assertSee('Kanallar');

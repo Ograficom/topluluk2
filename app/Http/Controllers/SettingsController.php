@@ -87,6 +87,8 @@ class SettingsController extends Controller
             'youtube' => ['nullable', 'string', 'max:100'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
             'delete_avatar' => ['sometimes', 'boolean'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'delete_cover' => ['sometimes', 'boolean'],
         ]);
 
         $newAvatar = $request->file('avatar')?->store('avatars', 'public');
@@ -95,8 +97,17 @@ class SettingsController extends Controller
             throw new \RuntimeException('The profile avatar could not be stored.');
         }
 
+        // Kapak fotoğrafı (users.cover_path, 2026_12_04 göçü); göç çalışmadıysa alan yok sayılır.
+        $hasCoverColumn = \Illuminate\Support\Facades\Schema::hasColumn('users', 'cover_path');
+        $newCover = $hasCoverColumn ? $request->file('cover')?->store('covers', 'public') : null;
+
+        if ($hasCoverColumn && $request->hasFile('cover') && ! $newCover) {
+            throw new \RuntimeException('The profile cover could not be stored.');
+        }
+
         $oldAvatar = $user->avatar_path;
-        $user->fill(collect($validated)->except(['avatar', 'delete_avatar'])->all());
+        $oldCover = $hasCoverColumn ? $user->cover_path : null;
+        $user->fill(collect($validated)->except(['avatar', 'delete_avatar', 'cover', 'delete_cover'])->all());
 
         if ($newAvatar) {
             $user->avatar_path = $newAvatar;
@@ -104,10 +115,20 @@ class SettingsController extends Controller
             $user->avatar_path = null;
         }
 
+        if ($newCover) {
+            $user->cover_path = $newCover;
+        } elseif ($hasCoverColumn && $request->boolean('delete_cover')) {
+            $user->cover_path = null;
+        }
+
         $user->save();
 
         if ($oldAvatar && $oldAvatar !== $user->avatar_path) {
             Storage::disk('public')->delete($oldAvatar);
+        }
+
+        if ($oldCover && $oldCover !== $user->cover_path) {
+            Storage::disk('public')->delete($oldCover);
         }
 
         return back()->with('activeTab', 'profile')->with('status', 'Profil bilgileriniz kaydedildi.');

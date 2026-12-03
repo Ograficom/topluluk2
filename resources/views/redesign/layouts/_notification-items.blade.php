@@ -43,9 +43,10 @@
         </details>
     </div>
 @empty
+    {{-- dtf gibi: boşken bir yüz ve iki satır --}}
     <div class="notification-empty">
-        <x-redesign.icon name="bell" />
-        <b>Henüz bildirimin yok</b>
-        <span>Yeni etkileşimler burada görünecek.</span>
+        <i class="emo bos-yuz" aria-hidden="true">😔</i>
+        <b>Henüz bildirimin yok.</b>
+        <span>İyi yazılar paylaş, yorum yap; böylece burası bu kadar boş kalmaz.</span>
     </div>
 @endforelse

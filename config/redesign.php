@@ -67,4 +67,23 @@ return [
         ],
         'card_enabled' => false,
     ],
+
+    /*
+    | Sol sütundaki "Hizmetler" bölümü (dtf'nin "Servisler"i). Her bağlantı rotasıyla açılır; rotası henüz yoksa bağlantı
+    | yalnız yöneticiye, "Yakında" notuyla görünür (sayfa eklenince herkese açılır). "alt" adın altındaki yeşil satırdır.
+    | Simge adları Lucide'den (app/Support/RedesignIcons.php).
+    */
+    'services' => [
+        ['name' => 'Santral', 'route' => 'santral', 'path' => '/santral', 'icon' => 'radio-tower', 'note' => null],
+        ['name' => 'Shop', 'route' => 'shop', 'path' => '/shop', 'icon' => 'shopping-bag', 'note' => null],
+    ],
+
+    /*
+    | Uygulama: sol sütunun altındaki QR kod /uygulama adresine gider; iPhone ve iPad App Store'a, ötekiler Google Play'e
+    | yönlenir. Mağaza düğmeleri de bu adresleri kullanır (eski düzendeki mağaza düğmeleriyle aynı adresler).
+    */
+    'app' => [
+        'android' => env('OGRAFI_APP_ANDROID', 'https://play.google.com/store/apps/details?id=com.ografi.twa'),
+        'ios' => env('OGRAFI_APP_IOS', 'https://www.apple.com/app-store/'),
+    ],
 ];

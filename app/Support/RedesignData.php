@@ -51,6 +51,38 @@ final class RedesignData
         return self::remember('r6.channels.'.$limit, fn () => Channel::query()->active()->orderBy('name')->limit($limit)->get());
     }
 
+    /**
+     * Sol sütunun altındaki uygulama QR kodu (SVG, /uygulama adresine gider). Yönetim panelinin (Filament) kullandığı
+     * chillerlan/php-qrcode ile çizilir, adres değişmedikçe önbellekten gelir. Kütüphane yoksa null (QR görünmez).
+     */
+    public static function appQrSvg(): ?string
+    {
+        if (! class_exists(\chillerlan\QRCode\QRCode::class)) {
+            return null;
+        }
+
+        $url = route('redesign.app');
+
+        return \Illuminate\Support\Facades\Cache::rememberForever('r6.app-qr.'.md5($url), function () use ($url): ?string {
+            try {
+                $options = new \chillerlan\QRCode\QROptions([
+                    'outputType' => \chillerlan\QRCode\Output\QROutputInterface::MARKUP_SVG,
+                    'outputBase64' => false,
+                    'eccLevel' => \chillerlan\QRCode\Common\EccLevel::H,
+                    'addQuietzone' => false,
+                    'svgAddXmlHeader' => false,
+                    'drawLightModules' => false,
+                    'connectPaths' => true,
+                    'cssClass' => 'qr-c',
+                ]);
+
+                return (new \chillerlan\QRCode\QRCode($options))->render($url);
+            } catch (\Throwable) {
+                return null;
+            }
+        });
+    }
+
     private static function remember(string $key, callable $resolve): mixed
     {
         $request = request();
