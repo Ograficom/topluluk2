@@ -99,11 +99,12 @@ class Advertisement extends Model
         $dimensions = ['width' => null, 'height' => null];
         $html = (string) $this->html_code;
         // Read explicit pixel sizes from the first sized creative element, never evaluate the HTML.
-        preg_match_all('/<(?:div|section|article|table|img|svg|canvas|iframe)\b[^>]*>/i', $html, $tags);
+        preg_match_all('/<(?:div|section|article|table|img|canvas|iframe)\b[^>]*>/i', $html, $tags);
         foreach ($tags[0] as $tag) {
             foreach (['width', 'height'] as $key) {
                 if (preg_match('/(?:^|[;\s"\'])'.$key.'\s*:\s*(\d{1,4})px\b/i', $tag, $match)
                     || preg_match('/\s'.$key.'\s*=\s*["\']?(\d{1,4})(?:px)?(?=["\'\s>])/i', $tag, $match)) {
+                    if ((int) $match[1] === 0) continue;
                     $dimensions[$key] = max(40, min($key === 'width' ? 1200 : 1600, (int) $match[1]));
                 }
             }

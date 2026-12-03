@@ -96,7 +96,7 @@ class AdvertisementAccessTest extends TestCase
             ->assertSessionHasErrors('advertiser_company_name');
     }
 
-    public function test_html_creative_is_saved_and_rendered_in_a_sandbox(): void
+    public function test_html_creative_is_saved_and_rendered_in_an_opaque_sandbox(): void
     {
         $owner = User::factory()->create();
         $advertisement = $this->createAdvertisement($owner);
@@ -108,8 +108,10 @@ class AdvertisementAccessTest extends TestCase
 
         $this->assertSame($html, $advertisement->fresh()->html_code);
         $rendered = view('advertisements._html-creative', ['creativeAd' => $advertisement->fresh()])->render();
-        $this->assertStringContainsString('sandbox=""', $rendered);
+        $this->assertStringContainsString('sandbox="allow-scripts"', $rendered);
         $this->assertStringContainsString('srcdoc=', $rendered);
+        $this->assertStringNotContainsString('allow-same-origin', $rendered);
+        $this->assertStringNotContainsString('allow-top-navigation', $rendered);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $rendered);
     }
 
@@ -126,6 +128,8 @@ class AdvertisementAccessTest extends TestCase
         $advertisement->refresh();
         $this->assertSame('', $advertisement->title);
         $this->assertSame('', $advertisement->description);
+        $this->assertSame(['width' => 400, 'height' => 180], $advertisement->creativeDimensions());
+        $advertisement->html_code = '<svg width="0" height="0"></svg><div style="width:400px;height:180px">Kampanya</div>';
         $this->assertSame(['width' => 400, 'height' => 180], $advertisement->creativeDimensions());
     }
 
