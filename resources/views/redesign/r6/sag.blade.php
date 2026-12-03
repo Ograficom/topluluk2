@@ -26,8 +26,8 @@
                     <span class="acilir sag-ac" style="display:inline-flex">
                         <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
                         <span class="menu-k" id="r6AdOptions" role="menu" hidden>
-                            <a href="{{ route('advertisements.create') }}">Reklam ver</a>
-                            <button type="button" onclick="this.closest('section').hidden = true">Bu reklamı gizle</button>
+                            <button type="button" onclick="this.closest('section').hidden = true">Devre dışı bırak</button>
+                            <button type="button" onclick="this.closest('.menu-k').hidden = true; this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false'); document.getElementById('r6AdvertiserDialog').showModal()">Reklamveren hakkında</button>
                         </span>
                     </span>
                     <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
@@ -53,8 +53,8 @@
                     <span class="acilir sag-ac" style="display:inline-flex">
                         <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
                         <span class="menu-k" id="r6AdOptions" role="menu" hidden>
-                            <a href="{{ route('advertisements.create') }}">Reklam ver</a>
-                            <button type="button" onclick="this.closest('section').hidden = true">Bu reklamı gizle</button>
+                            <button type="button" onclick="this.closest('section').hidden = true">Devre dışı bırak</button>
+                            <button type="button" onclick="this.closest('.menu-k').hidden = true; this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false'); document.getElementById('r6AdvertiserDialog').showModal()">Reklamveren hakkında</button>
                         </span>
                     </span>
                     <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
@@ -139,3 +139,13 @@
 
     @endif
 </aside>
+
+@unless (! $widgetStates['advertisement'] || (auth()->user()?->isPro() && ! auth()->user()?->is_admin) || $__env->hasSection('r6-sag'))
+    <dialog id="r6AdvertiserDialog" class="r6-advertiser-dialog" aria-labelledby="r6AdvertiserTitle" onclick="if(event.target===this)this.close()">
+        <div class="r6-advertiser-header">
+            <h2 id="r6AdvertiserTitle">Reklamveren hakkında</h2>
+            <button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><x-redesign.icon name="x" /></button>
+        </div>
+        <p>{{ $sidebarAdvertisement ? ($sidebarAdvertisement->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.') : $brandName }}</p>
+    </dialog>
+@endunless
