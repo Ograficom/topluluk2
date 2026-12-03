@@ -60,7 +60,7 @@
 
             <div class="alan">
                 <label class="et" for="ad-description">Açıklama</label>
-                <textarea @class(['girdi', 'hata' => $errors->has('description')]) id="ad-description" name="description" rows="4" maxlength="2000" placeholder="Reklamda görünecek kısa açıklama" required @error('description') aria-invalid="true" aria-describedby="ad-description-hata" @enderror>{{ old('description') }}</textarea>
+                <textarea @class(['girdi', 'hata' => $errors->has('description')]) id="ad-description" name="description" rows="4" maxlength="2000" placeholder="Reklamda görünecek kısa açıklama" @error('description') aria-invalid="true" aria-describedby="ad-description-hata" @enderror>{{ old('description') }}</textarea>
                 @error('description')<p class="hata-m" id="ad-description-hata"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
             </div>
 
