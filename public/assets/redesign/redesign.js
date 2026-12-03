@@ -65,6 +65,19 @@
         menu.hidden = false;
         openMenus.add(menu);
         opener.setAttribute('aria-expanded', 'true');
+        // paylaş kutusu düğmenin altına açılır; altta yer yoksa (telefonun alt menüsü ya da ekranın sonu) yukarı açılır
+        const shareHost = opener.closest('.paylas-k');
+        if (shareHost) {
+          shareHost.classList.remove('ust-ac');
+          const bottomNav = document.querySelector('.alt-menu');
+          const navRect = bottomNav?.getBoundingClientRect();
+          const bottomLimit = navRect && navRect.height > 0 && getComputedStyle(bottomNav).position === 'fixed' ? navRect.top : window.innerHeight;
+          const headerRect = document.querySelector('header.ust')?.getBoundingClientRect();
+          const topLimit = headerRect && headerRect.height > 0 ? Math.max(0, headerRect.bottom) : 0;
+          const box = menu.getBoundingClientRect();
+          const button = opener.getBoundingClientRect();
+          if (box.bottom > bottomLimit - 8 && button.top - 6 - box.height >= topLimit + 8) shareHost.classList.add('ust-ac');
+        }
       } else {
         closeMenu(menu);
       }
