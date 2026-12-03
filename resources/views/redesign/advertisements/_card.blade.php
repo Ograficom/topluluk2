@@ -18,9 +18,11 @@
             <a class="gri" href="{{ route('advertisements.edit', $ad) }}"><x-redesign.icon name="pencil" />Reklamı düzenle</a>
         @endif
     </div>
-    <h2 style="margin-top:16px">
+    @if (filled($ad->title))
+<h2 style="margin-top:16px">
         @if ($preview){{ $ad->title }}@else<a href="{{ $detailUrl }}">{{ $ad->title }}</a>@endif
     </h2>
+@endif
     @if (filled($ad->description))<p class="ozet">{{ $ad->description }}</p>@endif
     @if (filled($ad->html_code))
             @include('advertisements._html-creative', ['creativeAd' => $ad, 'creativeHeight' => 320])

@@ -113,6 +113,22 @@ class AdvertisementAccessTest extends TestCase
         $this->assertStringNotContainsString('<script>alert(1)</script>', $rendered);
     }
 
+    public function test_advertisement_copy_can_be_empty_and_creative_dimensions_are_read(): void
+    {
+        $owner = User::factory()->create();
+        $advertisement = $this->createAdvertisement($owner);
+        $html = '<div style="width:400px;height:180px">Kampanya</div>';
+        $this->actingAs($owner)
+            ->put(route('advertisements.update', $advertisement), $this->formData([
+                'title' => '', 'description' => '', 'html_code' => $html,
+            ]))
+            ->assertRedirect(route('advertisements.index'));
+        $advertisement->refresh();
+        $this->assertSame('', $advertisement->title);
+        $this->assertSame('', $advertisement->description);
+        $this->assertSame(['width' => 400, 'height' => 180], $advertisement->creativeDimensions());
+    }
+
     private function createAdvertisement(User $owner): Advertisement
     {
         return Advertisement::create([

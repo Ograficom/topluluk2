@@ -2127,3 +2127,6 @@ main .tepki-sec,main .menu-k,main .ygif-k{z-index:19}
 .r6-advertiser-header button svg{width:18px;height:18px}
 .r6-advertiser-dialog p{margin:24px 0 10px;color:var(--muted);font:400 14px/20px var(--font);overflow-wrap:anywhere}
 .reklam[hidden]{display:none!important}
+
+/* Fit the declared HTML campaign width while preserving the feed and viewport. */
+@media (min-width:1301px){.duzen:not(.genis):not(.tek):has(.sag .sidebar-ad-widget iframe){--r6-ad-fit:min(var(--r6-ad-column,320px),max(320px,calc(100vw - 1000px)));width:calc(960px + var(--r6-ad-fit));grid-template-columns:220px minmax(0,640px) var(--r6-ad-fit)}}

@@ -15,7 +15,7 @@
 @endphp
 
 @section('r6', '1')
-@section('title', $advertisement->title)
+@section('title', $advertisement->title ?: 'Sponsorlu içerik')
 @section('description', $advertisement->description)
 
 @section('content')
@@ -41,8 +41,8 @@
             @endif
         </div>
 
-        <h1>{{ $advertisement->title }}</h1>
-        @foreach (preg_split('/\R{2,}/', trim($advertisement->description)) ?: [] as $paragraph)
+        @if (filled($advertisement->title))<h1>{{ $advertisement->title }}</h1>@endif
+        @foreach (preg_split('/\R{2,}/', trim((string) $advertisement->description)) ?: [] as $paragraph)
             @if (filled($paragraph))<p class="ozet">{!! nl2br(e($paragraph)) !!}</p>@endif
         @endforeach
 

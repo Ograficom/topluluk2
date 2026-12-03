@@ -87,8 +87,8 @@ class AdvertisementController extends Controller
         $data = $request->validate([
             'advertiser_company_name' => ['required', 'string', 'max:255'],
             'html_code' => ['nullable', 'string', 'max:30000'],
-            'title' => ['required', 'string', 'max:160'],
-            'description' => ['required', 'string', 'max:2000'],
+            'title' => ['nullable', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'video_url' => ['nullable', 'url', 'max:2048', 'starts_with:https://'],
             'target_url' => ['nullable', 'url', 'max:2048', 'starts_with:https://'],
@@ -111,8 +111,8 @@ class AdvertisementController extends Controller
         $advertisement = $request->user()->advertisements()->create([
             'advertiser_company_name' => $data['advertiser_company_name'],
             'html_code' => $data['html_code'] ?? null,
-            'title' => $data['title'],
-            'description' => $data['description'],
+            'title' => $data['title'] ?? '',
+            'description' => $data['description'] ?? '',
             'image_path' => $image,
             'video_url' => $data['video_url'] ?? null,
             'target_url' => $data['target_url'] ?? '',
@@ -151,8 +151,8 @@ class AdvertisementController extends Controller
         $data = $request->validate([
             'advertiser_company_name' => ['required', 'string', 'max:255'],
             'html_code' => ['nullable', 'string', 'max:30000'],
-            'title' => ['required', 'string', 'max:160'],
-            'description' => ['required', 'string', 'max:2000'],
+            'title' => ['nullable', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
             'video_url' => ['nullable', 'url', 'max:2048', 'starts_with:https://'],
@@ -180,8 +180,8 @@ class AdvertisementController extends Controller
         $advertisement->update([
             'advertiser_company_name' => $data['advertiser_company_name'],
             'html_code' => $data['html_code'] ?? null,
-            'title' => $data['title'],
-            'description' => $data['description'],
+            'title' => $data['title'] ?? '',
+            'description' => $data['description'] ?? '',
             'image_path' => $image,
             'video_url' => $data['video_url'] ?? null,
             'target_url' => $data['target_url'] ?? '',
