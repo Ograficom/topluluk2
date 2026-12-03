@@ -6,14 +6,14 @@
 | Yeni tasarımın sayfaları resources/views/redesign altında durur. Açıkken Laravel bir görünümü önce orada
 | arar, orada yoksa eskisini kullanır; denetleyicilere ve eski görünümlere dokunulmaz.
 |
-| OGRAFI_REDESIGN=true   herkes yeni tasarımı görür.
-| OGRAFI_REDESIGN=false  herkes eskisini görür (varsayılan). Geri almak için bu yeter.
+| OGRAFI_REDESIGN=true   yeni tasarım varsayılandır.
+| OGRAFI_REDESIGN=false  eski tasarım varsayılandır. Geri almak için bu yeter.
 | OGRAFI_REDESIGN_PREVIEW=true  ?tasarim=yeni ile bir tarayıcı yeni tasarımı, ?tasarim=eski ile eskisini görür
 |                               (çerez "ografi_tasarim", bir yıl). Yayına almadan önce canlı veriyle bakmak için.
 */
 
 return [
-    'enabled' => (bool) env('OGRAFI_REDESIGN', false),
+    'enabled' => (bool) env('OGRAFI_REDESIGN', true),
     'preview' => (bool) env('OGRAFI_REDESIGN_PREVIEW', true),
     'cookie' => 'ografi_tasarim',
     'query' => 'tasarim',
