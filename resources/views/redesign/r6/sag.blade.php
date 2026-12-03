@@ -2,6 +2,7 @@
      uzunsa sayfayla birlikte kayar ve alt ucu görününce durur (redesign.js, "sağ sütun"). Bir sayfa @section('r6-sag') ile
      kutuların yerine kendi kutularını koyabilir. Telif ve mağaza bağlantıları sol sütunun altında. --}}
 @php
+    $widgetStates = \App\Support\SidebarWidgets::states($seoSettings ?? null);
     $r6CommentReactions = \App\Support\Reactions::forComments($sidebarComments->pluck('id'));
     $r6FollowingIds = auth()->check()
         ? auth()->user()->following()->whereIn('users.id', $sidebarAuthors->pluck('id'))->pluck('users.id')->all()
@@ -12,7 +13,7 @@
         {{-- Sayfanın kendi sağ sütunu (@section('r6-sag')), ör. reklam oluştur ve düzenle: önizleme ve "Nasıl işler?". --}}
         @yield('r6-sag')
     @else
-    @if (auth()->user()?->isPro() && ! auth()->user()?->is_admin)
+    @if (! $widgetStates['advertisement'] || (auth()->user()?->isPro() && ! auth()->user()?->is_admin))
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @elseif ($sidebarAdvertisement)
         <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}">
@@ -35,7 +36,7 @@
         </section>
     @endif
 
-    @if ($sidebarComments->isNotEmpty())
+    @if ($widgetStates['comments'] && $sidebarComments->isNotEmpty())
         <section class="kutu">
             <h3>Son yorumlar<a href="{{ route('comments.latest') }}">Tümü</a></h3>
             @foreach ($sidebarComments->take(2) as $comment)
@@ -57,7 +58,7 @@
 
     {{-- Ayarlar > Akış: gizlenen kanal ve kelimeler yan sütunun popüler yazılarında da görünmez. --}}
     @php($r6SidebarPosts = auth()->check() ? $sidebarPosts->reject(fn ($p) => \App\Support\FeedFilters::hides($p, auth()->user())) : $sidebarPosts)
-    @if ($r6SidebarPosts->isNotEmpty())
+    @if ($widgetStates['posts'] && $r6SidebarPosts->isNotEmpty())
         <section class="kutu">
             <h3>Popüler yazılar<a href="{{ route('posts.index', ['sort' => 'views']) }}">Tümü</a></h3>
             @foreach ($r6SidebarPosts as $post)
@@ -71,7 +72,7 @@
         </section>
     @endif
 
-    @if ($sidebarAuthors->isNotEmpty())
+    @if ($widgetStates['authors'] && $sidebarAuthors->isNotEmpty())
         <section class="kutu">
             <h3>Popüler yazarlar<a href="{{ route('members.index') }}">Üye sıralaması</a></h3>
             @foreach ($sidebarAuthors as $author)
@@ -95,7 +96,7 @@
         </section>
     @endif
 
-    @if ($popularTags->isNotEmpty())
+    @if ($widgetStates['tags'] && $popularTags->isNotEmpty())
         <section class="kutu">
             <h3>Etiketler<a href="{{ route('tags.index') }}">Tümü</a></h3>
             <div class="cipler">
