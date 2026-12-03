@@ -852,7 +852,11 @@
                 @unless ($profilePage || $channelPage)
                 <aside class="main__widgets {{ $feedPage ? 'homepage-index-widgets' : '' }}" aria-label="Sağ sütun">
                     <div class="widgets">
-                        @include('layouts._tags-widget')
+                        @php($widgetStates = \App\Support\SidebarWidgets::states($seoSettings ?? null))
+                        @if ($widgetStates['tags'])
+                            @include('layouts._tags-widget')
+                        @endif
+                        @if ($widgetStates['authors'])
                         <section class="widget card card-body">
                             <header><h2 class="widget__title h6">Popüler yazarlar</h2></header>
                             <div class="widget__content widget__content--bleed">
@@ -882,6 +886,8 @@
                             </div>
                             <footer class="widget__footer"><a href="{{ route('members.index') }}" class="link-accent">Üye sıralaması</a></footer>
                         </section>
+                        @endif
+                            @if ($widgetStates['advertisement'])
                             @if ($sidebarAdvertisement)
                                 <section class="widget card card-body sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-ad-refresh-at="{{ $sidebarAdvertisement->ends_at->timestamp * 1000 }}">
                                     <header class="sidebar-ad-widget__header">
@@ -912,6 +918,8 @@
                                     </div>
                                 </section>
                             @endif
+                        @endif
+                        @if ($widgetStates['posts'])
                         <section class="widget card card-body">
                             <header>
                                 <h2 class="widget__title h6">Popüler yazılar</h2>
@@ -975,6 +983,8 @@
                                 <a href="{{ route('posts.index') }}" class="link-accent">Tüm yazılar</a>
                             </footer>
                         </section>
+                        @endif
+                        @if ($widgetStates['comments'])
                         <section class="widget card card-body">
                             <header><h2 class="widget__title h6">Son yorumlar</h2></header>
                             <div class="widget__content widget__content-offset">
@@ -1020,6 +1030,7 @@
                                 </ul>
                             </div>
                         </section>
+                        @endif
                         @unless ($profilePage)
                             @include('layouts._footer')
                         @endunless
