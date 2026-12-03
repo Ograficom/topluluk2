@@ -46,7 +46,9 @@
             @if (filled($paragraph))<p class="ozet">{!! nl2br(e($paragraph)) !!}</p>@endif
         @endforeach
 
-        @if ($r6PostMedya)
+        @if (filled($advertisement->html_code))
+            @include('advertisements._html-creative', ['creativeAd' => $advertisement, 'creativeHeight' => 360])
+        @elseif ($r6PostMedya)
             @include('posts._media', ['post' => $r6Post])
         @elseif ($advertisement->imageUrl())
             <div class="medya-k"><div class="medya"><img src="{{ $advertisement->imageUrl() }}" alt="{{ $advertisement->title }}"></div></div>
