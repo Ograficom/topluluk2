@@ -47,6 +47,11 @@ class AdvertisementForm
                 ->description('Reklamın hangi alanda gösterileceğini belirle.')
                 ->icon('heroicon-o-rectangle-stack')
                 ->schema([
+                    Toggle::make('show_in_feed')
+                        ->label('Ana akışta tanıtım gönderisi olarak göster')
+                        ->helperText('Etkinleştirildiğinde reklam, ana akışta tanıtım etiketiyle gönderi kartı olarak yayınlanır.')
+                        ->default(true)
+                        ->inline(false),
                     Toggle::make('show_in_sidebar_widget')
                         ->label("Sağ widget'ta göster")
                         ->helperText('Etkinleştirildiğinde reklam, sitenin sağ sütunundaki reklam kutusunda yayınlanır.')

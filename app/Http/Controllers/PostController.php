@@ -62,7 +62,7 @@ class PostController extends Controller
             ->when($sort === 'latest', fn (Builder $query) => $query->orderByDesc('published_at')->orderByDesc('id'))
             ->paginate(10)->withQueryString();
 
-        $ads = $search === '' ? Advertisement::query()->deliverable()->with(['user', 'post'])->inRandomOrder()->limit(2)->get() : collect();
+        $ads = $search === '' ? Advertisement::query()->deliverable()->where('show_in_feed', true)->with(['user', 'post'])->inRandomOrder()->limit(2)->get() : collect();
 
         $this->setViewerReactions($posts);
         $view = $request->routeIs('home.preview') ? 'posts.dtf-home' : 'posts.index';
