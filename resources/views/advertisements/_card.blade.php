@@ -37,14 +37,16 @@
             @endif
         </header>
         <div class="post__short">
-            <h2 class="post__short-title h3">
+            @if (filled($ad->title))
+<h2 class="post__short-title h3">
                 @if ($preview)
                     <span class="color-title"><span class="post__short-title-text">{{ $ad->title }}</span></span>
                 @else
                     <a href="{{ $detailUrl }}" class="color-title"><span class="post__short-title-text">{{ $ad->title }}</span></a>
                 @endif
             </h2>
-            <p class="text-clamp-3 color-text">{{ $ad->description }}</p>
+@endif
+            @if (filled($ad->description))<p class="text-clamp-3 color-text">{{ $ad->description }}</p>@endif
         </div>
     </section>
 
