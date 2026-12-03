@@ -23,11 +23,11 @@
                 <li><label class="addpost__label" for="ad-company">Resmi şirket adı</label><input id="ad-company" name="advertiser_company_name" type="text" maxlength="255" value="{{ old('advertiser_company_name', $advertisement->advertiser_company_name) }}" required placeholder="Örn. Örnek Teknoloji A.Ş."><p class="small color-gray">Bu ad reklamveren hakkında bölümünde herkese gösterilir.</p></li>
                 <li>
                     <label class="addpost__label" for="ad-title">Reklam başlığı</label>
-                    <input class="addpost__title" id="ad-title" name="title" maxlength="160" value="{{ old('title', $advertisement->title) }}" required>
+                    <input class="addpost__title" id="ad-title" name="title" maxlength="160" value="{{ old('title', $advertisement->title) }}">
                 </li>
                 <li>
                     <label class="addpost__label" for="ad-description">Açıklama</label>
-                    <textarea id="ad-description" name="description" rows="7" maxlength="2000" required>{{ old('description', $advertisement->description) }}</textarea>
+                    <textarea id="ad-description" name="description" rows="7" maxlength="2000">{{ old('description', $advertisement->description) }}</textarea>
                 </li>
                 <li>
                     <label class="addpost__label" for="ad-image">Yeni reklam görseli</label>
