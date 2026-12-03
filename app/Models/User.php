@@ -25,6 +25,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'notify_posts', 'notify_announcements', 'notification_preferences', 'is_verified', 'verification_status',
         'verification_reason', 'verification_requested_at', 'two_factor_secret',
         'two_factor_recovery_codes',
+        // Yeni ayarlar bölümü (2026-12-03): yorum izni, akış, görünüş. pro_until yalnız yönetici onayıyla değişir.
+        'comment_policy', 'feed_default', 'muted_words', 'muted_channels', 'theme', 'accent',
     ];
 
     protected $hidden = [
@@ -50,7 +52,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'muted_words' => 'array',
+            'muted_channels' => 'array',
+            'pro_until' => 'datetime',
         ];
+    }
+
+    /** Pro abonelik süresi bitmemiş mi (yeni ayarlar bölümü, ProSubscription). */
+    public function isPro(): bool
+    {
+        return $this->pro_until !== null && $this->pro_until->isFuture();
+    }
+
+    public function proSubscriptions(): HasMany
+    {
+        return $this->hasMany(ProSubscription::class);
     }
 
     public function getRouteKeyName(): string

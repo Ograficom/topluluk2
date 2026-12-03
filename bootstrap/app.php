@@ -9,11 +9,18 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Yeni tasarımın ayarlar bölümü ve yeni sunucu özellikleri (routes/redesign.php).
+        then: function (): void {
+            \Illuminate\Support\Facades\Route::middleware('web')->group(base_path('routes/redesign.php'));
+        },
     )
     ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['web', 'auth']])
     ->withCommands([__DIR__.'/../app/Console/Commands'])
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->appendToGroup('web', \App\Http\Middleware\UpdateLastSeenAt::class);
+        // Yeni tasarım: genel ara katman, hata sayfaları da kapsansın diye (config/redesign.php).
+        $middleware->append(\App\Http\Middleware\UseRedesign::class);
+        $middleware->encryptCookies(except: ['ografi_tasarim']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['verification_code', 'cf-turnstile-response']);

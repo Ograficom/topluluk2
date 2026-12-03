@@ -10,6 +10,7 @@ class CommentReaction extends Model
     protected $fillable = [
         'comment_id',
         'user_id',
+        'emoji',
     ];
 
     public function comment(): BelongsTo

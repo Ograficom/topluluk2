@@ -1,0 +1,469 @@
+/*
+ * Ografi yeni tasarım (DTF düzeni): arayüz davranışları.
+ * Hesap menüsü ve açılır menüler, tema, bildirim paneli, arama, dokununca dalga, alt menünün zıplaması,
+ * emoji tepkileri ve seçicisi, sayfa yenilemeden çalışan beğen / kaydet / takip et / abone ol formları.
+ * Sunucu tarafı: config/redesign.php, App\Support\Reactions, PostInteractionController::react.
+ */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- tema ----
+  const currentTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+  const syncThemeSwitches = () => {
+    document.querySelectorAll('[data-r6-tema] .anahtar').forEach(el => el.classList.toggle('on', currentTheme() === 'dark'));
+    document.querySelectorAll('[data-r6-tema]').forEach(el => el.setAttribute('aria-pressed', String(currentTheme() === 'dark')));
+  };
+  const setTheme = theme => {
+    root.dataset.theme = theme;
+    root.dataset.bsTheme = theme;
+    root.style.colorScheme = theme;
+    try { localStorage.setItem('theme', theme); } catch (error) { /* gizli pencere */ }
+    syncThemeSwitches();
+  };
+  document.addEventListener('click', event => {
+    const toggle = event.target.closest?.('[data-r6-tema]');
+    if (!toggle) return;
+    event.preventDefault();
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    // Oturum açıksa seçim hesaba da yazılır (Ayarlar > Tasarım), öteki cihazlarda ve sonraki girişte de geçerli olsun.
+    const url = document.querySelector('meta[name="r6-gorunus"]')?.content;
+    if (url) {
+      root.dataset.temaKayit = next;
+      fetch(url, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+        body: JSON.stringify({ theme: next }),
+      }).catch(() => {});
+    }
+  });
+  syncThemeSwitches();
+
+  // ---- açılır menüler: [data-r6-ac="kimlik"] düğmesi, hedefi hidden ile açılıp kapanır ----
+  const openMenus = new Set();
+  const closeMenu = menu => {
+    menu.hidden = true;
+    openMenus.delete(menu);
+    document.querySelectorAll(`[data-r6-ac="${menu.id}"]`).forEach(b => b.setAttribute('aria-expanded', 'false'));
+  };
+  const closeAllMenus = except => openMenus.forEach(menu => { if (menu !== except) closeMenu(menu); });
+  document.addEventListener('click', event => {
+    const opener = event.target.closest?.('[data-r6-ac]');
+    if (opener) {
+      const menu = document.getElementById(opener.dataset.r6Ac);
+      if (!menu) return;
+      event.preventDefault();
+      const willOpen = menu.hidden;
+      closeAllMenus(menu);
+      closeNotifications();
+      if (willOpen) {
+        menu.hidden = false;
+        openMenus.add(menu);
+        opener.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMenu(menu);
+      }
+      return;
+    }
+    if (!event.target.closest?.('.menu-k')) closeAllMenus();
+  });
+
+  // ---- bildirim paneli (içeriği resources/js/bootstrap.js canlı tutar) ----
+  const notificationButton = document.getElementById('notificationMenuButton');
+  const notificationRoot = document.querySelector('.notification-dropdown');
+  function closeNotifications() {
+    if (!notificationRoot?.classList.contains('is-open')) return;
+    notificationRoot.classList.remove('is-open');
+    notificationButton?.setAttribute('aria-expanded', 'false');
+  }
+  if (notificationButton && notificationRoot) {
+    notificationButton.addEventListener('click', event => {
+      event.preventDefault();
+      const open = !notificationRoot.classList.contains('is-open');
+      closeAllMenus();
+      notificationRoot.classList.toggle('is-open', open);
+      notificationButton.setAttribute('aria-expanded', String(open));
+    });
+    notificationRoot.addEventListener('click', event => {
+      if (event.target.closest('[data-notification-drawer-close]')) closeNotifications();
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest?.('.notification-dropdown, #notificationMenuButton')) closeNotifications();
+    });
+  }
+
+  // ---- arama ----
+  const searchPanel = document.getElementById('r6Ara');
+  const openSearch = () => {
+    if (!searchPanel) return;
+    closeAllMenus();
+    closeNotifications();
+    searchPanel.classList.add('acik');
+    searchPanel.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => searchPanel.querySelector('input')?.focus());
+  };
+  const closeSearch = () => {
+    if (!searchPanel?.classList.contains('acik')) return;
+    searchPanel.classList.remove('acik');
+    searchPanel.setAttribute('aria-hidden', 'true');
+  };
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('[data-r6-ara], [data-modal-btn="search"]')) {
+      event.preventDefault();
+      openSearch();
+      return;
+    }
+    if (searchPanel?.classList.contains('acik') && event.target === searchPanel) closeSearch();
+    // eski sayfalardaki giriş penceresi düğmesi: giriş sayfasına git
+    const login = event.target.closest?.('[data-modal-btn="login"]');
+    if (login && login.dataset.r6Giris) {
+      event.preventDefault();
+      window.location.href = login.dataset.r6Giris;
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    closeAllMenus();
+    closeNotifications();
+    closeSearch();
+    closePicker();
+  });
+
+  // ---- dokununca dalga (dtf.ru'nun ripple'ı) ----
+  const RIPPLE = '.tepki :is(a,button),.ye-t,.nav a,.alt-menu a,.tel-sekme .idug';
+  const RIPPLE_CENTER = '.alt-menu a,.tel-sekme .idug';
+  document.addEventListener('pointerdown', event => {
+    if (event.button > 0 || reduceMotion()) return;
+    const host = event.target.closest?.(RIPPLE);
+    if (!host) return;
+    const r = host.getBoundingClientRect();
+    const d = 2 * Math.max(r.width, r.height);
+    const center = host.matches(RIPPLE_CENTER);
+    const x = center ? r.width / 2 : event.clientX - r.left;
+    const y = center ? r.height / 2 : event.clientY - r.top;
+    const wave = document.createElement('span');
+    wave.className = 'dalga';
+    wave.style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${d}px`;
+    host.insertBefore(wave, host.firstChild);
+    wave.addEventListener('animationend', () => wave.remove());
+  }, true);
+
+  // ---- telefonun alt menüsü: dokununca zıplar ----
+  const bounce = el => { el.classList.remove('zipla'); void el.offsetWidth; el.classList.add('zipla'); };
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('.alt-menu a');
+    if (!link || reduceMotion()) return;
+    bounce(link.parentNode);
+    bounce(link);
+  });
+  document.addEventListener('animationend', event => {
+    event.target.closest?.('.zipla')?.classList.remove('zipla');
+  }, true);
+
+  // ---- istek yardımcısı ----
+  const send = async (form, extra = {}) => {
+    const body = new FormData(form);
+    Object.entries(extra).forEach(([k, v]) => body.set(k, v));
+    const response = await fetch(form.action, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
+      body,
+    });
+    if (response.status === 401 || response.status === 419) {
+      window.location.reload();
+      throw new Error('oturum');
+    }
+    if (!response.ok) throw new Error(String(response.status));
+    const type = response.headers.get('content-type') || '';
+    return type.includes('application/json') ? response.json() : {};
+  };
+
+  // ---- tepkiler ----
+  const groups = (() => {
+    try { return JSON.parse(document.getElementById('r6-tepki-gruplari')?.textContent || '[]'); } catch { return []; }
+  })();
+  const SEARCH_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const formatCount = n => {
+    if (n >= 1000000) return (Math.round(n / 100000) / 10).toLocaleString('tr-TR') + ' M';
+    if (n >= 10000) return Math.round(n / 1000).toLocaleString('tr-TR') + ' B';
+    if (n >= 1000) return (Math.round(n / 100) / 10).toLocaleString('tr-TR') + ' B';
+    return String(n);
+  };
+  const pop = el => { if (reduceMotion()) return; el.classList.remove('zipla-t'); void el.offsetWidth; el.classList.add('zipla-t'); };
+
+  // .tepkiler[data-r6-tepki] : yazı tepkileri; .ye[data-r6-tepki] : yorum tepkileri
+  const renderPostReactions = (box, list, mine) => {
+    const form = box.querySelector('form.tepki');
+    const add = form.querySelector('.tepki-ekle');
+    form.querySelectorAll('button[data-emo]').forEach(b => b.remove());
+    list.forEach(({ emoji, count }) => {
+      const b = document.createElement('button');
+      b.type = 'submit';
+      b.name = 'emoji';
+      b.value = emoji;
+      b.dataset.emo = emoji;
+      if (emoji === mine) b.classList.add('secili');
+      b.setAttribute('aria-pressed', String(emoji === mine));
+      b.setAttribute('aria-label', `${emoji} ${count}`);
+      b.innerHTML = `<i class="emo">${escapeHtml(emoji)}</i>${escapeHtml(formatCount(count))}`;
+      form.insertBefore(b, add);
+    });
+    box.dataset.r6Benim = mine || '';
+  };
+  const renderCommentReactions = (box, list, mine) => {
+    const main = box.querySelector('.ye-tepki');
+    if (!main) return;
+    const total = list.reduce((s, r) => s + r.count, 0);
+    const top = mine || list[0]?.emoji || main.dataset.emo || '❤️';
+    main.dataset.emo = top;
+    main.classList.toggle('secili', Boolean(mine));
+    main.setAttribute('aria-pressed', String(Boolean(mine)));
+    main.querySelector('.emo').textContent = top;
+    main.querySelector('.say').textContent = total ? formatCount(total) : '';
+    box.dataset.r6Benim = mine || '';
+  };
+
+  const optimistic = (box, emoji) => {
+    const mine = box.dataset.r6Benim || '';
+    const list = JSON.parse(box.dataset.r6Ozet || '[]');
+    const counts = new Map(list.map(r => [r.emoji, r.count]));
+    let next = emoji;
+    if (mine) counts.set(mine, (counts.get(mine) || 1) - 1);
+    if (mine === emoji) next = '';
+    else counts.set(emoji, (counts.get(emoji) || 0) + 1);
+    const updated = [...counts].filter(([, c]) => c > 0).map(([e, c]) => ({ emoji: e, count: c }))
+      .sort((a, b) => b.count - a.count);
+    return { list: updated, mine: next, before: { list, mine } };
+  };
+
+  const react = async (box, emoji) => {
+    if (box.dataset.r6Mesgul) return;
+    const form = box.querySelector('form');
+    if (!form) return;
+    const comment = box.classList.contains('ye');
+    const render = comment ? renderCommentReactions : renderPostReactions;
+    const guess = optimistic(box, emoji);
+    render(box, guess.list, guess.mine);
+    box.dataset.r6Ozet = JSON.stringify(guess.list);
+    const chosen = box.querySelector(`[data-emo="${CSS.escape(guess.mine)}"]`);
+    if (chosen) pop(chosen);
+    box.dataset.r6Mesgul = '1';
+    try {
+      const data = await send(form, { emoji });
+      if (Array.isArray(data.reactions)) {
+        render(box, data.reactions, data.emoji || '');
+        box.dataset.r6Ozet = JSON.stringify(data.reactions);
+      }
+    } catch (error) {
+      if (error.message === 'oturum') return;
+      render(box, guess.before.list, guess.before.mine);
+      box.dataset.r6Ozet = JSON.stringify(guess.before.list);
+    } finally {
+      delete box.dataset.r6Mesgul;
+    }
+  };
+
+  // seçici
+  let picker = null;
+  function closePicker() { picker?.remove(); picker = null; }
+  const pickerHtml = () => {
+    let html = `<div class="ts-bas"><span class="ts-sekme ts-ara" aria-hidden="true">${SEARCH_ICON}</span><div class="ts-kay">`;
+    groups.forEach((g, i) => {
+      html += `<span class="ts-sekme${i ? '' : ' aktif'}" data-b="${i}" title="${escapeHtml(g.name)}"><i class="emo">${escapeHtml(g.items[0])}</i></span>`;
+    });
+    html += '</div></div><div class="ts-liste">';
+    groups.forEach((g, i) => {
+      html += `<div class="ts-grup" data-b="${i}"><div class="ts-baslik">${escapeHtml(g.name)}</div><div class="ts-izgara">`
+        + g.items.map(e => `<a role="button" tabindex="0" data-emo="${escapeHtml(e)}" aria-label="${escapeHtml(e)}"><i class="emo">${escapeHtml(e)}</i></a>`).join('')
+        + '</div></div>';
+    });
+    return html + '</div>';
+  };
+  const placePicker = (p, anchor, box) => {
+    const r = anchor.getBoundingClientRect();
+    const q = box.getBoundingClientRect();
+    const w = p.offsetWidth;
+    const h = p.offsetHeight;
+    const vw = document.documentElement.clientWidth;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
+    const above = r.top - h - 8 >= 68;
+    p.style.left = `${x - q.left}px`;
+    p.style.top = `${(above ? r.top - h - 8 : r.bottom + 8) - q.top}px`;
+    p.classList.toggle('ustte', above);
+  };
+  const markTab = (p, b) => p.querySelectorAll('.ts-sekme[data-b]').forEach(t => t.classList.toggle('aktif', +t.dataset.b === b));
+
+  document.addEventListener('click', event => {
+    const el = event.target;
+    if (!el.closest) return;
+
+    const tab = el.closest('.ts-sekme[data-b]');
+    if (tab) {
+      event.preventDefault();
+      const list = tab.closest('.tepki-sec').querySelector('.ts-liste');
+      const group = list.querySelector(`.ts-grup[data-b="${tab.dataset.b}"]`);
+      list.scrollTop = group.offsetTop - list.offsetTop;
+      markTab(tab.closest('.tepki-sec'), +tab.dataset.b);
+      return;
+    }
+
+    const choice = el.closest('.tepki-sec [data-emo]');
+    if (choice) {
+      event.preventDefault();
+      const box = choice.closest('[data-r6-tepki]');
+      closePicker();
+      react(box, choice.dataset.emo);
+      return;
+    }
+
+    const add = el.closest('[data-r6-tepki] .tepki-ekle, [data-r6-tepki] .ye-t.ekle');
+    if (add) {
+      event.preventDefault();
+      const box = add.closest('[data-r6-tepki]');
+      const wasOpen = picker && picker.parentNode === box;
+      closePicker();
+      if (wasOpen || !box.querySelector('form')) return;
+      picker = document.createElement('div');
+      picker.className = 'tepki-sec';
+      picker.setAttribute('role', 'dialog');
+      picker.setAttribute('aria-label', 'Tepki seç');
+      picker.innerHTML = pickerHtml();
+      box.appendChild(picker);
+      placePicker(picker, add, box);
+      return;
+    }
+
+    const pill = el.closest('[data-r6-tepki] button[data-emo], [data-r6-tepki] .ye-tepki[data-emo]');
+    if (pill) {
+      const box = pill.closest('[data-r6-tepki]');
+      if (!box.querySelector('form')) return;
+      event.preventDefault();
+      closePicker();
+      react(box, pill.dataset.emo);
+      return;
+    }
+
+    if (picker && !el.closest('.tepki-sec')) closePicker();
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('.tepki-sec [data-emo]')) {
+      event.preventDefault();
+      event.target.click();
+    }
+  });
+  document.addEventListener('scroll', event => {
+    const list = event.target;
+    if (!list.classList?.contains('ts-liste')) return;
+    let b = 0;
+    list.querySelectorAll('.ts-grup').forEach(g => { if (g.offsetTop - list.offsetTop <= list.scrollTop + 8) b = +g.dataset.b; });
+    markTab(list.closest('.tepki-sec'), b);
+  }, true);
+  window.addEventListener('resize', closePicker);
+
+  // ---- aç / kapa formları: kaydet, takip et, abone ol (sayfa yenilenmez) ----
+  // <form data-r6-gecis data-r6-acik="Abonesin" data-r6-kapali="Abone ol" data-r6-durum="0|1" data-r6-alan="subscribed">
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-r6-gecis]') || event.defaultPrevented) return;
+    event.preventDefault();
+    if (form.dataset.r6Mesgul) return;
+    const wasOn = form.dataset.r6Durum === '1';
+    const apply = on => {
+      form.dataset.r6Durum = on ? '1' : '0';
+      const button = form.querySelector('button');
+      if (!button) return;
+      button.classList.toggle('oldu', on);
+      button.classList.toggle('secili', on && button.hasAttribute('data-r6-secili'));
+      button.setAttribute('aria-pressed', String(on));
+      const label = button.querySelector('.yazi-t');
+      const text = on ? form.dataset.r6Acik : form.dataset.r6Kapali;
+      if (label && text) label.textContent = text;
+      if (text) button.setAttribute('aria-label', text);
+      const icon = on ? form.dataset.r6IkonAcik : form.dataset.r6IkonKapali;
+      const svg = button.querySelector('svg');
+      if (icon && svg) svg.outerHTML = icon;
+      button.querySelector('svg')?.classList.toggle('kayitli', on && form.hasAttribute('data-r6-dolu'));
+    };
+    apply(!wasOn);
+    form.dataset.r6Mesgul = '1';
+    try {
+      const data = await send(form);
+      const field = form.dataset.r6Alan;
+      if (field && typeof data[field] === 'boolean') apply(data[field]);
+    } catch (error) {
+      if (error.message !== 'oturum') apply(wasOn);
+    } finally {
+      delete form.dataset.r6Mesgul;
+    }
+  });
+
+  // ---- bağlantıyı kopyala ----
+  document.addEventListener('click', async event => {
+    const button = event.target.closest?.('[data-r6-kopyala]');
+    if (!button) return;
+    event.preventDefault();
+    const url = button.dataset.r6Kopyala;
+    try {
+      if (navigator.share && window.matchMedia('(max-width: 700px)').matches) {
+        await navigator.share({ url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        const label = button.querySelector('span');
+        if (label) {
+          const before = label.textContent;
+          label.textContent = 'Bağlantı kopyalandı';
+          setTimeout(() => { label.textContent = before; }, 1600);
+        }
+      }
+    } catch (error) { /* vazgeçildi */ }
+    closeAllMenus();
+  });
+  // ---- sekmeler: [data-r6-sekme="x"] bağlantısı aynı sayfadaki [data-r6-panel="x"]'i gösterir (yenilemeden; adres güncellenir) ----
+  document.addEventListener('click', event => {
+    const tab = event.target.closest?.('[data-r6-sekme]');
+    if (!tab || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const panel = document.querySelector(`[data-r6-panel="${tab.dataset.r6Sekme}"]`);
+    if (!panel) return;
+    event.preventDefault();
+    document.querySelectorAll('[data-r6-sekme]').forEach(t => {
+      const on = t === tab;
+      t.classList.toggle('aktif', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-r6-panel]').forEach(p => { p.hidden = p !== panel; });
+    try { history.replaceState(null, '', tab.href); } catch (error) { /* eski tarayıcı */ }
+  });
+
+  // ---- "Daha fazla göster": aynı kutudaki gizli öğeleri açar ----
+  document.addEventListener('click', event => {
+    const more = event.target.closest?.('[data-r6-daha]');
+    if (!more) return;
+    const box = more.closest('[data-r6-daha-k]');
+    if (!box) return;
+    event.preventDefault();
+    box.querySelectorAll('[data-r6-gizli]').forEach(el => { el.hidden = false; });
+    more.remove();
+  });
+
+  // ---- Sol menü kanalları: "Tümünü göster" / "Daha az göster"; seçim tarayıcıda saklanır ----
+  document.addEventListener('click', event => {
+    const btn = event.target.closest?.('[data-r6-tumu]');
+    if (!btn) return;
+    const box = btn.closest('[data-r6-tumu-k]');
+    if (!box) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    box.querySelectorAll('[data-r6-fazla]').forEach(el => { el.hidden = !open; });
+    btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('[data-r6-tumu-ac]').hidden = open;
+    btn.querySelector('[data-r6-tumu-kapa]').hidden = !open;
+    try { localStorage.setItem('r6-kanallar', open ? 'acik' : 'kapali'); } catch (error) { /* gizli pencere */ }
+  });
+})();

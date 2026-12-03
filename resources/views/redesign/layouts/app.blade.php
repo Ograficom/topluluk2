@@ -1,0 +1,261 @@
+{{--
+    Yeni tasarım (DTF düzeni): sitenin ortak iskeleti. config/redesign.php açıkken layouts.app yerine bu kullanılır.
+    Sayfalar @section('r6', '1') ile yeni tasarıma taşındığını söyler; söylemeyen (henüz taşınmamış) sayfanın içeriği eski
+    stil dosyalarıyla, ortadaki geniş sütunda gösterilir. Düzen: @section('r6-duzen', 'genis' | 'tek' | 'tek orta').
+    @section('r6-sag-yok', '1') sağ sütunu, @section('r6-fab-yok', '1') telefondaki yazma düğmesini kapatır (form sayfaları);
+    @section('r6-sag') sağ sütunun kutularının yerine sayfanın kendi kutularını koyar (r6/sag.blade.php).
+--}}
+<!DOCTYPE html>
+@php
+    // Ayarlar > Tasarım: kayıtlı tema (açık, koyu, sistem) ve Pro'nun vurgu rengi.
+    $r6Ben = auth()->user();
+    $r6TemaKayit = in_array($r6Ben?->theme, ['light', 'dark', 'system'], true) ? $r6Ben->theme : null;
+    $r6Vurgu = $r6Ben && $r6Ben->accent && $r6Ben->isPro() ? config('redesign.accents.'.$r6Ben->accent) : null;
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-tasarim="yeni" @if ($r6TemaKayit) data-tema-kayit="{{ $r6TemaKayit }}" @endif @if ($r6Vurgu) data-vurgu="{{ $r6Ben->accent }}" @endif>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    @auth
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="r6-gorunus" content="{{ route('settings.appearance.update') }}">
+    @endauth
+    <meta name="format-detection" content="telephone=no">
+    @php
+        $pwaSettings = \App\Models\SiteSetting::current();
+        $newYearSettings = \App\Support\NewYearMode::settings($pwaSettings);
+        $newYearActive = \App\Support\NewYearMode::active($newYearSettings) && ! request()->routeIs('messenger.show');
+        $r6Page = $__env->hasSection('r6');
+        $r6Layout = trim($__env->yieldContent('r6-duzen'));
+        $r6Single = str_starts_with($r6Layout, 'tek');
+        $r6Wide = $r6Layout === 'genis' || ! $r6Page;
+    @endphp
+    <meta name="theme-color" content="#D9F0FF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#26282B" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    @if ($pwaSettings?->pwa_enabled ?? true)
+        <link rel="manifest" href="{{ route('pwa.manifest', [], false) }}">
+        <link rel="apple-touch-icon" href="{{ \App\Http\Controllers\PwaIconController::manifestIcons($pwaSettings)[0]['src'] }}">
+    @endif
+    <title>@yield('title', $brandName) — {{ $brandName }}</title>
+    @php
+        $seoDescription = trim($__env->yieldContent('description', $seoSettings?->seo_default_description ?: 'OgraFi; teknoloji, gündem, yaşam ve ilgi alanlarında yazıların, fikirlerin ve topluluk sohbetlerinin buluştuğu platformdur.'));
+        $seoTitle = trim($__env->yieldContent('title', $seoSettings?->seo_default_title ?: $brandName));
+        $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $seoImage = trim($__env->yieldContent('seo_image'));
+        if ($seoImage === '') {
+            $defaultSeoImage = $seoSettings?->seo_og_image;
+            $seoImage = filled($defaultSeoImage)
+                ? (filter_var($defaultSeoImage, FILTER_VALIDATE_URL)
+                    ? $defaultSeoImage
+                    : \Illuminate\Support\Facades\Storage::disk('public')->url($defaultSeoImage))
+                : ($brandLogoUrl ?? asset('assets/img/meta/logo.svg'));
+        }
+        $seoRobotsOverride = trim($__env->yieldContent('robots'));
+        $seoKeywords = trim($__env->yieldContent('seo_keywords', $seoSettings?->seo_default_keywords ?? ''));
+        $seoNoindex = $seoRobotsOverride === 'noindex,follow'
+            || (request()->routeIs('posts.index') && $seoSettings && ! $seoSettings->home_seo_index)
+            || request()->filled('q')
+            || request()->filled('sort')
+            || request()->filled('period')
+            || request()->filled('comments')
+            || request()->filled('reply_to')
+            || request()->routeIs(
+                'login', 'legacy.signin', 'register', 'legacy.signup', 'password.*',
+                'posts.create', 'posts.edit', 'posts.reposts.create', 'channels.create', 'channels.edit',
+                'settings.*', 'favorites.*', 'messenger.*', 'subscriptions.*',
+                'community.following', 'advertisements.*', 'verification.*'
+            );
+        if ((int) request()->query('page', 1) > 1 && ! request()->filled('sort') && ! request()->filled('q')) {
+            $seoCanonical .= '?page='.max(1, (int) request()->query('page'));
+        }
+        $isIndexableHomepage = request()->routeIs('posts.index')
+            && ! request()->filled('q')
+            && ! request()->filled('sort')
+            && ! request()->filled('period');
+    @endphp
+    <meta name="description" content="{{ $seoDescription }}">
+    @if (filled($seoKeywords))
+        <meta name="keywords" content="{{ $seoKeywords }}">
+    @endif
+    <meta name="robots" content="{{ $isIndexableHomepage ? 'index,follow' : ($seoNoindex ? 'noindex,follow' : ($seoRobotsOverride ?: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1')) }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    <meta property="og:locale" content="tr_TR">
+    @if (filled(config('services.facebook.app_id')))
+        <meta property="fb:app_id" content="{{ config('services.facebook.app_id') }}">
+    @endif
+    <meta property="og:site_name" content="{{ $brandName }}">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="{{ $seoTitle }} — {{ $brandName }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }} — {{ $brandName }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+    <link rel="icon" href="{{ $faviconUrl ?? asset('assets/img/meta/logo.svg') }}" type="{{ $faviconMimeType ?? 'image/svg+xml' }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ $brandName }} RSS" href="{{ url('/rss.xml') }}">
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const saved = root.dataset.temaKayit; // hesaba kayıtlı tercih (Ayarlar > Tasarım) tarayıcınınkinden önce gelir
+            let theme = null;
+            if (saved === 'light' || saved === 'dark') {
+                theme = saved;
+                try { localStorage.setItem('theme', saved); } catch (error) { /* gizli pencere */ }
+            } else if (saved === 'system') {
+                try { localStorage.removeItem('theme'); } catch (error) { /* gizli pencere */ }
+            } else {
+                try { theme = localStorage.getItem('theme'); } catch (error) { theme = null; }
+            }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            root.dataset.theme = theme;
+            root.dataset.bsTheme = theme;
+            root.style.colorScheme = theme;
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/fancybox.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/carousel.css') }}">
+    @unless ($r6Page)
+        {{-- Henüz yeni tasarıma taşınmamış sayfa: eski stiller alt katmanda, yeni tasarımın kuralları her zaman üstün. --}}
+        <style>
+            @import url("{{ asset('assets/css/kit.css') }}?v=20261129-liquid-glass") layer(eski);
+            @import url("{{ asset('assets/css/ografi-kit-extensions.css') }}?v=20261124-v1") layer(eski);
+            @import url("{{ asset('assets/css/app.css') }}?v=20261202-dock-icon-blue") layer(eski);
+            @import url("{{ asset('assets/css/ografi-app-extensions.css') }}?v=20261125-gallery-visible-v2") layer(eski);
+            @import url("{{ asset('assets/css/engine.css') }}?v=20261129-liquid-glass") layer(eski);
+            @import url("{{ asset('assets/css/ografi-engine-extensions.css') }}?v=20261124-v1") layer(eski);
+            @import url("{{ asset('assets/css/ografi-overrides.css') }}?v=20261126-composer-dark-v1") layer(eski);
+        </style>
+    @endunless
+    <link rel="stylesheet" href="{{ asset('assets/css/post-edit-history.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('assets/css/post-quote.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('assets/css/post-panorama.css') }}?v=14">
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign.css')) }}">
+    @if ($r6Vurgu)
+        <style id="r6-vurgu">html[data-vurgu]{--accent:{{ $r6Vurgu['light'] }};--tab-aktif:{{ $r6Vurgu['light'] }}}html[data-vurgu][data-theme=dark]{--accent:{{ $r6Vurgu['dark'] }};--tab-aktif:{{ $r6Vurgu['dark'] }}}</style>
+    @endif
+    @vite('resources/js/app.js')
+    @stack('head')
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            '@id' => 'https://ografi.com/#organization',
+            'name' => 'OgraFi',
+            'url' => 'https://ografi.com/',
+            'description' => $seoSettings?->seo_default_description ?: 'OgraFi; teknoloji, gündem, yaşam ve ilgi alanlarında yazıların, fikirlerin ve topluluk sohbetlerinin buluştuğu platformdur.',
+            'telephone' => '+908503059806',
+            'logo' => $brandLogoUrl ?? asset('assets/img/meta/logo.svg'),
+            'areaServed' => ['@type' => 'Country', 'name' => 'Türkiye'],
+            'contactPoint' => [[
+                '@type' => 'ContactPoint',
+                'telephone' => '+908503059806',
+                'contactType' => 'customer service',
+                'availableLanguage' => ['Turkish'],
+                'areaServed' => 'TR',
+            ]],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+    </script>
+    @if ($newYearActive)
+        @include('layouts._new-year-styles')
+    @endif
+</head>
+<body @class(['r6', 'eski-sayfa' => ! $r6Page, 'is-messenger-conversation' => request()->routeIs('messenger.show')]) data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
+    @include('r6.ust', ['r6Single' => $r6Single])
+
+    <div @class(['duzen', 'genis' => $r6Wide && ! $r6Single, 'tek' => $r6Single, 'orta' => $r6Layout === 'tek orta'])>
+        @unless ($r6Single)
+            @include('r6.sol')
+        @endunless
+
+        <main @class(['akis', 'eski-icerik' => ! $r6Page]) id="icerik">
+            @if (session('status'))
+                <div class="durum-m" role="status"><x-redesign.icon name="circle-check" />{{ session('status') }}</div>
+            @endif
+            @if (request()->routeIs('posts.index', 'posts.latest', 'legacy.last-posts') && $newYearActive && $newYearSettings['countdown'])
+                @include('layouts._new-year-countdown')
+            @endif
+            @yield('content')
+        </main>
+
+        @if (! $r6Single && ! $r6Wide && ! $__env->hasSection('r6-sag-yok'))
+            @include('r6.sag')
+        @endif
+    </div>
+
+    @unless (request()->routeIs('messenger.show') || $r6Single)
+        @include('r6.alt-menu')
+    @endunless
+
+    <div class="ara-p" id="r6Ara" role="dialog" aria-modal="true" aria-label="Ara" aria-hidden="true">
+        <div class="ara-ic">
+            <form action="{{ route('posts.index') }}" method="GET" role="search">
+                <label class="girdi">
+                    <x-redesign.icon name="search" />
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" required>
+                </label>
+            </form>
+            <p class="ipucu">En az 3 harf yazıp Enter'a bas. Kanallar için <a class="link" href="{{ route('channels.index') }}">Keşfet</a>.</p>
+        </div>
+    </div>
+
+    <script id="r6-tepki-gruplari" type="application/json">{!! json_encode(collect(config('redesign.reactions.groups', []))->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <script src="{{ asset('assets/libs/fancyapp/fancybox.umd.js') }}"></script>
+    <script src="{{ asset('assets/libs/fancyapp/carousel.umd.js') }}"></script>
+    <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v=20261202-scroll-dock"></script>
+    <script src="{{ asset('assets/js/init.js') }}?v=20261126-panorama-toolbar"></script>
+    <script src="{{ asset('assets/redesign/redesign.js') }}?v={{ @filemtime(public_path('assets/redesign/redesign.js')) }}"></script>
+    @auth
+        {{-- Bildirim akışı ve çevrimiçi sinyali 'verified' grubunda: e-postasını doğrulamamış kullanıcıda istenmez (403 olurdu). --}}
+        @if (auth()->user()->hasVerifiedEmail())
+        <script>
+            (() => {
+                const ping = () => fetch(@json(route('presence.ping')), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Accept': 'application/json' },
+                }).catch(() => {});
+                window.setInterval(ping, 60000);
+                document.addEventListener('visibilitychange', () => { if (! document.hidden) ping(); });
+            })();
+        </script>
+        @endif
+        @include('layouts._post-composer')
+    @endauth
+    @include('layouts._cookie-consent')
+    @if ($sidebarAdvertisement && ! auth()->user()?->isPro())
+        <script>
+            (() => {
+                document.querySelectorAll('[data-ad-impression]').forEach(ad => {
+                    fetch(ad.dataset.adImpression, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Accept': 'application/json' },
+                    }).catch(() => {});
+                });
+            })();
+        </script>
+    @endif
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+        }
+    </script>
+    <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
+    <script src="{{ asset('assets/js/post-panorama.js') }}?v=9" defer></script>
+    @stack('scripts')
+    @if ($newYearActive)
+        @include('layouts._new-year-effects')
+        @if ($newYearSettings['corner_scene'] ?? false)
+            @include('layouts._new-year-corner')
+        @endif
+    @endif
+</body>
+</html>

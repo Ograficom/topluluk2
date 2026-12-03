@@ -22,7 +22,7 @@ use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -30,9 +30,14 @@ class PostController extends Controller
             'period' => ['nullable', 'in:day,week,month'],
         ]);
         $search = trim($validated['q'] ?? '');
-        $sort = $validated['sort'] ?? 'latest';
-        $period = $validated['period'] ?? null;
         $viewer = $request->user();
+        // Ayarlar > Akış: ana sayfa kullanıcının seçtiği akışla açılır (sıralama verilmemişse).
+        if ($viewer?->feed_default === 'following' && ! isset($validated['sort']) && $search === '' && ! $request->has('page')
+            && $request->routeIs('posts.index', 'legacy.home')) {
+            return redirect()->route('community.following');
+        }
+        $sort = $validated['sort'] ?? ($viewer?->feed_default === 'popular' ? 'popular' : 'latest');
+        $period = $validated['period'] ?? null;
 
         $posts = Post::query()->published()->whereNull('advertisement_id')
             ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
@@ -45,6 +50,8 @@ class PostController extends Controller
             ->when($viewer, fn (Builder $query) => $query->with(['reactions' => fn (Relation $r) => $r->where('user_id', $viewer->id)]))
             ->when($viewer, fn (Builder $query) => $query->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
                 ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
+            // Ayarlar > Akış: gizlenen kanallar ve kelimeler (aramada uygulanmaz).
+            ->when($search === '', fn (Builder $query) => \App\Support\FeedFilters::apply($query, $viewer))
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $q) => $q
                 ->where('title', 'like', "%{$search}%")->orWhere('excerpt', 'like', "%{$search}%")->orWhere('body', 'like', "%{$search}%")))
             ->when($period, fn (Builder $query) => $query->where('published_at', '>=', match ($period) {

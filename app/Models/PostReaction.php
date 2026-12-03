@@ -15,6 +15,7 @@ class PostReaction extends Model
         'post_id',
         'user_id',
         'type',
+        'emoji',
     ];
 
     public function post(): BelongsTo
