@@ -28,17 +28,19 @@
         <div class="hesap-s-ic">
             @if ($r6Me)
             <div class="r6-mobile-account-card">
-            <div class="r6-mobile-account-title"><strong>Profilim</strong><a href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar"><x-redesign.icon name="users" /></a></div>
+            
             <a class="kim" href="{{ route('profiles.show', $r6Me->username ?: $r6Me->id) }}">
                 <x-redesign.avatar :user="$r6Me" :size="50" class="kav" />
                 <span><b>{{ $r6Me->displayName() }}</b>@if ($r6Me->publicUsername())<small>{{ '@'.$r6Me->publicUsername() }}</small>@endif</span>
             </a>
+            <a class="r6-mobile-switch" href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar"><x-redesign.icon name="users" /></a>
             @else
             <a class="kim" href="{{ route('login') }}"><span class="kav" style="display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--ink);flex:none"><x-redesign.icon name="user-round" /></span><span><b>Giriş ve kayıt</b></span></a>
             @endif
             <nav class="nav" aria-label="Hesap">
                 @if ($r6Me)
-                <a href="{{ route('notifications.index') }}"><x-redesign.icon name="bell" /><span>Bildirimler</span>@if (($unreadNotificationCount ?? 0) > 0)<span class="say">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>@endif</a>
+                <button type="button" id="r6MobilePush" class="r6-mobile-push" aria-label="Cihaz bildirimlerini aç"><x-redesign.icon name="bell" /><span>Bildirimler</span><span class="r6-mobile-push-label">Aç</span></button>
+                <p id="r6MobilePushStatus" role="status" hidden></p>
                 <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" /><span>Favorilerim</span></a>
                 <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" /><span>Abonelikler</span></a>
                 <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" /><span>Görevler</span></a>
@@ -69,8 +71,8 @@
 
 <style>
 @media (max-width:700px){
-#r6HesapSayfa .hesap-s-ic{padding:12px 10px calc(88px + env(safe-area-inset-bottom,0px));background:var(--page,var(--card))}
-#r6HesapSayfa .r6-mobile-account-card{box-sizing:border-box;width:100%;max-width:420px;margin:0 auto;padding:12px 14px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 3px 14px #00000009}
+#r6HesapSayfa .hesap-s-ic{padding:8px 16px calc(88px + env(safe-area-inset-bottom,0px));background:var(--card)}
+#r6HesapSayfa .r6-mobile-account-card{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #r6HesapSayfa .r6-mobile-account-title{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;font-size:15px;color:var(--ink)}
 #r6HesapSayfa .r6-mobile-account-title>a{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--ink)}
 #r6HesapSayfa .r6-mobile-account-title svg{width:19px;height:19px}
@@ -82,5 +84,40 @@
 #r6HesapSayfa .r6-mobile-account-card .nav a,#r6HesapSayfa .r6-mobile-account-card .nav .tema,#r6HesapSayfa .r6-mobile-account-card .cikis{box-sizing:border-box;min-height:44px;height:auto;padding:10px 5px;gap:13px;font-size:15px;line-height:22px;border-radius:12px}
 #r6HesapSayfa .r6-mobile-account-card .nav svg,#r6HesapSayfa .r6-mobile-account-card .cikis svg{width:20px;height:20px;flex:0 0 20px;color:var(--ink)}
 #r6HesapSayfa .r6-mobile-account-card .cikis-f{margin:6px 0 0}
+#r6HesapSayfa .r6-mobile-account-card{position:relative}
+#r6HesapSayfa .r6-mobile-account-card .kim{padding-right:44px;margin-bottom:8px}
+#r6HesapSayfa .r6-mobile-switch{position:absolute;right:2px;top:12px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--ink)}
+#r6HesapSayfa .r6-mobile-switch svg{width:19px;height:19px}
+#r6HesapSayfa .r6-mobile-push{display:flex;align-items:center;gap:13px;width:100%;min-height:44px;padding:10px 5px;border-radius:12px;font-size:15px;text-align:left;color:var(--ink)}
+#r6HesapSayfa .r6-mobile-push[hidden],#r6MobilePushStatus[hidden]{display:none!important}
+#r6HesapSayfa .r6-mobile-push-label{margin-left:auto;border-radius:20px;background:var(--chip);font-size:12px;padding:4px 12px}
+#r6MobilePushStatus{font-size:12px;color:var(--muted);padding:4px 5px}
 }
 </style>
+
+@if ($r6Me)
+<script>
+(() => {
+    const mobile = document.getElementById('r6MobilePush');
+    const desktop = document.getElementById('r6PushEnable');
+    const desktopStatus = document.getElementById('r6PushStatus');
+    const status = document.getElementById('r6MobilePushStatus');
+    if (!mobile || !desktop || !status) return;
+    const sync = () => {
+        mobile.hidden = 'Notification' in window && Notification.permission === 'granted';
+        mobile.disabled = desktop.disabled;
+        if (mobile.hidden) status.hidden = true;
+    };
+    mobile.addEventListener('click', () => { desktop.click(); sync(); });
+    new MutationObserver(sync).observe(desktop,{attributes:true,attributeFilter:['hidden','disabled']});
+    if (desktopStatus) new MutationObserver(() => {
+        status.textContent = desktopStatus.textContent;
+        status.hidden = desktopStatus.hidden || mobile.hidden;
+    }).observe(desktopStatus,{attributes:true,childList:true,subtree:true,characterData:true});
+    window.addEventListener('focus',sync);
+    document.addEventListener('visibilitychange',sync);
+    if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({name:'notifications'}).then(p => p.addEventListener('change',sync)).catch(() => {});
+    sync();
+})();
+</script>
+@endif
