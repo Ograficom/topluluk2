@@ -36,7 +36,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     @if ($pwaSettings?->pwa_enabled ?? true)
         <link rel="manifest" href="{{ route('pwa.manifest', [], false) }}">
-        @php($personalIcon = \App\Support\PersonalAppIcon::selected(request()))
+        @php
+            $personalIcon = 'classic';
+            if (\Illuminate\Support\Facades\Route::has('pwa.personal-icon') && class_exists(\App\Support\PersonalAppIcon::class) && request()->cookie('ografi_app_icon')) {
+                try {
+                    $personalIcon = \App\Support\PersonalAppIcon::selected(request());
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
+            }
+        @endphp
         <link rel="apple-touch-icon" href="{{ $personalIcon === 'classic' ? \App\Http\Controllers\PwaIconController::manifestIcons($pwaSettings)[0]['src'] : route('pwa.personal-icon', ['variant'=>$personalIcon,'size'=>192], false) }}">
     @endif
     <title>@yield('title', $brandName) — {{ $brandName }}</title>
