@@ -12,10 +12,11 @@ class ReactionPickerManagement extends Page {
     protected static ?string $title = 'Tepki Sıralaması';
     protected string $view = 'filament.pages.reaction-picker-management';
     public ?array $data = [];
+    protected static bool $shouldRegisterNavigation = false;
     public static function canAccess(): bool { return (bool) auth()->user()?->is_admin; }
     public function mount(): void {
         abort_unless(static::canAccess(),403);
-        $this->form->fill(['groups'=>ReactionPickerSettings::editableRows()]);
+        $this->redirect(\App\Filament\Resources\CustomReactions\CustomReactionResource::getUrl());
     }
     public function form(Schema $schema): Schema {
         return $schema->components([
