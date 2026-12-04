@@ -273,22 +273,6 @@
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
 
-        @if ($post->user && ! $post->user->trashed() && ! $post->advertisement_id)
-            <aside aria-label="Yazar hakkında" style="display:flex;align-items:flex-start;gap:12px;margin:20px 0;padding:14px;border:1px solid var(--border-color, #8884);border-radius:12px;overflow-wrap:anywhere;">
-                <a href="{{ route('profiles.show', $post->user) }}" style="flex:none"><img src="{{ $post->user->avatarUrl() }}" alt="" width="44" height="44" loading="lazy" style="border-radius:50%;object-fit:cover;"></a>
-                <div style="min-width:0;flex:1">
-                    <small style="opacity:.7">{{ $rssItem ? 'Paylaşan' : 'Yazar hakkında' }}</small>
-                    <div><a href="{{ route('profiles.show', $post->user) }}"><strong>{{ $post->user->displayName() }}</strong></a>
-                        @if ($post->user->editorialRoleLabel()) <small> · {{ $post->user->editorialRoleLabel() }}</small>@endif
-                    </div>
-                    @if (filled($post->user->bio ?: $post->user->signature))
-                        <p style="margin:5px 0">{{ \Illuminate\Support\Str::limit(strip_tags($post->user->bio ?: $post->user->signature), 240) }}</p>
-                    @endif
-                    <a href="{{ route('profiles.show', $post->user) }}" style="font-size:13px;text-decoration:underline;">Profili ve diğer yazıları</a>
-                </div>
-            </aside>
-        @endif
-
         @php $references = $post->bibliography($rssItem?->link); @endphp
         @if ($references)
             <section aria-label="İçerik kaynağı">
