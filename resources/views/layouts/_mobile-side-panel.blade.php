@@ -75,7 +75,9 @@
                         <div class="sidebar-ad-widget__body">
                             <h3 class="sidebar-ad-widget__title">{{ $sidebarAdvertisement->title }}</h3>
                             <p class="sidebar-ad-widget__description">{{ \Illuminate\Support\Str::limit($sidebarAdvertisement->description, 150) }}</p>
-                            <a class="btn btn-primary sidebar-ad-widget__button" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text ?: 'Daha fazla bilgi al' }}</a>
+                            @if (filled($sidebarAdvertisement->button_text))
+                                <a class="btn btn-primary sidebar-ad-widget__button" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
+                            @endif
                         </div>
                     </section>
                 @else
