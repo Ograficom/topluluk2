@@ -68,31 +68,29 @@
         $seoRobotsOverride = trim($__env->yieldContent('robots'));
         $seoKeywords = trim($__env->yieldContent('seo_keywords', $seoSettings?->seo_default_keywords ?? ''));
         $seoNoindex = $seoRobotsOverride === 'noindex,follow'
-            || (request()->routeIs('posts.index') && $seoSettings && ! $seoSettings->home_seo_index)
+            || (request()->routeIs('posts.index', 'legacy.home') && $seoSettings && ! ($seoSettings->home_seo_index ?? true))
             || request()->filled('q')
             || request()->filled('sort')
             || request()->filled('period')
             || request()->filled('comments')
             || request()->filled('reply_to')
+            || request()->query('tab') === 'comments'
+            || request()->routeIs('home.preview')
             || request()->routeIs(
                 'login', 'legacy.signin', 'register', 'legacy.signup', 'password.*',
                 'posts.create', 'posts.edit', 'posts.reposts.create', 'channels.create', 'channels.edit',
                 'settings.*', 'favorites.*', 'messenger.*', 'subscriptions.*',
                 'community.following', 'advertisements.*', 'verification.*'
             );
-        if ((int) request()->query('page', 1) > 1 && ! request()->filled('sort') && ! request()->filled('q')) {
+        if (! $seoNoindex && (int) request()->query('page', 1) > 1 && request()->routeIs('posts.index', 'legacy.home', 'channels.show', 'tags.show') && ! str_contains($seoCanonical, '?')) {
             $seoCanonical .= '?page='.max(1, (int) request()->query('page'));
         }
-        $isIndexableHomepage = request()->routeIs('posts.index')
-            && ! request()->filled('q')
-            && ! request()->filled('sort')
-            && ! request()->filled('period');
     @endphp
     <meta name="description" content="{{ $seoDescription }}">
     @if (filled($seoKeywords))
         <meta name="keywords" content="{{ $seoKeywords }}">
     @endif
-    <meta name="robots" content="{{ $isIndexableHomepage ? 'index,follow' : ($seoNoindex ? 'noindex,follow' : ($seoRobotsOverride ?: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1')) }}">
+    <meta name="robots" content="{{ $seoNoindex ? 'noindex,follow' : ($seoRobotsOverride ?: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1') }}">
     <link rel="canonical" href="{{ $seoCanonical }}">
     <meta property="og:locale" content="tr_TR">
     @if (filled(config('services.facebook.app_id')))
