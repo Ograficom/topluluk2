@@ -28,14 +28,6 @@
             <div class="ogpro-brand">Ografi <span>PRO</span></div>
             <h1>Senin Ografi'n.<br>Senin kuralların.</h1>
             <p>Sevdiğin içeriklere odaklan. Deneyimini kişiselleştir ve topluluğumuzun geleceğine katkıda bulun.</p>
-            <div class="ogpro-features">
-                @foreach ($features as [$icon,$title,$desc])
-                    <div class="ogpro-feature">
-                        <span class="ogpro-feature-icon"><x-redesign.icon :name="$icon" /></span>
-                        <div><h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
-                    </div>
-                @endforeach
-            </div>
         </div>
         <div class="ogpro-pricing" id="pro-planlar">
             <div class="ogpro-price-head">
@@ -69,6 +61,37 @@
             <div class="ogpro-terms"><a href="{{ route('settings.section','pro') }}">Aboneliğini yönet</a><span>·</span><a href="{{ route('contacts') }}">Yardım al</a></div>
         </div>
     </section>
+    <section class="ogpro-benefits" aria-labelledby="ogpro-benefit-title">
+        <div class="ogpro-benefit-heading"><span>PRO AYRICALIKLARI</span><h2 id="ogpro-benefit-title">Ografi'yi kendine göre yaşa.</h2><p>Üyeliğinle açılan tüm özellikleri keşfet.</p></div>
+        <div class="ogpro-feature-grid">
+            @foreach ($features as [$icon,$title,$desc])
+                <article class="ogpro-benefit">
+                    <div class="ogpro-art ogpro-art-{{ $loop->index }}" aria-hidden="true">
+                        @switch($loop->index)
+                            @case(0)
+                                <div class="ogpro-mini-feed"><i></i><i></i><i></i><div class="ogpro-mini-ad"><x-redesign.icon name="eye-off" /></div></div>
+                                @break
+                            @case(1)
+                                <div class="ogpro-mini-profile"><span class="ogpro-mini-avatar"><x-redesign.icon name="user-round" /></span><div><strong>Senin profilin</strong><span class="ogpro-mini-pro">PRO</span><i></i></div></div>
+                                @break
+                            @case(2)
+                                <div class="ogpro-swatches"><i style="--sw:#0062F5"></i><i style="--sw:#8759dc"></i><i style="--sw:#ec668b"></i><i style="--sw:#36a990"></i><i style="--sw:#e8a345"></i></div>
+                                @break
+                            @case(3)
+                                <div class="ogpro-mini-reactions"><span>😍</span><span>🔥</span><span>🥳<small>PRO</small></span><span>💎<small>PRO</small></span></div>
+                                @break
+                            @case(4)
+                                <div class="ogpro-mini-name"><b>@</b><span>seninadin</span><x-redesign.icon name="check" /></div>
+                                @break
+                            @default
+                                <div class="ogpro-mini-support"><x-redesign.icon name="heart" /><x-redesign.icon name="sparkles" /></div>
+                        @endswitch
+                    </div>
+                    <div class="ogpro-benefit-copy"><h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
+                </article>
+            @endforeach
+        </div>
+    </section>
     <section class="ogpro-more">
         <div class="ogpro-compare">
             <h2>Farkı keşfet.</h2>
@@ -98,5 +121,38 @@
 .ogpro-button{width:100%;display:flex;justify-content:center;align-items:center;gap:9px;min-height:48px;border:0;border-radius:13px;background:#0b5dd7;color:#fff;font-size:15px;font-weight:650;margin-top:18px;cursor:pointer}.ogpro-button:hover{background:#084ba9}.ogpro-button svg{width:17px;height:17px}.ogpro-payment{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 20px;color:var(--p-muted);font-size:11px;line-height:1.55}.ogpro-payment svg{width:19px;height:19px;flex:none}.ogpro-terms{display:flex;justify-content:center;gap:9px;font-size:12px;flex-wrap:wrap;color:var(--p-muted)}.ogpro-terms a,.ogpro-faq a{color:var(--accent,#0b5dd7)}.ogpro-active{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--accent,#0b5dd7)}
 .ogpro-more{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.ogpro-compare,.ogpro-faq{background:var(--p-card);border-radius:20px;padding:24px;min-width:0}.ogpro-more h2{font-size:21px;letter-spacing:-.5px;margin:0 0 18px}.ogpro-compare table{width:100%;border-collapse:collapse;font-size:13px}.ogpro-compare th,.ogpro-compare td{text-align:center;padding:11px 5px;border-bottom:1px solid var(--p-line)}.ogpro-compare th:first-child,.ogpro-compare td:first-child{text-align:left}.ogpro-compare td:last-child{color:var(--accent,#0b5dd7);font-weight:700}.ogpro-faq details{border-bottom:1px solid var(--p-line);padding:14px 0}.ogpro-faq summary{font-size:14px;cursor:pointer;font-weight:550}.ogpro-faq p{font-size:13px;line-height:1.6;color:var(--p-muted);margin:10px 0}
 @media(max-width:1000px){.ogpro-main{grid-template-columns:1fr;gap:26px;padding:26px}.ogpro-intro h1{font-size:36px}.ogpro-more{grid-template-columns:1fr}}@media(max-width:540px){.ogpro-main{padding:20px 16px;border-radius:18px}.ogpro-pricing{padding:20px 14px}.ogpro-intro h1{font-size:32px;letter-spacing:-1px}.ogpro-feature p{font-size:12px}.ogpro-compare,.ogpro-faq{padding:18px 16px}.ogpro-option-price{font-size:15px}}
+
+/* Compact hero and visual, responsive benefit cards. */
+.ogpro-main{gap:42px;padding:40px 36px;align-items:center}
+.ogpro-intro h1{max-width:460px}
+.ogpro-benefits{margin-top:12px;padding:28px;background:var(--p-card);border-radius:20px}
+.ogpro-benefit-heading{margin-bottom:20px}
+.ogpro-benefit-heading>span{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--accent,#0b5dd7)}
+.ogpro-benefit-heading h2{font-size:25px;line-height:1.25;letter-spacing:-.6px;margin:7px 0}
+.ogpro-benefit-heading p{margin:0;font-size:14px;color:var(--p-muted)}
+.ogpro-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ogpro-benefit{min-width:0;border:1px solid var(--p-line);border-radius:14px;overflow:hidden;background:var(--p-card)}
+.ogpro-art{height:116px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:color-mix(in srgb,#1673ef 7%,var(--p-card));padding:14px}
+.ogpro-art-1{background:color-mix(in srgb,#778ee8 9%,var(--p-card))}
+.ogpro-art-2{background:color-mix(in srgb,#9366e4 8%,var(--p-card))}
+.ogpro-art-3{background:color-mix(in srgb,#e6a12e 9%,var(--p-card))}
+.ogpro-art-4{background:color-mix(in srgb,#35a5cb 8%,var(--p-card))}
+.ogpro-art-5{background:color-mix(in srgb,#e66b95 8%,var(--p-card))}
+.ogpro-benefit-copy{padding:15px 14px 17px}
+.ogpro-benefit-copy h3{font-size:15px;font-weight:650;line-height:1.4;margin:0 0 6px}
+.ogpro-benefit-copy p{font-size:13px;line-height:1.5;color:var(--p-muted);margin:0}
+.ogpro-mini-feed{width:130px;padding:13px;display:grid;gap:8px;border-radius:12px;background:var(--p-card);box-shadow:0 5px 16px #142a5010;position:relative}
+.ogpro-mini-feed>i{display:block;height:6px;background:var(--p-line);border-radius:8px}.ogpro-mini-feed>i:nth-child(2){width:75%}.ogpro-mini-feed>i:nth-child(3){width:53%}
+.ogpro-mini-ad{position:absolute;right:-10px;bottom:-10px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#0866ef;color:white;box-shadow:0 4px 10px #0866ef33}
+.ogpro-mini-profile{display:flex;align-items:center;gap:10px;padding:11px;background:var(--p-card);border-radius:12px;box-shadow:0 5px 16px #142a5010;white-space:nowrap}
+.ogpro-mini-avatar{width:36px;height:36px;border-radius:50%;background:#dceaff;color:#1965d5;display:grid;place-items:center;flex:none}
+.ogpro-mini-profile strong{font-size:11px;display:block;margin-bottom:3px}.ogpro-mini-pro,.ogpro-mini-reactions small{background:#0062f5;color:white;border-radius:3px;padding:2px 4px;font-size:8px;font-weight:700}
+.ogpro-swatches{display:flex;gap:5px;align-items:center}.ogpro-swatches i{width:27px;height:40px;border-radius:8px;background:var(--sw);box-shadow:0 4px 9px #0001;transform:rotate(-8deg)}.ogpro-swatches i:nth-child(even){transform:rotate(8deg)}
+.ogpro-mini-reactions{display:flex;gap:5px;align-items:center}.ogpro-mini-reactions>span{position:relative;display:grid;place-items:center;width:36px;height:42px;font-size:24px;background:var(--p-card);border-radius:9px;box-shadow:0 4px 12px #142a5010}.ogpro-mini-reactions small{position:absolute;bottom:-4px;right:-2px;font-size:7px}
+.ogpro-mini-name{display:flex;align-items:center;gap:8px;background:var(--p-card);padding:12px;border-radius:10px;box-shadow:0 5px 16px #142a5010;font-size:13px}.ogpro-mini-name b,.ogpro-mini-name svg{color:#0866ef}.ogpro-mini-name svg{width:17px;height:17px}
+.ogpro-mini-support{display:flex;align-items:center;gap:5px;color:#e75e89}.ogpro-mini-support svg:first-child{width:62px;height:62px;fill:#f9a7bf;stroke-width:1.4}.ogpro-mini-support svg:last-child{width:28px;height:28px}
+@media(max-width:850px){.ogpro-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ogpro-main{padding:26px;gap:24px}}
+@media(max-width:540px){.ogpro-main{padding:20px 16px;gap:22px}.ogpro-benefits{padding:17px 12px}.ogpro-feature-grid{gap:8px}.ogpro-art{height:94px;padding:6px}.ogpro-benefit-copy{padding:11px 10px}.ogpro-benefit-copy h3{font-size:14px}.ogpro-benefit-copy p{font-size:12px}.ogpro-mini-reactions{gap:3px}.ogpro-mini-reactions>span{width:28px;height:35px;font-size:19px}.ogpro-swatches i{width:21px;height:34px}.ogpro-benefit-heading h2{font-size:21px}.ogpro-mini-profile{gap:6px;padding:8px}.ogpro-mini-avatar{width:27px;height:27px}.ogpro-mini-name{padding:8px;gap:4px}}
+@media(max-width:340px){.ogpro-feature-grid{grid-template-columns:1fr}}
 </style>
 @endsection
