@@ -8,8 +8,8 @@
 
 @php
     $r6Bolumler = [
-        'blog' => ['baslik' => 'Blog ayarları', 'alt' => 'Başlık, açıklama, takma ad, yorumlar', 'ikon' => 'user-round'],
-        'akis' => ['baslik' => 'Akış', 'alt' => 'Akış ayarları, filtreleme, engellenenler', 'ikon' => 'newspaper'],
+        'blog' => ['baslik' => 'Blog ayarları', 'alt' => 'Başlık, açıklama, takma ad', 'ikon' => 'user-round'],
+        'akis' => ['baslik' => 'Akış', 'alt' => 'Akış ayarları, yorumlar, filtreleme, engellenenler', 'ikon' => 'newspaper'],
         'genel' => ['baslik' => 'Genel', 'alt' => 'Giriş yöntemleri, hesap silme', 'ikon' => 'settings'],
         'tasarim' => ['baslik' => 'Tasarım', 'alt' => 'Açık, koyu, özel temalar', 'ikon' => 'palette'],
         'bildirimler' => ['baslik' => 'Bildirimler', 'alt' => 'Bildirimler, e-postalar', 'ikon' => 'bell'],

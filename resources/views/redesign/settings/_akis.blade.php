@@ -1,6 +1,7 @@
 {{-- Ayarlar > Akış: ana sayfanın varsayılan akışı, gizlenen kelimeler ve kanallar, 18+ içerik
      (AccountSettingsController@updateFeed); engellenenlerin listesine bağlantı. --}}
 @php
+    $r6Politika = old('comment_policy', $user->comment_policy ?? 'everyone');
     $r6Varsayilan = old('feed_default', $user->feed_default ?? 'latest');
     $r6Kelimeler = old('muted_words', implode(', ', \App\Support\FeedFilters::words($user)));
     $r6GizliKanallar = array_map('intval', (array) old('muted_channels', $user->muted_channels ?? []));
@@ -56,6 +57,25 @@
             </label>
         </div>
 
+        <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
+    </form>
+</section>
+
+<section class="kart bolum-k ayar-b" id="yorumlar">
+    <h2>Yorumlar</h2>
+    <p class="acik">Yazılarına kimlerin yorum yapabileceğini seç. Sen ve yöneticiler her zaman yazabilir.</p>
+    <form method="POST" action="{{ route('settings.comments.update') }}">
+        @csrf
+        @method('PATCH')
+        <div class="secenekler">
+            @foreach (['everyone' => 'Okuyan herkes yorum yapabilir', 'followers' => 'Seni takip edenler yorum yapabilir', 'nobody' => 'Yazılarının altında yorum alanı kapalı olur'] as $r6Deger => $r6Aciklama)
+                <label class="secenek">
+                    <input type="radio" name="comment_policy" value="{{ $r6Deger }}" @checked($r6Politika === $r6Deger)>
+                    <i class="nokta-r"></i>
+                    <span class="g"><b>{{ \App\Support\CommentPolicy::OPTIONS[$r6Deger] }}</b><span>{{ $r6Aciklama }}</span></span>
+                </label>
+            @endforeach
+        </div>
         <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
     </form>
 </section>
