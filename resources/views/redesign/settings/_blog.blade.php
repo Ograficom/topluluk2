@@ -1,8 +1,5 @@
 {{-- Ayarlar > Blog ayarları: profilin başlığı, açıklaması, takma adı, bağlantıları (SettingsController@updateProfile)
      ve yazılarına kimin yorum yapabileceği (AccountSettingsController@updateComments). --}}
-@php
-    $r6Politika = old('comment_policy', $user->comment_policy ?? 'everyone');
-@endphp
 @include('settings._durum')
 <section class="kart bolum-k ayar-b">
     @include('settings._bas', ['baslik' => 'Blog ayarları', 'aciklama' => 'Profilinde ve yazılarının yanında görünen ad, açıklama ve bağlantılar.'])
@@ -88,21 +85,3 @@
     </form>
 </section>
 
-<section class="kart bolum-k ayar-b" id="yorumlar">
-    <h2>Yorumlar</h2>
-    <p class="acik">Yazılarına kimlerin yorum yapabileceğini seç. Sen ve yöneticiler her zaman yazabilir.</p>
-    <form method="POST" action="{{ route('settings.comments.update') }}">
-        @csrf
-        @method('PATCH')
-        <div class="secenekler">
-            @foreach (['everyone' => 'Okuyan herkes yorum yapabilir', 'followers' => 'Seni takip edenler yorum yapabilir', 'nobody' => 'Yazılarının altında yorum alanı kapalı olur'] as $r6Deger => $r6Aciklama)
-                <label class="secenek">
-                    <input type="radio" name="comment_policy" value="{{ $r6Deger }}" @checked($r6Politika === $r6Deger)>
-                    <i class="nokta-r"></i>
-                    <span class="g"><b>{{ \App\Support\CommentPolicy::OPTIONS[$r6Deger] }}</b><span>{{ $r6Aciklama }}</span></span>
-                </label>
-            @endforeach
-        </div>
-        <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
-    </form>
-</section>
