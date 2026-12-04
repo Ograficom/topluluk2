@@ -294,6 +294,48 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->withErrors(['social' => 'Sağlayıcı doğrulanmış bir e-posta adresi döndürmedi. E-posta ile kayıt olup tekrar deneyin.']);
         }
 
+        return $this->finishLogin($request, $provider, $identity);
+    }
+
+    public function oneTapChallenge(Request $request): \Illuminate\Http\JsonResponse
+    {
+        abort_unless(SiteSetting::current()?->isGoogleLoginEnabled(), 404);
+        $nonce = Str::random(64);
+        $request->session()->put('google_one_tap_nonce', $nonce);
+        $request->session()->put('google_one_tap_expires', now()->addMinutes(10)->timestamp);
+        return response()->json(['nonce' => $nonce])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function oneTap(Request $request): RedirectResponse
+    {
+        $settings = SiteSetting::current();
+        abort_unless($settings?->isGoogleLoginEnabled(), 404);
+        $validated = $request->validate(['credential' => ['required','string','max:12000']]);
+        $nonce = $request->session()->pull('google_one_tap_nonce');
+        $expires = $request->session()->pull('google_one_tap_expires');
+        if (! is_string($nonce) || (int) $expires < time()) {
+            return redirect()->route('login')->withErrors(['social'=>'Google giriş oturumu sona erdi. Tekrar dene.']);
+        }
+        try {
+            $profile = app(\App\Support\GoogleIdentityToken::class)->verify($validated['credential'], $settings->google_client_id, $nonce);
+        } catch (Throwable $exception) {
+            return redirect()->route('login')->withErrors(['social'=>'Google kimliği doğrulanamadı. Normal Google girişini kullanabilirsin.']);
+        }
+        $identity = [
+            'id'=>$profile['sub'], 'email'=>$profile['email'],
+            'name'=>$profile['name'] ?? null, 'username'=>$profile['email'],
+            'avatar'=>$profile['picture'] ?? null,
+        ];
+        // Do not automatically attach an unlinked third-party email to an existing account.
+        $linked = SocialAccount::query()->where('provider','google')->where('provider_user_id',$identity['id'])->exists();
+        if (! $linked && User::query()->where('email',$identity['email'])->exists()) {
+            return redirect()->route('login')->withErrors(['social'=>'Bu e-posta ile mevcut hesabın var. Önce giriş yap ve güvenlik ayarlarından Google hesabını bağla.']);
+        }
+        return $this->finishLogin($request, 'google', $identity);
+    }
+
+    private function finishLogin(Request $request, string $provider, array $identity): RedirectResponse
+    {
         $social = SocialAccount::query()
             ->where('provider', $provider)
             ->where('provider_user_id', (string) $identity['id'])
