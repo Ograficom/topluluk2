@@ -38,7 +38,7 @@
                     <input type="hidden" name="notification_preferences[{{ $r6Kanal }}][{{ $r6Tur }}]" value="0">
                     <label class="anah">
                         <div class="g"><b>{{ $r6TurAd }}</b><span>{{ $r6TurAciklama }}</span></div>
-                        <input type="checkbox" name="notification_preferences[{{ $r6Kanal }}][{{ $r6Tur }}]" value="1" @checked(filter_var($r6Tercih[$r6Kanal][$r6Tur] ?? false, FILTER_VALIDATE_BOOLEAN))>
+                        <input type="checkbox" name="notification_preferences[{{ $r6Kanal }}][{{ $r6Tur }}]" value="1" @checked(filter_var($r6Tercih[$r6Kanal][$r6Tur] ?? ($r6Kanal === 'push'), FILTER_VALIDATE_BOOLEAN))>
                         <i class="anahtar"></i>
                     </label>
                 @endforeach
