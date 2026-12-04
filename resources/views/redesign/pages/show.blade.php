@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/site-page-feedback.css') }}?v=2">
 @endpush
 @push('scripts')
-    <script src="{{ asset('assets/js/site-page-feedback.js') }}?v=2" defer></script>
+    <script src="{{ asset('assets/js/site-page-feedback.js') }}?v=3" defer></script>
 @endpush
 
 @section('content')
