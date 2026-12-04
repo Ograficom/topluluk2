@@ -18,6 +18,7 @@
 @endphp
 <div class="nav-bas">{{ $brandName }}</div>
 <nav class="nav" aria-label="{{ $brandName }}">
+    <a href="{{ route('pro.index') }}" @class(['aktif' => request()->routeIs('pro.index')])><x-redesign.icon name="gem" style="color:#1685ed" /><span>PRO Abonelik</span></a>
     <a href="{{ route('advertisements.create') }}" @class(['aktif' => request()->routeIs('advertisements.*')])><x-redesign.icon name="megaphone" /><span>Reklam ver</span></a>
     @foreach ($r6Sayfalar as $r6Sayfa)
         <a href="{{ route('pages.show', $r6Sayfa['slug']) }}" @class(['aktif' => request()->routeIs('pages.show') && request()->route('slug') === $r6Sayfa['slug']])><x-redesign.icon :name="$r6SayfaIkonu($r6Sayfa['slug'])" /><span>{{ $r6Sayfa['title'] }}</span></a>

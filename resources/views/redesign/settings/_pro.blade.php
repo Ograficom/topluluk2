@@ -9,7 +9,8 @@
     $r6BankaHazir = filled($r6Banka['iban'] ?? null) && filled($r6Banka['name'] ?? null);
     $r6Tl = fn ($tutar) => number_format((float) $tutar, (float) $tutar == floor((float) $tutar) ? 0 : 2, ',', '.').' TL';
     $r6YillikIndirim = ($r6Fiyat['monthly'] ?? 0) > 0 ? (int) round(12 - ($r6Fiyat['yearly'] ?? 0) / $r6Fiyat['monthly']) : 0;
-    $r6Plan = old('plan', $r6Bekleyen?->plan ?? 'yearly');
+    $r6RequestedPlan = request()->query('plan');
+    $r6Plan = old('plan', in_array($r6RequestedPlan, ['monthly', 'yearly'], true) ? $r6RequestedPlan : ($r6Bekleyen?->plan ?? 'yearly'));
     $r6Faydalar = [
         ['badge-check', 'Pro rozeti', 'Profilinde ve yazılarının yanında'],
         ['eye-off', 'Reklamsız okuma', 'Akışta ve yan sütunda reklam görmezsin'],

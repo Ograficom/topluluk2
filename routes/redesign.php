@@ -12,6 +12,8 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/pro', 'pro.index')->name('pro.index');
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/settings/{section}', [SettingsController::class, 'edit'])
         ->where('section', 'blog|akis|engellenenler|genel|tasarim|bildirimler|pro')
