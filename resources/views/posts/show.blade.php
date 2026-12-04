@@ -318,29 +318,20 @@
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
 
-        @php
-            $source = trim((string) ($post->content_source ?? ''));
-            if ($source === '') $source = trim((string) ($rssItem?->link ?? ''));
-            $sourceUrl = filter_var($source, FILTER_VALIDATE_URL)
-                && in_array(strtolower((string) parse_url($source, PHP_URL_SCHEME)), ['http', 'https'], true)
-                && ! preg_match('/[\x00-\x20\x7f\\\\]/', $source)
-                ? $source : null;
-            $sourceHost = $sourceUrl ? parse_url($sourceUrl, PHP_URL_HOST) : null;
-            $sourceLabel = $sourceHost ? preg_replace('/^www\./i', '', $sourceHost) : $source;
-        @endphp
-        @if ($source !== '')
+        @php $references = $post->bibliography($rssItem?->link); @endphp
+        @if ($references)
             <aside class="post-source-card" aria-label="İçerik kaynağı">
-                <div class="post-source-card__meta">KAYNAK</div>
-                @if ($sourceUrl)
-                    <a class="post-source-card__link" href="{{ $sourceUrl }}" target="_blank" rel="nofollow noopener noreferrer">
-                        <span class="post-source-card__text"><strong>{{ $sourceLabel }}</strong></span>
-                        <x-repost-icon name="external-link" size="16" />
-                    </a>
-                @else
-                    <div class="post-source-card__link">
-                        <span class="post-source-card__text"><strong>{{ $sourceLabel }}</strong></span>
-                    </div>
-                @endif
+                <div class="post-source-card__meta">{{ count($references) > 1 ? 'KAYNAKÇA · '.count($references).' KAYNAK' : 'KAYNAK' }}</div>
+                @foreach ($references as $reference)
+                    @if ($reference['url'])
+                        <a class="post-source-card__link" href="{{ $reference['url'] }}" target="_blank" rel="nofollow noopener noreferrer">
+                            <span class="post-source-card__text"><strong>{{ $reference['label'] }}</strong>@if ($reference['host'] !== $reference['label']) <small>{{ $reference['host'] }}</small>@endif</span>
+                            <x-repost-icon name="external-link" size="16" />
+                        </a>
+                    @else
+                        <div class="post-source-card__link"><span class="post-source-card__text"><strong>{{ $reference['label'] }}</strong></span></div>
+                    @endif
+                @endforeach
             </aside>
         @endif
 
