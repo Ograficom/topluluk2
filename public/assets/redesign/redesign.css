@@ -2259,3 +2259,13 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 .alt .paylas-k > .menu-k :is(a,button):is(:hover,:focus-visible,:active){background:var(--chip);color:var(--accent)}
 .alt .paylas-k > .menu-k :is(a,button):is(:hover,:focus-visible,:active)>svg{color:var(--accent)}
 .alt .paylas-k > .menu-k .say-m{margin-left:auto}
+
+/* Comment actions: prevent the inline comment toolbar's flex rule from turning
+   the popup into a horizontal row. */
+.yorum .g .ye .acilir > .menu-k{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:214px;max-width:calc(100vw - 24px);padding:5px;box-sizing:border-box;border-radius:12px;background:var(--card);box-shadow:0 5px 20px rgba(0,0,0,.10),0 0 0 1px var(--line)}
+.yorum .g .ye .acilir > .menu-k[hidden]{display:none!important}
+.yorum .g .ye .menu-k :is(a,button){display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;min-height:38px;height:auto;padding:8px 10px;border-radius:8px;font:400 14px/20px var(--font);text-align:left;white-space:normal;color:var(--ink)}
+.yorum .g .ye .menu-k :is(a,button)>svg{width:17px;height:17px;flex:none;color:var(--muted)}
+.yorum .g .ye .menu-k :is(a,button):is(:hover,:focus-visible,:active){background:var(--chip);color:var(--accent)}
+.yorum .g .ye .menu-k :is(a,button):is(:hover,:focus-visible,:active)>svg{color:var(--accent)}
+.yorum .g .ye .menu-k .kirmizi,.yorum .g .ye .menu-k .kirmizi>svg{color:var(--red)}
