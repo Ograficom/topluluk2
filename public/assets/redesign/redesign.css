@@ -2447,3 +2447,9 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .tepki-sec:not(.yazici-sec) .ts-sekme{border-radius:8px}
 .tepki-sec:not(.yazici-sec) :is(.ts-sekme,.ts-izgara a):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @supports not selector(::-webkit-scrollbar){.tepki-sec:not(.yazici-sec) :is(.ts-kay,.ts-liste){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 38%,var(--card)) transparent}}
+
+/* Compact headline list on desktop and mobile: no row separators. */
+.haber.gundem{padding-top:9px;padding-bottom:9px}
+.haber.gundem > a{border-bottom:0;margin:0;padding:6px 2px;line-height:22px}
+.haber.gundem > .daha{margin-top:3px;min-height:30px;padding:5px 2px}
+@media(max-width:700px){.haber.gundem > a{padding:5px 2px;line-height:21px}}
