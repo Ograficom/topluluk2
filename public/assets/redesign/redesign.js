@@ -478,6 +478,10 @@
       event.preventDefault();
       const box = choice.closest('[data-r6-tepki]');
       closePicker();
+      if (!box.querySelector('form')) {
+        window.location.assign(box.querySelector('a.tepki-ekle')?.href || '/login');
+        return;
+      }
       react(box, choice.dataset.emo);
       return;
     }
@@ -485,11 +489,11 @@
     const add = el.closest('[data-r6-tepki] .tepki-ekle, [data-r6-tepki] .ye-t.ekle');
     if (add) {
       const box = add.closest('[data-r6-tepki]');
-      if (!box.querySelector('form')) return;
+      if (!box.querySelector('form') && !add.matches('a.tepki-ekle')) return;
       event.preventDefault();
       const wasOpen = picker && picker.parentNode === box;
       closePicker();
-      if (wasOpen || !box.querySelector('form')) return;
+      if (wasOpen) return;
       picker = document.createElement('div');
       picker.className = 'tepki-sec';
       picker.setAttribute('role', 'dialog');
