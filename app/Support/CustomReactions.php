@@ -13,7 +13,7 @@ final class CustomReactions {
         });
     }
     public static function groups(): array {
-        $groups = collect(config('redesign.reactions.groups', []))->map(fn ($items,$name) => ['name'=>$name,'items'=>$items])->values()->all();
+        $groups = ReactionPickerSettings::groups();
         $packs = [];
         foreach (self::catalog() as $token=>$item) {
             if (! $item['active']) continue;

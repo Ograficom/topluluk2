@@ -370,7 +370,7 @@
   const pickerHtml = () => {
     let html = `<div class="ts-bas"><span class="ts-sekme ts-ara" aria-hidden="true">${SEARCH_ICON}</span><div class="ts-kay">`;
     groups.forEach((g, i) => {
-      html += `<span class="ts-sekme${i ? '' : ' aktif'}" data-b="${i}" title="${escapeHtml(g.name)}"><i class="emo">${reactionHtml(g.items[0])}</i>${g.pro ? gem : ''}</span>`;
+      html += `<span class="ts-sekme${i ? '' : ' aktif'}" data-b="${i}" title="${escapeHtml(g.name)}"><i class="emo">${reactionHtml(g.icon || g.items[0])}</i>${g.pro ? gem : ''}</span>`;
     });
     html += '</div></div><div class="ts-liste">';
     groups.forEach((g, i) => {
