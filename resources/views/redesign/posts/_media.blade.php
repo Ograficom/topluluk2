@@ -10,7 +10,6 @@
         ($coverOnly ?? false) ? [] : $post->galleryImageUrls(),
     ))->unique()->values();
     $individualAdultUrls = ! auth()->user()?->show_adult_content ? $mediaUrls->intersect($post->adultImageUrls())->values() : collect();
-    $mediaUrls = $mediaUrls->diff($individualAdultUrls)->values();
     $mediaGroup = 'post-images-'.$post->id;
     $censored = $post->is_adult && ! auth()->user()?->show_adult_content;
     $r6Link = $r6MediaLink ?? null;
@@ -58,10 +57,14 @@
             </div>
         @endif
         @foreach ($mediaUrls as $mediaUrl)
+            @if ($individualAdultUrls->contains($mediaUrl))
+                @include('posts._adult-photo', ['url' => $mediaUrl, 'post' => $post, 'photoSlideNumber' => $mediaUrls->count() > 1 ? $loop->iteration.'/'.$mediaUrls->count() : null])
+            @else
             <a class="medya" href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="Görseli büyüt">
                 <img src="{{ $mediaUrl }}" alt="{{ $post->title }}{{ $mediaUrls->count() > 1 ? ' - '.$loop->iteration : '' }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
                 @if ($mediaUrls->count() > 1)<span class="galeri-say">{{ $loop->iteration }}/{{ $mediaUrls->count() }}</span>@endif
             </a>
+            @endif
         @endforeach
     </div>
     @if ($mediaUrls->count() > 1)
@@ -73,8 +76,3 @@
     @endif
 @endif
 
-@foreach ($individualAdultUrls as $url)
-    <div style="margin-top:12px">
-        @include('posts._adult-photo', ['url' => $url, 'post' => $post])
-    </div>
-@endforeach
