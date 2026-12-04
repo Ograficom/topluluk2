@@ -29,6 +29,14 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        if (class_exists(\MortalKiller\FilamentSkeletonLoading\SkeletonLoadingPlugin::class)) {
+            $panel->plugin(\MortalKiller\FilamentSkeletonLoading\SkeletonLoadingPlugin::make()
+                ->deferTables(fn (\Filament\Tables\Table $table): bool => $table->getLivewire() instanceof \Filament\Resources\Pages\ListRecords)
+                ->showSkeletonsOnTableUpdate()
+                ->globalSearchSkeletons()
+                ->selectSearchSkeletons());
+        }
+
         return $panel
             ->default()
             ->id('admin')
