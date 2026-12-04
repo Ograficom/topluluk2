@@ -486,16 +486,16 @@
         })();
     </script>
 
-    <dialog id="post-report-dialog" aria-labelledby="post-report-title" style="width:min(520px,calc(100% - 32px));max-width:520px;border:1px solid #e5e7eb;border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.2)">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #e5e7eb">
-            <h2 id="post-report-title" style="margin:0;font-size:18px;font-weight:700">Yazıyı bildir</h2>
-            <button type="button" data-post-report-close aria-label="Pencereyi kapat" style="border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer">×</button>
+    <dialog id="post-report-dialog" aria-labelledby="post-report-title" class="r6-report-dialog">
+        <div class="r6-report-head">
+            <h2 id="post-report-title">Yazıyı bildir</h2>
+            <button type="button" data-post-report-close aria-label="Pencereyi kapat" class="r6-report-close"><x-redesign.icon name="x" /></button>
         </div>
         @auth
-            <form method="POST" action="{{ route('posts.report', $post) }}" style="padding:20px">
+            <form method="POST" action="{{ route('posts.report', $post) }}" class="r6-report-body">
                 @csrf
-                <p style="margin:0 0 14px;color:#64748b;font-size:14px">Bu yazının topluluk kurallarını ihlal ettiğini düşünüyorsan nedenini seçerek yönetime bildirebilirsin.</p>
-                <label for="post-report-reason" style="display:block;margin-bottom:7px;font-weight:600">Bildirim nedeni</label>
+                <p class="r6-report-intro">Bu yazının topluluk kurallarını ihlal ettiğini düşünüyorsan nedenini seçerek yönetime bildirebilirsin.</p>
+                <label for="post-report-reason" class="r6-report-label">Bildirim nedeni</label>
                 <input type="hidden" id="post-report-reason" name="reason" value="">
                 <div class="post-report-select" data-report-select>
                     <button type="button" class="post-report-select__trigger" aria-haspopup="listbox" aria-expanded="false" data-report-select-trigger>
@@ -512,17 +512,17 @@
                     </div>
                     <p class="post-report-select__error" data-report-select-error hidden>Lütfen bir bildirim nedeni seç.</p>
                 </div>
-                <label for="post-report-details" style="display:block;margin:14px 0 7px;font-weight:600">Açıklama (isteğe bağlı)</label>
-                <textarea id="post-report-details" name="details" rows="4" maxlength="2000" placeholder="Bildiriminle ilgili ek bilgi yazabilirsin..." style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;resize:vertical"></textarea>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-                    <button type="button" data-post-report-close class="btn btn-secondary">Vazgeç</button>
-                    <button type="submit" class="btn btn-primary">Bildirimi gönder</button>
+                <label for="post-report-details" class="r6-report-label r6-report-details-label">Açıklama (isteğe bağlı)</label>
+                <textarea id="post-report-details" name="details" rows="4" maxlength="2000" placeholder="Bildiriminle ilgili ek bilgi yazabilirsin..." class="r6-report-textarea"></textarea>
+                <div class="r6-report-footer">
+                    <button type="button" data-post-report-close class="r6-report-cancel">Vazgeç</button>
+                    <button type="submit" class="r6-report-submit">Bildirimi gönder</button>
                 </div>
             </form>
         @else
-            <div style="padding:20px">
+            <div class="r6-report-body">
                 <p>Yazı bildirmek için önce hesabına giriş yapmalısın.</p>
-                <a class="btn btn-primary" href="{{ route('login') }}">Giriş yap</a>
+                <a class="r6-report-submit" href="{{ route('login') }}">Giriş yap</a>
             </div>
         @endauth
     </dialog>
@@ -547,6 +547,30 @@
         .post-report-select__menu button[aria-selected="true"]{background:#eff6ff;color:#1d4ed8;font-weight:600}
         .post-report-select__error{margin:6px 0 0;color:#dc2626;font-size:12px}
         #post-report-dialog textarea:focus{outline:0;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+        #post-report-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--card,#fff);color:var(--ink,#172033);box-shadow:0 16px 60px #0003;overflow:auto}
+        #post-report-dialog::backdrop{background:#0f172a66;backdrop-filter:blur(4px)}
+        #post-report-dialog *{box-sizing:border-box}
+        #post-report-dialog .r6-report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+        #post-report-title{margin:0;font:650 17px/24px var(--font,inherit)}
+        #post-report-dialog .r6-report-close{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--muted);flex:none}
+        #post-report-dialog .r6-report-close svg{width:17px;height:17px}
+        #post-report-dialog .r6-report-body{padding:16px}
+        #post-report-dialog .r6-report-intro{margin:0 0 16px;font-size:13px;line-height:1.55;color:var(--muted)}
+        #post-report-dialog .r6-report-label{display:block;font-size:14px;font-weight:600;margin:0 0 7px}
+        #post-report-dialog .r6-report-details-label{margin-top:16px}
+        #post-report-dialog .post-report-select__trigger{min-height:44px;background:var(--card);color:var(--ink);border-color:var(--line);font-size:14px;border-radius:10px}
+        #post-report-dialog .post-report-select__menu{background:var(--card);border-color:var(--line);max-height:220px;overflow:auto}
+        #post-report-dialog .post-report-select__menu button{font-size:14px;color:var(--ink)}
+        #post-report-dialog .post-report-select__menu button:hover,#post-report-dialog .post-report-select__menu button[aria-selected=true]{background:var(--chip);color:var(--accent)}
+        #post-report-dialog #post-report-details{display:block;width:100%;height:104px;min-height:90px;max-height:180px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:400 14px/20px var(--font,inherit);resize:vertical;overflow:auto}
+        #post-report-dialog #post-report-details::placeholder{color:var(--muted)}
+        #post-report-dialog .r6-report-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+        #post-report-dialog :is(.r6-report-cancel,.r6-report-submit){display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;text-align:center}
+        #post-report-dialog .r6-report-cancel{background:var(--chip);color:var(--ink)}
+        #post-report-dialog .r6-report-submit{background:var(--accent,#0b5dd7);color:#fff}
+        #post-report-dialog .r6-report-submit:hover{filter:brightness(.94)}
+        @media(max-width:480px){#post-report-dialog .r6-report-footer>*{flex:1;min-width:0}#post-report-dialog .r6-report-footer{gap:6px}}
+
     </style>
     <script>
         (() => {
