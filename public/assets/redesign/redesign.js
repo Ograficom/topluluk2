@@ -731,3 +731,33 @@
     window.addEventListener('resize', () => { if (!window.matchMedia('(max-width: 700px)').matches) closeSheet(); });
   }
 })();
+
+/* Shared statistics dialogs, including dynamically inserted cards. */
+(() => {
+  const openers = new WeakMap();
+  document.addEventListener('click', event => {
+    const opener = event.target.closest?.('[data-post-statistics-open]');
+    if (opener) {
+      const dialog = document.getElementById(opener.getAttribute('aria-controls'));
+      if (!dialog || dialog.open || typeof dialog.showModal !== 'function') return;
+      openers.set(dialog, opener);
+      dialog.showModal();
+      opener.setAttribute('aria-expanded','true');
+      return;
+    }
+    const dialog = event.target.closest?.('.post-statistics-dialog');
+    if (!dialog) return;
+    if (event.target.closest('[data-post-statistics-close]')) dialog.close();
+    else if (event.target === dialog) {
+      const b = dialog.getBoundingClientRect();
+      if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) dialog.close();
+    }
+  });
+  document.addEventListener('close', event => {
+    const opener = openers.get(event.target);
+    if (!opener) return;
+    opener.setAttribute('aria-expanded','false');
+    opener.focus({preventScroll:true});
+    openers.delete(event.target);
+  }, true);
+})();
