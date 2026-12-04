@@ -2428,3 +2428,22 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-cover-edit:hover{background:rgba(0,0,0,.48)}
 .r6-cover-edit input,.r6-avatar-edit input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .r6-cover-edit:focus-within,.r6-avatar-edit:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Reaction picker: compact fixed category bar, balanced grid and quiet scrollbars. */
+.tepki-sec:not(.yazici-sec){box-sizing:border-box;max-width:calc(100vw - 20px);max-height:calc(100dvh - 32px);border-radius:13px;border:1px solid var(--line);background:var(--card)}
+.tepki-sec:not(.yazici-sec) .ts-bas{height:58px;grid-template-columns:32px minmax(0,1fr);padding:4px 6px 3px 8px;border-bottom:1px solid var(--line);box-sizing:border-box}
+.tepki-sec:not(.yazici-sec) .ts-kay{gap:6px;padding:3px 2px 5px;scrollbar-width:auto;scrollbar-color:auto}
+.tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar{height:4px}
+.tepki-sec:not(.yazici-sec) .ts-liste{padding:4px 7px 10px 9px;scrollbar-width:auto;scrollbar-color:auto;overflow-y:auto;overscroll-behavior:contain}
+.tepki-sec:not(.yazici-sec) .ts-liste::-webkit-scrollbar{width:5px}
+.tepki-sec:not(.yazici-sec) :is(.ts-kay,.ts-liste)::-webkit-scrollbar-button{display:none;width:0;height:0}
+.tepki-sec:not(.yazici-sec) :is(.ts-kay,.ts-liste)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 38%,var(--card));border:0;border-radius:8px}
+.tepki-sec:not(.yazici-sec) :is(.ts-kay,.ts-liste)::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+.tepki-sec:not(.yazici-sec) .ts-baslik{height:auto;padding:8px 3px 5px;margin:0;min-height:25px;box-sizing:border-box;font-size:12px;line-height:18px}
+.tepki-sec:not(.yazici-sec) .ts-grup+.ts-grup{margin-top:6px}
+.tepki-sec:not(.yazici-sec) .ts-liste .ts-izgara{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.tepki-sec:not(.yazici-sec) .ts-izgara a{height:38px;border-radius:9px}
+.tepki-sec:not(.yazici-sec) .ts-izgara .emo{width:30px;height:30px;font-size:25px;line-height:30px}
+.tepki-sec:not(.yazici-sec) .ts-sekme{border-radius:8px}
+.tepki-sec:not(.yazici-sec) :is(.ts-sekme,.ts-izgara a):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@supports not selector(::-webkit-scrollbar){.tepki-sec:not(.yazici-sec) :is(.ts-kay,.ts-liste){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 38%,var(--card)) transparent}}
