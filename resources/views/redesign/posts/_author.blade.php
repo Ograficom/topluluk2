@@ -24,10 +24,16 @@
     @auth
         @if ($r6Channel)
             @php($r6Sub = in_array((int) $r6Channel->id, \App\Support\ViewerState::channelIds(), true))
-            <form action="{{ route('channels.subscribe', $r6Channel) }}" method="POST" data-r6-gecis data-r6-alan="subscribed" data-r6-durum="{{ $r6Sub ? '1' : '0' }}" data-r6-acik="Abonesin" data-r6-kapali="Abone ol">
-                @csrf
-                <button type="submit" @class(['hap', 'abone', 'oldu' => $r6Sub]) aria-pressed="{{ $r6Sub ? 'true' : 'false' }}" aria-label="{{ $r6Sub ? 'Abonesin' : 'Abone ol' }}"><x-redesign.icon name="plus" class="kapali-i" /><x-redesign.icon name="check" class="acik-i" /><span class="yazi-t">{{ $r6Sub ? 'Abonesin' : 'Abone ol' }}</span></button>
-            </form>
+            @php($r6Notify = ! in_array((int) $r6Channel->id, array_map('intval', (array) data_get(auth()->user()->notification_preferences, 'muted_channels', [])), true))
+            <div class="r6-card-subscription" data-card-subscription>
+                <form action="{{ route('channels.subscribe', $r6Channel) }}" method="POST" data-r6-gecis data-r6-alan="subscribed" data-r6-durum="{{ $r6Sub ? '1' : '0' }}" data-r6-acik="Abonelikten çık" data-r6-kapali="Abone ol">
+                    @csrf
+                    <button type="submit" @class(['hap', 'abone', 'oldu' => $r6Sub]) aria-pressed="{{ $r6Sub ? 'true' : 'false' }}"><x-redesign.icon name="plus" class="kapali-i" /><span class="yazi-t">{{ $r6Sub ? 'Abonelikten çık' : 'Abone ol' }}</span></button>
+                </form>
+                <button type="button" class="hap r6-sub-bell" data-card-sub-bell aria-pressed="{{ $r6Notify ? 'true' : 'false' }}" aria-label="{{ $r6Notify ? 'Kanal bildirimlerini kapat' : 'Kanal bildirimlerini aç' }}">
+                    <x-redesign.icon name="bell" class="r6-bell-on" /><x-redesign.icon name="bell-off" class="r6-bell-off" />
+                </button>
+            </div>
         @elseif ($r6Author && ! auth()->user()->is($r6Author))
             @php($r6Follow = in_array((int) $r6Author->id, \App\Support\ViewerState::followingIds(), true))
             <form action="{{ route('users.follow', $r6Author) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="{{ $r6Follow ? '1' : '0' }}" data-r6-acik="Takiptesin" data-r6-kapali="Takip et">
