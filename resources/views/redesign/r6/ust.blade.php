@@ -68,7 +68,22 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
-                        <div class="r6-account-title">Profilim<span class="r6-account-switch" title="Çoklu profil" aria-label="Çoklu profil"><x-redesign.icon name="users" /></span></div>
+                        <div class="r6-account-title">Profilim<button type="button" class="r6-account-switch" title="Başka hesapla giriş yap" aria-label="Başka hesapla giriş yap" aria-expanded="false" aria-controls="r6ExtraLogin" onclick="const p=document.getElementById('r6ExtraLogin');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.querySelector('input[name=login_name]').focus();"><x-redesign.icon name="users" /></button></div>
+                        <section id="r6ExtraLogin" hidden>
+                            <strong>Başka hesapla giriş yap</strong>
+                            <p>Diğer hesabının bilgilerini gir. Bu tarayıcıda aktif hesap değişir.</p>
+                            <form method="POST" action="{{ route('accounts.signin') }}">
+                                @csrf
+                                <label for="r6ExtraName">E-posta veya kullanıcı adı</label>
+                                <input id="r6ExtraName" name="login_name" type="text" autocomplete="username" required maxlength="255">
+                                <label for="r6ExtraPassword">Şifre</label>
+                                <input id="r6ExtraPassword" name="password" type="password" autocomplete="current-password" required>
+                                <button type="submit">Giriş yap</button>
+                            </form>
+                            @if ($errors->has('login_name'))
+                                <p role="alert">{{ $errors->first('login_name') }}</p>
+                            @endif
+                        </section>
                         <a class="kim" href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}">
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
                             <div><b>{{ $notificationUser->displayName() }}</b><span>{{ $notificationUser->username ? '@'.$notificationUser->username : '@id'.$notificationUser->id }}</span></div>
@@ -116,5 +131,15 @@
 #r6Hesap .say-m{height:auto;padding:4px 12px;line-height:20px;font-size:12px;color:var(--ink)}
 #r6Hesap .kirmizi{margin-top:8px}
 @media(max-width:700px){#r6Hesap{position:fixed;top:64px;right:8px;left:auto;max-height:calc(100dvh - 144px)}}
+
+#r6Hesap .r6-account-title .r6-account-switch{display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;flex:0 0 32px;border-radius:50%;background:var(--chip);cursor:pointer}
+#r6ExtraLogin[hidden]{display:none!important}
+#r6ExtraLogin{padding:12px;border-radius:16px;background:var(--chip);margin-bottom:8px}
+#r6ExtraLogin strong{font-size:15px}
+#r6ExtraLogin p{font-size:13px;line-height:1.4;margin:8px 0;color:var(--muted)}
+#r6ExtraLogin form{display:grid;gap:8px}
+#r6ExtraLogin label{font-size:13px}
+#r6ExtraLogin input{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+#r6Hesap #r6ExtraLogin button{justify-content:center;min-height:40px;background:var(--accent);color:#fff;font-size:14px;font-weight:600}
 </style>
 
