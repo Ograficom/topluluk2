@@ -2405,3 +2405,13 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-feedback-choice-menu[hidden]{display:none!important}
 .r6-feedback-choice-menu button{display:block;width:100%;padding:10px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-align:left;font:400 14px/20px var(--font);cursor:pointer}
 .r6-feedback-choice-menu button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--chip);color:var(--accent)}
+
+/* Profile action menu: allow popup to extend beyond the profile card. */
+.profil:has(#r6ProfilMenu:not([hidden])){overflow:visible;position:relative;z-index:21}
+.profil:has(#r6ProfilMenu:not([hidden])) > .kapak{border-top-left-radius:var(--r-card);border-top-right-radius:var(--r-card)}
+.profil #r6ProfilMenu{width:214px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:5px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.10),0 0 0 1px var(--line)}
+.profil #r6ProfilMenu :is(a,button){box-sizing:border-box;min-height:38px;height:auto;padding:8px 10px;gap:9px;border-radius:8px;font:400 14px/20px var(--font)}
+.profil #r6ProfilMenu :is(a,button)>svg{width:17px;height:17px;flex:none}
+.profil #r6ProfilMenu :is(a,button):is(:hover,:focus-visible){background:var(--chip);color:var(--accent)}
+.profil #r6ProfilMenu :is(a,button):is(:hover,:focus-visible)>svg{color:var(--accent)}
+.profil #r6ProfilMenu .kirmizi,.profil #r6ProfilMenu .kirmizi>svg{color:var(--red)}
