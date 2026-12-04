@@ -40,6 +40,7 @@ class Advertisement extends Model
             $advertisement->title = $advertisement->title ?? '';
             $advertisement->description = $advertisement->description ?? '';
             $advertisement->button_text = trim((string) $advertisement->button_text);
+            $advertisement->target_url = trim((string) $advertisement->target_url);
             if ($advertisement->isDirty('status') && $advertisement->status === 'approved') {
                 $advertisement->approved_by = auth()->id();
                 $advertisement->approved_at = now();
