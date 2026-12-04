@@ -1130,14 +1130,17 @@
     const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : gallery.clientWidth;
     gallery.scrollBy({left: Number(arrow.dataset.r6GalleryStep) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   });
-  document.addEventListener('pointerdown', event => {
+  document.addEventListener('dragstart', event => {
+    if (event.target.closest?.('[data-r6-gallery]')) event.preventDefault();
+  }, true);
+  window.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
     suppress = null;
     const gallery = event.target.closest?.('[data-r6-gallery]');
     if (!gallery || event.target.closest('.sansur,button') || gallery.querySelector('.sansur:not([hidden])')) return;
     drag = {gallery, id:event.pointerId, x:event.clientX, left:gallery.scrollLeft, moved:false};
-  });
-  document.addEventListener('pointermove', event => {
+  }, true);
+  window.addEventListener('pointermove', event => {
     if (!drag || drag.id !== event.pointerId) return;
     if (!(event.buttons & 1)) { finish(event); return; }
     const dx = event.clientX - drag.x;
@@ -1145,11 +1148,11 @@
     if (!drag.moved) {
       drag.moved = true;
       drag.gallery.classList.add('r6-gallery-dragging');
-      drag.gallery.setPointerCapture(event.pointerId);
+      try { drag.gallery.setPointerCapture(event.pointerId); } catch {}
     }
     event.preventDefault();
     drag.gallery.scrollLeft = drag.left - dx;
-  }, {passive:false});
+  }, {capture:true, passive:false});
   function finish(event) {
     if (!drag || drag.id !== event.pointerId) return;
     const {gallery, moved, id} = drag;
@@ -1162,8 +1165,8 @@
       update(gallery);
     }
   }
-  document.addEventListener('pointerup', finish);
-  document.addEventListener('pointercancel', finish);
+  window.addEventListener('pointerup', finish, true);
+  window.addEventListener('pointercancel', finish, true);
   document.addEventListener('lostpointercapture', finish);
   document.addEventListener('click', event => {
     if (suppress && suppress.contains(event.target)) {
