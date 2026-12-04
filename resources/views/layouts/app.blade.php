@@ -303,6 +303,24 @@
                     @endphp
                     <button type="button" class="notification-sheet-backdrop" aria-label="Bildirimleri kapat" aria-hidden="true" tabindex="-1"></button>
                     <style>
+
+                        #desktopUserMenu{--dropdown-menu-bg:#fff;--dropdown-menu-border-color:#e7e7e7;width:338px;min-width:0;max-width:calc(100vw - 16px);max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:14px 16px 12px!important;border:1px solid #e7e7e7;border-radius:28px!important;background:#fff;color:#111;box-shadow:0 5px 22px #0000000d}
+                        #desktopUserMenu .profile-menu-heading{font-size:16px;font-weight:600;padding:2px 2px 10px;list-style:none}
+                        #desktopUserMenu .dropdown-menu-item{list-style:none;margin:0;padding:0}
+                        #desktopUserMenu .dropdown-menu-item>a,#desktopUserMenu .dropdown-menu-item>button{display:flex;align-items:center;gap:16px;width:100%;min-height:54px;padding:8px 3px;box-sizing:border-box;border-radius:12px;font-size:17px;font-weight:400;color:inherit;text-align:left}
+                        #desktopUserMenu .dropdown-menu-item :is(svg,.color-gray){color:inherit}
+                        #desktopUserMenu .dropdown-menu-item>a:hover,#desktopUserMenu .dropdown-menu-item>button:hover{background:#f3f3f3}
+                        #desktopUserMenu .login__profile .user-box{display:flex;align-items:center;gap:16px;min-width:0;padding:6px 0}
+                        #desktopUserMenu .login__profile .avatar,#desktopUserMenu .login__profile .avatar img{width:50px;height:50px;border-radius:50%;flex-shrink:0;object-fit:cover}
+                        #desktopUserMenu .user-box-content{min-width:0;overflow-wrap:anywhere}
+                        #desktopUserMenu .user-box-content .name{font-size:18px;font-weight:600}
+                        #desktopUserMenu .user-box-content .small{display:block;font-size:14px;color:#737373;margin-top:3px}
+                        #desktopUserMenu .dropdown-menu-count,#desktopUserMenu .profile-menu-open{margin-left:auto;background:#f1f1f1;color:inherit;border-radius:20px;padding:5px 11px;font-size:12px;line-height:18px}
+                        #desktopUserMenu [data-notification-count]:not([hidden])+.profile-menu-open{display:none}
+                        #desktopUserMenu .is-danger{margin-top:10px}
+                        [data-theme="dark"] #desktopUserMenu{--dropdown-menu-bg:#202124;--dropdown-menu-border-color:#38393c;background:#202124;border-color:#38393c;color:#f5f5f5}
+                        [data-theme="dark"] #desktopUserMenu .dropdown-menu-item>a:hover,[data-theme="dark"] #desktopUserMenu .dropdown-menu-item>button:hover,[data-theme="dark"] #desktopUserMenu .dropdown-menu-count,[data-theme="dark"] #desktopUserMenu .profile-menu-open{background:#35363a}
+                        [data-theme="dark"] #desktopUserMenu .user-box-content .small{color:#aaa}
                         #desktopUserMenuButton{position:relative!important;overflow:visible!important}
                         #desktopUserMenuButton [data-notification-dot]{position:absolute;z-index:2;top:0;right:0;width:9px;height:9px;box-sizing:border-box;border:2px solid var(--body-bg,#fff);border-radius:50%;background:#ef4444;pointer-events:none}
                         #desktopUserMenuButton [data-notification-dot][hidden]{display:none!important}
@@ -558,13 +576,14 @@
                             <span data-notification-dot aria-hidden="true" @if ($unreadNotificationCount === 0) hidden @endif></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end" id="desktopUserMenu" aria-labelledby="desktopUserMenuButton">
+                            <li class="profile-menu-heading">Profilim</li>
                             <li class="dropdown-menu-item dropdown-menu-item-lg">
                                 <a class="login__profile" href="{{ route('profiles.show', auth()->user()->username ?: auth()->id()) }}">
                                     <div class="user-box">
                                         <span class="avatar" aria-hidden="true"><img src="{{ auth()->user()->avatarUrl() }}" alt="" draggable="false" width="40" height="40"></span>
                                         <span class="user-box-content">
                                             <span class="name"><span class="name-text">{{ auth()->user()->displayName() }}</span></span>
-                                            <span class="small color-gray">Profili görüntüle</span>
+                                            <span class="small color-gray">{{ auth()->user()->username ? '@'.auth()->user()->username : '@id'.auth()->id() }}</span>
                                         </span>
                                     </div>
                                 </a>
@@ -574,6 +593,7 @@
                                     <svg class="color-gray" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     <span>Bildirimler</span>
                                     <span class="dropdown-menu-count" data-notification-count @if ($unreadNotificationCount === 0) hidden @endif>{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                                    <span class="profile-menu-open">Aç</span>
                                 </button>
                             </li>
                             <li class="dropdown-menu-item dropdown-menu-item-lg">
