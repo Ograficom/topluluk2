@@ -7,6 +7,72 @@
     const buttons = [...panel.querySelectorAll('[data-vote]')];
     const submit = panel.querySelector('[type="submit"]');
     const retry = panel.querySelector('[data-site-feedback-retry]');
+    const select = form.elements.vote;
+    let syncChoice = () => {};
+    if (document.body.matches('body.r6:not(.eski-sayfa)')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'r6-feedback-choice';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'r6-feedback-choice-button';
+        button.setAttribute('aria-expanded','false');
+        button.setAttribute('aria-label','Değerlendirmeniz');
+        const label = document.createElement('span');
+        const arrow = document.createElement('span');
+        arrow.className = 'r6-feedback-chevron';
+        arrow.setAttribute('aria-hidden','true');
+        button.append(label,arrow);
+        const menu = document.createElement('div');
+        menu.className = 'r6-feedback-choice-menu';
+        menu.hidden = true;
+        const options = [...select.options].filter(o=>o.value).map(option => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.textContent = option.textContent;
+            item.dataset.value = option.value;
+            item.addEventListener('click', () => {
+                select.value = option.value;
+                select.dispatchEvent(new Event('change',{bubbles:true}));
+                close(true);
+            });
+            menu.append(item);
+            return item;
+        });
+        const close = (focus=false) => {
+            menu.hidden = true;
+            button.setAttribute('aria-expanded','false');
+            if (focus) button.focus();
+        };
+        syncChoice = () => {
+            label.textContent = select.selectedOptions[0]?.textContent || 'Seçiniz';
+            options.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.value===select.value)));
+        };
+        button.addEventListener('click',()=> {
+            if (!menu.hidden) return close();
+            menu.hidden=false;
+            button.setAttribute('aria-expanded','true');
+            (options.find(item=>item.dataset.value===select.value)||options[0])?.focus();
+        });
+        wrap.addEventListener('keydown',e=>{
+            if(e.key==='Escape' && !menu.hidden){e.preventDefault();e.stopPropagation();close(true);}
+            if(!menu.hidden && ['ArrowDown','ArrowUp'].includes(e.key)){
+                e.preventDefault();
+                const i=options.indexOf(document.activeElement);
+                options[(i+(e.key==='ArrowDown'?1:-1)+options.length)%options.length]?.focus();
+            }
+        });
+        document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target)) close();});
+        wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget)) close();});
+        panel.addEventListener('modal:close',()=>close());
+        select.addEventListener('change',syncChoice);
+        select.addEventListener('invalid',e=>{e.preventDefault();button.focus();});
+        select.classList.add('r6-feedback-native');
+        select.tabIndex=-1;
+        select.setAttribute('aria-hidden','true');
+        select.after(wrap);
+        wrap.append(button,menu);
+        syncChoice();
+    }
     let busy = false;
     let loaded = false;
 
@@ -28,6 +94,7 @@
             button.querySelector('[data-count]').textContent = new Intl.NumberFormat('tr-TR').format(data[vote]);
         });
         form.elements.vote.value = data.vote || '';
+        syncChoice();
     };
     const request = async (payload = null) => {
         if (busy) return false;
