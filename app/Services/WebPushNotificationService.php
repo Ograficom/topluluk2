@@ -66,7 +66,7 @@ class WebPushNotificationService
                     'title' => $title,
                     'body' => $body,
                     'url' => $url,
-                    'icon' => asset('assets/img/meta/logo.svg'),
+                    'icon' => url('/pwa/icon/192'),
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             }
 
