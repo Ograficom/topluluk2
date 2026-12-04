@@ -42,6 +42,7 @@ class WebPushNotificationService
         $subscriptions = PushSubscription::query()->where('user_id', $recipient->id)->get();
 
         if ($subscriptions->isEmpty()) {
+            Log::debug('Web Push skipped: no registered device.', ['user_id' => $recipient->id, 'category' => $category]);
             return;
         }
 
@@ -77,7 +78,9 @@ class WebPushNotificationService
                         ->where('user_id', $recipient->id)
                         ->where('endpoint', $endpoint)
                         ->delete();
-                } elseif (! $report->isSuccess()) {
+                } elseif ($report->isSuccess()) {
+                    Log::info('Web Push accepted by push provider.', ['user_id' => $recipient->id, 'category' => $category]);
+                } else {
                     Log::warning('Web Push delivery failed.', [
                         'user_id' => $recipient->id,
                         'reason' => $report->getReason(),
