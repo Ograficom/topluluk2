@@ -145,7 +145,8 @@
                 <div><h3>Eklenen kaynaklar</h3><p>Kaynakları etkinleştirin, güncelleyin veya kaldırın.</p></div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <x-filament::button color="gray" icon="heroicon-o-arrow-path" wire:click="refreshAll" wire:loading.attr="disabled">Tümünü güncelle</x-filament::button>
-                    <x-filament::button color="danger" icon="heroicon-o-trash" wire:click="deleteAllSources" wire:confirm="Tüm RSS kaynakları ve kayıtlı RSS öğeleri kalıcı olarak silinecek. Yayımlanmış yazılar korunacak. Emin misiniz?" wire:loading.attr="disabled" :disabled="! \App\Models\RssSource::query()->exists()" style="color:#dc2626">Tümünü sil</x-filament::button>
+                    <x-filament::button color="danger" icon="heroicon-o-trash" wire:click="deleteAllSources" wire:confirm="Tüm RSS kaynakları ve kayıtlı RSS öğeleri kalıcı olarak silinecek. Yayımlanmış yazılar korunacak. Emin misiniz?" wire:loading.attr="disabled" :disabled="! \App\Models\RssSource::query()->exists()" style="color:#dc2626">Kaynakları sil</x-filament::button>
+                    <x-filament::button color="danger" icon="heroicon-o-trash" wire:click="deleteAllRssPosts" wire:confirm="RSS ile yayımlanan bağlantılı gönderiler kalıcı olarak silinecek ve otomatik yayın kapatılacak. RSS kaynakları ve diğer gönderiler korunacak. Emin misiniz?" wire:loading.attr="disabled" :disabled="! \App\Models\RssItem::query()->whereNotNull('published_post_id')->exists()" style="color:#dc2626">RSS gönderilerini sil</x-filament::button>
                 </div>
             </header>
             <div class="rss-admin-list">
