@@ -113,7 +113,7 @@
                     @if ($r6BadgeItems->count() > 6)<button type="button" class="hap r6-badge-trigger" data-r6-badge-all aria-haspopup="dialog">+{{ $r6BadgeItems->count() - 6 }}</button>@endif
                 </div>
                 <dialog id="r6BadgeDialog" aria-label="Rozet detayları">
-                    <button type="button" class="r6-badge-close" aria-label="Kapat">×</button>
+                    <button type="button" class="r6-badge-close" aria-label="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
                     <div id="r6BadgeList" hidden></div>
                     <div id="r6BadgeDetail">
                         <div id="r6BadgeStage" tabindex="0" aria-label="Rozeti sağa sola sürükleyerek döndür"><canvas id="r6BadgeCanvas" width="600" height="600"></canvas><img id="r6BadgeFallback" alt="" hidden></div>
@@ -127,7 +127,7 @@
                 .r6-badge-trigger{border:0;padding:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:inherit;flex-shrink:0}.r6-badge-trigger.hap{padding:4px 9px;background:var(--surface,#f1f1f1);border-radius:20px}
                 #r6BadgeDialog{position:fixed;inset:0;margin:auto;width:min(505px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:24px;padding:44px 24px 38px;background:var(--card,#fff);color:inherit;text-align:center;box-sizing:border-box}
                 #r6BadgeDialog::backdrop{background:rgba(0,0,0,.48);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-                .r6-badge-close{position:absolute;top:20px;right:20px;border:0;border-radius:50%;background:rgba(128,128,128,.12);width:34px;height:34px;font:24px/1 system-ui;cursor:pointer;color:inherit}
+                #r6BadgeDialog .r6-badge-close{position:absolute;top:18px;right:18px;z-index:5;display:grid;place-items:center;box-sizing:border-box;padding:0;margin:0;border:0;border-radius:50%;background:rgba(128,128,128,.12);width:34px;height:34px;min-width:34px;min-height:34px;cursor:pointer;color:inherit;line-height:1}#r6BadgeDialog .r6-badge-close svg{display:block;width:20px;height:20px;flex-shrink:0;pointer-events:none}#r6BadgeDialog .r6-badge-close:hover{background:rgba(128,128,128,.22)}#r6BadgeDialog .r6-badge-close:focus-visible{outline:2px solid #1769ed;outline-offset:2px}
                 #r6BadgeStage{width:100%;height:310px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}#r6BadgeStage:active{cursor:grabbing}
                 #r6BadgeCanvas,#r6BadgeFallback{width:280px;max-width:100%;height:280px;object-fit:contain;grid-area:1/1}#r6BadgeDialog [hidden]{display:none!important}
                 #r6BadgeTitle{font-size:20px;font-weight:700;margin:12px 0}#r6BadgeDescription{font-size:16px;line-height:1.55;margin:0;overflow-wrap:anywhere}
