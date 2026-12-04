@@ -21,6 +21,9 @@
         ['users', 'Çoklu hesap desteği', 'İki hesabını aynı tarayıcıda sakla ve yeniden şifre girmeden profiller arasında geçiş yap.'],
         ['volume-2', 'Premium sesler', 'Gönderileri premium ses seçenekleriyle dinle ve okuma deneyimini kişiselleştir.'],
         ['file-text', 'Gönderi özetleme', 'PRO üyeliğinle uzun gönderilerin özetini oku, önemli noktaları daha hızlı keşfet.'],
+        ['app-icon', 'Özel uygulama simgesi', 'Desteklenen cihazlarda Ografi uygulama simgesini tarzına göre kişiselleştir.'],
+        ['custom-theme', 'Kendi temanı oluştur', 'Renklerini seç, kendi temanı oluştur ve Ografi’yi zevkine göre kişiselleştir.'],
+        ['video-avatar', 'Videolu profil resmi', 'Profiline hareket kat; profil resmin yerine video kullan.'],
         ['app-icon', 'Özel uygulama simgesi', 'Desteklenen cihazlarda Ografi uygulama simgesini tarzına uygun seçeneklerle kişiselleştir.'],
         ['custom-theme', 'Kendi temanı oluştur', 'Renklerini kendin seç, Ografi görünümünü kişisel tarzına göre düzenle.'],
     ];
@@ -87,6 +90,15 @@
                                 @break
                             @case(10)
                                 <div class="ogpro-mini-theme"><div><i></i><i></i><i></i></div><span><i style="--tone:#0866ef"></i><i style="--tone:#ec668b"></i><i style="--tone:#36a990"></i><i style="--tone:#8759dc"></i></span></div>
+                                @break
+                            @case(9)
+                                <div class="ogpro-mini-icons"><span><x-redesign.icon name="sparkles" /></span><span><x-redesign.icon name="heart" /></span><span><x-redesign.icon name="check" /></span></div>
+                                @break
+                            @case(10)
+                                <div class="ogpro-mini-theme"><div><i></i><i></i><i></i></div><span><x-redesign.icon name="palette" /></span></div>
+                                @break
+                            @case(11)
+                                <div class="ogpro-mini-video"><div><x-redesign.icon name="user-round" /></div><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z"/></svg></span><small class="ogpro-mini-pro">PRO</small></div>
                                 @break
                             @default
                                 <div class="ogpro-mini-support"><x-redesign.icon name="heart" /><x-redesign.icon name="sparkles" /></div>
@@ -323,6 +335,20 @@
 .ogpro-mini-theme>span{display:flex;gap:6px}
 .ogpro-mini-theme>span i{width:20px;height:20px;border-radius:50%;background:var(--tone)}
 @media(max-width:540px){.ogpro-mini-app-icons{gap:6px}.ogpro-mini-app-icons>span{width:32px;height:32px}.ogpro-mini-app-icons b{font-size:19px}.ogpro-mini-theme{width:116px;padding:9px}.ogpro-mini-theme>span i{width:17px;height:17px}}
+
+.ogpro-art-9{background:color-mix(in srgb,#508bea 8%,var(--p-card))}
+.ogpro-art-10{background:color-mix(in srgb,#e4a14d 8%,var(--p-card))}
+.ogpro-art-11{background:color-mix(in srgb,#b477dc 8%,var(--p-card))}
+.ogpro-mini-icons{display:flex;gap:7px;align-items:center}
+.ogpro-mini-icons span{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#0866ef;color:#fff;box-shadow:0 4px 10px #142a501c}
+.ogpro-mini-icons span:nth-child(2){background:#a477dd;transform:rotate(-7deg)}.ogpro-mini-icons span:nth-child(3){background:#36a990;transform:rotate(7deg)}
+.ogpro-mini-icons svg{width:20px;height:20px}
+.ogpro-mini-theme{display:flex;align-items:center;gap:10px;padding:12px;background:var(--p-card);border-radius:12px;box-shadow:0 5px 16px #142a5010}
+.ogpro-mini-theme>div{display:grid;gap:6px;width:65px}.ogpro-mini-theme i{display:block;height:7px;border-radius:5px;background:#e9a54e}.ogpro-mini-theme i:nth-child(2){width:78%;background:#8759dc}.ogpro-mini-theme i:nth-child(3){width:55%;background:#36a990}
+.ogpro-mini-theme>span{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#fff0d9;color:#b77927}.ogpro-mini-theme svg{width:21px;height:21px}
+.ogpro-mini-video{position:relative;padding:8px;border-radius:50%;background:var(--p-card);box-shadow:0 5px 16px #142a5010}.ogpro-mini-video>div{display:grid;place-items:center;width:55px;height:55px;border-radius:50%;background:linear-gradient(135deg,#dbeaff,#e8d6ff);color:#8759dc}.ogpro-mini-video>div svg{width:29px;height:29px}
+.ogpro-mini-video>span{position:absolute;right:-6px;bottom:4px;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--p-card);border-radius:50%;background:#8759dc;color:#fff}.ogpro-mini-video>span svg{width:15px;height:15px}.ogpro-mini-video>small{position:absolute;top:0;right:-9px}
+@media(max-width:540px){.ogpro-mini-icons span{width:29px;height:29px}.ogpro-mini-theme{padding:8px;gap:6px}.ogpro-mini-theme>div{width:45px}.ogpro-mini-video>div{width:45px;height:45px}}
 </style>
 
 @endsection
