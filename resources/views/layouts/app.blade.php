@@ -920,7 +920,9 @@
                                     <div class="sidebar-ad-widget__body">
                                         @if (filled($sidebarAdvertisement->title))<h3 class="sidebar-ad-widget__title">{{ $sidebarAdvertisement->title }}</h3>@endif
                                         @if (filled($sidebarAdvertisement->description))<p class="sidebar-ad-widget__description">{{ \Illuminate\Support\Str::limit($sidebarAdvertisement->description, 150) }}</p>@endif
-                                        <a class="btn btn-primary sidebar-ad-widget__button" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text ?: 'Daha fazla bilgi al' }}</a>
+                                        @if (filled($sidebarAdvertisement->button_text))
+                                            <a class="btn btn-primary sidebar-ad-widget__button" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
+                                        @endif
                                     </div>
                                 </section>
                             @else
