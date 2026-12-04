@@ -2574,3 +2574,14 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .profil .rozet .r6-koleksiyon-l svg{width:16px;height:16px}
 @media (max-width:700px){.koleksiyon{padding:0 12px 16px}.kol-iz{gap:4px}.kol-g{width:84px;height:84px}.kol-o{padding:12px 4px 10px}.kol-o b{font-size:14px;line-height:19px}.kol-o small{font-size:12px;line-height:16px}}
 @media (prefers-reduced-motion:reduce){.kol-g img{transition:none}}
+
+/* Compact channel subscription controls on post cards. */
+.r6-card-subscription{display:flex;align-items:center;gap:6px;flex:none}
+.r6-card-subscription>form{order:2;margin:0}
+.r6-card-subscription .r6-sub-bell{order:1;display:grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background:var(--chip);color:var(--ink)}
+.r6-card-subscription>form[data-r6-durum="0"]~.r6-sub-bell{display:none}
+.r6-card-subscription .r6-sub-bell svg{width:16px;height:16px}
+.r6-card-subscription .r6-sub-bell[aria-pressed=true]{color:var(--accent)}
+.r6-card-subscription .r6-sub-bell[aria-pressed=true] .r6-bell-off,.r6-card-subscription .r6-sub-bell[aria-pressed=false] .r6-bell-on{display:none}
+.r6-card-subscription .abone.oldu{background:var(--chip);color:var(--ink);border:0}
+@media(max-width:700px){.r6-card-subscription{gap:4px}.r6-card-subscription .abone{font-size:12px;padding-inline:9px}}
