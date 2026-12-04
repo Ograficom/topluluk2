@@ -108,9 +108,10 @@
     };
     const getConsent = () => {
         const value = readConsent();
-        return value && value.version === 1 && value.categories ? value : null;
+        return value && value.version === 1 && value.categories && Number.isFinite(Date.parse(value.updatedAt)) && Date.now() - Date.parse(value.updatedAt) < 15552000000 ? value : null;
     };
     const saveConsent = (selected) => {
+        const previous = getConsent();
         const consent = {
             version: 1,
             necessary: true,
@@ -124,6 +125,10 @@
         root.hidden = true;
         document.documentElement.dataset.cookieConsent = 'saved';
         window.dispatchEvent(new CustomEvent('ografi:cookie-consent-updated', { detail: consent }));
+        if (categories.some(key => previous?.categories?.[key] && !consent.categories[key])) {
+            location.reload();
+            return;
+        }
         activateApprovedScripts(consent);
     };
     const activateApprovedScripts = (consent) => {

@@ -2,6 +2,11 @@
 
 @section('r6', '1')
 @section('title', $user->displayName())
+@section('description', \Illuminate\Support\Str::limit(trim(strip_tags($user->bio ?: $user->signature ?: ($user->displayName().' — OgraFi '.($user->editorialRoleLabel() ?: 'topluluk üyesi').'. Yazılarını ve profilini keşfedin.'))), 160, ''))
+@section('canonical', route('profiles.show', $user))
+@section('og_type', 'profile')
+@section('seo_image', $user->avatarUrl())
+
 
 @section('content')
     @php
@@ -81,6 +86,9 @@
             </div>
             <h1>{{ $user->displayName() }}<x-redesign.dogrulama :user="$user" :size="22" /> @if ($user->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif</h1>
             <div class="tut">
+                    @if ($user->editorialRoleLabel())
+                        <span title="Ografi tarafından atanan editoryal rol" style="display:inline-flex;align-items:center;padding:3px 8px;border:1px solid currentColor;border-radius:8px;font-size:12px;font-weight:600;">{{ $user->editorialRoleLabel() }}</span>
+                    @endif
                 @if ($r6ShowScore)<b>+{{ number_format($reputationScore, 0, ',', '.') }}</b>@endif
                 @if ($publicUsername = $user->publicUsername())<span>{{ '@'.$publicUsername }}</span>@endif
                 <span>{{ $r6Since }}</span>

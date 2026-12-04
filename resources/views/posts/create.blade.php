@@ -401,8 +401,9 @@
               <span class="repost-switch-slider" aria-hidden="true"></span><span class="repost-switch-label">İçindekiler göster</span>
             </label>
             <div class="repost-source-group">
-              <label class="repost-source-label" for="post-source">Lütfen kaynağı belirtin.</label>
-              <input type="text" id="post-source" name="content_source" class="repost-source-input" maxlength="1000" value="{{ old('content_source', $post->content_source ?? '') }}" placeholder="https://...">
+              <label class="repost-source-label" for="post-source">Kaynakça</label>
+              <textarea id="post-source" name="content_source" class="repost-source-input" maxlength="1000" rows="4" style="height:auto;min-height:96px;padding:10px 12px;resize:vertical;" placeholder="Kaynak adı | https://...">{{ old('content_source', $post->content_source ?? '') }}</textarea>
+              <small class="repost-source-label">Her satıra bir kaynak yazın. Bağlantı, kaynak adı veya Kaynak adı | bağlantı biçimini kullanabilirsiniz. Toplam 1000 karakter.</small>
             </div>
           </div>
         </div>

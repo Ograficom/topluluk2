@@ -318,29 +318,36 @@
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
 
-        @php
-            $source = trim((string) ($post->content_source ?? ''));
-            if ($source === '') $source = trim((string) ($rssItem?->link ?? ''));
-            $sourceUrl = filter_var($source, FILTER_VALIDATE_URL)
-                && in_array(strtolower((string) parse_url($source, PHP_URL_SCHEME)), ['http', 'https'], true)
-                && ! preg_match('/[\x00-\x20\x7f\\\\]/', $source)
-                ? $source : null;
-            $sourceHost = $sourceUrl ? parse_url($sourceUrl, PHP_URL_HOST) : null;
-            $sourceLabel = $sourceHost ? preg_replace('/^www\./i', '', $sourceHost) : $source;
-        @endphp
-        @if ($source !== '')
-            <aside class="post-source-card" aria-label="İçerik kaynağı">
-                <div class="post-source-card__meta">KAYNAK</div>
-                @if ($sourceUrl)
-                    <a class="post-source-card__link" href="{{ $sourceUrl }}" target="_blank" rel="nofollow noopener noreferrer">
-                        <span class="post-source-card__text"><strong>{{ $sourceLabel }}</strong></span>
-                        <x-repost-icon name="external-link" size="16" />
-                    </a>
-                @else
-                    <div class="post-source-card__link">
-                        <span class="post-source-card__text"><strong>{{ $sourceLabel }}</strong></span>
+        @if ($post->user && ! $post->user->trashed() && ! $post->advertisement_id)
+            <aside aria-label="Yazar hakkında" style="display:flex;align-items:flex-start;gap:12px;margin:20px 0;padding:14px;border:1px solid var(--border-color, #8884);border-radius:12px;overflow-wrap:anywhere;">
+                <a href="{{ route('profiles.show', $post->user) }}" style="flex:none"><img src="{{ $post->user->avatarUrl() }}" alt="" width="44" height="44" loading="lazy" style="border-radius:50%;object-fit:cover;"></a>
+                <div style="min-width:0;flex:1">
+                    <small style="opacity:.7">{{ $rssItem ? 'Paylaşan' : 'Yazar hakkında' }}</small>
+                    <div><a href="{{ route('profiles.show', $post->user) }}"><strong>{{ $post->user->displayName() }}</strong></a>
+                        @if ($post->user->editorialRoleLabel()) <small> · {{ $post->user->editorialRoleLabel() }}</small>@endif
                     </div>
-                @endif
+                    @if (filled($post->user->bio ?: $post->user->signature))
+                        <p style="margin:5px 0">{{ \Illuminate\Support\Str::limit(strip_tags($post->user->bio ?: $post->user->signature), 240) }}</p>
+                    @endif
+                    <a href="{{ route('profiles.show', $post->user) }}" style="font-size:13px;text-decoration:underline;">Profili ve diğer yazıları</a>
+                </div>
+            </aside>
+        @endif
+
+        @php $references = $post->bibliography($rssItem?->link); @endphp
+        @if ($references)
+            <aside class="post-source-card" aria-label="İçerik kaynağı">
+                <div class="post-source-card__meta">{{ count($references) > 1 ? 'KAYNAKÇA · '.count($references).' KAYNAK' : 'KAYNAK' }}</div>
+                @foreach ($references as $reference)
+                    @if ($reference['url'])
+                        <a class="post-source-card__link" href="{{ $reference['url'] }}" target="_blank" rel="nofollow noopener noreferrer">
+                            <span class="post-source-card__text"><strong>{{ $reference['label'] }}</strong>@if ($reference['host'] !== $reference['label']) <small>{{ $reference['host'] }}</small>@endif</span>
+                            <x-repost-icon name="external-link" size="16" />
+                        </a>
+                    @else
+                        <div class="post-source-card__link"><span class="post-source-card__text"><strong>{{ $reference['label'] }}</strong></span></div>
+                    @endif
+                @endforeach
             </aside>
         @endif
 

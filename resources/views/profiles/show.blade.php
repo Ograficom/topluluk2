@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', $user->displayName())
+@section('description', \Illuminate\Support\Str::limit(trim(strip_tags($user->bio ?: $user->signature ?: ($user->displayName().' — OgraFi '.($user->editorialRoleLabel() ?: 'topluluk üyesi').'. Yazılarını ve profilini keşfedin.'))), 160, ''))
+@section('canonical', route('profiles.show', $user))
+@section('og_type', 'profile')
+@section('seo_image', $user->avatarUrl())
+
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('assets/css/profile-theme.css') }}?v=20261126-profile-mobile-reputation-v3">
@@ -53,6 +58,9 @@
                     @endif
                 </div>
                 <div class="profile__meta">
+                    @if ($user->editorialRoleLabel())
+                        <span title="Ografi tarafından atanan editoryal rol" style="display:inline-flex;align-items:center;padding:3px 8px;border:1px solid currentColor;border-radius:8px;font-size:12px;font-weight:600;">{{ $user->editorialRoleLabel() }}</span>
+                    @endif
                     @if ($topPosition)
                         <a href="{{ route('members.index') }}" class="profile__top"><x-repost-icon name="bolt" size="20" />Top {{ $topPosition }}</a>
                     @endif

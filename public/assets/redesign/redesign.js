@@ -1042,3 +1042,141 @@
     openers.delete(event.target);
   }, true);
 })();
+
+/* Read more inside feed cards, including cards added by infinite scrolling. */
+(() => {
+  const normalize = value => value.replace(/\s+/g, ' ').trim();
+  document.addEventListener('click', async event => {
+    const button = event.target.closest?.('[data-card-expand]');
+    if (!button) return;
+    event.preventDefault();
+    const card = button.closest('article');
+    const panel = card?.querySelector('[data-card-continuation]');
+    const label = button.querySelector('[data-card-expand-label]');
+    const error = card?.querySelector('[data-card-expand-error]');
+    const excerpt = card?.querySelector(':scope > .ozet');
+    if (!panel || !label || button.disabled) return;
+    if (button.getAttribute('aria-expanded') === 'true') {
+      const top = card.getBoundingClientRect().top;
+      panel.hidden = true;
+      if (excerpt) excerpt.hidden = false;
+      button.setAttribute('aria-expanded', 'false');
+      label.textContent = 'Devamını oku';
+      if (top < 0) card.scrollIntoView({block:'start'});
+      return;
+    }
+    if (error) error.hidden = true;
+    if (!panel.dataset.loaded) {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      label.textContent = 'Yükleniyor…';
+      try {
+        const url = new URL(button.dataset.postUrl, location.href);
+        if (url.origin !== location.origin) throw new Error('Invalid origin');
+        const response = await fetch(url.href, {credentials:'same-origin', headers:{Accept:'text/html'}});
+        if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Unable to load article');
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const body = doc.querySelector('.metin.editor.editorjs-content');
+        if (!body) throw new Error('Article not found');
+        body.querySelectorAll('script,style,link,object,embed').forEach(el => el.remove());
+        body.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        const first = body.firstElementChild;
+        const preview = normalize(excerpt?.textContent || '');
+        const full = normalize(first?.textContent || '');
+        if (preview && first?.tagName === 'P') {
+          if (full === preview) first.remove();
+          else if (full.startsWith(preview.replace(/(?:…|\.\.\.)$/, '').trim())) panel.dataset.hideExcerpt = 'true';
+        }
+        panel.replaceChildren(document.importNode(body, true));
+        panel.dataset.loaded = 'true';
+      } catch {
+        if (error) error.hidden = false;
+        label.textContent = 'Devamını oku';
+        return;
+      } finally {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
+    }
+    if (excerpt && panel.dataset.hideExcerpt === 'true') excerpt.hidden = true;
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    label.textContent = 'Daha az göster';
+  });
+})();
+
+/* Native horizontal galleries: arrow navigation and mouse drag, without swallowing ordinary image clicks. */
+(() => {
+  let drag = null;
+  let suppress = null;
+  const shellOf = gallery => gallery.closest('[data-r6-gallery-shell]');
+  const update = gallery => {
+    const shell = shellOf(gallery);
+    if (!shell) return;
+    const prev = shell.querySelector('[data-r6-gallery-step="-1"]');
+    const next = shell.querySelector('[data-r6-gallery-step="1"]');
+    if (prev) prev.disabled = gallery.scrollLeft <= 2;
+    if (next) next.disabled = gallery.scrollLeft >= gallery.scrollWidth - gallery.clientWidth - 2;
+  };
+  document.addEventListener('scroll', event => {
+    if (event.target.matches?.('[data-r6-gallery]')) update(event.target);
+  }, true);
+  document.addEventListener('click', event => {
+    const arrow = event.target.closest?.('[data-r6-gallery-step]');
+    if (!arrow) return;
+    const gallery = arrow.closest('[data-r6-gallery-shell]')?.querySelector('[data-r6-gallery]');
+    if (!gallery) return;
+    const slides = [...gallery.querySelectorAll(':scope > .medya')];
+    const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : gallery.clientWidth;
+    gallery.scrollBy({left: Number(arrow.dataset.r6GalleryStep) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+  document.addEventListener('dragstart', event => {
+    if (event.target.closest?.('[data-r6-gallery]')) event.preventDefault();
+  }, true);
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
+    suppress = null;
+    const gallery = event.target.closest?.('[data-r6-gallery]');
+    if (!gallery || event.target.closest('.sansur,button') || gallery.querySelector('.sansur:not([hidden])')) return;
+    drag = {gallery, id:event.pointerId, x:event.clientX, left:gallery.scrollLeft, moved:false};
+  }, true);
+  window.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!(event.buttons & 1)) { finish(event); return; }
+    const dx = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      drag.gallery.classList.add('r6-gallery-dragging');
+      try { drag.gallery.setPointerCapture(event.pointerId); } catch {}
+    }
+    event.preventDefault();
+    drag.gallery.scrollLeft = drag.left - dx;
+  }, {capture:true, passive:false});
+  function finish(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const {gallery, moved, id} = drag;
+    drag = null;
+    gallery.classList.remove('r6-gallery-dragging');
+    if (gallery.hasPointerCapture(id)) gallery.releasePointerCapture(id);
+    if (moved) {
+      suppress = gallery;
+      setTimeout(() => { if (suppress === gallery) suppress = null; }, 350);
+      update(gallery);
+    }
+  }
+  window.addEventListener('pointerup', finish, true);
+  window.addEventListener('pointercancel', finish, true);
+  document.addEventListener('lostpointercapture', finish);
+  document.addEventListener('click', event => {
+    if (suppress && suppress.contains(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppress = null;
+    }
+  }, true);
+  const sync = () => document.querySelectorAll('[data-r6-gallery]').forEach(update);
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  sync();
+})();

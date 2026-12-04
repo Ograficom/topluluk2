@@ -29,7 +29,7 @@ class AdvertisementForm
                     FileUpload::make('image_path')->label('Reklam görseli')->image()->disk('public')->directory('advertisements')->visibility('public')->imageEditor()->maxSize(5120),
                     TextInput::make('video_url')->label('Video bağlantısı')->url()->maxLength(2048),
                     TextInput::make('target_url')->label('Harici hedef bağlantı')->url()->maxLength(2048)->helperText('Boş bırakılırsa reklamın ayrıntı sayfası açılır.'),
-                    TextInput::make('button_text')->label('Buton yazısı')->default('Daha fazla bilgi al')->maxLength(40),
+                    TextInput::make('button_text')->label('Buton yazısı (isteğe bağlı)')->maxLength(40)->helperText('Boş bırakırsanız reklam butonu gösterilmez.'),
                 ]),
             Section::make('Yayın planı')
                 ->description('Reklamın yayınlanacağı tarih aralığı ve onay durumu.')

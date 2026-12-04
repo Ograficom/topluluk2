@@ -185,5 +185,27 @@ class Post extends Model
             });
     }
 
+    /** One reference per line; optional "Title | URL". Legacy text and URLs remain valid. */
+    public function bibliography(?string $fallback = null): array
+    {
+        $raw = trim((string) $this->content_source);
+        if ($raw === '') $raw = trim((string) $fallback);
+        $references = [];
+        foreach (preg_split('/\R/u', $raw) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+            $parts = explode('|', $line, 2);
+            $candidate = trim(count($parts) === 2 ? $parts[1] : $parts[0]);
+            $url = filter_var($candidate, FILTER_VALIDATE_URL)
+                && in_array(strtolower((string) parse_url($candidate, PHP_URL_SCHEME)), ['http', 'https'], true)
+                && ! preg_match('/[\x00-\x20\x7f\\\\]/', $candidate) ? $candidate : null;
+            $host = $url ? preg_replace('/^www\./i', '', (string) parse_url($url, PHP_URL_HOST)) : null;
+            $label = $url ? (count($parts) === 2 && trim($parts[0]) !== '' ? trim($parts[0]) : $host) : $line;
+            $key = $url ?? $line;
+            if (! isset($references[$key])) $references[$key] = ['label' => $label, 'url' => $url, 'host' => $host];
+        }
+        return array_values($references);
+    }
+
     public function getRouteKeyName(): string { return 'slug'; }
 }

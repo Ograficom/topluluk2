@@ -32,7 +32,10 @@
 @endif
 
 @if ($mediaUrls->isNotEmpty())
-    <div @class(['medya-k', 'galeri' => $mediaUrls->count() > 1]) @if ($mediaUrls->count() > 1) aria-label="Görsel galerisi" @endif>
+    @if ($mediaUrls->count() > 1)
+        <div class="r6-gallery-shell" data-r6-gallery-shell>
+    @endif
+    <div @class(['medya-k', 'galeri' => $mediaUrls->count() > 1]) @if ($mediaUrls->count() > 1) aria-label="Görsel galerisi" data-r6-gallery @endif>
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-images">
                 <span>18+ içerik</span>
@@ -46,4 +49,11 @@
             </a>
         @endforeach
     </div>
+    @if ($mediaUrls->count() > 1)
+        @unless ($censored)
+            <button type="button" class="r6-gallery-arrow r6-gallery-prev" data-r6-gallery-step="-1" aria-label="Önceki görsel" disabled><x-redesign.icon name="chevron-left" /></button>
+            <button type="button" class="r6-gallery-arrow r6-gallery-next" data-r6-gallery-step="1" aria-label="Sonraki görsel"><x-redesign.icon name="chevron-right" /></button>
+        @endunless
+        </div>
+    @endif
 @endif

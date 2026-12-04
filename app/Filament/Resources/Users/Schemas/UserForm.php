@@ -35,6 +35,11 @@ class UserForm
                     ->dehydrated(fn (?string $state): bool => filled($state))
                     ->afterStateHydrated(fn (TextInput $component) => $component->state(null))
                     ->helperText(fn (string $operation): ?string => $operation === 'edit' ? 'Parolayı değiştirmeyecekseniz boş bırakın.' : null),
+                Select::make('editorial_role')
+                    ->label('Editoryal rol')
+                    ->options(['author' => 'Yazar', 'editor' => 'Editör', 'chief_editor' => 'Baş editör'])
+                    ->placeholder('Rol atanmamış')
+                    ->helperText('Herkese açık profil etiketi; yönetici yetkisi vermez.'),
                 Toggle::make('is_admin')
                     ->label('Yönetici')
                     ->required()

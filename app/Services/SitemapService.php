@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Channel;
 use App\Models\Post;
 use App\Models\SitePage;
+use App\Models\SiteSetting;
 use App\Models\SitemapSetting;
 use App\Models\SantralPageSetting;
 use App\Models\Tag;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 
 class SitemapService
 {
-    private const CACHE_KEY = 'ografI.sitemap.xml.v4';
+    private const CACHE_KEY = 'ografI.sitemap.xml.v5';
 
     public function xml(): string
     {
@@ -88,17 +89,21 @@ class SitemapService
         };
 
         if (in_array('pages', $included, true)) {
-            $add('/');
+            if (SiteSetting::current()?->home_seo_index ?? true) $add('/');
             $add('/channels');
             $add('/tags');
             $add('/contacts');
             $add('/santral', SantralPageSetting::query()->find(1)?->updated_at);
-            SitePage::query()->published()->orderBy('id')->limit(50000)->get()
-                ->each(fn (SitePage $page) => $add('/page/'.rawurlencode($page->slug), $page->updated_at));
+            SitePage::query()->published()->where(fn ($q) => $q->whereNull('robots_index')->orWhere('robots_index', true))->orderBy('id')->limit(50000)->get()
+                ->each(function (SitePage $page) use ($add, $baseUrl): void {
+                    $path = '/page/'.rawurlencode($page->slug);
+                    if (blank($page->canonical_url) || rtrim($page->canonical_url, '/') === $baseUrl.$path) $add($path, $page->updated_at);
+                });
         }
 
         if (in_array('posts', $included, true)) {
             Post::query()->published()
+                ->whereNull('advertisement_id')
                 ->where('is_adult', false)
                 ->whereNotNull('slug')
                 ->orderByDesc('updated_at')
@@ -135,15 +140,20 @@ class SitemapService
 
         if (in_array('channels', $included, true)) {
             Channel::query()->active()
+                ->where(fn ($q) => $q->whereNull('robots_index')->orWhere('robots_index', true))
+                ->whereHas('posts', fn ($q) => $q->published()->whereNull('advertisement_id')->where('is_adult', false))
                 ->whereNotNull('slug')
                 ->orderBy('id')
                 ->limit(50000)
-                ->get(['slug', 'updated_at'])
-                ->each(fn (Channel $channel) => $add('/channels/'.rawurlencode($channel->slug), $channel->updated_at));
+                ->get(['slug', 'updated_at', 'canonical_url'])
+                ->each(function (Channel $channel) use ($add, $baseUrl): void {
+                    $path = '/channels/'.rawurlencode($channel->slug);
+                    if (blank($channel->canonical_url) || rtrim($channel->canonical_url, '/') === $baseUrl.$path) $add($path, $channel->updated_at);
+                });
         }
 
         if (in_array('tags', $included, true)) {
-            Tag::query()->whereHas('posts', fn ($query) => $query->published()->where('is_adult', false))
+            Tag::query()->whereHas('posts', fn ($query) => $query->published()->whereNull('advertisement_id')->where('is_adult', false))
                 ->whereNotNull('slug')
                 ->orderBy('id')
                 ->limit(50000)
