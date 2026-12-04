@@ -120,6 +120,7 @@
 @media(max-width:700px){#r6Hesap{position:fixed;top:64px;right:8px;left:auto;max-height:calc(100dvh - 144px)}}
 
 #r6Hesap .r6-account-title .r6-account-switch{ text-decoration:none;display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;flex:0 0 32px;border-radius:50%;background:var(--chip);cursor:pointer}
+#r6Hesap .r6-push-row[hidden]{display:none!important}
 #r6Hesap .r6-push-row{display:flex;align-items:center;gap:8px}
 #r6Hesap .r6-push-row>a{flex:1;min-width:0}
 #r6Hesap #r6PushEnable{width:auto;min-height:30px;height:30px;padding:0;background:transparent;flex:none}
@@ -137,6 +138,7 @@
     const status = document.getElementById('r6PushStatus');
     if (!button || !status) return;
     const badge = button.querySelector('.say-m');
+    const row = button.closest('.r6-push-row');
     const show = (message) => { status.hidden = false; status.textContent = message; };
     const storageKey = 'ografi-push-enabled:' + button.dataset.user;
     const refresh = async () => {
@@ -151,6 +153,7 @@
             }
         } catch (_) {}
         button.hidden = enabled;
+        if (row) row.hidden = enabled;
         if (enabled) status.hidden = true;
         else badge.textContent = 'Aç';
     };
@@ -198,6 +201,7 @@
             if (!response.ok) throw new Error('Cihaz sunucuya kaydedilemedi.');
             try { localStorage.setItem(storageKey, subscription.endpoint); } catch (_) {}
             button.hidden = true;
+            if (row) row.hidden = true;
             status.hidden = true;
             try { await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/assets/img/meta/logo.svg',tag:'ografi-push-enabled'}); } catch (_) {}
         } catch (error) {
