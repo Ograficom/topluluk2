@@ -35,11 +35,11 @@
             <span class="acilir sag-ac">
                 <button type="button" class="r6-promotion-icon" data-r6-ac="{{ $promotionMenuId }}" aria-expanded="false" aria-haspopup="menu" aria-label="Tanıtım seçenekleri"><x-redesign.icon name="ellipsis" /></button>
                 <span class="menu-k" id="{{ $promotionMenuId }}" role="menu" hidden>
-                    <button type="button" onclick="this.closest('article').hidden=true">Devre dışı bırak</button>
+                    <button type="button" data-ad-pro-open>Reklamları kaldır</button>
                     <button type="button" onclick="this.closest('.menu-k').hidden=true;this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false');this.closest('article').querySelector('dialog').showModal()">Reklamveren hakkında</button>
                 </span>
             </span>
-            <button type="button" class="r6-promotion-icon" aria-label="Tanıtımı kapat" onclick="this.closest('article').hidden=true"><x-redesign.icon name="x" /></button>
+            <button type="button" class="r6-promotion-icon" aria-label="Tanıtımı kapat" data-ad-pro-open><x-redesign.icon name="x" /></button>
         @endunless
     </div>
     @if (filled($ad->title))

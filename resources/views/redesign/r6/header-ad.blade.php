@@ -8,7 +8,7 @@
         <section id="r6HeaderAd" aria-label="Reklam" data-ad-url="{{ route('advertisements.impression', $headerAd) }}" data-ad-id="{{ $headerAd->id }}" hidden>
             <div class="r6-header-ad-inner">
                 <span class="r6-header-ad-label">Reklam</span>
-                <button type="button" class="r6-header-ad-close" aria-label="Reklamı kapat"><x-redesign.icon name="x" /></button>
+                <button type="button" class="r6-header-ad-close" data-ad-pro-open aria-label="Reklamı kapat"><x-redesign.icon name="x" /></button>
                 <div class="r6-header-ad-content">
                     @if (filled($headerAd->html_code))
                         @include('advertisements._html-creative', ['creativeAd' => $headerAd, 'creativeHeight' => 250])
@@ -35,22 +35,18 @@
         <script>
             (() => {
                 const ad = document.getElementById('r6HeaderAd');
-                const key = 'ografi-header-ad-dismissed:' + ad.dataset.adId;
+
                 const media = window.matchMedia('(min-width: 901px)');
-                let dismissed = false, counted = false;
-                try { dismissed = sessionStorage.getItem(key) === '1'; } catch (_) {}
+                let counted = false;
+
                 const update = () => {
-                    ad.hidden = dismissed || !media.matches;
+                    ad.hidden = !media.matches;
                     if (!ad.hidden && !counted) {
                         counted = true;
                         fetch(ad.dataset.adUrl, {method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':@json(csrf_token()),'Accept':'application/json'}}).catch(() => {});
                     }
                 };
-                ad.querySelector('.r6-header-ad-close').addEventListener('click', () => {
-                    dismissed = true;
-                    try { sessionStorage.setItem(key, '1'); } catch (_) {}
-                    update();
-                });
+
                 media.addEventListener('change', update);
                 update();
             })();
