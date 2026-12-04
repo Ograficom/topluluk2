@@ -269,7 +269,7 @@ class PostController extends Controller
             if ($post->channel_id) {
                 $channel = Channel::query()->find($post->channel_id);
                 if ($channel) {
-                    $recipients = $recipients->merge($channel->subscribers()->get());
+                    $recipients = $recipients->merge($channel->subscribers()->get()->reject(fn ($recipient) => in_array((int) $channel->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_channels', [])), true)));
                 }
             }
 
