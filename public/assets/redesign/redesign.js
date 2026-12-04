@@ -375,7 +375,7 @@
   let picker = null;
   function closePicker() { picker?.remove(); picker = null; }
   const pickerHtml = () => {
-    let html = `<div class="ts-bas"><span class="ts-sekme ts-ara" aria-hidden="true">${SEARCH_ICON}</span><div class="ts-kay">`;
+    let html = `<div class="ts-bas"><button type="button" class="ts-sekme ts-ara" data-reaction-search-open aria-label="Tepki ara">${SEARCH_ICON}</button><div class="ts-kay">`;
     groups.forEach((g, i) => {
       html += `<span class="ts-sekme${i ? '' : ' aktif'}" data-b="${i}" title="${escapeHtml(g.name)}"><i class="emo">${reactionHtml(g.icon || g.items[0])}</i>${g.pro ? gem : ''}</span>`;
     });
@@ -386,6 +386,56 @@
         + '</div></div>';
     });
     return html + '</div>';
+  };
+  const emojiSearchTerms = {
+    '❤️':'kalp aşk sevgi heart love','😂':'gülmek kahkaha laugh joy','🤣':'kahkaha gülmek rofl','🔥':'ateş fire','👍':'beğeni başparmak like thumbs up','👎':'beğenmeme dislike thumbs down','😮':'şaşkın wow','🤔':'düşünme think','😢':'üzgün ağlamak cry sad','😭':'ağlamak cry','👀':'göz eyes','😎':'güneş gözlüğü cool','😐':'ifadesiz neutral','😡':'kızgın öfke angry','🍿':'patlamış mısır popcorn','👏':'alkış clap','🎉':'kutlama parti party','😀':'gülümseme mutlu smile','😄':'mutlu gülümseme smile','😁':'gülümseme grin','😍':'aşk kalp love','🥰':'sevgi love','😘':'öpücük kiss','🐱':'kedi cat','😺':'kedi cat','😹':'kedi cat','😻':'kedi cat','🐶':'köpek dog','🐸':'kurbağa frog','🚀':'roket rocket','💎':'elmas diamond','⭐':'yıldız star','🎁':'hediye gift','🎂':'pasta cake'
+  };
+  const normalizeReactionSearch = value => String(value || '').toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'');
+  const filterReactionPicker = (p, query) => {
+    const q = normalizeReactionSearch(query.trim());
+    let total = 0;
+    p.querySelectorAll('.ts-grup').forEach(group => {
+      const g = groups[Number(group.dataset.b)];
+      let matches = 0;
+      group.querySelectorAll('[data-emo]').forEach(item => {
+        const token = item.dataset.emo;
+        const terms = normalizeReactionSearch([token, reactionLabel(token), g?.name, emojiSearchTerms[token]].join(' '));
+        const visible = !q || q.split(/\s+/).every(word => terms.includes(word));
+        item.hidden = !visible;
+        if (visible) matches++;
+      });
+      group.hidden = !matches;
+      total += matches;
+    });
+    const empty = p.querySelector('.r6-reaction-search-empty');
+    if (empty) empty.hidden = total > 0 || !q;
+    p.querySelector('.ts-liste').scrollTop = 0;
+  };
+  const toggleReactionSearch = (p, open) => {
+    const header = p.querySelector('.ts-bas');
+    if (open) {
+      if (p.querySelector('.r6-reaction-search')) return;
+      header.hidden = true;
+      const bar = document.createElement('div');
+      bar.className = 'r6-reaction-search';
+      bar.innerHTML = '<input type="search" placeholder="Ara" aria-label="Emoji veya GIF ara" autocomplete="off"><button type="button" data-reaction-search-close>İptal</button>';
+      header.after(bar);
+      const empty = document.createElement('p');
+      empty.className = 'r6-reaction-search-empty';
+      empty.hidden = true;
+      empty.textContent = 'Sonuç bulunamadı.';
+      p.querySelector('.ts-liste').append(empty);
+      const input = bar.querySelector('input');
+      input.addEventListener('input', () => filterReactionPicker(p, input.value));
+      input.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); toggleReactionSearch(p,false); } if(e.key === 'Enter') e.preventDefault(); });
+      input.focus({preventScroll:true});
+    } else {
+      p.querySelector('.r6-reaction-search')?.remove();
+      p.querySelector('.r6-reaction-search-empty')?.remove();
+      header.hidden = false;
+      filterReactionPicker(p,'');
+      header.querySelector('[data-reaction-search-open]')?.focus({preventScroll:true});
+    }
   };
   const placePicker = (p, anchor, box) => {
     const r = anchor.getBoundingClientRect();
@@ -405,6 +455,14 @@
     const el = event.target;
     if (!el.closest) return;
 
+    const searchOpen = el.closest('[data-reaction-search-open]');
+    const searchClose = el.closest('[data-reaction-search-close]');
+    if (searchOpen || searchClose) {
+      event.preventDefault();
+      const p = (searchOpen || searchClose).closest('.tepki-sec');
+      if (p === picker) toggleReactionSearch(p, Boolean(searchOpen));
+      return;
+    }
     const tab = el.closest('.ts-sekme[data-b]');
     if (tab) {
       event.preventDefault();
