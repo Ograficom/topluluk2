@@ -2212,3 +2212,9 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 #notificationMenu #r6BildirimMenu{position:absolute;z-index:60;top:calc(100% + 5px);right:0;left:auto;width:230px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:5px;border-radius:12px}
 #notificationMenu #r6BildirimMenu[hidden]{display:none!important}
 #notificationMenu #r6BildirimMenu:not([hidden]){display:block!important}
+
+/* Preserve original empty-state emoji and copy; fix inherited 20px emoji box overlap. */
+.notification-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:36px 20px 40px;text-align:center}
+.notification-empty .emo.bos-yuz{position:static;display:grid;place-items:center;width:56px;height:56px;min-height:56px;flex:0 0 56px;font-size:40px;line-height:56px;margin:0 0 6px}
+.notification-empty b{display:block;margin:0;font:600 17px/24px var(--font)}
+.notification-empty span{display:block;max-width:290px;margin:0;font:400 14px/21px var(--font);color:var(--muted)}
