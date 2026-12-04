@@ -24,8 +24,6 @@
         ['app-icon', 'Özel uygulama simgesi', 'Desteklenen cihazlarda Ografi uygulama simgesini tarzına göre kişiselleştir.'],
         ['custom-theme', 'Kendi temanı oluştur', 'Renklerini seç, kendi temanı oluştur ve Ografi’yi zevkine göre kişiselleştir.'],
         ['video-avatar', 'Videolu profil resmi', 'Profiline hareket kat; profil resmin yerine video kullan.'],
-        ['app-icon', 'Özel uygulama simgesi', 'Desteklenen cihazlarda Ografi uygulama simgesini tarzına uygun seçeneklerle kişiselleştir.'],
-        ['custom-theme', 'Kendi temanı oluştur', 'Renklerini kendin seç, Ografi görünümünü kişisel tarzına göre düzenle.'],
     ];
 @endphp
 @section('content')
@@ -59,49 +57,44 @@
         <div class="ogpro-feature-grid">
             @foreach ($features as [$icon,$title,$desc])
                 <article class="ogpro-benefit">
-                    <div class="ogpro-art ogpro-art-{{ $loop->index }}" aria-hidden="true">
-                        @switch($loop->index)
-                            @case(0)
+                    <div class="ogpro-art ogpro-art-{{ $loop->index }} ogpro-art-kind-{{ $icon }}" aria-hidden="true">
+                        @switch($icon)
+                            @case('eye-off')
                                 <div class="ogpro-mini-feed"><i></i><i></i><i></i><div class="ogpro-mini-ad"><x-redesign.icon name="eye-off" /></div></div>
                                 @break
-                            @case(1)
+                            @case('badge-check')
                                 <div class="ogpro-mini-profile"><span class="ogpro-mini-avatar"><x-redesign.icon name="user-round" /></span><div><strong>Senin profilin</strong><span class="ogpro-mini-pro">PRO</span><i></i></div></div>
                                 @break
-                            @case(2)
+                            @case('palette')
                                 <div class="ogpro-swatches"><i style="--sw:#0062F5"></i><i style="--sw:#8759dc"></i><i style="--sw:#ec668b"></i><i style="--sw:#36a990"></i><i style="--sw:#e8a345"></i></div>
                                 @break
-                            @case(3)
+                            @case('smile')
                                 <div class="ogpro-mini-reactions"><span>😍</span><span>🔥</span><span>🥳<small>PRO</small></span><span>💎<small>PRO</small></span></div>
                                 @break
-                            @case(4)
+                            @case('at-sign')
                                 <div class="ogpro-mini-name"><b>@</b><span>seninadin</span><x-redesign.icon name="check" /></div>
                                 @break
-                            @case(6)
+                            @case('sparkles')
+                                <div class="ogpro-mini-support"><x-redesign.icon name="heart" /><x-redesign.icon name="sparkles" /></div>
+                                @break
+                            @case('users')
                                 <div class="ogpro-mini-accounts"><span><x-redesign.icon name="user-round" /></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg><span><x-redesign.icon name="user-round" /></span></div>
                                 @break
-                            @case(7)
+                            @case('volume-2')
                                 <div class="ogpro-mini-audio"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z"/></svg></span><div class="ogpro-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small class="ogpro-mini-pro">PRO</small></div>
                                 @break
-                            @case(8)
+                            @case('file-text')
                                 <div class="ogpro-mini-summary"><i></i><i></i><i></i><span><x-redesign.icon name="sparkles" /> Özet</span></div>
                                 @break
-                            @case(9)
-                                <div class="ogpro-mini-app-icons"><span style="--app:#0866ef"><b>O</b></span><span style="--app:#8759dc"><b>O</b></span><span style="--app:#36a990"><b>O</b><small>✓</small></span></div>
+                            @case('app-icon')
+                                <div class="ogpro-icon-preview"><span style="--app:#0866ef"><b>O</b></span><span style="--app:#8759dc"><b>O</b><small>✓</small></span><span style="--app:#36a990"><b>O</b></span></div>
                                 @break
-                            @case(10)
-                                <div class="ogpro-mini-theme"><div><i></i><i></i><i></i></div><span><i style="--tone:#0866ef"></i><i style="--tone:#ec668b"></i><i style="--tone:#36a990"></i><i style="--tone:#8759dc"></i></span></div>
+                            @case('custom-theme')
+                                <div class="ogpro-theme-preview"><div class="ogpro-theme-window"><i></i><i></i><i></i><span></span></div><div class="ogpro-theme-wheel"><b></b></div></div>
                                 @break
-                            @case(9)
-                                <div class="ogpro-mini-icons"><span><x-redesign.icon name="sparkles" /></span><span><x-redesign.icon name="heart" /></span><span><x-redesign.icon name="check" /></span></div>
+                            @case('video-avatar')
+                                <div class="ogpro-video-preview"><div class="ogpro-video-avatar"><x-redesign.icon name="user-round" /></div><span class="ogpro-video-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z"/></svg></span><small class="ogpro-mini-pro">PRO</small></div>
                                 @break
-                            @case(10)
-                                <div class="ogpro-mini-theme"><div><i></i><i></i><i></i></div><span><x-redesign.icon name="palette" /></span></div>
-                                @break
-                            @case(11)
-                                <div class="ogpro-mini-video"><div><x-redesign.icon name="user-round" /></div><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z"/></svg></span><small class="ogpro-mini-pro">PRO</small></div>
-                                @break
-                            @default
-                                <div class="ogpro-mini-support"><x-redesign.icon name="heart" /><x-redesign.icon name="sparkles" /></div>
                         @endswitch
                     </div>
                     <div class="ogpro-benefit-copy"><h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
@@ -349,6 +342,33 @@
 .ogpro-mini-video{position:relative;padding:8px;border-radius:50%;background:var(--p-card);box-shadow:0 5px 16px #142a5010}.ogpro-mini-video>div{display:grid;place-items:center;width:55px;height:55px;border-radius:50%;background:linear-gradient(135deg,#dbeaff,#e8d6ff);color:#8759dc}.ogpro-mini-video>div svg{width:29px;height:29px}
 .ogpro-mini-video>span{position:absolute;right:-6px;bottom:4px;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--p-card);border-radius:50%;background:#8759dc;color:#fff}.ogpro-mini-video>span svg{width:15px;height:15px}.ogpro-mini-video>small{position:absolute;top:0;right:-9px}
 @media(max-width:540px){.ogpro-mini-icons span{width:29px;height:29px}.ogpro-mini-theme{padding:8px;gap:6px}.ogpro-mini-theme>div{width:45px}.ogpro-mini-video>div{width:45px;height:45px}}
+
+/* Unique artwork keyed by feature rather than list position. */
+.ogpro-art-kind-app-icon{background:color-mix(in srgb,#548cec 9%,var(--p-card))}
+.ogpro-art-kind-custom-theme{background:color-mix(in srgb,#e8a345 10%,var(--p-card))}
+.ogpro-art-kind-video-avatar{background:color-mix(in srgb,#b477dc 10%,var(--p-card))}
+.ogpro-icon-preview{display:flex;align-items:center;gap:9px}
+.ogpro-icon-preview>span{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--app);color:#fff;box-shadow:0 5px 10px #142a501a}
+.ogpro-icon-preview>span:first-child{transform:rotate(-9deg)}
+.ogpro-icon-preview>span:nth-child(2){width:48px;height:48px;transform:translateY(-4px)}
+.ogpro-icon-preview>span:last-child{transform:rotate(9deg)}
+.ogpro-icon-preview b{font-size:25px;font-weight:750;line-height:1}
+.ogpro-icon-preview small{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border:2px solid var(--p-card);border-radius:50%;display:grid;place-items:center;background:#0866ef;color:white;font-size:11px}
+.ogpro-theme-preview{position:relative;width:134px;height:76px;display:flex;align-items:center}
+.ogpro-theme-window{width:105px;height:66px;border-radius:11px;background:var(--p-card);box-shadow:0 5px 16px #142a5010;padding:11px;display:grid;gap:6px}
+.ogpro-theme-window i{display:block;height:5px;border-radius:5px;background:var(--p-line)}
+.ogpro-theme-window i:first-child{width:65%;background:#0866ef}
+.ogpro-theme-window i:nth-child(3){width:55%}
+.ogpro-theme-window span{width:36px;height:12px;border-radius:5px;background:#8759dc}
+.ogpro-theme-wheel{position:absolute;right:0;bottom:0;width:47px;height:47px;border:4px solid var(--p-card);border-radius:50%;background:conic-gradient(#ef5d65,#eeb34d,#39b88c,#4385f4,#ae65e8,#ef5d65);box-shadow:0 4px 12px #142a5020;display:grid;place-items:center}
+.ogpro-theme-wheel b{width:15px;height:15px;border-radius:50%;background:var(--p-card)}
+.ogpro-video-preview{position:relative;display:grid;place-items:center;width:78px;height:78px;border:5px solid var(--p-card);border-radius:50%;background:conic-gradient(#8b63f0,#c8b2ff,#4385f4,#8b63f0);box-shadow:0 5px 16px #142a5015}
+.ogpro-video-avatar{display:grid;place-items:center;width:57px;height:57px;border:3px solid var(--p-card);border-radius:50%;background:#ece4ff;color:#8759dc}
+.ogpro-video-avatar svg{width:29px;height:29px}
+.ogpro-video-play{position:absolute;right:-6px;bottom:-3px;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--p-card);border-radius:50%;background:#8759dc;color:white}
+.ogpro-video-play svg{width:15px;height:15px}
+.ogpro-video-preview small{position:absolute;right:-12px;top:0}
+@media(max-width:540px){.ogpro-icon-preview{gap:5px}.ogpro-icon-preview>span{width:31px;height:31px}.ogpro-icon-preview>span:nth-child(2){width:37px;height:37px}.ogpro-icon-preview b{font-size:19px}.ogpro-theme-preview{transform:scale(.86)}.ogpro-video-preview{transform:scale(.85)}}
 </style>
 
 @endsection
