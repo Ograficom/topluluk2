@@ -13,15 +13,30 @@ final class CustomReactions {
         });
     }
     public static function groups(): array {
-        $groups = ReactionPickerSettings::groups();
-        $packs = [];
-        foreach (self::catalog() as $token=>$item) {
-            if (! $item['active']) continue;
-            $key = $item['pack'].'|'.(int) $item['pro'];
-            $packs[$key] ??= ['name'=>$item['pack'],'pro'=>$item['pro'],'items'=>[]];
-            $packs[$key]['items'][] = $token;
+        $groups = [];
+        $keyFor = static fn (string $name): string => mb_strtolower(trim($name), 'UTF-8');
+        foreach (ReactionPickerSettings::groups() as $group) {
+            $key = $keyFor($group['name']);
+            if (! isset($groups[$key])) {
+                $groups[$key] = $group;
+            } else {
+                $groups[$key]['items'] = array_values(array_unique(array_merge($groups[$key]['items'], $group['items'])));
+            }
         }
-        return array_merge($groups,array_values($packs));
+        $catalog = self::catalog();
+        foreach ($catalog as $token => $item) {
+            if (! $item['active']) continue;
+            $key = $keyFor($item['pack']);
+            $groups[$key] ??= ['name' => $item['pack'], 'items' => []];
+            $groups[$key]['items'][] = $token;
+        }
+        foreach ($groups as &$group) {
+            // Category badge only when every reaction in it is premium.
+            $group['pro'] = count($group['items']) > 0
+                && collect($group['items'])->every(fn ($token) => (bool) ($catalog[$token]['pro'] ?? false));
+        }
+        unset($group);
+        return array_values($groups);
     }
     public static function allowed(string $token, $user, ?string $mine = null): bool {
         $item = self::catalog()[$token] ?? null;
