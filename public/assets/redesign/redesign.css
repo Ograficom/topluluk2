@@ -2203,3 +2203,12 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 #notificationMenu .bild .islem{margin:0;flex:none}
 #notificationMenu .bild .islem summary{width:28px;height:28px}
 #notificationMenu .bild .islem summary svg{width:16px;height:16px}
+
+/* Keep header actions above scrolling notification rows and their full-row links. */
+#notificationMenu .notification-menu__head{position:relative;z-index:50;overflow:visible;background:var(--card);isolation:isolate}
+#notificationMenu .notification-menu__list{position:relative;z-index:0;isolation:isolate}
+#notificationMenu .notification-menu__actions{position:relative;z-index:2;flex:none;pointer-events:auto}
+#notificationMenu .bild-sec{position:relative;z-index:1;pointer-events:auto;cursor:pointer}
+#notificationMenu #r6BildirimMenu{position:absolute;z-index:60;top:calc(100% + 5px);right:0;left:auto;width:230px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:5px;border-radius:12px}
+#notificationMenu #r6BildirimMenu[hidden]{display:none!important}
+#notificationMenu #r6BildirimMenu:not([hidden]){display:block!important}
