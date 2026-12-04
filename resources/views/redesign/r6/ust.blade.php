@@ -142,11 +142,11 @@
     const storageKey = 'ografi-push-enabled:' + button.dataset.user;
     const refresh = () => {
         const enabled = 'Notification' in window && Notification.permission === 'granted';
-        button.hidden = enabled;
-        if (row) row.hidden = enabled;
-        status.hidden = true;
+        button.hidden = false;
+        if (row) row.hidden = false;
+        if (button.disabled) return;
+        badge.textContent = enabled ? 'Yenile' : 'Aç';
         if (!enabled) {
-            badge.textContent = 'Aç';
             try { localStorage.removeItem(storageKey); } catch (_) {}
         }
     };
@@ -194,9 +194,10 @@
             });
             if (!response.ok) throw new Error('Cihaz sunucuya kaydedilemedi.');
             try { localStorage.setItem(storageKey, subscription.endpoint); } catch (_) {}
-            button.hidden = true;
-            if (row) row.hidden = true;
-            status.hidden = true;
+            button.hidden = false;
+            if (row) row.hidden = false;
+            badge.textContent = 'Yenile';
+            show('Bu cihaz bildirim sunucusuna kaydedildi.');
             try { await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/pwa/icon/192',tag:'ografi-push-enabled'}); } catch (_) {}
         } catch (error) {
             badge.textContent = 'Aç';
