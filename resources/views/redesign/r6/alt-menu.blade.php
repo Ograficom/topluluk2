@@ -69,24 +69,24 @@
 
 <style>
 @media (max-width:700px){
-#r6HesapSayfa .hesap-s-ic{padding:8px 16px calc(88px + env(safe-area-inset-bottom,0px));background:var(--card)}
+#r6HesapSayfa .hesap-s-ic{padding:12px 16px calc(88px + env(safe-area-inset-bottom,0px));background:var(--card)}
 #r6HesapSayfa .r6-mobile-account-card{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #r6HesapSayfa .r6-mobile-account-title{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;font-size:15px;color:var(--ink)}
 #r6HesapSayfa .r6-mobile-account-title>a{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--ink)}
 #r6HesapSayfa .r6-mobile-account-title svg{width:19px;height:19px}
-#r6HesapSayfa .r6-mobile-account-card .kim{padding:8px 2px 10px;gap:12px}
-#r6HesapSayfa .r6-mobile-account-card .kim .kav{width:44px;height:44px;flex:0 0 44px}
-#r6HesapSayfa .r6-mobile-account-card .kim b{font-size:16px;line-height:22px}
-#r6HesapSayfa .r6-mobile-account-card .kim small{font-size:13px;line-height:18px}
+#r6HesapSayfa .r6-mobile-account-card .kim{padding:8px 10px 18px;gap:14px}
+#r6HesapSayfa .r6-mobile-account-card .kim .kav{width:50px;height:50px;flex:0 0 50px}
+#r6HesapSayfa .r6-mobile-account-card .kim b{font-size:17px;line-height:26px}
+#r6HesapSayfa .r6-mobile-account-card .kim small{font-size:15px;line-height:22px}
 #r6HesapSayfa .r6-mobile-account-card .nav{display:flex;flex-direction:column;gap:0}
-#r6HesapSayfa .r6-mobile-account-card .nav a,#r6HesapSayfa .r6-mobile-account-card .nav .tema,#r6HesapSayfa .r6-mobile-account-card .cikis{box-sizing:border-box;min-height:44px;height:auto;padding:10px 5px;gap:13px;font-size:15px;line-height:22px;border-radius:12px}
-#r6HesapSayfa .r6-mobile-account-card .nav svg,#r6HesapSayfa .r6-mobile-account-card .cikis svg{width:20px;height:20px;flex:0 0 20px;color:var(--ink)}
-#r6HesapSayfa .r6-mobile-account-card .cikis-f{margin:6px 0 0}
+#r6HesapSayfa .r6-mobile-account-card .nav a,#r6HesapSayfa .r6-mobile-account-card .nav .tema,#r6HesapSayfa .r6-mobile-account-card .cikis{box-sizing:border-box;min-height:50px;height:auto;padding:10px 10px;gap:14px;font-size:17px;line-height:26px;border-radius:12px}
+#r6HesapSayfa .r6-mobile-account-card .nav svg,#r6HesapSayfa .r6-mobile-account-card .cikis svg{width:22px;height:22px;flex:0 0 22px;color:var(--ink)}
+#r6HesapSayfa .r6-mobile-account-card .cikis-f{margin:18px 0 0}
 #r6HesapSayfa .r6-mobile-account-card{position:relative}
 #r6HesapSayfa .r6-mobile-account-card .kim{padding-right:44px;margin-bottom:8px}
 #r6HesapSayfa .r6-mobile-switch{position:absolute;right:2px;top:12px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--ink)}
 #r6HesapSayfa .r6-mobile-switch svg{width:19px;height:19px}
-#r6HesapSayfa .r6-mobile-push{display:flex;align-items:center;gap:13px;width:100%;min-height:44px;padding:10px 5px;border-radius:12px;font-size:15px;text-align:left;color:var(--ink)}
+#r6HesapSayfa .r6-mobile-push{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:10px 10px;border-radius:12px;font-size:17px;text-align:left;color:var(--ink)}
 #r6HesapSayfa .r6-mobile-push[hidden],#r6MobilePushStatus[hidden]{display:none!important}
 #r6HesapSayfa .r6-mobile-push-label{margin-left:auto;border-radius:20px;background:var(--chip);font-size:12px;padding:4px 12px}
 #r6MobilePushStatus{font-size:12px;color:var(--muted);padding:4px 5px}
