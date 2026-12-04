@@ -74,7 +74,8 @@
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
                             <div><b>{{ $notificationUser->displayName() }}</b><span>{{ $notificationUser->username ? '@'.$notificationUser->username : '@id'.$notificationUser->id }}</span></div>
                         </a>
-                        <a href="{{ route('notifications.index') }}"><x-redesign.icon name="bell" />Bildirimler <span class="say-m">Aç</span></a>
+                        <button type="button" id="r6PushEnable" data-vapid="{{ config('webpush.public_key') }}" data-url="{{ route('notifications.push-subscriptions.store') }}"><x-redesign.icon name="bell" />Bildirimler <span class="say-m">Aç</span></button>
+                        <p id="r6PushStatus" role="status" hidden></p>
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
                         <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
@@ -119,5 +120,62 @@
 @media(max-width:700px){#r6Hesap{position:fixed;top:64px;right:8px;left:auto;max-height:calc(100dvh - 144px)}}
 
 #r6Hesap .r6-account-title .r6-account-switch{ text-decoration:none;display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;flex:0 0 32px;border-radius:50%;background:var(--chip);cursor:pointer}
+#r6PushStatus{font-size:12px;line-height:1.4;padding:4px 8px;color:var(--muted)}
+#r6PushStatus[hidden]{display:none}
 </style>
 
+
+@auth
+<script>
+(() => {
+    const button = document.getElementById('r6PushEnable');
+    const status = document.getElementById('r6PushStatus');
+    if (!button || !status) return;
+    const badge = button.querySelector('.say-m');
+    const show = (message) => { status.hidden = false; status.textContent = message; };
+    button.addEventListener('click', async () => {
+        if (button.disabled) return;
+        if (!window.isSecureContext || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+            show('Bu cihaz web push bildirimlerini desteklemiyor. iPhone’da ana ekrana eklenen uygulamadan açmayı dene.');
+            return;
+        }
+        if (Notification.permission === 'denied') {
+            show('Bildirim izni engelli. Tarayıcı veya cihaz ayarlarından izin ver.');
+            return;
+        }
+        button.disabled = true;
+        try {
+            const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+            if (permission !== 'granted') { show('Bildirim izni verilmedi.'); return; }
+            if (!button.dataset.vapid) { show('Push sunucu anahtarları henüz yapılandırılmadı.'); return; }
+            badge.textContent = '…';
+            await navigator.serviceWorker.register('/sw.js', {scope:'/'});
+            const registration = await navigator.serviceWorker.ready;
+            const value = button.dataset.vapid;
+            const key = Uint8Array.from(atob((value + '='.repeat((4 - value.length % 4) % 4)).replace(/-/g,'+').replace(/_/g,'/')), ch => ch.charCodeAt(0));
+            let subscription = await registration.pushManager.getSubscription();
+            if (subscription?.options?.applicationServerKey) {
+                const previous = new Uint8Array(subscription.options.applicationServerKey);
+                if (previous.length !== key.length || previous.some((byte,i) => byte !== key[i])) {
+                    await subscription.unsubscribe();
+                    subscription = null;
+                }
+            }
+            if (!subscription) subscription = await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+            const response = await fetch(button.dataset.url, {
+                method:'POST', credentials:'same-origin',
+                headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content || ''},
+                body:JSON.stringify({...subscription.toJSON(),enable_notifications:true})
+            });
+            if (!response.ok) throw new Error('Cihaz sunucuya kaydedilemedi.');
+            badge.textContent = 'Açık';
+            show('Cihaz bildirimleri etkinleştirildi.');
+            await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/assets/img/meta/logo.svg',tag:'ografi-push-enabled'});
+        } catch (error) {
+            if (badge.textContent !== 'Açık') badge.textContent = 'Aç';
+            show(error.message || 'Bildirimler etkinleştirilemedi.');
+        } finally { button.disabled = false; }
+    });
+})();
+</script>
+@endauth
