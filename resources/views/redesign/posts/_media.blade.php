@@ -9,6 +9,8 @@
         ($hideCover ?? false) ? [] : array_filter([$post->coverImageUrl()]),
         ($coverOnly ?? false) ? [] : $post->galleryImageUrls(),
     ))->unique()->values();
+    $individualAdultUrls = ! auth()->user()?->show_adult_content ? $mediaUrls->intersect($post->adultImageUrls())->values() : collect();
+    $mediaUrls = $mediaUrls->diff($individualAdultUrls)->values();
     $mediaGroup = 'post-images-'.$post->id;
     $censored = $post->is_adult && ! auth()->user()?->show_adult_content;
     $r6Link = $r6MediaLink ?? null;
@@ -70,3 +72,9 @@
         </div>
     @endif
 @endif
+
+@foreach ($individualAdultUrls as $url)
+    <div style="margin-top:12px">
+        @include('posts._adult-photo', ['url' => $url, 'post' => $post])
+    </div>
+@endforeach
