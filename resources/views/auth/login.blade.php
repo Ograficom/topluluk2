@@ -48,14 +48,14 @@
             .ografi-account-remove button{width:28px;height:28px;border-radius:50%;background:var(--chip,#eee);color:inherit;font-size:20px;border:0;cursor:pointer}
             .ografi-account-code{display:block;margin:12px 0;font-size:13px}
             .ografi-account-code input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
-            .ografi-account-picker{text-align:left;margin:0 0 24px;padding:0}
-            .ografi-account-picker h2{font-size:23px;margin:0 0 6px}
-            .ografi-account-picker p{font-size:14px;color:var(--muted,#777);margin:0 0 16px}
-            .ografi-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-            .ografi-account-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 8px;border:1px solid var(--line,#ddd);border-radius:16px;background:var(--card,#fff);color:inherit;text-align:center;text-decoration:none;cursor:pointer;min-width:0}
+            .ografi-account-picker{text-align:left;margin:0 0 16px;padding:0}
+            .ografi-account-picker h2{font-size:18px;margin:0 0 4px}
+            .ografi-account-picker p{font-size:14px;color:var(--muted,#777);margin:0 0 10px}
+            .ografi-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+            .ografi-account-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 6px;border:1px solid var(--line,#ddd);border-radius:16px;background:var(--card,#fff);color:inherit;text-align:center;text-decoration:none;cursor:pointer;min-width:0}
             .ografi-account-tile:hover{border-color:var(--accent,#0866ff);background:var(--chip,#f5f5f5)}
-            .ografi-account-tile img,.ografi-account-plus{width:64px;height:64px;border-radius:50%;object-fit:cover}
-            .ografi-account-plus{display:grid;place-items:center;font-size:36px;background:var(--chip,#eee);color:var(--accent,#0866ff)}
+            .ografi-account-tile img,.ografi-account-plus{width:40px;height:40px;border-radius:50%;object-fit:cover}
+            .ografi-account-plus{display:grid;place-items:center;font-size:25px;background:var(--chip,#eee);color:var(--accent,#0866ff)}
             .ografi-account-tile b{font-size:14px;max-width:100%;overflow-wrap:anywhere}
             .ografi-account-tile small{font-size:12px;color:var(--muted,#777)}
             html[data-theme=dark] .ografi-account-tile{background:var(--card,#202124)}
@@ -73,9 +73,7 @@
             @endif
 
             <div class="signin__body">
-                @unless (!empty($accountLogin))
-                    @include('auth._social-buttons')
-                @endunless
+                @include('auth._social-buttons')
             </div>
 
             <form id="ografiAccountForm" action="{{ route(!empty($accountLogin) ? 'accounts.signin' : 'login.store') }}" method="POST">
