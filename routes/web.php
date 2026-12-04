@@ -386,6 +386,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/posts/{post:slug}/bookmark', [CommunityController::class, 'toggleBookmark'])->middleware('throttle:30,1,bookmarks')->name('posts.bookmarks.toggle');
     Route::get('/posts/{post:slug}/repost', [PostInteractionController::class, 'quoteForm'])->name('posts.reposts.create');
     Route::post('/posts/{post:slug}/repost', [PostInteractionController::class, 'repost'])->middleware('throttle:20,1,reposts')->name('posts.reposts.toggle');
+    Route::post('/posts/{post:slug}/hide', [PostReportController::class, 'hide'])->middleware('throttle:30,1')->name('posts.hide');
     Route::post('/posts/{post:slug}/report', [PostReportController::class, 'store'])->middleware('throttle:5,10,posts-report')->name('posts.report');
     Route::get('/advertisements', [AdvertisementController::class, 'index'])->name('advertisements.index');
     Route::get('/advertisements/create', [AdvertisementController::class, 'create'])->name('advertisements.create');
