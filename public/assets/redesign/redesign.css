@@ -2516,3 +2516,6 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
   html:has(.cookie-consent:not([hidden])) .yuzen{bottom:calc(126px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.yz-hap,.yuzen.gizli .yz-hap{transition:none;transform:none}}
+
+/* Masaüstü başlık logosu: mobil ölçülere dokunmadan simgeyi büyüt. */
+@media (min-width:701px){.ust-ic > .logo img{width:34px;height:34px;object-fit:contain;flex-shrink:0}}
