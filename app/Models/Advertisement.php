@@ -39,7 +39,7 @@ class Advertisement extends Model
         static::saving(function (Advertisement $advertisement): void {
             $advertisement->title = $advertisement->title ?? '';
             $advertisement->description = $advertisement->description ?? '';
-            $advertisement->button_text = filled($advertisement->button_text) ? $advertisement->button_text : 'Daha fazla bilgi al';
+            $advertisement->button_text = trim((string) $advertisement->button_text);
             if ($advertisement->isDirty('status') && $advertisement->status === 'approved') {
                 $advertisement->approved_by = auth()->id();
                 $advertisement->approved_at = now();
