@@ -28,6 +28,8 @@ class PostForm
             Textarea::make('meta_description')->label('SEO meta açıklaması')->maxLength(500)->rows(3)
                 ->helperText('Arama motoru sonuçlarında yazı başlığının altında görünebilecek açıklama. Boş bırakılırsa kısa açıklama kullanılır.')
                 ->columnSpanFull(),
+            Textarea::make('content_source')->label('Kaynakça')->maxLength(1000)->rows(4)
+                ->helperText('Her satıra bir kaynak: bağlantı, kaynak adı veya Kaynak adı | bağlantı.')->columnSpanFull(),
             Textarea::make('body')->label('Yazı')->required()->rows(14)->columnSpanFull(),
             TextInput::make('cover_image')->label('Kapak görseli adresi')->maxLength(2048)
                 ->placeholder('https://... veya assets/img/...')->columnSpanFull(),
