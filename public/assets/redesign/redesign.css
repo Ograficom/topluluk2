@@ -2155,3 +2155,5 @@ main .tepki-sec,main .menu-k,main .ygif-k{z-index:19}
   .haber.gundem > .daha{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:6px 0 0;padding:6px 8px;border-radius:9px;background:var(--chip);font:500 14px/20px var(--font);color:var(--ink)}
   .haber.gundem > .daha svg{width:16px;height:16px}
 }
+
+@media(max-width:700px){.tel-sekme [data-r6-latest-tab]{gap:5px}.r6-latest-dot{width:6px;height:6px;border-radius:50%;background:#0866ff;flex:none}.r6-latest-dot[hidden]{display:none!important}}
