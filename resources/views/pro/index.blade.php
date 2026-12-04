@@ -78,8 +78,16 @@
         </div>
     </section>
     <section class="ogpro-join">
-        <div class="ogpro-join-copy"><span class="ogpro-kicker">KENDİ HİKÂYENİ YAZ</span><h2>Bu yolculuğa birlikte devam edelim.</h2><p>Ografi'yi keşfetmek herkes için ücretsiz. Dilersen PRO ile deneyimine yeni renkler katabilir ve gelişimimize destek olabilirsin.</p></div>
-        <div class="ogpro-pricing" id="pro-planlar">
+        <div class="ogpro-join-copy">
+            <div class="ogpro-join-heart" aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M50 69 13 36C-5 16 22-9 50 16 78-9 105 16 87 36Z" fill="#F6A8C1"/><path d="m88 4 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#0062F5"/><path d="M8 59h12M14 53v12" stroke="#0062F5" stroke-width="3" stroke-linecap="round"/></svg></div>
+            <h2>Boş ver parayı,<br> <em>sen burada ol yeter!</em></h2>
+            <p>Bir yazı paylaş, merak ettiğin bir şeyi sor, güldüğün bir şeye tepki ver. Ografi'yi güzel yapan şey üyeliğin değil, sensin.</p>
+            <p>PRO tamamen senin tercihin. İster destek ol, ister ücretsiz keşfetmeye devam et. Her iki durumda da iyi ki buradasın!</p>
+            <a class="ogpro-free-link" href="{{ route('posts.index') }}">Keşfetmeye devam et <x-redesign.icon name="arrow-right" /></a>
+        </div>
+        <details class="ogpro-optional" id="pro-planlar" @if(auth()->user()?->isPro()) open @endif>
+            <summary><span><b>Biraz daha fazlasını ister misin?</b><small>PRO üyeliği ve planları</small></span><x-redesign.icon name="chevron-down" /></summary>
+            <div class="ogpro-pricing">
             <div class="ogpro-price-head">
                 <span class="ogpro-kicker">PRO ÜYELİK</span>
                 <h2>Sana uygun üyelik</h2>
@@ -109,7 +117,8 @@
             </form>
             <div class="ogpro-payment"><x-redesign.icon name="shield" /><span>Havale / EFT ile ödeme.<br>Üyeliğin ödeme onayından sonra başlar.</span></div>
             <div class="ogpro-terms"><a href="{{ route('settings.section','pro') }}">Aboneliğini yönet</a><span>·</span><a href="{{ route('contacts') }}">Yardım al</a></div>
-        </div>
+            </div>
+        </details>
     </section>
     <section class="ogpro-more">
         <div class="ogpro-compare">
@@ -229,5 +238,35 @@
 @media(max-width:700px){.ogpro-main,.ogpro-join{grid-template-columns:1fr;padding:22px 18px}.ogpro-intro h1{font-size:38px;letter-spacing:-1.4px}.ogpro-play{min-height:265px;max-width:360px;width:100%;margin:auto}.ogpro-join{gap:14px}.ogpro-join-copy h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.ogpro-sticker{animation:none}}
 .ogpro-custom-brand{width:140px;max-width:75%;margin-bottom:12px}.ogpro-custom-brand svg{display:block;width:100%;height:auto}
+
+.ogpro-join{grid-template-columns:1fr;justify-items:center;text-align:center;padding:38px 24px;gap:24px}
+.ogpro-join-copy{max-width:560px}
+.ogpro-join-heart{width:68px;height:55px;margin:0 auto 12px}
+.ogpro-join-heart svg{width:100%;height:100%}
+.ogpro-join-copy h2{font-size:clamp(26px,4vw,38px);line-height:1.18;letter-spacing:-1px}
+.ogpro-join-copy h2 em{font-style:normal;color:var(--accent,#0062f5)}
+.ogpro-join-copy p{max-width:480px;margin:12px auto;line-height:1.7}
+.ogpro-free-link{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:10px 17px;border-radius:24px;background:var(--chip);color:var(--ink);font-size:14px;font-weight:500}
+.ogpro-free-link svg{width:16px;height:16px}
+.ogpro-optional{width:min(100%,440px);border:1px solid var(--p-line);border-radius:12px;text-align:left;scroll-margin-top:85px}
+.ogpro-optional summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:13px 16px;list-style:none}
+.ogpro-optional summary::-webkit-details-marker{display:none}
+.ogpro-optional summary b,.ogpro-optional summary small{display:block}
+.ogpro-optional summary b{font-size:14px;font-weight:500}
+.ogpro-optional summary small{font-size:12px;color:var(--p-muted);margin-top:4px}
+.ogpro-optional summary svg{width:18px;height:18px;color:var(--p-muted);flex:none}
+.ogpro-optional[open] summary svg{transform:rotate(180deg)}
+.ogpro-optional .ogpro-pricing{border:0;border-top:1px solid var(--p-line);border-radius:0 0 12px 12px;box-shadow:none;padding:18px 16px}
+@media(max-width:700px){.ogpro-join{padding:26px 16px}}
 </style>
+<script>
+(() => {
+ const plans = document.getElementById('pro-planlar');
+ if (!plans) return;
+ const openPlans = () => { if (location.hash === '#pro-planlar') plans.open = true; };
+ document.querySelectorAll('a[href="#pro-planlar"]').forEach(link => link.addEventListener('click', () => { plans.open = true; }));
+ window.addEventListener('hashchange', openPlans);
+ openPlans();
+})();
+</script>
 @endsection
