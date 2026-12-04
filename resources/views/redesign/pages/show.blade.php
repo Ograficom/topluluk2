@@ -41,28 +41,30 @@
             ->orderBy('footer_sort_order')->orderBy('id')->get(['title', 'slug']);
     @endphp
     <div class="r6-site-page-tabs-wrap">
+    <div class="r6-site-page-tabs-scroll">
     <nav class="r6-site-page-tabs" aria-label="Site sayfaları">
         @foreach ($r6SitePages as $siteTab)
             <a href="{{ route('pages.show', $siteTab->slug) }}" @class(['aktif' => $siteTab->slug === $page->slug]) @if ($siteTab->slug === $page->slug) aria-current="page" @endif>{{ $siteTab->title }}</a>
         @endforeach
     </nav>
+    </div>
     <button type="button" class="r6-policy-search" id="policy-search-toggle" aria-label="Sayfalarda ara" aria-expanded="false" aria-controls="policy-search-panel"><x-redesign.icon name="search" /></button>
     </div>
     <style>
         .r6-site-page-tabs{display:flex;align-items:stretch;gap:18px;height:56px;min-width:0;max-width:100%;padding:0 20px;margin:0;background:var(--card);border-radius:14px;box-shadow:inset 0 -1px 0 var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
         .r6-site-page-tabs-wrap{position:relative;min-width:0;margin-bottom:8px;border-radius:14px;overflow:hidden}
         .r6-site-page-tabs::-webkit-scrollbar{display:none}
-        .r6-site-page-tabs-wrap::before,.r6-site-page-tabs-wrap::after{content:"";position:absolute;top:0;bottom:1px;width:32px;z-index:2;pointer-events:none;opacity:0;transition:opacity .18s ease}
-        .r6-site-page-tabs-wrap::before{left:0;background:linear-gradient(to right,var(--card),transparent)}
-        .r6-site-page-tabs-wrap::after{right:0;background:linear-gradient(to left,var(--card),transparent)}
-        .r6-site-page-tabs-wrap.has-left::before,.r6-site-page-tabs-wrap.has-right::after{opacity:1}
+        .r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{content:"";position:absolute;top:0;bottom:1px;width:32px;z-index:2;pointer-events:none;opacity:0;transition:opacity .18s ease}
+        .r6-site-page-tabs-scroll::before{left:0;background:linear-gradient(to right,var(--card),transparent)}
+        .r6-site-page-tabs-scroll::after{right:0;background:linear-gradient(to left,var(--card),transparent)}
+        .r6-site-page-tabs-scroll.has-left::before,.r6-site-page-tabs-scroll.has-right::after{opacity:1}
         .r6-site-page-tabs a{position:relative;display:flex;align-items:center;flex:none;white-space:nowrap;font:400 15px/22px var(--font);color:var(--muted);text-decoration:none}
         .r6-site-page-tabs a.aktif{color:var(--ink)}
         .r6-site-page-tabs a.aktif::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent)}
         .r6-site-page-tabs a:hover{color:var(--ink)}
         .r6-site-page-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-        @media(max-width:700px){.r6-site-page-tabs{padding:0 16px;gap:16px;border-radius:0}.r6-site-page-tabs-wrap{border-radius:0}.r6-site-page-tabs-wrap::before,.r6-site-page-tabs-wrap::after{width:24px}}
-        @media(prefers-reduced-motion:reduce){.r6-site-page-tabs-wrap::before,.r6-site-page-tabs-wrap::after{transition:none}}
+        @media(max-width:700px){.r6-site-page-tabs{padding:0 16px;gap:16px;border-radius:0}.r6-site-page-tabs-wrap{border-radius:0}.r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{width:24px}}
+        @media(prefers-reduced-motion:reduce){.r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{transition:none}}
     </style>
     <script>
         (() => {
@@ -99,8 +101,12 @@
         .r6-policy-tour-actions span{margin-right:auto}
         .r6-policy-tour-actions button{border:0;background:transparent;color:white;padding:8px 10px;cursor:pointer;font:inherit}
         .r6-policy-tour-actions .next{background:white;color:#1a73e8;border-radius:4px;font-weight:600}
-        .r6-site-page-tabs-wrap{display:flex}
-        .r6-site-page-tabs{flex:1}
+        .r6-site-page-tabs-wrap{display:flex;gap:8px;border-radius:0;overflow:visible;align-items:stretch}
+        .r6-site-page-tabs-scroll{position:relative;flex:1;min-width:0;border-radius:8px;overflow:hidden}
+        .r6-site-page-tabs{border-radius:8px;box-sizing:border-box}
+        .r6-policy-search{width:52px;min-height:56px;border-radius:8px;flex:none}
+        .r6-policy-search:hover{color:var(--accent)}
+        @media(max-width:700px){.r6-site-page-tabs-wrap{gap:6px}.r6-policy-search{width:44px}}
     </style>
     <div class="r6-policy-search-panel" id="policy-search-panel" hidden>
         <input type="search" aria-label="Sayfalarda ara" placeholder="Sayfalarda ara" id="policy-search-input">
