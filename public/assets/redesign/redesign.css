@@ -2348,3 +2348,10 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 /* White header in light mode; keep the original header blue on the compose action. */
 html:not([data-theme=dark]) .ust{--header:#F7F7F7}
 html:not([data-theme=dark]) .ust .sagu > .yaz{background:#D9F0FF}
+
+/* Horizontal scrollbar for reaction category tabs; keep search fixed. */
+.tepki-sec:not(.yazici-sec) .ts-kay{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;padding:4px 8px 5px;align-items:center;min-width:0}
+.tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar{display:block;height:6px}
+.tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar-track{background:transparent}
+.tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 55%,var(--card));border-radius:8px}
+.tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar-thumb:hover{background:var(--muted)}
