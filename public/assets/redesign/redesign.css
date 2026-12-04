@@ -2322,7 +2322,7 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 .tepki-sec .ts-izgara .r6-custom-reaction{border-radius:8px}
 
 /* PRO wordmark on reaction categories and thumbnails. */
-.tepki-sec .r6-reaction-gem{display:inline-flex;align-items:center;justify-content:center;width:30px;height:12px;padding:2px;background:var(--card);border-radius:3px;box-sizing:border-box}
+.tepki-sec .r6-reaction-gem{display:inline-flex;align-items:center;justify-content:center;width:30px;height:12px;padding:0;background:transparent;border-radius:3px;box-sizing:border-box}
 .tepki-sec .r6-reaction-gem svg{display:block;width:100%;height:auto;max-height:100%;flex:none;stroke:none}
-.tepki-sec .r6-reaction-gem svg g{fill:#0062F5}
+.tepki-sec .r6-reaction-gem svg g{fill:#FFFFFF}
 .tepki-sec :is(.ts-sekme,.ts-izgara a)>.r6-reaction-gem{width:24px;height:10px;right:0;bottom:0;box-shadow:none}
