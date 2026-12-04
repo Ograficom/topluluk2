@@ -74,7 +74,7 @@
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
                             <div><b>{{ $notificationUser->displayName() }}</b><span>{{ $notificationUser->username ? '@'.$notificationUser->username : '@id'.$notificationUser->id }}</span></div>
                         </a>
-                        <div class="r6-push-row"><a href="{{ route('notifications.index') }}"><x-redesign.icon name="bell" />Bildirimler</a><button type="button" id="r6PushEnable" data-user="{{ $notificationUser->id }}" data-vapid="{{ config('webpush.public_key') }}" data-url="{{ route('notifications.push-subscriptions.store') }}" aria-label="Cihaz bildirimlerini aç"><span class="say-m">Aç</span></button></div>
+                        <div class="r6-push-row"><button type="button" id="r6PushEnable" data-user="{{ $notificationUser->id }}" data-vapid="{{ config('webpush.public_key') }}" data-url="{{ route('notifications.push-subscriptions.store') }}" aria-label="Cihaz bildirimlerini aç"><x-redesign.icon name="bell" /><span>Bildirimler</span><span class="say-m">Aç</span></button></div>
                         <p id="r6PushStatus" role="status" hidden></p>
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
@@ -122,9 +122,8 @@
 #r6Hesap .r6-account-title .r6-account-switch{ text-decoration:none;display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;flex:0 0 32px;border-radius:50%;background:var(--chip);cursor:pointer}
 #r6Hesap .r6-push-row[hidden]{display:none!important}
 #r6Hesap .r6-push-row{display:flex;align-items:center;gap:8px}
-#r6Hesap .r6-push-row>a{flex:1;min-width:0}
-#r6Hesap #r6PushEnable{width:auto;min-height:30px;height:30px;padding:0;background:transparent;flex:none}
-#r6Hesap #r6PushEnable .say-m{margin:0}
+#r6Hesap #r6PushEnable{display:flex;align-items:center;width:100%;min-height:54px;height:auto;padding:10px 4px;gap:16px;flex:1;cursor:pointer}
+#r6Hesap #r6PushEnable .say-m{margin-left:auto;flex:none}
 #r6Hesap #r6PushEnable[hidden]{display:none!important}
 #r6PushStatus{font-size:12px;line-height:1.4;padding:4px 8px;color:var(--muted)}
 #r6PushStatus[hidden]{display:none}
