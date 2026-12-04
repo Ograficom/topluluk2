@@ -1,7 +1,8 @@
 {{--
     Yazının görseli, galerisi ya da videosu (yeni tasarım). Tam ekran görüntüleyici: Fancybox ([data-fancybox]).
-    18+ yazı, 18+ içeriği açmamış üyeye ve misafire bulanık kapakla gösterilir (.sansur, kıvılcımları redesign.js
-    çizer); kapağa ya da Göster'e basınca açılır. Kapak kalkana dek altındaki bağlantılar klavyeyle açılmaz.
+    18+ yazı, 18+ içeriği açmamış üyeye ve misafire bulanık kapakla gösterilir (.sansur): kutuyu ilk görselin çok bulanık
+    kopyası doldurur (.sansur-arka; görsel kutuyu doldurmasa da kenar ya da çerçeve görünmez), kıvılcımları sansur.js
+    çizer; kapağa ya da Göster'e basınca açılır. Kapak kalkana dek altındaki bağlantılar klavyeyle açılmaz.
 --}}
 @php
     $mediaUrls = collect(array_merge(
@@ -17,6 +18,7 @@
     <div class="medya video">
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-upload">
+                @if (! ($hideCover ?? false) && $post->coverImageUrl())<img class="sansur-arka" src="{{ $post->coverImageUrl() }}" alt="" aria-hidden="true" decoding="async">@endif
                 <span>18+ içerik</span>
                 <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-upload"><x-redesign.icon name="eye" />Göster</button>
             </div>
@@ -48,6 +50,7 @@
     <div @class(['medya-k', 'galeri' => $mediaUrls->count() > 1]) @if ($mediaUrls->count() > 1) aria-label="Görsel galerisi" data-r6-gallery @endif>
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-images">
+                <img class="sansur-arka" src="{{ $mediaUrls->first() }}" alt="" aria-hidden="true" decoding="async">
                 <span>18+ içerik</span>
                 <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-images"><x-redesign.icon name="eye" />Göster</button>
             </div>

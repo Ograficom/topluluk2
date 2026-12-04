@@ -28,14 +28,37 @@
     }
   }) : null;
 
+  // Yumuşak kenarlı, hafif parlayan nokta: bir kez çizilir, her kıvılcımda ölçeklenip basılır (arc'tan hızlı).
+  const SPRITE = 32;
+  const sprite = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = SPRITE;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const half = SPRITE / 2;
+    const glow = g.createRadialGradient(half, half, 0, half, half, half);
+    glow.addColorStop(0, 'rgba(255,255,255,1)');
+    glow.addColorStop(0.3, 'rgba(255,255,255,.92)');
+    glow.addColorStop(0.55, 'rgba(255,255,255,.32)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, SPRITE, SPRITE);
+    return c;
+  })();
+
+  // Çoğu ince, azı iri kıvılcım; her biri kendi yönünde hafifçe dönerek süzülür, doğar, parlar, söner.
   function spark(state, fresh) {
-    const life = 1.1 + Math.random() * 2.6;
+    const life = 0.9 + Math.random() * 1.6;
+    const speed = 5 + Math.random() * 13;
     return {
       x: Math.random() * state.w,
       y: Math.random() * state.h,
-      vx: (Math.random() - 0.5) * 16,
-      vy: (Math.random() - 0.5) * 16,
-      r: 0.45 + Math.random() * Math.random() * 1.3,
+      angle: Math.random() * Math.PI * 2,
+      turn: (Math.random() - 0.5) * 1.2,
+      speed,
+      d: 2.4 + 3.2 * Math.pow(Math.random(), 2.4),
+      flicker: 6 + Math.random() * 8,
+      phase: Math.random() * Math.PI * 2,
       life,
       age: fresh ? Math.random() * life : 0,
     };
@@ -50,7 +73,7 @@
     state.canvas.width = Math.round(box.width * ratio);
     state.canvas.height = Math.round(box.height * ratio);
     state.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.min(1800, Math.round((box.width * box.height) / 150));
+    const count = Math.min(4200, Math.round((box.width * box.height) / 85));
     state.sparks = Array.from({length: count}, () => spark(state, true));
     draw(state, 0);
   }
@@ -58,17 +81,18 @@
   function draw(state, dt) {
     const {ctx, sparks} = state;
     ctx.clearRect(0, 0, state.w, state.h);
-    ctx.fillStyle = '#fff';
+    if (!sprite) return;
     for (let i = 0; i < sparks.length; i++) {
       let s = sparks[i];
       s.age += dt;
       if (s.age >= s.life) s = sparks[i] = spark(state, false);
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      ctx.globalAlpha = Math.sin(Math.PI * (s.age / s.life)) * 0.92;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
+      s.angle += s.turn * dt;
+      s.x += Math.cos(s.angle) * s.speed * dt;
+      s.y += Math.sin(s.angle) * s.speed * dt;
+      const t = s.age / s.life;
+      const twinkle = 0.78 + 0.22 * Math.sin(s.phase + s.age * s.flicker);
+      ctx.globalAlpha = Math.pow(Math.sin(Math.PI * t), 0.7) * twinkle * 0.9;
+      ctx.drawImage(sprite, s.x - s.d / 2, s.y - s.d / 2, s.d, s.d);
     }
     ctx.globalAlpha = 1;
   }
@@ -97,7 +121,10 @@
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    cover.prepend(canvas);
+    // Kıvılcımlar bulanık arka planın (.sansur-arka) üstünde, yazının altında.
+    const back = cover.querySelector(':scope > .sansur-arka');
+    if (back) back.after(canvas);
+    else cover.prepend(canvas);
     cover.classList.add('kivilcimli');
     const state = {cover, canvas, ctx, sparks: [], w: 1, h: 1};
     covers.set(cover, state);

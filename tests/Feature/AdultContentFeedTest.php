@@ -35,6 +35,8 @@ class AdultContentFeedTest extends TestCase
         $html = $this->get(route('posts.index'))->getContent();
         // Kapağın altındaki bağlantı klavyeyle açılmaz; devamı yazının sayfasına gider, kartın içine yüklenmez.
         $this->assertMatchesRegularExpression('~href="https://example\.com/gece\.jpg"[^>]*tabindex="-1" aria-hidden="true" data-sansur-gizli~', $html);
+        // Kapağı ilk görselin bulanık kopyası doldurur (görsel kutuyu doldurmasa da çerçeve görünmez).
+        $this->assertStringContainsString('<img class="sansur-arka" src="https://example.com/gece.jpg"', $html);
         $this->assertStringContainsString('<a class="devam" href="'.route('posts.show', $adult).'">', $html);
         $this->assertStringNotContainsString('data-post-url="'.route('posts.show', $adult).'"', $html);
         $this->assertStringContainsString('data-post-url="'.route('posts.show', $plain).'"', $html);
