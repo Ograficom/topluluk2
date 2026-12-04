@@ -2157,3 +2157,10 @@ main .tepki-sec,main .menu-k,main .ygif-k{z-index:19}
 }
 
 @media(max-width:700px){.tel-sekme [data-r6-latest-tab]{gap:5px}.r6-latest-dot{width:6px;height:6px;border-radius:50%;background:#0866ff;flex:none}.r6-latest-dot[hidden]{display:none!important}}
+
+/* Post action menu: compact, consistent touch targets, aligned to the trigger. */
+.makale .post-actions-menu > .post-actions-menu__list{top:calc(100% + 6px);right:0;left:auto;width:max-content;min-width:152px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:5px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.11),0 0 0 1px var(--line)}
+.makale .post-actions-menu__list li{margin:0;padding:0}
+.makale .post-actions-menu__list :is(a,button){min-height:40px;height:auto;box-sizing:border-box;padding:9px 10px;gap:8px;border-radius:8px;font:400 14px/20px var(--font);white-space:nowrap}
+.makale .post-actions-menu__list :is(a,button)>svg{width:16px;height:16px;flex:none}
+.makale .post-actions-menu__list :is(a,button):active{background:var(--chip)}
