@@ -42,7 +42,9 @@
             @endif
             @if (filled($sidebarAdvertisement->title))<b>{{ $sidebarAdvertisement->title }}</b>@endif
             @if (filled($sidebarAdvertisement->description))<p>{{ \Illuminate\Support\Str::limit($sidebarAdvertisement->description, 150) }}</p>@endif
-            <a class="mavi tam" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text ?: 'Daha fazla bilgi al' }}</a>
+            @if (filled($sidebarAdvertisement->button_text))
+                <a class="mavi tam" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
+            @endif
         </section>
     @else
         <section class="kutu reklam" data-r6-reklam-bos>
