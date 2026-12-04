@@ -16,7 +16,9 @@
         @include('posts._media', ['post' => $post])
     @endif
     @if ($r6Long)
-        <a class="devam" href="{{ route('posts.show', $post) }}">Devamını oku<x-redesign.icon name="chevron-down" /></a>
+        <div class="r6-card-continuation" data-card-continuation hidden></div>
+        <button type="button" class="devam r6-card-expand" data-card-expand data-post-url="{{ route('posts.show', $post) }}" aria-expanded="false"><span data-card-expand-label>Devamını oku</span><x-redesign.icon name="chevron-down" /></button>
+        <p class="r6-card-expand-error" data-card-expand-error role="status" hidden>İçerik yüklenemedi. Tekrar deneyebilirsiniz.</p>
     @endif
     @include('posts._reactions', ['post' => $post])
     @include('posts._interactions', ['post' => $post])
