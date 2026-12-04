@@ -23,7 +23,7 @@ class WebPushNotificationService
 
         $preferences = $recipient->notification_preferences ?? [];
 
-        if (! (bool) data_get($preferences, 'push.'.$category, $category === 'security')) {
+        if (! (bool) data_get($preferences, 'push.'.$category, true)) {
             return;
         }
 
