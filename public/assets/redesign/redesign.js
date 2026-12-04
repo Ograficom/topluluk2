@@ -1104,3 +1104,76 @@
     label.textContent = 'Daha az göster';
   });
 })();
+
+/* Native horizontal galleries: arrow navigation and mouse drag, without swallowing ordinary image clicks. */
+(() => {
+  let drag = null;
+  let suppress = null;
+  const shellOf = gallery => gallery.closest('[data-r6-gallery-shell]');
+  const update = gallery => {
+    const shell = shellOf(gallery);
+    if (!shell) return;
+    const prev = shell.querySelector('[data-r6-gallery-step="-1"]');
+    const next = shell.querySelector('[data-r6-gallery-step="1"]');
+    if (prev) prev.disabled = gallery.scrollLeft <= 2;
+    if (next) next.disabled = gallery.scrollLeft >= gallery.scrollWidth - gallery.clientWidth - 2;
+  };
+  document.addEventListener('scroll', event => {
+    if (event.target.matches?.('[data-r6-gallery]')) update(event.target);
+  }, true);
+  document.addEventListener('click', event => {
+    const arrow = event.target.closest?.('[data-r6-gallery-step]');
+    if (!arrow) return;
+    const gallery = arrow.closest('[data-r6-gallery-shell]')?.querySelector('[data-r6-gallery]');
+    if (!gallery) return;
+    const slides = [...gallery.querySelectorAll(':scope > .medya')];
+    const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : gallery.clientWidth;
+    gallery.scrollBy({left: Number(arrow.dataset.r6GalleryStep) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+  document.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
+    suppress = null;
+    const gallery = event.target.closest?.('[data-r6-gallery]');
+    if (!gallery || event.target.closest('.sansur,button') || gallery.querySelector('.sansur:not([hidden])')) return;
+    drag = {gallery, id:event.pointerId, x:event.clientX, left:gallery.scrollLeft, moved:false};
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!(event.buttons & 1)) { finish(event); return; }
+    const dx = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      drag.gallery.classList.add('r6-gallery-dragging');
+      drag.gallery.setPointerCapture(event.pointerId);
+    }
+    event.preventDefault();
+    drag.gallery.scrollLeft = drag.left - dx;
+  }, {passive:false});
+  function finish(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const {gallery, moved, id} = drag;
+    drag = null;
+    gallery.classList.remove('r6-gallery-dragging');
+    if (gallery.hasPointerCapture(id)) gallery.releasePointerCapture(id);
+    if (moved) {
+      suppress = gallery;
+      setTimeout(() => { if (suppress === gallery) suppress = null; }, 350);
+      update(gallery);
+    }
+  }
+  document.addEventListener('pointerup', finish);
+  document.addEventListener('pointercancel', finish);
+  document.addEventListener('lostpointercapture', finish);
+  document.addEventListener('click', event => {
+    if (suppress && suppress.contains(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppress = null;
+    }
+  }, true);
+  const sync = () => document.querySelectorAll('[data-r6-gallery]').forEach(update);
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  sync();
+})();
