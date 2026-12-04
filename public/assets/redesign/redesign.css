@@ -2546,3 +2546,8 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-gallery-arrow:disabled{opacity:0;pointer-events:none}
 @media(hover:hover){.r6-gallery-arrow:not(:disabled):hover{background:rgba(20,24,30,.9)}}
 @media(max-width:700px){.r6-gallery-arrow{width:32px;height:32px}.r6-gallery-arrow svg{width:19px;height:19px}.r6-gallery-prev{left:5px}.r6-gallery-next{right:5px}}
+
+/* Feed images retain their original proportions; no forced 16:9 crop. */
+.yazi .medya-k > .medya > img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;max-height:none}
+.yazi .galeri{align-items:center}
+.yazi .galeri > .medya{align-self:center}
