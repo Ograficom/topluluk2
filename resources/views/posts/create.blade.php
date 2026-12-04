@@ -118,7 +118,7 @@
 #createPostBox .editor-inline-gallery img {display:block;width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#f8fafc;}
 #createPostBox .editor-inline-gallery-note {font-size:12px;color:#64748b;margin:2px 0;}
 #createPostBox .editor-inline-image-tile {position:relative;min-width:0;}
-#createPostBox .editor-inline-image-tile .post-gallery-remove {position:absolute;right:6px;top:6px;}
+#createPostBox .editor-inline-image-tile .post-gallery-remove {position:absolute;left:6px;right:auto;top:6px;z-index:2;}
 #createPostBox .post-create-simple__existing-media {display:flex;flex-wrap:wrap;gap:8px;}
 #createPostBox [data-existing-image] {display:flex;align-items:center;}
 #createPostBox .post-existing-image-tile {position:relative;width:76px;height:76px;border-radius:9px;overflow:hidden;}
