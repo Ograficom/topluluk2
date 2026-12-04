@@ -8,6 +8,7 @@
     if ($r6Sayfalar->isEmpty()) {
         $r6Sayfalar = collect([['slug' => 'about', 'title' => 'Hakkında'], ['slug' => 'rules', 'title' => 'Kurallar'], ['slug' => 'privacy', 'title' => 'Gizlilik']]);
     }
+    $r6Sayfalar = $r6Sayfalar->reject(fn ($page) => preg_match('/privacy|gizlilik|kvkk/i', $page['slug']) || mb_strtolower(trim($page['title']), 'UTF-8') === 'gizlilik');
     $r6SayfaIkonu = fn (string $slug) => match (true) {
         (bool) preg_match('/about|hakk|biz/i', $slug) => 'info',
         (bool) preg_match('/rule|kural|term|kosul|sozlesme/i', $slug) => 'scale',
@@ -23,5 +24,4 @@
         <a href="{{ route('pages.show', $r6Sayfa['slug']) }}" @class(['aktif' => request()->routeIs('pages.show') && request()->route('slug') === $r6Sayfa['slug']])><x-redesign.icon :name="$r6SayfaIkonu($r6Sayfa['slug'])" /><span>{{ $r6Sayfa['title'] }}</span></a>
     @endforeach
     <a href="{{ route('contacts') }}" @class(['aktif' => request()->routeIs('contacts')])><x-redesign.icon name="mail" /><span>İletişim</span></a>
-    <a href="{{ route('rss.all') }}"><x-redesign.icon name="rss" /><span>RSS</span></a>
 </nav>
