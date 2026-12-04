@@ -141,27 +141,22 @@
     const row = button.closest('.r6-push-row');
     const show = (message) => { status.hidden = false; status.textContent = message; };
     const storageKey = 'ografi-push-enabled:' + button.dataset.user;
-    const refresh = async () => {
-        let enabled = false;
-        try {
-            if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator && 'PushManager' in window) {
-                const registration = await navigator.serviceWorker.getRegistration('/');
-                const subscription = await registration?.pushManager.getSubscription();
-                enabled = !!subscription && localStorage.getItem(storageKey) === subscription.endpoint;
-            } else {
-                localStorage.removeItem(storageKey);
-            }
-        } catch (_) {}
+    const refresh = () => {
+        const enabled = 'Notification' in window && Notification.permission === 'granted';
         button.hidden = enabled;
         if (row) row.hidden = enabled;
-        if (enabled) status.hidden = true;
-        else badge.textContent = 'Aç';
+        status.hidden = true;
+        if (!enabled) {
+            badge.textContent = 'Aç';
+            try { localStorage.removeItem(storageKey); } catch (_) {}
+        }
     };
     refresh();
     window.addEventListener('focus', refresh);
     window.addEventListener('pageshow', refresh);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     document.getElementById('desktopUserMenuButton')?.addEventListener('click', refresh);
+    document.addEventListener('click', (event) => { if (event.target.closest?.('[data-r6-ac="r6Hesap"]')) refresh(); }, true);
     if (navigator.permissions?.query) navigator.permissions.query({name:'notifications'}).then(permission => permission.addEventListener('change', refresh)).catch(() => {});
 
     button.addEventListener('click', async () => {
