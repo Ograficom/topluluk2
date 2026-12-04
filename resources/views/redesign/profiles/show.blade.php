@@ -158,7 +158,7 @@
                     const inside=(p,poly)=>{let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)yes=!yes}return yes};
                     if(!outer.length)throw Error('No badge outline');
                     const shapes=outer.map(p=>{const shape=new T.Shape(p);for(const h of holes){if(inside(h[0],p)&&!outer.some(q=>q!==p&&Math.abs(T.ShapeUtils.area(q))<Math.abs(T.ShapeUtils.area(p))&&inside(h[0],q)))shape.holes.push(new T.Path(h))}return shape});
-                    const geo=new T.ExtrudeGeometry(shapes,{depth:.075,bevelEnabled:false,curveSegments:1,steps:1});geo.translate(0,0,-.0375);
+                    const geo=new T.ExtrudeGeometry(shapes,{depth:.19,bevelEnabled:false,curveSegments:1,steps:1});geo.translate(0,0,-.095);
                     const pos=geo.attributes.position,uv=geo.attributes.uv;
                     // ExtrudeGeometry caps share material zero; separate front/rear by actual normal.
                     const normals=geo.attributes.normal,groups=[];let previous=-1;
