@@ -11,9 +11,9 @@ use Filament\Actions\EditAction;
 class CustomReactionResource extends Resource {
     protected static ?string $model = CustomReaction::class;
     protected static string|\UnitEnum|null $navigationGroup = 'Ayarlar';
-    protected static ?string $navigationLabel = 'Tepki Paketleri';
-    protected static ?string $modelLabel = 'özel tepki';
-    protected static ?string $pluralModelLabel = 'özel tepkiler';
+    protected static ?string $navigationLabel = 'Tepkiler';
+    protected static ?string $modelLabel = 'tepki';
+    protected static ?string $pluralModelLabel = 'tepkiler';
     public static function canAccess(): bool { return (bool) auth()->user()?->is_admin; }
     public static function form(Schema $schema): Schema {
         return $schema->components([
@@ -21,13 +21,14 @@ class CustomReactionResource extends Resource {
             Select::make('pack')->label('Kategori / paket')->options(fn () => collect(\App\Support\ReactionPickerSettings::editableRows())->pluck('name','name')->all())->searchable()->required()->createOptionForm([TextInput::make('name')->label('Yeni kategori adı')->required()->maxLength(80)])->createOptionUsing(fn (array $data) => trim($data['name'])),
             FileUpload::make('image_path')->label('GIF / PNG / WebP / JPEG')->disk('public')->directory('reaction-packs')->visibility('public')->acceptedFileTypes(['image/gif','image/png','image/webp','image/jpeg'])->maxSize(5120)->requiredWithout('symbol'),
             TextInput::make('symbol')->label('Emoji (görsel yoksa)')->maxLength(32)->requiredWithout('image_path'),
-            Toggle::make('is_pro')->label('Yalnızca PRO üyeleri')->default(true),
+            Toggle::make('is_pro')->label('Yalnızca PRO üyeleri')->default(false),
             Toggle::make('is_active')->label('Yayında')->default(true),
-            TextInput::make('sort_order')->label('Özel tepkiler için başlangıç sırası')->helperText('Normal ve PRO tepkilerini birlikte sıralamak için Ayarlar > Tepki Sıralaması sayfasını kullan.')->numeric()->minValue(0)->default(0)->required(),
+            TextInput::make('sort_order')->label('Sıra')->helperText('Kategori içindeki konum. Küçük numara önce gelir.')->numeric()->minValue(0)->default(0)->required(),
         ]);
     }
     public static function table(Table $table): Table {
         return $table->columns([
+            TextColumn::make('id')->label('ID')->sortable()->searchable(),
             ImageColumn::make('image_path')->disk('public')->label('Görsel'),
             TextColumn::make('symbol')->label('Emoji'),
             TextColumn::make('name')->label('Ad')->searchable(),
@@ -35,7 +36,7 @@ class CustomReactionResource extends Resource {
             IconColumn::make('is_pro')->boolean()->label('PRO'),
             IconColumn::make('is_active')->boolean()->label('Yayında'),
             TextColumn::make('sort_order')->label('Sıra')->sortable(),
-        ])->defaultSort('sort_order')->recordActions([EditAction::make()]);
+        ])->defaultSort('id')->recordActions([EditAction::make()]);
     }
     public static function getPages(): array { return ['index'=>ManageCustomReactions::route('/')]; }
 }
