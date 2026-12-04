@@ -37,19 +37,19 @@ final class Reactions
 
     public static function typeFor(string $emoji): string
     {
-        return in_array($emoji, config('redesign.reactions.dislike', []), true) ? PostReaction::DISLIKE : PostReaction::LIKE;
+        return (CustomReactions::catalog()[$emoji]['dislike'] ?? in_array($emoji, config('redesign.reactions.dislike', []), true)) ? PostReaction::DISLIKE : PostReaction::LIKE;
     }
 
     /** Eski kayıtların (emoji boş) görünen emojisi. */
     public static function display(?string $emoji, ?string $type = PostReaction::LIKE): string
     {
         if (filled($emoji)) {
-            return $emoji;
+            return CustomReactions::tokenFor($emoji);
         }
 
-        return $type === PostReaction::DISLIKE
+        return CustomReactions::tokenFor($type === PostReaction::DISLIKE
             ? config('redesign.reactions.dislike_default', '👎')
-            : config('redesign.reactions.like_default', '❤️');
+            : config('redesign.reactions.like_default', '❤️'));
     }
 
     /**
