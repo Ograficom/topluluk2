@@ -11,6 +11,9 @@
     $r6Ben = auth()->user();
     $r6TemaKayit = in_array($r6Ben?->theme, ['light', 'dark', 'system'], true) ? $r6Ben->theme : null;
     $r6Vurgu = $r6Ben && $r6Ben->accent && $r6Ben->isPro() ? config('redesign.accents.'.$r6Ben->accent) : null;
+    if ($r6Ben && $r6Ben->isPro() && preg_match('/\A#[0-9a-fA-F]{6}\z/', (string) $r6Ben->accent)) {
+        $r6Vurgu = ['light' => $r6Ben->accent, 'dark' => $r6Ben->accent];
+    }
 @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-tasarim="yeni" @if ($r6TemaKayit) data-tema-kayit="{{ $r6TemaKayit }}" @endif @if ($r6Vurgu) data-vurgu="{{ $r6Ben->accent }}" @endif>
 <head>
