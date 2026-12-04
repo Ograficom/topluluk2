@@ -334,7 +334,8 @@
 
   const react = async (box, emoji) => {
     if (box.dataset.r6Mesgul) return;
-    if (lockedReaction(emoji) && box.dataset.r6Benim !== emoji) { if (reactionItem(emoji)?.pro && !customReactions.pro) upgradeReactions(); return; }
+    // Membership may have changed since the page loaded; the server decides access.
+    if (reactionItem(emoji) && !reactionItem(emoji).active && box.dataset.r6Benim !== emoji) return;
     const form = box.querySelector('form');
     if (!form) return;
     const comment = box.classList.contains('ye');
@@ -359,6 +360,12 @@
       if (error.message === 'oturum') return;
       render(box, guess.before.list, guess.before.mine);
       box.dataset.r6Ozet = JSON.stringify(guess.before.list);
+      if (error.message === '403' && reactionItem(emoji)?.pro) {
+        if (!customReactions.pro) { upgradeReactions(); return; }
+        window.alert('PRO tepkisi sunucu tarafından reddedildi (403). Üyeliğini ve e-posta doğrulamanı kontrol et.');
+      } else {
+        window.alert('Tepki kaydedilemedi (' + error.message + ').');
+      }
     } finally {
       delete box.dataset.r6Mesgul;
     }
