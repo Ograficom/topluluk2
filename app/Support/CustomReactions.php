@@ -22,7 +22,7 @@ final class CustomReactions {
         }
         foreach (ReactionPickerSettings::groups() as $group) {
             $key = $keyFor($group['name']);
-            $group['items'] = array_values(array_filter($group['items'], fn ($token) => !str_starts_with($token,'r:') || (isset($catalog[$token]) && $catalog[$token]['active'] )));
+            $group['items'] = array_values(array_filter($group['items'], fn ($token) => !str_starts_with($token,'r:') || (isset($catalog[$token]) && $catalog[$token]['active'] && (($catalog[$token]['legacy'] ?? null) !== null || $keyFor($catalog[$token]['pack']) === $key))));
             if (! $group['items']) continue;
             $key = $keyFor($group['name']);
             if (! isset($groups[$key])) {
