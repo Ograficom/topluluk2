@@ -127,6 +127,21 @@
 #r6Hesap #r6PushEnable[hidden]{display:none!important}
 #r6PushStatus{font-size:12px;line-height:1.4;padding:4px 8px;color:var(--muted)}
 #r6PushStatus[hidden]{display:none}
+
+#r6PushToastHost{position:fixed;right:18px;bottom:20px;width:min(400px,calc(100vw - 32px));z-index:100000;pointer-events:none}
+.r6-push-toast{position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:12px;padding:15px 42px 18px 15px;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:var(--card,#fff);color:var(--ink,#111827);box-shadow:0 5px 20px #00000012;pointer-events:auto;animation:r6PushToastIn .18s ease-out}
+.r6-toast-symbol{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#fff4df;color:#a66b14;font-size:19px;font-weight:600}
+.r6-push-toast.success .r6-toast-symbol{background:#e7faf1;color:#079669}
+.r6-toast-copy{min-width:0;flex:1}
+.r6-toast-copy strong{display:block;font-size:14px;font-weight:600;line-height:21px}
+.r6-toast-copy p{margin:3px 0 0;font-size:13px;line-height:19px;color:var(--muted,#667085);overflow-wrap:anywhere}
+.r6-toast-close{position:absolute;top:10px;right:9px;width:28px;height:28px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--muted,#667085);background:transparent;cursor:pointer}
+.r6-toast-close:hover{background:var(--chip,#f1f1f1)}
+.r6-toast-progress{position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--ink,#111827);transform-origin:left;animation:r6PushToastTime 5s linear forwards}
+@keyframes r6PushToastTime{to{transform:scaleX(0)}}
+@keyframes r6PushToastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){#r6PushToastHost{right:16px;bottom:calc(85px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.r6-push-toast{animation:none}}
 </style>
 
 
@@ -138,7 +153,40 @@
     if (!button || !status) return;
     const badge = button.querySelector('.say-m');
     const row = button.closest('.r6-push-row');
-    const show = (message) => { status.hidden = false; status.textContent = message; };
+    const show = (message, type = 'warning', title = 'Bildirim izni') => {
+        let host = document.getElementById('r6PushToastHost');
+        if (!host) {
+            host = document.createElement('div');
+            host.id = 'r6PushToastHost';
+            host.setAttribute('aria-live','polite');
+            document.body.appendChild(host);
+        }
+        host.replaceChildren();
+        const toast = document.createElement('div');
+        toast.className = 'r6-push-toast ' + type;
+        const symbol = document.createElement('span');
+        symbol.className = 'r6-toast-symbol';
+        symbol.textContent = type === 'success' ? '✓' : '!';
+        symbol.setAttribute('aria-hidden','true');
+        const copy = document.createElement('div');
+        copy.className = 'r6-toast-copy';
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const detail = document.createElement('p');
+        detail.textContent = message;
+        copy.append(heading,detail);
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'r6-toast-close';
+        close.setAttribute('aria-label','Kapat');
+        close.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        const progress = document.createElement('div');
+        progress.className = 'r6-toast-progress';
+        toast.append(symbol,copy,close,progress);
+        host.append(toast);
+        const timer = setTimeout(() => toast.remove(),5000);
+        close.addEventListener('click', () => {clearTimeout(timer);toast.remove();});
+    };
     const storageKey = 'ografi-push-enabled:' + button.dataset.user;
     const refresh = () => {
         const enabled = 'Notification' in window && Notification.permission === 'granted';
@@ -165,7 +213,7 @@
             return;
         }
         if (Notification.permission === 'denied') {
-            show('Bildirim izni engelli. Tarayıcı veya cihaz ayarlarından izin ver.');
+            show('Tarayıcı veya cihaz ayarlarından bildirim iznini aç.', 'warning', 'Bildirim izni engelli');
             return;
         }
         button.disabled = true;
@@ -197,6 +245,7 @@
             button.hidden = true;
             if (row) row.hidden = true;
             status.hidden = true;
+            show('Cihaz bildirimleri etkinleştirildi.', 'success', 'Bildirimler açıldı');
             try { await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/assets/img/meta/logo.svg',tag:'ografi-push-enabled'}); } catch (_) {}
         } catch (error) {
             badge.textContent = 'Aç';
