@@ -2637,12 +2637,14 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .r6-card-reaction-count{font-weight:600!important}
 @media(max-width:700px){.r6-card-action-dialog{padding:18px;border-radius:20px}.r6-card-action-body form label{font-size:15px}}
 
-/* Mobile subscription actions retain the desktop label, bell and menu. */
+/* Compact mobile subscription actions: bell, minus and ellipsis. */
+.r6-mobile-unsubscribe{display:none}
 @media(max-width:700px){
-  .yazar .r6-card-subscription{gap:8px;flex-shrink:0}
-  .yazar .r6-card-subscription .abone.oldu{width:auto;min-width:0;height:32px;padding:0 12px;font:500 12px/1 var(--font);white-space:nowrap;color:var(--ink);background:var(--chip)}
-  .yazar .r6-card-subscription .abone.oldu .yazi-t{display:inline!important;font-size:12px}
-  .yazar .r6-card-subscription .r6-sub-bell,.yazar .r6-card-subscription .r6-sub-more{width:32px;height:32px;min-width:32px}
-  .yazar .r6-card-subscription .r6-sub-bell svg,.yazar .r6-card-subscription .r6-sub-more svg{width:16px;height:16px}
+  .yazar .r6-card-subscription{gap:6px;flex-shrink:0}
+  .yazar .r6-card-subscription .abone.oldu{width:28px;min-width:28px;height:28px;padding:0;border-radius:50%;display:grid;place-items:center;gap:0;color:var(--ink);background:var(--chip)}
+  .yazar .r6-card-subscription .abone.oldu .yazi-t{display:none!important}
+  .yazar .r6-card-subscription .abone.oldu .r6-mobile-unsubscribe{display:grid;place-items:center}
+  .yazar .r6-card-subscription .r6-sub-bell,.yazar .r6-card-subscription .r6-sub-more{width:28px;height:28px;min-width:28px}
+  .yazar .r6-card-subscription .r6-sub-bell svg,.yazar .r6-card-subscription .r6-sub-more svg,.r6-mobile-unsubscribe svg{width:14px;height:14px}
   .yazar:has(.r6-card-subscription) .ad{min-width:0;flex:1}
 }
