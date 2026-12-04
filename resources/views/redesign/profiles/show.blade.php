@@ -95,19 +95,55 @@
                 <span><b>{{ number_format($posts->total(), 0, ',', '.') }}</b> yazı</span>
             </div>
             @if ($earnedRewardBadges->isNotEmpty() || ! empty($reputationBadge['image']))
+                @php
+                    $r6BadgeItems = collect();
+                    if (!empty($reputationBadge['image'])) $r6BadgeItems->push($reputationBadge);
+                    $r6BadgeItems = $r6BadgeItems->concat($earnedRewardBadges)->unique(fn ($b) => ($b['name'] ?? '').'|'.($b['image'] ?? ''))->values();
+                @endphp
                 <div class="rozet" aria-label="Rozetler">
-                    @if (! empty($reputationBadge['image']))
-                        <img class="kav" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($reputationBadge['image']) }}" alt="{{ $reputationBadge['name'] ?? 'Rozet' }}" title="{{ $reputationBadge['name'] ?? 'Rozet' }}">
-                    @endif
-                    @foreach ($earnedRewardBadges->take(5) as $earnedBadge)
-                        @if (filled($earnedBadge['image'] ?? null))
-                            <img class="kav" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($earnedBadge['image']) }}" alt="{{ $earnedBadge['name'] }}" title="{{ $earnedBadge['name'] }} · {{ number_format((int) ($earnedBadge['required_points'] ?? 0), 0, ',', '.') }} puan">
-                        @else
-                            <span class="kav yok" title="{{ $earnedBadge['name'] }}"><x-redesign.icon :name="'trophy'" /></span>
-                        @endif
+                    @foreach ($r6BadgeItems->take(6) as $item)
+                        <button type="button" class="r6-badge-trigger" data-r6-badge-index="{{ $loop->index }}" aria-label="{{ $item['name'] ?? 'Rozet' }}" aria-haspopup="dialog">
+                            @if (filled($item['image'] ?? null))
+                                <img class="kav" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item['image']) }}" alt="{{ $item['name'] ?? 'Rozet' }}">
+                            @else
+                                <span class="kav yok"><x-redesign.icon name="trophy" /></span>
+                            @endif
+                        </button>
                     @endforeach
-                    @if ($earnedRewardBadges->count() > 5)<span class="hap">+{{ $earnedRewardBadges->count() - 5 }}</span>@endif
+                    @if ($r6BadgeItems->count() > 6)<button type="button" class="hap r6-badge-trigger" data-r6-badge-all aria-haspopup="dialog">+{{ $r6BadgeItems->count() - 6 }}</button>@endif
                 </div>
+                <dialog id="r6BadgeDialog" aria-label="Rozet detayları">
+                    <button type="button" class="r6-badge-close" aria-label="Kapat">×</button>
+                    <div id="r6BadgeList" hidden></div>
+                    <div id="r6BadgeDetail">
+                        <div id="r6BadgeStage" tabindex="0" aria-label="Rozeti sağa sola sürükleyerek döndür"><canvas id="r6BadgeCanvas" width="600" height="600"></canvas><img id="r6BadgeFallback" alt="" hidden></div>
+                        <h2 id="r6BadgeTitle">Rozetler</h2>
+                        <p id="r6BadgeDescription"></p>
+                        <button id="r6BadgeBack" type="button" hidden>Tüm rozetler</button>
+                    </div>
+                </dialog>
+                <script type="application/json" id="r6BadgeData">{!! json_encode($r6BadgeItems->map(fn ($b) => ['name'=>$b['name'] ?? 'Rozet','description'=>$b['description'] ?? '', 'points'=>$b['required_points'] ?? null, 'image'=>filled($b['image'] ?? null) ? \Illuminate\Support\Facades\Storage::disk('public')->url($b['image']) : null])->values(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+                <style>
+                .r6-badge-trigger{border:0;padding:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:inherit;flex-shrink:0}.r6-badge-trigger.hap{padding:4px 9px;background:var(--surface,#f1f1f1);border-radius:20px}
+                #r6BadgeDialog{position:fixed;inset:0;margin:auto;width:min(505px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:24px;padding:44px 24px 38px;background:var(--card,#fff);color:inherit;text-align:center;box-sizing:border-box}
+                #r6BadgeDialog::backdrop{background:rgba(0,0,0,.48);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+                .r6-badge-close{position:absolute;top:20px;right:20px;border:0;border-radius:50%;background:rgba(128,128,128,.12);width:34px;height:34px;font:24px/1 system-ui;cursor:pointer;color:inherit}
+                #r6BadgeStage{width:100%;height:310px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}#r6BadgeStage:active{cursor:grabbing}
+                #r6BadgeCanvas,#r6BadgeFallback{width:280px;max-width:100%;height:280px;object-fit:contain;grid-area:1/1}#r6BadgeDialog [hidden]{display:none!important}
+                #r6BadgeTitle{font-size:20px;font-weight:700;margin:12px 0}#r6BadgeDescription{font-size:16px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+                #r6BadgeList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px}#r6BadgeList button{border:0;background:transparent;color:inherit;cursor:pointer;display:grid;justify-items:center;gap:8px;font:inherit}#r6BadgeList img{width:64px;height:64px;object-fit:contain}#r6BadgeBack{border:0;background:none;color:#1769ed;cursor:pointer;margin-top:18px}
+                @media(max-width:700px){#r6BadgeDialog{inset:auto 0 0;margin:0;width:100%;max-height:90dvh;border-radius:26px 26px 0 0;padding:44px 24px max(26px,env(safe-area-inset-bottom));}#r6BadgeStage{height:310px}}
+                </style>
+                <script>
+                (()=>{const dialog=document.getElementById('r6BadgeDialog'),data=JSON.parse(document.getElementById('r6BadgeData').textContent),stage=document.getElementById('r6BadgeStage'),canvas=document.getElementById('r6BadgeCanvas'),ctx=canvas.getContext('2d'),fallback=document.getElementById('r6BadgeFallback'),list=document.getElementById('r6BadgeList'),detail=document.getElementById('r6BadgeDetail'),title=document.getElementById('r6BadgeTitle'),desc=document.getElementById('r6BadgeDescription'),back=document.getElementById('r6BadgeBack');let angle=0,active=null,last=0,front=null,rear=null,edge=null,serial=0,previousOverflow='',trigger=null;
+                function render(){ctx.clearRect(0,0,600,600);if(!front)return;const c=Math.cos(angle),s=Math.sin(angle),w=Math.max(.002,Math.abs(c)),depth=15;ctx.save();ctx.translate(300,300);const offsets=Array.from({length:21},(_,i)=>(i/20-.5)*depth*s);for(const x of offsets){ctx.save();ctx.translate(x,0);ctx.scale(w,1);ctx.drawImage(edge,-250,-250,500,500);ctx.restore()}ctx.translate(depth*s*(c>=0?.5:-.5),0);ctx.scale(w,1);ctx.filter='brightness('+(0.76+0.24*Math.abs(Math.cos(angle+.22)))+')';ctx.drawImage(c>=0?front:rear,-250,-250,500,500);ctx.restore();}
+                function open(){if(!dialog.open){previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';}}
+                function show(i,fromList=false){const b=data[i];if(!b)return;open();list.hidden=true;detail.hidden=false;back.hidden=!fromList;title.textContent=b.name;desc.textContent=b.description||(b.points!==null?'Bu rozeti kazanmak için '+Number(b.points).toLocaleString('tr-TR')+' puana ulaşmanız gerekir.':'Kazanılan başarı rozeti.');angle=0;front=rear=edge=null;ctx.clearRect(0,0,600,600);canvas.hidden=true;fallback.hidden=false;fallback.removeAttribute('src');fallback.alt=b.name;const ticket=++serial;if(!b.image)return;fallback.src=b.image;const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{if(ticket!==serial||!dialog.open)return;try{const make=()=>{const c=document.createElement('canvas');c.width=c.height=400;return c};front=make();const f=front.getContext('2d'),scale=390/Math.max(img.naturalWidth,img.naturalHeight);f.drawImage(img,(400-img.naturalWidth*scale)/2,(400-img.naturalHeight*scale)/2,img.naturalWidth*scale,img.naturalHeight*scale);f.getImageData(0,0,1,1);rear=make();const r=rear.getContext('2d');r.translate(400,0);r.scale(-1,1);r.drawImage(front,0,0);r.setTransform(1,0,0,1,0,0);r.globalCompositeOperation='source-in';const g=r.createLinearGradient(0,0,400,400);g.addColorStop(0,'#f6d77b');g.addColorStop(.48,'#c28d28');g.addColorStop(1,'#82530e');r.fillStyle=g;r.fillRect(0,0,400,400);r.globalCompositeOperation='source-atop';r.fillStyle='#67440f';r.textAlign='center';r.textBaseline='middle';r.font='bold 31px system-ui';r.fillText('Ografi',200,210,150);edge=make();const e=edge.getContext('2d');e.drawImage(front,0,0);e.globalCompositeOperation='source-in';e.fillStyle='#a57420';e.fillRect(0,0,400,400);fallback.hidden=true;canvas.hidden=false;render()}catch(_){front=null;canvas.hidden=true;fallback.hidden=false}};img.src=b.image;}
+                function all(){++serial;open();detail.hidden=true;list.hidden=false;list.replaceChildren();data.forEach((b,i)=>{const btn=document.createElement('button');btn.type='button';if(b.image){const img=document.createElement('img');img.src=b.image;img.alt='';btn.append(img)}const t=document.createElement('span');t.textContent=b.name;btn.append(t);btn.onclick=()=>show(i,true);list.append(btn)});}
+                document.querySelectorAll('[data-r6-badge-index],[data-r6-badge-all]').forEach(el=>el.addEventListener('click',()=>{trigger=el;el.hasAttribute('data-r6-badge-all')?all():show(Number(el.dataset.r6BadgeIndex))}));back.onclick=all;dialog.querySelector('.r6-badge-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>{++serial;active=null;document.body.style.overflow=previousOverflow;trigger?.focus()});
+                stage.addEventListener('pointerdown',e=>{if(!front||active!==null||e.button!==0)return;active=e.pointerId;last=e.clientX;stage.setPointerCapture(active)});stage.addEventListener('pointermove',e=>{if(e.pointerId!==active)return;angle+=(e.clientX-last)*.024;last=e.clientX;render()});for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{if(e.pointerId===active)active=null});stage.addEventListener('keydown',e=>{if(!front||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();angle+=e.key==='ArrowLeft'?-.15:.15;render()});
+                })();
+                </script>
             @endif
         </div>
     </section>
