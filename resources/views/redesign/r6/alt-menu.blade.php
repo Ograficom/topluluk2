@@ -27,6 +27,8 @@
         </div>
         <div class="hesap-s-ic">
             @if ($r6Me)
+            <div class="r6-mobile-account-card">
+            <div class="r6-mobile-account-title"><strong>Profilim</strong><a href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar"><x-redesign.icon name="users" /></a></div>
             <a class="kim" href="{{ route('profiles.show', $r6Me->username ?: $r6Me->id) }}">
                 <x-redesign.avatar :user="$r6Me" :size="50" class="kav" />
                 <span><b>{{ $r6Me->displayName() }}</b>@if ($r6Me->publicUsername())<small>{{ '@'.$r6Me->publicUsername() }}</small>@endif</span>
@@ -52,12 +54,33 @@
                 @endif
                 <button type="button" class="tema" data-r6-tema aria-pressed="false"><x-redesign.icon name="moon" /><span>Koyu tema</span><i class="anahtar"></i></button>
             </nav>
-            @include('r6._bolumler')
+            @if (!$r6Me)
+                @include('r6._bolumler')
+            @endif
             @if ($r6Me)
             <form class="cikis-f" action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="cikis"><x-redesign.icon name="log-out" /><span>Çıkış yap</span></button>
             </form>
+            </div>
             @endif
         </div>
     </div>
+
+<style>
+@media (max-width:700px){
+#r6HesapSayfa .hesap-s-ic{padding:12px 10px calc(88px + env(safe-area-inset-bottom,0px));background:var(--page,var(--card))}
+#r6HesapSayfa .r6-mobile-account-card{box-sizing:border-box;width:100%;max-width:420px;margin:0 auto;padding:12px 14px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 3px 14px #00000009}
+#r6HesapSayfa .r6-mobile-account-title{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;font-size:15px;color:var(--ink)}
+#r6HesapSayfa .r6-mobile-account-title>a{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--ink)}
+#r6HesapSayfa .r6-mobile-account-title svg{width:19px;height:19px}
+#r6HesapSayfa .r6-mobile-account-card .kim{padding:8px 2px 10px;gap:12px}
+#r6HesapSayfa .r6-mobile-account-card .kim .kav{width:44px;height:44px;flex:0 0 44px}
+#r6HesapSayfa .r6-mobile-account-card .kim b{font-size:16px;line-height:22px}
+#r6HesapSayfa .r6-mobile-account-card .kim small{font-size:13px;line-height:18px}
+#r6HesapSayfa .r6-mobile-account-card .nav{display:flex;flex-direction:column;gap:0}
+#r6HesapSayfa .r6-mobile-account-card .nav a,#r6HesapSayfa .r6-mobile-account-card .nav .tema,#r6HesapSayfa .r6-mobile-account-card .cikis{box-sizing:border-box;min-height:44px;height:auto;padding:10px 5px;gap:13px;font-size:15px;line-height:22px;border-radius:12px}
+#r6HesapSayfa .r6-mobile-account-card .nav svg,#r6HesapSayfa .r6-mobile-account-card .cikis svg{width:20px;height:20px;flex:0 0 20px;color:var(--ink)}
+#r6HesapSayfa .r6-mobile-account-card .cikis-f{margin:6px 0 0}
+}
+</style>
