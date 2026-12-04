@@ -2331,7 +2331,7 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 #r6Kanallar > a.kanal > :is(.kav,img){width:32px;height:32px;flex:0 0 32px;object-fit:cover}
 
 /* Compact guest authentication actions in the header only. */
-.ust .sagu .giris-d{height:36px;padding:0 15px;border-radius:10px;font:500 14px/20px var(--font);justify-content:center;transition:background-color .15s ease,box-shadow .15s ease}
+.ust .sagu .giris-d{height:36px;padding:0 15px;border-radius:42px;font:500 14px/20px var(--font);justify-content:center;transition:background-color .15s ease,box-shadow .15s ease}
 .ust .sagu .giris-d:not(.m){box-shadow:inset 0 0 0 1px var(--line)}
 .ust .sagu .giris-d.m{box-shadow:none}
 @media(hover:hover){.ust .sagu .giris-d:not(.m):hover{background:var(--chip)}}
