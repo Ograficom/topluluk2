@@ -178,6 +178,15 @@ class SocialAuthController extends Controller
             ->with('status', ucfirst($provider).' bağlantısı kaldırıldı.');
     }
 
+    public function accountRedirect(Request $request, string $provider): RedirectResponse
+    {
+        $response = $this->redirect($request, $provider);
+        if ($request->session()->has('oauth_state_'.$provider)) {
+            $request->session()->put('oauth_add_account_'.$provider, $request->user()->id);
+        }
+        return $response;
+    }
+
     public function redirect(Request $request, string $provider): RedirectResponse
     {
         abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
@@ -220,6 +229,7 @@ class SocialAuthController extends Controller
 
         abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
 
+        $addingUser = $request->session()->pull('oauth_add_account_'.$provider);
         $expectedState = (string) $request->session()->pull('oauth_state_'.$provider);
         $receivedState = (string) $request->query('state');
 
@@ -294,6 +304,14 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->withErrors(['social' => 'Sağlayıcı doğrulanmış bir e-posta adresi döndürmedi. E-posta ile kayıt olup tekrar deneyin.']);
         }
 
+        if ($addingUser !== null) {
+            abort_unless($request->user() && (int) $request->user()->id === (int) $addingUser, 403);
+            $social = SocialAccount::query()->where('provider', $provider)->where('provider_user_id', (string) $identity['id'])->first();
+            if (! $social || ! $social->user) {
+                return redirect()->route('accounts.login')->withErrors(['social' => 'Bu sosyal hesap henüz bir Ografi hesabına bağlı değil. Önce ilgili hesabın güvenlik ayarlarından bağlantı kur.']);
+            }
+            return app(AuthController::class)->completeSocialAccount($request, $social->user);
+        }
         return $this->finishLogin($request, $provider, $identity);
     }
 
