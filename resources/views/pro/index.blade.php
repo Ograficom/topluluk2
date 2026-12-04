@@ -228,6 +228,6 @@
 @media(max-width:1000px){.ogpro-main{grid-template-columns:1fr 1fr;padding:26px;gap:12px}.ogpro-play{min-height:280px}}
 @media(max-width:700px){.ogpro-main,.ogpro-join{grid-template-columns:1fr;padding:22px 18px}.ogpro-intro h1{font-size:38px;letter-spacing:-1.4px}.ogpro-play{min-height:265px;max-width:360px;width:100%;margin:auto}.ogpro-join{gap:14px}.ogpro-join-copy h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.ogpro-sticker{animation:none}}
-.ogpro-custom-brand{width:230px;max-width:75%;margin-bottom:16px}.ogpro-custom-brand svg{display:block;width:100%;height:auto}
+.ogpro-custom-brand{width:140px;max-width:75%;margin-bottom:12px}.ogpro-custom-brand svg{display:block;width:100%;height:auto}
 </style>
 @endsection
