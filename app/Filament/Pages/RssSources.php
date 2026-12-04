@@ -161,6 +161,37 @@ class RssSources extends Page
         Notification::make()->title('RSS kaynağı ve kayıtlı içerikleri silindi.')->success()->send();
     }
 
+    public function deleteAllRssPosts(): void
+    {
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        $count = \Illuminate\Support\Facades\DB::transaction(function (): int {
+            // Stop automatic re-publication when deletion clears published_post_id.
+            RssSource::query()->update(['auto_publish' => false]);
+
+            $count = 0;
+            \App\Models\Post::query()
+                ->whereNull('advertisement_id')
+                ->whereIn('id', \App\Models\RssItem::query()->whereNotNull('published_post_id')->select('published_post_id'))
+                ->chunkById(200, function ($posts) use (&$count): void {
+                    foreach ($posts as $post) {
+                        if ($post->delete()) $count++;
+                    }
+                });
+
+            return $count;
+        });
+
+        $this->sourceSettings = [];
+        $this->mount();
+
+        Notification::make()
+            ->title($count.' RSS gönderisi silindi.')
+            ->body('RSS kaynakları korundu. Yeniden yayınlanmamaları için otomatik yayın kapatıldı.')
+            ->success()
+            ->send();
+    }
+
     public function deleteAllSources(): void
     {
         abort_unless(auth()->user()?->is_admin, 403);
