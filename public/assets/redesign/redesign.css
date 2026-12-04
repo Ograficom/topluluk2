@@ -2235,3 +2235,13 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
   .haber.gundem > .daha{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 0;padding:6px 10px;border-radius:9px;background:var(--chip);font:500 14px/20px var(--font);color:var(--ink)}
   .haber.gundem > .daha svg{width:16px;height:16px}
 }
+
+/* Post footer: matching blue icon and subtle neutral tile on interaction. */
+.alt .adug > i{border-radius:7px;transition:background-color .15s ease,color .15s ease,transform .12s ease}
+.alt .adug > i svg{transition:color .15s ease}
+@media(hover:hover){.alt :is(a,button).adug:hover > i,.alt .sag-g .adug:hover > i{background:var(--chip);color:var(--accent)}}
+.alt .adug:active > i,.alt .adug:focus-visible > i,.alt .adug[aria-expanded=true] > i,.alt .adug[aria-pressed=true] > i{background:var(--chip);color:var(--accent)}
+.alt .adug:active > i{transform:scale(.93)}
+@media(hover:hover){.alt .adug:hover > i svg{color:var(--accent)}}
+.alt .adug:active > i svg,.alt .adug:focus-visible > i svg,.alt .adug[aria-expanded=true] > i svg,.alt .adug[aria-pressed=true] > i svg{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.alt .adug > i,.alt .adug > i svg{transition:none}.alt .adug:active > i{transform:none}}
