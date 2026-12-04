@@ -312,6 +312,7 @@ Route::middleware('auth')->group(function (): void {
     // Users must be able to log out even when their email is not verified.
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/accounts/signin', [AuthController::class, 'showAccountLogin'])->name('accounts.login');
+    Route::get('/accounts/auth/{provider}', [SocialAuthController::class, 'accountRedirect'])->middleware('throttle:10,1,oauth-redirect')->name('accounts.oauth');
     Route::post('/accounts/signin', [AuthController::class, 'addAccount'])->middleware('throttle:10,1,signin')->name('accounts.signin');
     Route::post('/accounts/switch', [AuthController::class, 'switchAccount'])->middleware('throttle:30,1')->name('accounts.switch');
     Route::post('/accounts/remove', [AuthController::class, 'removeAccount'])->middleware('throttle:30,1')->name('accounts.remove');
