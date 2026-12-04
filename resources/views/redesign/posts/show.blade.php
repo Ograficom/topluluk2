@@ -520,9 +520,12 @@
                 </div>
             </form>
         @else
-            <div class="r6-report-body">
-                <p>Yazı bildirmek için önce hesabına giriş yapmalısın.</p>
+            <div class="r6-report-body r6-report-guest">
+                <span class="r6-report-guest-icon" aria-hidden="true"><x-redesign.icon name="flag" /></span>
+                <h3>Giriş yapman gerekiyor</h3>
+                <p>Bu yazıyı bildirmek için hesabına giriş yap.</p>
                 <a class="r6-report-submit" href="{{ route('login') }}">Giriş yap</a>
+                <button type="button" data-post-report-close class="r6-report-guest-cancel">Vazgeç</button>
             </div>
         @endauth
     </dialog>
@@ -555,6 +558,13 @@
         #post-report-dialog .r6-report-close{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--muted);flex:none}
         #post-report-dialog .r6-report-close svg{width:17px;height:17px}
         #post-report-dialog .r6-report-body{padding:16px}
+        #post-report-dialog .r6-report-guest{display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 18px 14px;gap:0}
+        #post-report-dialog .r6-report-guest-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--chip);color:var(--muted);margin-bottom:12px}
+        #post-report-dialog .r6-report-guest-icon svg{width:22px;height:22px}
+        #post-report-dialog .r6-report-guest h3{font-size:16px;line-height:22px;font-weight:600;margin:0 0 6px}
+        #post-report-dialog .r6-report-guest p{font-size:13px;line-height:19px;color:var(--muted);margin:0 0 18px;max-width:260px}
+        #post-report-dialog .r6-report-guest .r6-report-submit{width:100%;min-height:42px}
+        #post-report-dialog .r6-report-guest-cancel{min-height:38px;margin-top:4px;padding:8px 16px;font-size:13px;color:var(--muted);text-align:center}
         #post-report-dialog .r6-report-intro{margin:0 0 16px;font-size:13px;line-height:1.55;color:var(--muted)}
         #post-report-dialog .r6-report-label{display:block;font-size:14px;font-weight:600;margin:0 0 7px}
         #post-report-dialog .r6-report-details-label{margin-top:16px}
