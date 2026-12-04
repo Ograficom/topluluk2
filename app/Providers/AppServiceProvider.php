@@ -77,6 +77,11 @@ class AppServiceProvider extends ServiceProvider
             $viewer = auth()->user();
             $siteSettings = SiteSetting::current();
 
+            // Keep sidebar advertising off utility, account and other non-editorial screens.
+            $allowSidebarAds = ! $viewer?->isPro()
+                && request()->routeIs('posts.index', 'legacy.home', 'posts.show', 'channels.show', 'tags.show')
+                && ! request()->filled('q');
+
             $view->with([
                 'brandName' => $siteSettings?->brand_name ?? SiteSetting::DEFAULT_BRAND_NAME,
                 'brandLogoUrl' => $siteSettings?->brandLogoUrl(),
@@ -84,13 +89,13 @@ class AppServiceProvider extends ServiceProvider
                 'faviconMimeType' => $siteSettings?->faviconMimeType(),
                 'seoSettings' => $siteSettings,
                 'navigationChannels' => Channel::query()->active()->orderBy('name')->limit(8)->get(),
-                'sidebarAdvertisement' => Advertisement::query()
+                'sidebarAdvertisement' => ! $allowSidebarAds ? null : Advertisement::query()
                     ->deliverable()
                     ->where('show_in_sidebar_widget', true)
                     ->with('user')
                     ->inRandomOrder()
                     ->first(),
-                'sidebarAdvertisementNextStartAt' => Advertisement::query()
+                'sidebarAdvertisementNextStartAt' => ! $allowSidebarAds ? null : Advertisement::query()
                     ->where('status', 'approved')
                     ->where('show_in_sidebar_widget', true)
                     ->where('starts_at', '>', now())
