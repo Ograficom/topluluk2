@@ -8,7 +8,7 @@ final class CustomReactions {
         return once(function () {
             if (! Schema::hasTable('custom_reactions')) return [];
             return CustomReaction::query()->orderBy('sort_order')->orderBy('id')->get()->mapWithKeys(fn ($r) => [
-                'r:'.$r->id => ['name'=>$r->name,'pack'=>$r->pack,'url'=>$r->image_path ? Storage::disk('public')->url($r->image_path) : null,'symbol'=>$r->symbol,'pro'=>$r->is_pro,'active'=>$r->is_active],
+                'r:'.$r->id => ['id'=>$r->id,'legacy'=>$r->legacy_emoji,'dislike'=>(bool)$r->is_dislike,'order'=>$r->sort_order,'name'=>$r->name,'pack'=>$r->pack,'url'=>$r->image_path ? Storage::disk('public')->url($r->image_path) : null,'symbol'=>$r->symbol,'pro'=>$r->is_pro,'active'=>$r->is_active],
             ])->all();
         });
     }
@@ -22,7 +22,7 @@ final class CustomReactions {
         }
         foreach (ReactionPickerSettings::groups() as $group) {
             $key = $keyFor($group['name']);
-            $group['items'] = array_values(array_filter($group['items'], fn ($token) => !str_starts_with($token,'r:') || (isset($catalog[$token]) && $catalog[$token]['active'] && $keyFor($catalog[$token]['pack']) === $key)));
+            $group['items'] = array_values(array_filter($group['items'], fn ($token) => !str_starts_with($token,'r:') || (isset($catalog[$token]) && $catalog[$token]['active'] && (($catalog[$token]['legacy'] ?? null) !== null || $keyFor($catalog[$token]['pack']) === $key))));
             if (! $group['items']) continue;
             $key = $keyFor($group['name']);
             if (! isset($groups[$key])) {
@@ -39,6 +39,7 @@ final class CustomReactions {
             if (! in_array($token, $groups[$key]['items'], true)) $groups[$key]['items'][] = $token;
         }
         foreach ($groups as &$group) {
+            $group['items'] = collect($group['items'])->sortBy(fn ($token) => $catalog[$token]['order'] ?? 0)->values()->all();
             // Category badge only when every reaction in it is premium.
             $group['pro'] = count($group['items']) > 0
                 && collect($group['items'])->every(fn ($token) => (bool) ($catalog[$token]['pro'] ?? false));
@@ -46,8 +47,14 @@ final class CustomReactions {
         unset($group);
         return array_values($groups);
     }
+    public static function tokenFor(string $emoji): string {
+        foreach (self::catalog() as $token => $item) {
+            if (($item['legacy'] ?? null) === $emoji) return $token;
+        }
+        return $emoji;
+    }
     public static function allowed(string $token, $user, ?string $mine = null): bool {
         $item = self::catalog()[$token] ?? null;
-        return $item && ($token === $mine || ($item['active'] && (! $item['pro'] || $user?->isPro())));
+        return $item && ($token === $mine || ($item['active'] && (! $item['pro'] || $user?->isPro()) && collect(self::groups())->contains(fn ($group) => in_array($token, $group['items'], true))));
     }
 }

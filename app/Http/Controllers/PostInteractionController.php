@@ -29,9 +29,10 @@ class PostInteractionController extends Controller
         $emoji = $request->input('emoji');
         if ($emoji !== null) {
             abort_unless(is_string($emoji), 422);
+            $emoji = \App\Support\CustomReactions::tokenFor($emoji);
             if (! Reactions::isAllowed($emoji)) {
                 $mine = $post->reactions()->where('user_id', $request->user()->id)->first()?->emoji;
-                abort_unless(Reactions::hasEmojiColumn('post_reactions') && ($emoji === $mine || \App\Support\CustomReactions::allowed($emoji, $request->user(), $mine)), 403);
+                abort_unless(Reactions::hasEmojiColumn('post_reactions') && (($mine !== null && $emoji === Reactions::display($mine)) || \App\Support\CustomReactions::allowed($emoji, $request->user(), $mine)), 403);
             }
             $type = Reactions::typeFor($emoji);
         }
@@ -288,9 +289,10 @@ class PostInteractionController extends Controller
         // Yeni tasarım: yorumda da emoji tepkisi; emojisiz istek eskisi gibi beğeniyi açar ya da kapatır.
         $emoji = $request->input('emoji');
         abort_unless($emoji === null || is_string($emoji), 422);
+        if ($emoji !== null) $emoji = \App\Support\CustomReactions::tokenFor($emoji);
         if ($emoji !== null && ! Reactions::isAllowed($emoji)) {
             $mine = CommentReaction::query()->where('comment_id', $comment->id)->where('user_id', $request->user()->id)->first()?->emoji;
-            abort_unless(Reactions::hasEmojiColumn('comment_reactions') && ($emoji === $mine || \App\Support\CustomReactions::allowed($emoji, $request->user(), $mine)), 403);
+            abort_unless(Reactions::hasEmojiColumn('comment_reactions') && (($mine !== null && $emoji === Reactions::display($mine)) || \App\Support\CustomReactions::allowed($emoji, $request->user(), $mine)), 403);
         }
         if (! Reactions::hasEmojiColumn('comment_reactions')) {
             $emoji = null;
