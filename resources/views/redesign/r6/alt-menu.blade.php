@@ -52,7 +52,7 @@
                     <a href="{{ url('/admin') }}"><x-redesign.icon name="shield" /><span>Yönetim paneli</span></a>
                 @endif
                 @else
-                    <a href="{{ route('pro.index') }}"><x-redesign.icon name="crown" /><span>Pro abonelik</span></a>
+                    <a href="{{ route('pro.index') }}"><x-redesign.icon name="crown" /><span>Pro Avantajları</span></a>
                 @endif
                 <button type="button" class="tema" data-r6-tema aria-pressed="false"><x-redesign.icon name="moon" /><span>Koyu tema</span><i class="anahtar"></i></button>
             </nav>
