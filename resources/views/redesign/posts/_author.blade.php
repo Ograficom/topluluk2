@@ -33,6 +33,16 @@
                 <button type="button" class="hap r6-sub-bell" data-card-sub-bell aria-pressed="{{ $r6Notify ? 'true' : 'false' }}" aria-label="{{ $r6Notify ? 'Kanal bildirimlerini kapat' : 'Kanal bildirimlerini aç' }}">
                     <x-redesign.icon name="bell" class="r6-bell-on" /><x-redesign.icon name="bell-off" class="r6-bell-off" />
                 </button>
+                @unless ($r6Menu ?? false)
+                    <details class="r6-card-sub-menu">
+                        <summary class="hap r6-sub-more" aria-label="Abonelik seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
+                        <div class="r6-card-sub-options">
+                            <a href="{{ route('channels.show', $r6Channel) }}">Kanalı görüntüle</a>
+                            <a href="{{ route('posts.show', $post) }}">Gönderiyi görüntüle</a>
+                            <a href="{{ route('subscriptions.index') }}">Abonelikleri yönet</a>
+                        </div>
+                    </details>
+                @endunless
             </div>
         @elseif ($r6Author && ! auth()->user()->is($r6Author))
             @php($r6Follow = in_array((int) $r6Author->id, \App\Support\ViewerState::followingIds(), true))
