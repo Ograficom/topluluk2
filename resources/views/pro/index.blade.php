@@ -79,19 +79,17 @@
     </section>
     <section class="ogpro-join">
         <div class="ogpro-join-copy">
-            <div class="ogpro-join-heart" aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M50 69 13 36C-5 16 22-9 50 16 78-9 105 16 87 36Z" fill="#F6A8C1"/><path d="m88 4 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#0062F5"/><path d="M8 59h12M14 53v12" stroke="#0062F5" stroke-width="3" stroke-linecap="round"/></svg></div>
-            <h2>Boş ver parayı,<br> <em>sen burada ol yeter!</em></h2>
-            <p>Bir yazı paylaş, merak ettiğin bir şeyi sor, güldüğün bir şeye tepki ver. Ografi'yi güzel yapan şey üyeliğin değil, sensin.</p>
-            <p>PRO tamamen senin tercihin. İster destek ol, ister ücretsiz keşfetmeye devam et. Her iki durumda da iyi ki buradasın!</p>
-            <a class="ogpro-free-link" href="{{ route('posts.index') }}">Keşfetmeye devam et <x-redesign.icon name="arrow-right" /></a>
+            <span class="ogpro-kicker">KÜÇÜK BİR RİCAMIZ VAR...</span>
+            <h2>Şey... Bir de <em>PRO var.</em></h2>
+            <p>Ografi'yi daha güzel bir yer yapmak için çok heyecanlıyız! Eğer hoşuna giderse, bu küçük yolculuğumuza PRO ile destek olabilirsin.</p>
+            <p>Ama hiç mecbur değilsin. Burada olman bile bizi mutlu ediyor.</p>
+            <a class="ogpro-free-link" href="{{ route('posts.index') }}">Ücretsiz devam et <x-redesign.icon name="arrow-right" /></a>
         </div>
-        <details class="ogpro-optional" id="pro-planlar" @if(auth()->user()?->isPro()) open @endif>
-            <summary><span><b>Biraz daha fazlasını ister misin?</b><small>PRO üyeliği ve planları</small></span><x-redesign.icon name="chevron-down" /></summary>
-            <div class="ogpro-pricing">
+        <div class="ogpro-pricing" id="pro-planlar">
             <div class="ogpro-price-head">
-                <span class="ogpro-kicker">PRO ÜYELİK</span>
-                <h2>Sana uygun üyelik</h2>
-                <p>Tüm ayrıcalıklar her iki pakette de dahil.</p>
+                
+                <h2>Belki ilgini çeker?</h2>
+                <p>İki küçük seçeneğimiz var. Özellikleri aynı.</p>
             </div>
             @if (auth()->user()?->isPro())
                 <p class="ogpro-active"><x-redesign.icon name="check" /> PRO üyeliğin aktif.</p>
@@ -100,25 +98,24 @@
                 <fieldset>
                     <legend class="ogpro-sr">Abonelik dönemi</legend>
                     <label class="ogpro-option">
-                        <input type="radio" name="plan" value="yearly" checked>
+                        <input type="radio" name="plan" value="yearly">
                         <span class="ogpro-radio"></span>
                         <span class="ogpro-option-info"><b>Yıllık</b><small>{{ $money($yearly) }} / yıl</small></span>
                         @if ($saving > 0)<span class="ogpro-saving">%{{ $saving }} avantaj</span>@endif
                         <span class="ogpro-option-price">{{ $money($yearly / 12) }}<small>/ ay</small></span>
                     </label>
                     <label class="ogpro-option">
-                        <input type="radio" name="plan" value="monthly">
+                        <input type="radio" name="plan" value="monthly" checked>
                         <span class="ogpro-radio"></span>
                         <span class="ogpro-option-info"><b>Aylık</b><small>1 aylık üyelik</small></span>
                         <span class="ogpro-option-price">{{ $money($monthly) }}<small>/ ay</small></span>
                     </label>
                 </fieldset>
-                <button class="ogpro-button" type="submit">{{ auth()->user()?->isPro() ? 'Üyeliğini uzat' : 'PRO’ya geç' }} <x-redesign.icon name="arrow-right" /></button>
+                <button class="ogpro-button" type="submit">{{ auth()->user()?->isPro() ? 'Üyeliğini uzat' : 'PRO ile devam et' }} <x-redesign.icon name="arrow-right" /></button>
             </form>
             <div class="ogpro-payment"><x-redesign.icon name="shield" /><span>Havale / EFT ile ödeme.<br>Üyeliğin ödeme onayından sonra başlar.</span></div>
             <div class="ogpro-terms"><a href="{{ route('settings.section','pro') }}">Aboneliğini yönet</a><span>·</span><a href="{{ route('contacts') }}">Yardım al</a></div>
-            </div>
-        </details>
+        </div>
     </section>
     <section class="ogpro-more">
         <div class="ogpro-compare">
@@ -258,15 +255,18 @@
 .ogpro-optional[open] summary svg{transform:rotate(180deg)}
 .ogpro-optional .ogpro-pricing{border:0;border-top:1px solid var(--p-line);border-radius:0 0 12px 12px;box-shadow:none;padding:18px 16px}
 @media(max-width:700px){.ogpro-join{padding:26px 16px}}
+
+.ogpro-join{grid-template-columns:minmax(0,1fr) minmax(0,1fr);justify-items:stretch;text-align:left;padding:28px;gap:32px}
+.ogpro-join-copy{align-self:center;max-width:460px}
+.ogpro-join-copy h2{font-size:clamp(25px,3vw,34px);margin:12px 0}
+.ogpro-join-copy p{margin:12px 0;max-width:410px}
+.ogpro-join .ogpro-pricing{box-shadow:none;border-radius:14px;padding:20px;background:var(--p-card)}
+.ogpro-join .ogpro-price-head h2{font-size:21px}
+.ogpro-join .ogpro-option{padding:12px;border-radius:10px}
+.ogpro-join .ogpro-option:has(input:checked){border-color:var(--p-muted);box-shadow:none;background:var(--chip)}
+.ogpro-join .ogpro-button{background:var(--chip);color:var(--p-ink);border:1px solid var(--p-line);border-radius:10px}
+.ogpro-join .ogpro-button:hover{background:#0b5dd7;color:white}
+@media(max-width:700px){.ogpro-join{grid-template-columns:1fr;gap:18px;padding:22px 16px}}
 </style>
-<script>
-(() => {
- const plans = document.getElementById('pro-planlar');
- if (!plans) return;
- const openPlans = () => { if (location.hash === '#pro-planlar') plans.open = true; };
- document.querySelectorAll('a[href="#pro-planlar"]').forEach(link => link.addEventListener('click', () => { plans.open = true; }));
- window.addEventListener('hashchange', openPlans);
- openPlans();
-})();
-</script>
+
 @endsection
