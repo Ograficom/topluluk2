@@ -642,6 +642,17 @@
     const wasOn = form.dataset.r6Durum === '1';
     const apply = on => {
       form.dataset.r6Durum = on ? '1' : '0';
+      if (form.closest('[data-card-subscription]')) {
+        document.querySelectorAll('[data-card-subscription] form').forEach(peer => {
+          if (peer === form || peer.action !== form.action) return;
+          peer.dataset.r6Durum = on ? '1' : '0';
+          const b = peer.querySelector('button[type="submit"]');
+          if (!b) return;
+          b.classList.toggle('oldu', on);
+          b.setAttribute('aria-pressed', String(on));
+          b.querySelector('.yazi-t').textContent = on ? peer.dataset.r6Acik : peer.dataset.r6Kapali;
+        });
+      }
       const button = form.querySelector('button');
       if (!button) return;
       button.classList.toggle('oldu', on);
@@ -1180,3 +1191,31 @@
   window.addEventListener('load', sync);
   sync();
 })();
+
+/* Channel notification controls in feed cards. */
+document.addEventListener('click', async event => {
+  const bell = event.target.closest?.('[data-card-sub-bell]');
+  if (!bell || bell.disabled) return;
+  const form = bell.closest('[data-card-subscription]')?.querySelector('form');
+  if (!form || form.dataset.r6Durum !== '1') return;
+  const enabled = bell.getAttribute('aria-pressed') !== 'true';
+  bell.disabled = true;
+  try {
+    const response = await fetch(form.action, {method:'POST', credentials:'same-origin', headers:{
+      'Accept':'application/json','Content-Type':'application/json',
+      'X-CSRF-TOKEN':form.querySelector('[name="_token"]').value
+    }, body:JSON.stringify({notifications:enabled})});
+    if (!response.ok) throw new Error('Notification preference failed');
+    const data = await response.json();
+    if (typeof data.notifications !== 'boolean') throw new Error('Invalid response');
+    document.querySelectorAll('[data-card-subscription]').forEach(group => {
+      if (group.querySelector('form')?.action !== form.action) return;
+      const b = group.querySelector('[data-card-sub-bell]');
+      if (!b) return;
+      b.setAttribute('aria-pressed', String(data.notifications));
+      b.setAttribute('aria-label', data.notifications ? 'Kanal bildirimlerini kapat' : 'Kanal bildirimlerini aç');
+    });
+  } catch {
+    bell.setAttribute('title','Bildirim tercihi kaydedilemedi. Tekrar deneyin.');
+  } finally {bell.disabled = false;}
+});
