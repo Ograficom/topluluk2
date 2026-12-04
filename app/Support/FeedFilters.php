@@ -25,7 +25,9 @@ final class FeedFilters
         $channels = array_values(array_filter(array_map('intval', (array) ($viewer->muted_channels ?? []))));
         $words = self::words($viewer);
 
+        $hidden = array_map('intval', (array) data_get($viewer->notification_preferences, 'hidden_posts', []));
         return $query
+            ->when($hidden !== [], fn (Builder $q) => $q->whereNotIn('posts.id', $hidden))
             ->when($channels !== [], fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('channel_id')->orWhereNotIn('channel_id', $channels)))
             ->when($words !== [], function (Builder $q) use ($words): void {
                 foreach ($words as $word) {
@@ -42,6 +44,8 @@ final class FeedFilters
         if (! $viewer) {
             return false;
         }
+
+        if (in_array((int) $post->id, array_map('intval', (array) data_get($viewer->notification_preferences, 'hidden_posts', [])), true)) return true;
 
         if ($post->channel_id && in_array((int) $post->channel_id, array_map('intval', (array) ($viewer->muted_channels ?? [])), true)) {
             return true;
