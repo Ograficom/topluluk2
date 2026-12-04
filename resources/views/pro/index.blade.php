@@ -101,10 +101,10 @@
             </tbody></table>
         </div>
         <div class="ogpro-faq">
-            <h2>Merak edilenler.</h2>
-            <details><summary>PRO üyeliğim ne zaman başlar?</summary><p>Ödemen yönetici tarafından onaylandığında üyelik süren başlar.</p></details>
-            <details><summary>Üyeliğimi nereden yönetebilirim?</summary><p><a href="{{ route('settings.section','pro') }}">Abonelik ayarlarından</a> ödeme taleplerini ve üyelik süreni takip edebilirsin.</p></details>
-            <details><summary>Hesap açmam gerekiyor mu?</summary><p>Planları herkes görebilir. PRO üyeliği başlatmak için hesabına giriş yapman gerekir.</p></details>
+            <div class="ogpro-faq-head"><span class="ogpro-faq-symbol"><x-redesign.icon name="message-circle" /></span><div><h2>Merak edilenler</h2><p>PRO üyeliği hakkında bilmen gerekenler.</p></div></div>
+            <details><summary><span>PRO üyeliğim ne zaman başlar?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p>Ödemen yönetici tarafından onaylandığında üyelik süren başlar.</p></details>
+            <details><summary><span>Üyeliğimi nereden yönetebilirim?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p><a href="{{ route('settings.section','pro') }}">Abonelik ayarlarından</a> ödeme taleplerini ve üyelik süreni takip edebilirsin.</p></details>
+            <details><summary><span>Hesap açmam gerekiyor mu?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p>Planları herkes görebilir. PRO üyeliği başlatmak için hesabına giriş yapman gerekir.</p></details>
         </div>
     </section>
 </div>
@@ -154,5 +154,28 @@
 @media(max-width:850px){.ogpro-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ogpro-main{padding:26px;gap:24px}}
 @media(max-width:540px){.ogpro-main{padding:20px 16px;gap:22px}.ogpro-benefits{padding:17px 12px}.ogpro-feature-grid{gap:8px}.ogpro-art{height:94px;padding:6px}.ogpro-benefit-copy{padding:11px 10px}.ogpro-benefit-copy h3{font-size:14px}.ogpro-benefit-copy p{font-size:12px}.ogpro-mini-reactions{gap:3px}.ogpro-mini-reactions>span{width:28px;height:35px;font-size:19px}.ogpro-swatches i{width:21px;height:34px}.ogpro-benefit-heading h2{font-size:21px}.ogpro-mini-profile{gap:6px;padding:8px}.ogpro-mini-avatar{width:27px;height:27px}.ogpro-mini-name{padding:8px;gap:4px}}
 @media(max-width:340px){.ogpro-feature-grid{grid-template-columns:1fr}}
+
+/* PRO FAQ: native accessible accordion with compact theme-matched rows. */
+.ogpro-faq .ogpro-faq-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.ogpro-faq .ogpro-faq-head h2{margin:0 0 3px;font-size:21px;line-height:1.3}
+.ogpro-faq .ogpro-faq-head p{margin:0;font-size:13px;color:var(--p-muted)}
+.ogpro-faq-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,#0062f5 10%,var(--p-card));color:var(--accent,#0062f5);flex:none}
+.ogpro-faq-symbol svg{width:22px;height:22px}
+.ogpro-faq details{padding:0;margin:0 0 8px;border:1px solid var(--p-line);border-radius:11px;background:var(--p-card);overflow:hidden;transition:border-color .16s,background .16s}
+.ogpro-faq details:last-child{margin-bottom:0}
+.ogpro-faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 14px;list-style:none;font:500 14px/20px var(--font,inherit);color:var(--p-ink)}
+.ogpro-faq summary::-webkit-details-marker{display:none}
+.ogpro-faq summary::marker{content:""}
+.ogpro-faq summary:hover{background:var(--chip)}
+.ogpro-faq summary:focus-visible{outline:2px solid var(--accent,#0062f5);outline-offset:-3px;border-radius:10px}
+.ogpro-faq-plus{width:26px;height:26px;border-radius:50%;background:var(--chip);position:relative;flex:none;color:var(--p-muted)}
+.ogpro-faq-plus::before,.ogpro-faq-plus::after{content:"";position:absolute;top:50%;left:50%;width:10px;height:1.5px;background:currentColor;border-radius:2px;transform:translate(-50%,-50%);transition:transform .18s,opacity .18s}
+.ogpro-faq-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.ogpro-faq details[open]{border-color:color-mix(in srgb,var(--accent,#0062f5) 35%,var(--p-line))}
+.ogpro-faq details[open] summary{color:var(--accent,#0062f5)}
+.ogpro-faq details[open] .ogpro-faq-plus{color:var(--accent,#0062f5);background:color-mix(in srgb,var(--accent,#0062f5) 10%,var(--p-card))}
+.ogpro-faq details[open] .ogpro-faq-plus::after{transform:translate(-50%,-50%) rotate(0deg);opacity:0}
+.ogpro-faq details>p{margin:0;padding:0 14px 15px;font-size:13px;line-height:1.65;color:var(--p-muted)}
+@media(prefers-reduced-motion:reduce){.ogpro-faq details,.ogpro-faq-plus::before,.ogpro-faq-plus::after{transition:none}}
 </style>
 @endsection
