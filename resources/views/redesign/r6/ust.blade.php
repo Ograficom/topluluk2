@@ -68,11 +68,12 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
+                        <div class="r6-account-title">Profilim</div>
                         <a class="kim" href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}">
-                            <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="40" /></span>
-                            <div><b>{{ $notificationUser->displayName() }}</b><span>Profilini gör</span></div>
+                            <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
+                            <div><b>{{ $notificationUser->displayName() }}</b><span>{{ $notificationUser->username ? '@'.$notificationUser->username : '@id'.$notificationUser->id }}</span></div>
                         </a>
-                        <a href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}"><x-redesign.icon name="circle-user" />Profilim</a>
+                        <a href="{{ route('notifications.index') }}"><x-redesign.icon name="bell" />Bildirimler <span class="say-m">Aç</span></a>
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
                         <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
@@ -81,7 +82,6 @@
                         @if ($notificationUser->is_admin)
                             <a href="{{ url('/admin') }}"><x-redesign.icon name="shield" />Yönetim paneli</a>
                         @endif
-                        <hr>
                         <button type="button" class="tema" data-r6-tema aria-pressed="false"><x-redesign.icon name="moon" />Koyu tema<i class="anahtar"></i></button>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
@@ -100,3 +100,19 @@
         <a class="mob ac-p" href="https://play.google.com/store/apps/details?id=com.ografi.twa" target="_blank" rel="noopener noreferrer" aria-label="Google Play mağazasından yükle" style="gap:6px"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" style="display:block;flex:none;width:18px;height:18px"><path fill="#4285F4" d="M5 4.5 27 24 5 43.5A5 5 0 0 1 3 39V9a5 5 0 0 1 2-4.5Z"/><path fill="#34A853" d="M5 4.5a5 5 0 0 1 5.5-.8L35 17.5 27 24Z"/><path fill="#FBBC04" d="m35 17.5 8.5 4.8a2 2 0 0 1 0 3.4L35 30.5 27 24Z"/><path fill="#EA4335" d="M5 43.5 27 24l8 6.5-24.5 13.8a5 5 0 0 1-5.5-.8Z"/></svg>Yükle</a>
     </div>
 </header>
+
+<style>
+#r6Hesap{width:338px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:16px 16px 12px;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 4px 18px #00000012,0 0 0 1px var(--line)}
+#r6Hesap .r6-account-title{font-size:16px;font-weight:600;padding:0 2px 12px}
+#r6Hesap :is(a,button){box-sizing:border-box;min-height:54px;height:auto;padding:10px 4px;gap:16px;font-size:17px;line-height:24px;color:var(--ink);border-radius:12px}
+#r6Hesap :is(a,button)>svg{width:22px;height:22px;flex:0 0 22px;color:var(--ink)}
+#r6Hesap .kim{box-shadow:none;margin:0;padding:8px 2px}
+#r6Hesap .kim .ben{width:50px;height:50px;flex:0 0 50px}
+#r6Hesap .kim b{font-size:18px;font-weight:600;line-height:24px}
+#r6Hesap .kim div{min-width:0;overflow-wrap:anywhere}
+#r6Hesap .kim div span{font-size:14px;line-height:20px}
+#r6Hesap .say-m{height:auto;padding:4px 12px;line-height:20px;font-size:12px;color:var(--ink)}
+#r6Hesap .kirmizi{margin-top:8px}
+@media(max-width:700px){#r6Hesap{position:fixed;top:64px;right:8px;left:auto;max-height:calc(100dvh - 144px)}}
+</style>
+
