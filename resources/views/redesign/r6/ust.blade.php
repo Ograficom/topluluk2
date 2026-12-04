@@ -197,7 +197,7 @@
             button.hidden = true;
             if (row) row.hidden = true;
             status.hidden = true;
-            try { await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/assets/img/meta/logo.svg',tag:'ografi-push-enabled'}); } catch (_) {}
+            try { await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/pwa/icon/192',tag:'ografi-push-enabled'}); } catch (_) {}
         } catch (error) {
             badge.textContent = 'Aç';
             show(error.message || 'Bildirimler etkinleştirilemedi.');
