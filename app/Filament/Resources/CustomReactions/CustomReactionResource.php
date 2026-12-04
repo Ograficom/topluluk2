@@ -8,6 +8,7 @@ use Filament\Tables\Table;
 use Filament\Forms\Components\{TextInput,FileUpload,Toggle,Select};
 use Filament\Tables\Columns\{TextColumn,ImageColumn,IconColumn};
 use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
 class CustomReactionResource extends Resource {
     protected static ?string $model = CustomReaction::class;
     protected static string|\UnitEnum|null $navigationGroup = 'Ayarlar';
@@ -36,7 +37,10 @@ class CustomReactionResource extends Resource {
             IconColumn::make('is_pro')->boolean()->label('PRO'),
             IconColumn::make('is_active')->boolean()->label('Yayında'),
             TextColumn::make('sort_order')->label('Sıra')->sortable(),
-        ])->defaultSort('id')->recordActions([EditAction::make()]);
+        ])->defaultSort('id')->recordActions([
+            EditAction::make(),
+            DeleteAction::make()->label('Sil')->requiresConfirmation()->modalHeading('Tepkiyi sil')->modalDescription('Bu tepki kalıcı olarak silinecek. Daha önce kullanılmış tepkilerin görseli artık gösterilemeyebilir. Yalnızca gizlemek istiyorsan Yayında seçeneğini kapat.')->modalSubmitActionLabel('Sil'),
+        ]);
     }
     public static function getPages(): array { return ['index'=>ManageCustomReactions::route('/')]; }
 }
