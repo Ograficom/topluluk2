@@ -19,16 +19,7 @@
         <form id="notificationInboxReadAll" method="POST" action="{{ route('notifications.read-all') }}" hidden>@csrf</form>
         <form id="notificationInboxDeleteAll" method="POST" action="{{ route('notifications.destroy-all') }}" onsubmit="return confirm('Tüm bildirimlerini silmek istiyor musun?')" hidden>@csrf @method('DELETE')</form>
         <div class="bild-liste">
-            @if ($notifications->isEmpty())
-                <div class="r6-inbox-empty">
-                    <span class="r6-inbox-symbol"><x-redesign.icon name="bell" /></span>
-                    <h2>Henüz bildirim yok</h2>
-                    <p>Yeni etkileşimler ve hesap bildirimlerin burada görünecek.</p>
-                    <a href="{{ route('posts.index') }}">Ana sayfaya dön</a>
-                </div>
-            @else
-                @include('layouts._notification-items', ['headerNotifications' => $notifications])
-            @endif
+            @include('layouts._notification-items', ['headerNotifications' => $notifications])
         </div>
     </section>
     @include('layouts._pagination', ['paginator' => $notifications])
