@@ -1219,3 +1219,21 @@ document.addEventListener('click', async event => {
     bell.setAttribute('title','Bildirim tercihi kaydedilemedi. Tekrar deneyin.');
   } finally {bell.disabled = false;}
 });
+
+/* Close feed subscription menus on outside interaction and Escape. */
+(() => {
+  const close = (except = null) => document.querySelectorAll('.r6-card-sub-menu[open]').forEach(menu => {
+    if (menu !== except) menu.open = false;
+  });
+  document.addEventListener('click', event => {
+    const current = event.target.closest?.('.r6-card-sub-menu');
+    close(current || null);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const active = document.querySelector('.r6-card-sub-menu[open]');
+    if (!active) return;
+    close();
+    active.querySelector('summary')?.focus({preventScroll:true});
+  });
+})();
