@@ -35,6 +35,32 @@
 @endpush
 
 @section('content')
+    @php
+        $r6SitePages = \App\Models\SitePage::query()->published()
+            ->orderByRaw("CASE WHEN slug = ? THEN 0 ELSE 1 END", ['rules'])
+            ->orderBy('footer_sort_order')->orderBy('id')->get(['title', 'slug']);
+    @endphp
+    <nav class="r6-site-page-tabs" aria-label="Site sayfaları">
+        @foreach ($r6SitePages as $siteTab)
+            <a href="{{ route('pages.show', $siteTab->slug) }}" @class(['aktif' => $siteTab->slug === $page->slug]) @if ($siteTab->slug === $page->slug) aria-current="page" @endif>{{ $siteTab->title }}</a>
+        @endforeach
+    </nav>
+    <style>
+        .r6-site-page-tabs{display:flex;align-items:stretch;gap:18px;height:56px;min-width:0;max-width:100%;padding:0 20px;margin:0 0 8px;background:var(--card);border-radius:14px;box-shadow:inset 0 -1px 0 var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+        .r6-site-page-tabs a{position:relative;display:flex;align-items:center;flex:none;white-space:nowrap;font:400 15px/22px var(--font);color:var(--muted);text-decoration:none}
+        .r6-site-page-tabs a.aktif{color:var(--ink)}
+        .r6-site-page-tabs a.aktif::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent)}
+        .r6-site-page-tabs a:hover{color:var(--ink)}
+        .r6-site-page-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+        @media(max-width:700px){.r6-site-page-tabs{padding:0 16px;gap:16px;border-radius:0}}
+    </style>
+    <script>
+        (() => {
+            const tabs = document.querySelector('.r6-site-page-tabs');
+            const current = tabs?.querySelector('[aria-current="page"]');
+            if (current) tabs.scrollLeft = Math.max(0, current.offsetLeft - tabs.offsetLeft - 16);
+        })();
+    </script>
     <article class="kart makale sayfa-m">
         <h1>{{ $page->title }}</h1>
         <div class="metin editor">
