@@ -2519,3 +2519,17 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 
 /* Masaüstü başlık logosu: mobil ölçülere dokunmadan simgeyi büyüt. */
 @media (min-width:701px){.ust-ic > .logo img{width:34px;height:34px;object-fit:contain;flex-shrink:0}}
+
+/* Feed article expansion */
+.r6-card-expand{border:0;background:transparent;padding:0;cursor:pointer;text-align:left}
+.r6-card-expand[aria-expanded=true] svg{transform:rotate(180deg)}
+.r6-card-expand svg{transition:transform .15s ease}
+.r6-card-expand:disabled{opacity:.65;cursor:wait}
+.r6-card-continuation[hidden],.r6-card-expand-error[hidden],.yazi>.ozet[hidden]{display:none!important}
+.r6-card-continuation{min-width:0;overflow-wrap:anywhere}
+.r6-card-continuation .metin{padding:0}
+.r6-card-continuation .editorjs-table-wrap{overflow-x:auto;max-width:100%}
+.r6-card-continuation .post-inline-gallery{display:grid;gap:12px;margin:16px 0}
+.r6-card-continuation .post-inline-gallery figure{margin:0;min-width:0}
+.r6-card-continuation .post-inline-gallery img{display:block;width:100%;height:auto;object-fit:contain}
+.r6-card-expand-error{font-size:13px;color:var(--muted);margin:8px 0}
