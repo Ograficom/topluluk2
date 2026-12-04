@@ -2326,3 +2326,6 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 .tepki-sec .r6-reaction-gem svg{display:block;width:100%;height:auto;max-height:100%;flex:none;stroke:none}
 .tepki-sec .r6-reaction-gem svg g{fill:#FFFFFF}
 .tepki-sec :is(.ts-sekme,.ts-izgara a)>.r6-reaction-gem{width:24px;height:10px;right:0;bottom:0;box-shadow:none}
+
+/* Slightly larger channel thumbnails in the left navigation only. */
+#r6Kanallar > a.kanal > :is(.kav,img){width:32px;height:32px;flex:0 0 32px;object-fit:cover}
