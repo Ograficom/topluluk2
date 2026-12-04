@@ -161,6 +161,23 @@ class RssSources extends Page
         Notification::make()->title('RSS kaynağı ve kayıtlı içerikleri silindi.')->success()->send();
     }
 
+    public function deleteAllSources(): void
+    {
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        // The foreign key cascades only to RSS items, not published posts.
+        $count = \Illuminate\Support\Facades\DB::transaction(
+            fn (): int => RssSource::query()->delete()
+        );
+        $this->sourceSettings = [];
+
+        Notification::make()
+            ->title($count.' RSS kaynağı silindi.')
+            ->body('Kayıtlı RSS öğeleri kaldırıldı; yayımlanmış yazılar korundu.')
+            ->success()
+            ->send();
+    }
+
     public function sources()
     {
         return RssSource::query()->withCount('items')->orderBy('name')->get();
