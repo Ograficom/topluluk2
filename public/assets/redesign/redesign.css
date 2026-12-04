@@ -2596,7 +2596,9 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-card-sub-menu summary{list-style:none}
 .r6-card-sub-menu summary::-webkit-details-marker{display:none}
 .r6-card-subscription>form[data-r6-durum="0"]~.r6-card-sub-menu{display:none}
-.r6-card-sub-options{position:absolute;right:0;top:36px;z-index:25;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 8px 24px #0002}
-.r6-card-sub-options a{display:block;padding:9px 10px;color:var(--ink);font-size:13px;white-space:nowrap;border-radius:7px}
+.r6-card-sub-options{position:absolute;right:0;top:36px;z-index:40;width:190px;max-width:calc(100vw - 32px);box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 5px 18px #0002}
+.r6-card-sub-options a{display:flex;align-items:center;gap:9px;min-height:34px;box-sizing:border-box;padding:7px 9px;color:var(--ink);font:400 13px/18px var(--font);white-space:nowrap;border-radius:7px}
+.r6-card-sub-options a svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.r6-card-sub-menu[open] .r6-sub-more{background:var(--cip-ust)}
 .r6-card-sub-options a:hover{background:var(--chip)}
 @media(max-width:700px){.r6-card-subscription{gap:5px}.r6-card-subscription .abone.oldu{padding:0 8px;font-size:12px}}
