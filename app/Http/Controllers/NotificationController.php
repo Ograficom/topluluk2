@@ -67,6 +67,7 @@ class NotificationController extends Controller
             'keys.p256dh' => ['required', 'string', 'max:512'],
             'keys.auth' => ['required', 'string', 'max:512'],
             'contentEncoding' => ['nullable', 'in:aes128gcm,aesgcm'],
+            'enable_notifications' => ['sometimes', 'boolean'],
         ]);
 
         $endpointHash = hash('sha256', $validated['endpoint']);
@@ -81,6 +82,17 @@ class NotificationController extends Controller
                 'content_encoding' => $validated['contentEncoding'] ?? 'aes128gcm',
             ],
         );
+
+        if ($request->boolean('enable_notifications')) {
+            $user = $request->user();
+            $preferences = $user->notification_preferences ?? [];
+            foreach (['replies', 'likes', 'posts', 'announcements', 'followers', 'messages', 'mentions', 'security'] as $category) {
+                if (! array_key_exists($category, $preferences['push'] ?? [])) {
+                    data_set($preferences, 'push.'.$category, true);
+                }
+            }
+            $user->forceFill(['notification_preferences' => $preferences])->save();
+        }
 
         return response()->json(['saved' => true]);
     }
