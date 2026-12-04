@@ -393,11 +393,17 @@
     heading.className = 'r6-viewers-head';
     heading.innerHTML = '<i class="emo">' + reactionHtml(anchor.dataset.emo) + '</i><b>Tepki verenler</b>';
     const close = document.createElement('button');
-    close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Kapat');
+    close.type = 'button'; close.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; close.setAttribute('aria-label','Kapat');
     close.onclick = closeViewers; heading.append(close); popup.append(heading);
     const body = document.createElement('div'); body.className = 'r6-viewers-body'; popup.append(body);
     document.body.append(popup);
     const position = () => {
+      if (window.matchMedia('(max-width: 700px)').matches) {
+        popup.classList.add('r6-viewers-mobile');
+        popup.style.left = '';
+        popup.style.top = '';
+        return;
+      }
       const rect = anchor.getBoundingClientRect();
       popup.style.left = Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-popup.offsetWidth-8))+'px';
       popup.style.top = Math.max(8, rect.bottom+7+popup.offsetHeight <= window.innerHeight-8 ? rect.bottom+7 : rect.top-popup.offsetHeight-7)+'px';
