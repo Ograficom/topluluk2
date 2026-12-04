@@ -118,6 +118,18 @@ class AuthController extends Controller
         return $this->activateAccount($request, $user, $accounts);
     }
 
+    public function completeSocialAccount(Request $request, User $user): RedirectResponse
+    {
+        $accounts = $this->savedAccounts($request);
+        if (! $user->hasVerifiedEmail() || $user->two_factor_confirmed_at) {
+            return redirect()->route('accounts.login')->withErrors(['social' => 'Bu hesabı eklemek için şifre ve varsa iki aşamalı doğrulama kodunu kullan.']);
+        }
+        if (! isset($accounts[$user->id]) && count($accounts) >= 2) {
+            return redirect()->route('accounts.login')->withErrors(['social' => 'En fazla iki hesap ekleyebilirsin.']);
+        }
+        return $this->activateAccount($request, $user, $accounts);
+    }
+
     public function switchAccount(Request $request): RedirectResponse
     {
         $data = $request->validate(['account_id' => 'required|integer']);
