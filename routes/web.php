@@ -312,6 +312,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1,verification-send')->name('verification.send');});
 
 Route::middleware('guest')->group(function (): void {
+    Route::get('/auth/google/one-tap/challenge', [SocialAuthController::class, 'oneTapChallenge'])->middleware('throttle:10,1,one-tap-challenge')->name('oauth.google.one-tap.challenge');
+    Route::post('/auth/google/one-tap', [SocialAuthController::class, 'oneTap'])->middleware('throttle:10,1,one-tap-login')->name('oauth.google.one-tap');
     Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])->middleware('throttle:10,1,oauth-redirect')->name('oauth.redirect');
 
     Route::get('/signin', [AuthController::class, 'showLogin'])->name('login');
