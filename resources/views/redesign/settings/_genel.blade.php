@@ -106,6 +106,32 @@
     </form>
 </section>
 
+<section class="kart bolum-k ayar-b">
+    <h2>Öğreticiler</h2>
+    <div class="alan">
+        <label class="anah"><div class="g"><b>Öğreticileri göster</b><span>Açıkken her ziyarette, kapalıyken yalnızca ilk ziyarette gösterilir.</span></div><input type="checkbox" id="r6-tutorials-toggle" checked role="switch"><i class="anahtar"></i></label>
+        <p class="acik" id="r6-tutorials-status" role="status" hidden></p>
+    </div>
+</section>
+<script>
+    (() => {
+        const toggle = document.getElementById('r6-tutorials-toggle');
+        const status = document.getElementById('r6-tutorials-status');
+        const key = 'ografi-tutorials-repeat';
+        try { toggle.checked = localStorage.getItem(key) !== '0'; } catch {}
+        toggle.addEventListener('change', () => {
+            try {
+                localStorage.setItem(key, toggle.checked ? '1' : '0');
+                status.textContent = 'Tercihin kaydedildi.';
+            } catch {
+                toggle.checked = !toggle.checked;
+                status.textContent = 'Tercih kaydedilemedi. Tarayıcı depolama ayarlarını kontrol et.';
+            }
+            status.hidden = false;
+        });
+    })();
+</script>
+
 <section class="kart bolum-k ayar-b" data-tab-panel="cookies">
     <h2>Çerezler</h2>
     <p class="acik">Zorunlu çerezler sitenin çalışması için gerekir; ötekileri sen seçersin. Seçimin bu tarayıcıda saklanır.</p>
