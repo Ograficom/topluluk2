@@ -146,7 +146,7 @@
                     const pmrem=new T.PMREMGenerator(renderer);const env=pmrem.fromScene(studio,.04);world.environment=env.texture;studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});pmrem.dispose();
                     const key=new T.DirectionalLight(0xffffff,2.3);key.position.set(-3,5,6);world.add(key);const fill=new T.DirectionalLight(0xffffff,.7);fill.position.set(4,1,-3);world.add(fill);
                 }
-                function render(){if(!model||!renderer)return;model.rotation.y=angle;model.material[0].color.setScalar(Math.pow(1-.09*Math.abs(Math.sin(angle)),2.2));renderer.render(world,camera)}
+                function render(){if(!model||!renderer)return;model.rotation.y=angle;renderer.render(world,camera)}
                 function buildModel(T,source,rearCanvas,metal){
                     init3D(T);disposeModel();
                     const N=240, pixels=source.getContext('2d').getImageData(0,0,400,400).data, mask=new Uint8Array(N*N);
@@ -171,7 +171,7 @@
                     geo.clearGroups();for(const g of groups)geo.addGroup(g.start,g.count,g.materialIndex);uv.needsUpdate=true;
                     const texture=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t};
                     const col=new T.Color().setRGB(metal[0]/255,metal[1]/255,metal[2]/255,T.SRGBColorSpace);
-                    const mats=[new T.MeshBasicMaterial({map:texture(source),toneMapped:false}),new T.MeshStandardMaterial({map:texture(rearCanvas),metalness:.85,roughness:.27}),new T.MeshStandardMaterial({color:col,metalness:1,roughness:.19})];mats[2].userData.baseColor=col.clone();model=new T.Mesh(geo,mats);world.add(model);render();
+                    const mats=[new T.MeshStandardMaterial({map:texture(source),metalness:.18,roughness:.30,emissive:0xffffff,emissiveMap:texture(source),emissiveIntensity:.48}),new T.MeshStandardMaterial({map:texture(rearCanvas),metalness:.85,roughness:.27}),new T.MeshStandardMaterial({color:col,metalness:1,roughness:.19})];mats[2].userData.baseColor=col.clone();model=new T.Mesh(geo,mats);world.add(model);render();
                 }
                 function open(){if(!dialog.open){previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';}}
                 function metalPalette(context){const {data:p,width:w,height:h}=context.getImageData(0,0,400,400);let samples=[];for(let y=2;y<h-2;y+=2)for(let x=2;x<w-2;x+=2){const i=(y*w+x)*4;if(p[i+3]<220)continue;let boundary=false;for(const d of [-5,5,-5*w,5*w]){const j=i+d*4;if(j<0||j>=p.length||p[j+3]<90){boundary=true;break}}if(!boundary)continue;const rgb=[p[i],p[i+1],p[i+2]],hi=Math.max(...rgb),lo=Math.min(...rgb),l=(hi+lo)/2;if(l<48||l>246)continue;samples.push({rgb,l,s:(hi-lo)/Math.max(hi,1)})}if(!samples.length)return [155,155,155];samples.sort((a,b)=>a.l-b.l);samples=samples.slice(Math.floor(samples.length*.22),Math.ceil(samples.length*.85));const n=samples.length||1,avg=[0,1,2].map(k=>samples.reduce((sum,v)=>sum+v.rgb[k],0)/n);const sat=samples.reduce((sum,v)=>sum+v.s,0)/n;if(sat<.20){const v=avg.reduce((a,b)=>a+b,0)/3;return [v,v,v]}return avg}
