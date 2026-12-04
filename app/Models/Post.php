@@ -132,11 +132,24 @@ class Post extends Model
         return $images;
     }
 
+    public function adultImageUrls(): array
+    {
+        $data = json_decode((string) $this->body, true);
+        $images = $this->galleryImageMap();
+        $urls = [];
+        foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
+            if (($block['type'] ?? null) !== 'postImage' || data_get($block, 'data.isAdult') !== true) continue;
+            $path = data_get($block, 'data.path');
+            if (is_string($path) && isset($images[$path])) $urls[] = $images[$path];
+        }
+        return array_values(array_unique($urls));
+    }
+
     public function socialPreviewImageUrl(): ?string
     {
         if ($cover = $this->coverImageUrl()) return $cover;
 
-        $images = $this->galleryImageMap();
+        $images = array_diff($this->galleryImageMap(), $this->adultImageUrls());
         if ($images === []) return null;
 
         // Respect the article's independent Editor.js image order, not upload order.
