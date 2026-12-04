@@ -1042,3 +1042,65 @@
     openers.delete(event.target);
   }, true);
 })();
+
+/* Read more inside feed cards, including cards added by infinite scrolling. */
+(() => {
+  const normalize = value => value.replace(/\s+/g, ' ').trim();
+  document.addEventListener('click', async event => {
+    const button = event.target.closest?.('[data-card-expand]');
+    if (!button) return;
+    event.preventDefault();
+    const card = button.closest('article');
+    const panel = card?.querySelector('[data-card-continuation]');
+    const label = button.querySelector('[data-card-expand-label]');
+    const error = card?.querySelector('[data-card-expand-error]');
+    const excerpt = card?.querySelector(':scope > .ozet');
+    if (!panel || !label || button.disabled) return;
+    if (button.getAttribute('aria-expanded') === 'true') {
+      const top = card.getBoundingClientRect().top;
+      panel.hidden = true;
+      if (excerpt) excerpt.hidden = false;
+      button.setAttribute('aria-expanded', 'false');
+      label.textContent = 'Devamını oku';
+      if (top < 0) card.scrollIntoView({block:'start'});
+      return;
+    }
+    if (error) error.hidden = true;
+    if (!panel.dataset.loaded) {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      label.textContent = 'Yükleniyor…';
+      try {
+        const url = new URL(button.dataset.postUrl, location.href);
+        if (url.origin !== location.origin) throw new Error('Invalid origin');
+        const response = await fetch(url.href, {credentials:'same-origin', headers:{Accept:'text/html'}});
+        if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Unable to load article');
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const body = doc.querySelector('.metin.editor.editorjs-content');
+        if (!body) throw new Error('Article not found');
+        body.querySelectorAll('script,style,link,object,embed').forEach(el => el.remove());
+        body.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        const first = body.firstElementChild;
+        const preview = normalize(excerpt?.textContent || '');
+        const full = normalize(first?.textContent || '');
+        if (preview && first?.tagName === 'P') {
+          if (full === preview) first.remove();
+          else if (full.startsWith(preview.replace(/(?:…|\.\.\.)$/, '').trim())) panel.dataset.hideExcerpt = 'true';
+        }
+        panel.replaceChildren(document.importNode(body, true));
+        panel.dataset.loaded = 'true';
+      } catch {
+        if (error) error.hidden = false;
+        label.textContent = 'Devamını oku';
+        return;
+      } finally {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
+    }
+    if (excerpt && panel.dataset.hideExcerpt === 'true') excerpt.hidden = true;
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    label.textContent = 'Daha az göster';
+  });
+})();
