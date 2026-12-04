@@ -56,9 +56,7 @@
                 @endif
                 <button type="button" class="tema" data-r6-tema aria-pressed="false"><x-redesign.icon name="moon" /><span>Koyu tema</span><i class="anahtar"></i></button>
             </nav>
-            @if (!$r6Me)
-                @include('r6._bolumler')
-            @endif
+            @include('r6._bolumler')
             @if ($r6Me)
             <form class="cikis-f" action="{{ route('logout') }}" method="POST">
                 @csrf
