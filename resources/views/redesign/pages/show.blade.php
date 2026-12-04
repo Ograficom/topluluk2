@@ -144,7 +144,7 @@
                 document.getElementById('policy-search-empty').hidden = links.some(a => !a.hidden);
             });
             const key = 'ografi-policy-tour-v1';
-            try { if (localStorage.getItem(key)) return; } catch {}
+            try { if (localStorage.getItem('ografi-tutorials-repeat') === '0' && localStorage.getItem(key)) return; } catch {}
             const tour = document.getElementById('policy-tour');
             document.body.appendChild(tour);
             const shades = Array.from({length:4}, () => {
