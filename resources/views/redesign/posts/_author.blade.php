@@ -37,10 +37,38 @@
                     <details class="r6-card-sub-menu">
                         <summary class="hap r6-sub-more" aria-label="Abonelik seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
                         <div class="r6-card-sub-options">
-                            <a href="{{ route('channels.show', $r6Channel) }}"><x-redesign.icon name="layers" /><span>Kanalı görüntüle</span></a>
-                            <a href="{{ route('posts.show', $post) }}"><x-redesign.icon name="file-text" /><span>Gönderiyi görüntüle</span></a>
-                            <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="settings" /><span>Abonelikleri yönet</span></a>
+                            <button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
+                            <button type="button" data-card-dialog="reactions"><x-redesign.icon name="heart" /><span>Tepkiler</span></button>
+                            <button type="button" data-card-dialog="report"><x-redesign.icon name="flag" /><span>Şikâyet et</span></button>
+                            <button type="button" data-card-dialog="hide"><x-redesign.icon name="eye-off" /><span>Gizle</span></button>
                         </div>
+                        <template data-card-dialog-template="hide">
+                            <form method="POST" action="{{ route('posts.hide', $post) }}">
+                                @csrf
+                                <label><input type="radio" name="scope" value="post" checked> Bu gönderiyi gizle</label>
+                                @if ($r6Author && ! auth()->user()->is($r6Author))<label><input type="radio" name="scope" value="author"> Yazarı engelle</label>@endif
+                                <label><input type="radio" name="scope" value="channel"> Bu kanaldaki tüm gönderiler</label>
+                                <footer><button type="submit">Hazır</button></footer>
+                            </form>
+                        </template>
+                        <template data-card-dialog-template="report">
+                            <form method="POST" action="{{ route('posts.report', $post) }}">
+                                @csrf
+                                <p>Bir neden seçin</p>
+                                @foreach (['spam'=>'Spam / istenmeyen içerik','harassment'=>'Hakaret veya taciz','inappropriate'=>'Uygunsuz içerik','copyright'=>'Telif hakkı','misinformation'=>'Yanlış bilgi','other'=>'Diğer'] as $value => $label)
+                                    <label><input type="radio" name="reason" value="{{ $value }}" @checked($loop->first)> {{ $label }}</label>
+                                @endforeach
+                                <footer><button type="submit">Gönder</button></footer>
+                            </form>
+                        </template>
+                        <template data-card-dialog-template="reactions">
+                            @if (auth()->user()->isPro())
+                                <div data-card-reaction-list data-url="{{ route('posts.reaction-viewers', $post) }}"><p>Yükleniyor…</p></div>
+                            @else
+                                <p>Tepki veren kişilerin listesi PRO üyelerine özeldir.</p><a class="r6-card-pro-link" href="{{ route('pro.index') }}">PRO ayrıcalıklarını keşfet</a>
+                            @endif
+                        </template>
+
                     </details>
                 @endunless
             </div>
