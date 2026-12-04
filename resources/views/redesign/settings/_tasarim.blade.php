@@ -44,3 +44,33 @@
         <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
     </form>
 </section>
+
+<section class="kart bolum-k ayar-b">
+    <h2>Uygulama simgesi <span class="cip-d mavi-c">PRO</span></h2>
+    <p class="acik">Ografi'nin simgesini bu cihazda kişiselleştir.</p>
+    <form method="POST" action="{{ route('settings.app-icon') }}">
+        @csrf
+        <div class="r6-app-icon-grid">
+            @foreach (\App\Support\PersonalAppIcon::OPTIONS as $key => [$label,$bg,$fg])
+                <label class="r6-app-icon-option">
+                    <input type="radio" name="icon" value="{{ $key }}" @checked(\App\Support\PersonalAppIcon::selected(request()) === $key) @disabled(!$r6Pro && $key !== 'classic')>
+                    <img src="{{ $key === 'classic' ? \App\Http\Controllers\PwaIconController::manifestIcons(\App\Models\SiteSetting::current())[0]['src'] : route('pwa.personal-icon',['variant'=>$key,'size'=>192]) }}" alt="" width="64" height="64" loading="lazy">
+                    <span>{{ $label }}</span>
+                </label>
+            @endforeach
+        </div>
+        @unless($r6Pro)<p class="ipucu">Özel simgeler PRO üyelerine açıktır. <a href="{{ route('pro.index') }}">PRO'yu incele</a></p>@endunless
+        <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
+    </form>
+    <p class="ipucu"><b>iPhone / iPad:</b> Simgeyi kaydettikten sonra Safari'de Ografi'yi aç. Paylaş → Ana Ekrana Ekle → Web Uygulaması Olarak Aç. Mevcut ana ekran simgesi otomatik değişmeyebilir; yeni simgeyi kontrol ettikten sonra eskisini kaldırabilirsin. Kaldırma işlemi yerel verileri ve bildirim izinlerini etkileyebilir.</p>
+    <p class="ipucu"><b>Android:</b> Tarayıcıdan eklenen uygulamalarda simge güncellemesi tarayıcıya bağlıdır. Google Play sürümünün simgesi bu ayarla değişmez.</p>
+</section>
+<style>
+.r6-app-icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin:16px 0}
+.r6-app-icon-option{position:relative;display:grid;justify-items:center;gap:8px;padding:12px 6px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:13px}
+.r6-app-icon-option img{border-radius:15px;object-fit:contain;box-shadow:0 0 0 1px var(--line)}
+.r6-app-icon-option input{position:absolute;opacity:0;width:1px;height:1px}
+.r6-app-icon-option:has(input:checked){border-color:var(--accent);background:var(--chip)}
+.r6-app-icon-option:has(input:focus-visible){outline:2px solid var(--accent)}
+.r6-app-icon-option:has(input:disabled){opacity:.55;cursor:default}
+</style>
