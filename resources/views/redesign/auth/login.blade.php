@@ -28,7 +28,7 @@
                             <form method="POST" action="{{ route('accounts.remove') }}" class="ografi-account-remove">
                                 @csrf
                                 <input type="hidden" name="account_id" value="{{ $profile->id }}">
-                                <button type="submit" aria-label="Hesabı kaldır" title="Hesabı kaldır">×</button>
+                                <button type="submit" aria-label="Hesabı kaldır" title="Hesabı kaldır"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                             </form>
                         @endif
                     </div>
@@ -46,8 +46,8 @@
             .ografi-account-wrap{position:relative;min-width:0}
             .ografi-account-wrap form{margin:0}
             .ografi-account-wrap .ografi-account-tile{width:100%}
-            .ografi-account-remove{position:absolute;top:5px;right:5px}
-            .ografi-account-remove button{width:28px;height:28px;border-radius:50%;background:var(--chip,#eee);color:inherit;font-size:20px;border:0;cursor:pointer}
+            .ografi-account-wrap .ografi-account-remove{position:absolute;top:6px;right:6px;width:auto;height:auto;margin:0;padding:0;z-index:2}
+            .ografi-account-wrap .ografi-account-remove button{display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--chip,#eee);color:inherit;border:0;cursor:pointer;line-height:1}.ografi-account-remove button svg{display:block;width:14px;height:14px;pointer-events:none}.ografi-account-remove button:hover{background:var(--line,#ddd)}.ografi-account-remove button:focus-visible{outline:2px solid var(--accent,#0866ff);outline-offset:2px}
             .ografi-account-code{display:block;margin:12px 0;font-size:13px}
             .ografi-account-code input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
             .ografi-account-picker{text-align:left;margin:0 0 16px;padding:0}
