@@ -6,3 +6,4 @@ hyperad.tech, 215, RESELLER
 betweendigital.com, 43554, RESELLER
 Contextweb.com, 562899, RESELLER, 89ff185a4c4e857c
 hyperad.tech, 150, RESELLER
+google.com, pub-2757890964104827, DIRECT, f08c47fec0942fa0
