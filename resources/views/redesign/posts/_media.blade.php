@@ -1,4 +1,8 @@
-{{-- Yazının görseli, galerisi ya da videosu (yeni tasarım). Tam ekran görüntüleyici: Fancybox ([data-fancybox]). --}}
+{{--
+    Yazının görseli, galerisi ya da videosu (yeni tasarım). Tam ekran görüntüleyici: Fancybox ([data-fancybox]).
+    18+ yazı, 18+ içeriği açmamış üyeye ve misafire bulanık kapakla gösterilir (.sansur, kıvılcımları redesign.js
+    çizer); kapağa ya da Göster'e basınca açılır. Kapak kalkana dek altındaki bağlantılar klavyeyle açılmaz.
+--}}
 @php
     $mediaUrls = collect(array_merge(
         ($hideCover ?? false) ? [] : array_filter([$post->coverImageUrl()]),
@@ -11,7 +15,13 @@
 
 @if (filled($post->video_path))
     <div class="medya video">
-        <video controls playsinline preload="metadata" @if (! ($hideCover ?? false) && $post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
+        @if ($censored)
+            <div class="sansur post__censored" data-censored="post-{{ $post->id }}-upload">
+                <span>18+ içerik</span>
+                <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-upload"><x-redesign.icon name="eye" />Göster</button>
+            </div>
+        @endif
+        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if (! ($hideCover ?? false) && $post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
             <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
             Tarayıcınız video oynatmayı desteklemiyor.
         </video>
@@ -43,7 +53,7 @@
             </div>
         @endif
         @foreach ($mediaUrls as $mediaUrl)
-            <a class="medya" href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
+            <a class="medya" href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="Görseli büyüt">
                 <img src="{{ $mediaUrl }}" alt="{{ $post->title }}{{ $mediaUrls->count() > 1 ? ' - '.$loop->iteration : '' }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
                 @if ($mediaUrls->count() > 1)<span class="galeri-say">{{ $loop->iteration }}/{{ $mediaUrls->count() }}</span>@endif
             </a>

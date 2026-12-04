@@ -1112,7 +1112,7 @@ class RepostFeedTest extends TestCase
         ]);
     }
 
-    public function test_adult_posts_are_hidden_until_the_member_enables_them(): void
+    public function test_adult_posts_stay_in_the_feed_but_open_only_for_members_who_enable_them(): void
     {
         $channel = Channel::create([
             'name' => 'Yetişkin',
@@ -1126,9 +1126,10 @@ class RepostFeedTest extends TestCase
             'is_adult' => true,
         ]);
 
+        // Akışta kalır (görseli bulanık, bkz. AdultContentFeedTest); yazının kendisi kapalı.
         $this->get('/')
             ->assertOk()
-            ->assertDontSee($post->title);
+            ->assertSee($post->title);
         $this->get(route('posts.show', $post))
             ->assertOk()
             ->assertSee('18+ content')

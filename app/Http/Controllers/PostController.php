@@ -39,8 +39,8 @@ class PostController extends Controller
         $sort = $validated['sort'] ?? ($viewer?->feed_default === 'popular' ? 'popular' : 'latest');
         $period = $validated['period'] ?? null;
 
+        // 18+ yazılar akışta kalır; görseli ve videosu 18+ içeriği açmayanlara bulanık gösterilir (posts._media).
         $posts = Post::query()->published()->whereNull('advertisement_id')
-            ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
             ->with(['user', 'channel', 'tagRecords', 'comments' => fn ($query) => $query->with('user')->latest()->limit(1)])
             ->withCount('comments')
             ->withCount([
@@ -96,7 +96,6 @@ class PostController extends Controller
     {
         $viewer = $request->user();
         $post = Post::query()->published()->whereNull('advertisement_id')
-            ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
             ->when($viewer, fn (Builder $query) => $query->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
                 ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
             ->tap(fn (Builder $query) => \App\Support\FeedFilters::apply($query, $viewer))

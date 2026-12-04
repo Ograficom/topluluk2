@@ -440,7 +440,6 @@ class CommunityController extends Controller
             ])
             ->when($viewer, fn (Builder $q) => $q->whereNotIn('posts.user_id', $viewer->blockedUsers()->select('users.id'))
                 ->whereNotIn('posts.user_id', $viewer->blockedByUsers()->select('users.id')))
-            ->when(! $viewer?->show_adult_content, fn (Builder $q) => $q->where('posts.is_adult', false))
             ->when($viewer, fn (Builder $q) => $q->with(['reactions' => fn ($r) => $r->where('user_id', $viewer->id)]))
             ->when($viewer, fn (Builder $q) => $q->withExists(['bookmarkedBy as is_bookmarked' => fn (Builder $r) => $r->where('user_id', $viewer->id)]));
     }
