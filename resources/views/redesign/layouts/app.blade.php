@@ -313,5 +313,6 @@
             @include('layouts._new-year-corner')
         @endif
     @endif
+    @include('redesign.r6._ad-pro-dialog')
 </body>
 </html>
