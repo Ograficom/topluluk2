@@ -282,7 +282,40 @@
         return Uint8Array.from(raw, (character) => character.charCodeAt(0));
     };
 
-    const showStatus = (message) => { status.textContent = message; status.hidden = !message; };
+    let noticeTimer;
+    const showStatus = (message) => {
+        clearTimeout(noticeTimer);
+        status.hidden = true;
+        if (!message) return;
+        let popup = document.getElementById('r6PermissionNotice');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'r6PermissionNotice';
+            popup.setAttribute('role', 'alert');
+            Object.assign(popup.style, {position:'fixed',top:'76px',right:'16px',width:'min(360px, calc(100vw - 32px))',boxSizing:'border-box',zIndex:'10000',display:'flex',alignItems:'flex-start',gap:'12px',padding:'16px',borderRadius:'16px',background:'var(--paper, #fff)',color:'var(--ink, #222)',border:'1px solid var(--line, #e5e7eb)',boxShadow:'0 8px 30px rgba(0,0,0,.15)'});
+            const icon = document.createElement('span');
+            icon.style.cssText = 'flex:none;color:#d97706;display:grid;place-items:center;width:32px;height:32px;background:rgba(217,119,6,.1);border-radius:50%';
+            icon.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>';
+            const body = document.createElement('div');
+            body.style.cssText = 'flex:1;min-width:0;font-size:13px;line-height:1.5';
+            const title = document.createElement('strong');
+            title.textContent = 'Bildirim izni';
+            title.style.cssText = 'display:block;font-size:14px;margin-bottom:3px';
+            const detail = document.createElement('div');
+            detail.dataset.permissionMessage = 'true';
+            body.append(title, detail);
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.setAttribute('aria-label','Kapat');
+            close.textContent = '×';
+            close.style.cssText = 'border:0;background:transparent;color:inherit;font-size:22px;line-height:24px;padding:0 4px;cursor:pointer;flex:none';
+            close.addEventListener('click', () => { clearTimeout(noticeTimer); popup.remove(); });
+            popup.append(icon, body, close);
+            document.body.append(popup);
+        }
+        popup.querySelector('[data-permission-message]').textContent = message;
+        noticeTimer = setTimeout(() => popup.remove(), 6500);
+    };
     const refresh = () => {
         const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
         const permission = supported ? Notification.permission : 'unsupported';
