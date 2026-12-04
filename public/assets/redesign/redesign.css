@@ -2223,3 +2223,15 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 #notificationMenuButton > svg{transform-origin:50% 35%;transition:transform .22s ease;transform:rotate(0deg)}
 #notificationMenuButton[aria-expanded="true"] > svg{transform:rotate(15deg)}
 @media(prefers-reduced-motion:reduce){#notificationMenuButton > svg{transition:none}}
+
+/* Desktop news digest: match the compact mobile hierarchy without changing the feed. */
+@media (min-width:701px){
+  .haber.gundem{padding:8px 20px 12px;border-radius:18px;box-sizing:border-box}
+  .haber.gundem > a{display:block;margin:0;padding:12px 2px;font:400 15px/22px var(--font);color:var(--ink);overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+  .haber.gundem > a[hidden]{display:none!important}
+  .haber.gundem > a:hover{color:var(--accent)}
+  .haber.gundem > a .ys{gap:4px;margin-left:7px;font:400 12px/17px var(--font);color:var(--muted);vertical-align:0}
+  .haber.gundem > a .ys svg{width:14px;height:14px}
+  .haber.gundem > .daha{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 0;padding:6px 10px;border-radius:9px;background:var(--chip);font:500 14px/20px var(--font);color:var(--ink)}
+  .haber.gundem > .daha svg{width:16px;height:16px}
+}
