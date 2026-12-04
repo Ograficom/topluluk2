@@ -79,6 +79,7 @@
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
                         <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
+                        <a href="{{ route('collection.index') }}"><x-redesign.icon name="award" />Koleksiyon</a>
                         <a href="{{ route('advertisements.index') }}"><x-redesign.icon name="megaphone" />Reklam yöneticisi</a>
                         <a href="{{ route('settings.edit') }}"><x-redesign.icon name="settings" />Ayarlar</a>
                         @if ($notificationUser->is_admin)

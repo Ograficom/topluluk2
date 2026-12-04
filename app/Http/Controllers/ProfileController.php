@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\PostReaction;
 use App\Models\ReputationSetting;
 use App\Models\User;
+use App\Services\CollectibleService;
 use App\Services\ReputationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -81,6 +82,7 @@ class ProfileController extends Controller
             : collect();
         $earnedRewardBadges = $earnedRewardBadges
             ->concat($taskAwardedBadges)
+            ->concat(app(CollectibleService::class)->profileBadges($user))
             ->unique(fn (array $badge): string => (string) ($badge['name'] ?? '').'|'.(string) ($badge['image'] ?? ''))
             ->values();
 

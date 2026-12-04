@@ -26,6 +26,8 @@ class UpdateLastSeenAt
         $currentUser = $request->user();
         if ($currentUser && $response->getStatusCode() < 400 && Schema::hasTable('task_activity_days')) {
             app(\App\Services\CommunityTaskService::class)->observeUser($currentUser->fresh(), $previousAvatar);
+            // Koleksiyon: yıl ve seri rozetleri, oturum başına günde bir kez.
+            app(\App\Services\CollectibleService::class)->checkOncePerDay($currentUser, $request);
         }
         return $response;
     }
