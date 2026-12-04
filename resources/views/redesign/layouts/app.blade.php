@@ -30,8 +30,7 @@
         $r6Single = str_starts_with($r6Layout, 'tek');
         $r6Wide = $r6Layout === 'genis' || ! $r6Page;
     @endphp
-    <meta name="theme-color" content="#D9F0FF" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#26282B" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="{{ $r6TemaKayit === 'dark' ? '#26282B' : '#F7F7F7' }}" id="r6-browser-theme-color">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -117,6 +116,10 @@
             root.dataset.theme = theme;
             root.dataset.bsTheme = theme;
             root.style.colorScheme = theme;
+            const browserColor = document.getElementById("r6-browser-theme-color");
+            const syncBrowserColor = () => browserColor.setAttribute("content", root.dataset.theme === "dark" ? "#26282B" : "#F7F7F7");
+            syncBrowserColor();
+            new MutationObserver(syncBrowserColor).observe(root, {attributes:true, attributeFilter:["data-theme"]});
         })();
     </script>
     <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/fancybox.css') }}">
