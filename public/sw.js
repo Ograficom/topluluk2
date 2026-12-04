@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ografi-pwa-v11';
+const CACHE_VERSION = 'ografi-pwa-v12';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const OFFLINE_URL = '/offline';
 
@@ -68,8 +68,8 @@ self.addEventListener('push', event => {
     catch (error) { payload = { title: 'OgraFi', body: event.data ? event.data.text() : 'Yeni bildirimin var.' }; }
     event.waitUntil(self.registration.showNotification(payload.title || 'OgraFi', {
         body: payload.body || 'Yeni bir bildirimin var.',
-        icon: payload.icon || '/pwa/icon/192',
-        badge: '/assets/img/meta/logo.svg',
+        icon: '/pwa/icon/192',
+        badge: '/pwa/icon/192',
         tag: payload.tag || undefined,
         data: { url: payload.url || '/' },
         renotify: false
