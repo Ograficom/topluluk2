@@ -13,6 +13,25 @@ use Illuminate\Support\Facades\Mail;
 
 class PostReportController extends Controller
 {
+    public function hide(Request $request, Post $post): RedirectResponse
+    {
+        abort_unless($post->is_published && !$post->is_spam && (!$post->published_at || $post->published_at->isPast()), 404);
+        $scope = $request->validate(['scope' => ['required', 'in:post,author,channel']])['scope'];
+        $user = $request->user();
+        if ($scope === 'author') {
+            abort_if($user->id === $post->user_id, 422);
+            $user->blockedUsers()->syncWithoutDetaching([$post->user_id]);
+        } elseif ($scope === 'channel') {
+            abort_unless($post->channel_id, 422);
+            $user->forceFill(['muted_channels' => array_values(array_unique(array_merge((array) $user->muted_channels, [$post->channel_id])))])->save();
+        } else {
+            $preferences = $user->notification_preferences ?? [];
+            $preferences['hidden_posts'] = array_values(array_unique(array_merge((array) ($preferences['hidden_posts'] ?? []), [$post->id])));
+            $user->forceFill(['notification_preferences' => $preferences])->save();
+        }
+        return back()->with('status', 'Gizleme tercihin kaydedildi.');
+    }
+
     public function store(Request $request, Post $post): RedirectResponse
     {
         abort_unless($post->is_published && (! $post->published_at || $post->published_at->isPast()), 404);
