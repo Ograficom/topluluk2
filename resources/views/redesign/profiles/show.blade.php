@@ -17,11 +17,32 @@
         $r6Tab = in_array(request('sekme'), ['yazilar', 'yorumlar', 'hakkinda'], true) ? request('sekme') : (request()->has('comments_page') ? 'yorumlar' : 'yazilar');
     @endphp
 
+    @if ($r6Me && ($errors->has('avatar') || $errors->has('cover')))
+        <div class="kart" style="padding:12px 16px;color:var(--red)">{{ $errors->first('avatar') ?: $errors->first('cover') }}</div>
+    @endif
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
-        <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif></div>
+        <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
+            @if ($r6Me)
+                <form class="r6-cover-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="full_name" value="{{ $user->full_name ?: $user->displayName() }}">
+                    <label class="r6-cover-edit"><x-redesign.icon name="image-plus" />{{ $user->coverUrl() ? 'Kapağı değiştir' : 'Kapak ekle' }}<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" aria-label="Kapak fotoğrafı seç" onchange="if(this.files.length)this.form.requestSubmit()"></label>
+                </form>
+            @endif
+        </div>
         <div class="ust3">
-            <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" /></span>
+            <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
+                @if ($r6Me)
+                    <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="full_name" value="{{ $user->full_name ?: $user->displayName() }}">
+                        <label class="r6-avatar-edit" title="Profil fotoğrafını değiştir"><x-redesign.icon name="image-plus" /><input type="file" name="avatar" accept="image/jpeg,image/png,image/gif" aria-label="Profil fotoğrafını değiştir" onchange="if(this.files.length)this.form.requestSubmit()"></label>
+                    </form>
+                @endif
+            </span>
             <div class="dug">
                 @auth
                     @if (! $r6Me && ! $isBlocked)
