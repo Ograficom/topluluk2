@@ -98,6 +98,6 @@
         @unless ($r6Home)
             <a class="geri-m" href="{{ route('posts.index') }}" aria-label="Geri" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }"><x-redesign.icon name="arrow-left" /></a>
         @endunless
-        <a class="mob ac-p" href="https://play.google.com/store/apps/details?id=com.ografi.twa" target="_blank" rel="noopener noreferrer" aria-label="Uygulamada aç"><x-redesign.icon name="play" />Aç</a>
+        <a class="mob ac-p" href="https://play.google.com/store/apps/details?id=com.ografi.twa" target="_blank" rel="noopener noreferrer" aria-label="Google Play mağazasında aç" style="background:transparent;border:0;box-shadow:none;padding:0;min-width:36px;justify-content:center"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" style="display:block;flex:none;width:26px;height:26px"><path fill="#4285F4" d="M5 4.5 27 24 5 43.5A5 5 0 0 1 3 39V9a5 5 0 0 1 2-4.5Z"/><path fill="#34A853" d="M5 4.5a5 5 0 0 1 5.5-.8L35 17.5 27 24Z"/><path fill="#FBBC04" d="m35 17.5 8.5 4.8a2 2 0 0 1 0 3.4L35 30.5 27 24Z"/><path fill="#EA4335" d="M5 43.5 27 24l8 6.5-24.5 13.8a5 5 0 0 1-5.5-.8Z"/></svg></a>
     </div>
 </header>
