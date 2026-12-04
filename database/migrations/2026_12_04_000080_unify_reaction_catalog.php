@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void {
         Schema::table('custom_reactions', function (Blueprint $table) {
-            $table->string('legacy_emoji',32)->nullable()->unique();
+            $table->string('legacy_emoji',32)->nullable();
             $table->boolean('is_dislike')->default(false);
         });
         $json = DB::table('reaction_picker_settings')->where('id',1)->value('groups');
