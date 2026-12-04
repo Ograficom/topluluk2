@@ -2245,3 +2245,9 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 @media(hover:hover){.alt .adug:hover > i svg{color:var(--accent)}}
 .alt .adug:active > i svg,.alt .adug:focus-visible > i svg,.alt .adug[aria-expanded=true] > i svg,.alt .adug[aria-pressed=true] > i svg{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.alt .adug > i,.alt .adug > i svg{transition:none}.alt .adug:active > i{transform:none}}
+
+/* Match footer counters to the icon interaction color. */
+.alt .adug{transition:color .15s ease}
+@media(hover:hover){.alt .adug:hover{color:var(--accent)}}
+.alt .adug:active,.alt .adug:focus-visible,.alt .adug[aria-expanded=true],.alt .adug[aria-pressed=true]{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.alt .adug{transition:none}}
