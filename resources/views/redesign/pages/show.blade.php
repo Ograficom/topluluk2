@@ -77,6 +77,40 @@
                 wrap.classList.toggle('has-right', tabs.scrollWidth - tabs.clientWidth - tabs.scrollLeft > 2);
             };
             if (current) tabs.scrollLeft = Math.max(0, current.getBoundingClientRect().left - tabs.getBoundingClientRect().left + tabs.scrollLeft - 16);
+            let drag = null;
+            let suppressClick = false;
+            tabs.addEventListener('pointerdown', e => {
+                if (e.pointerType !== 'mouse' || e.button !== 0 || tabs.scrollWidth <= tabs.clientWidth) return;
+                suppressClick = false;
+                drag = {id:e.pointerId,x:e.clientX,left:tabs.scrollLeft,moved:false};
+            });
+            tabs.addEventListener('dragstart', e => e.preventDefault());
+            window.addEventListener('pointermove', e => {
+                if (!drag || e.pointerId !== drag.id) return;
+                if (!(e.buttons & 1)) { finishDrag(e); return; }
+                const dx = e.clientX - drag.x;
+                if (!drag.moved && Math.abs(dx) < 5) return;
+                if (!drag.moved) {
+                    drag.moved = true;
+                    tabs.classList.add('is-dragging');
+                    tabs.setPointerCapture(e.pointerId);
+                }
+                e.preventDefault();
+                tabs.scrollLeft = drag.left - dx;
+            }, {passive:false});
+            function finishDrag(e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                suppressClick = drag.moved;
+                drag = null;
+                tabs.classList.remove('is-dragging');
+                if (tabs.hasPointerCapture(e.pointerId)) tabs.releasePointerCapture(e.pointerId);
+                if (suppressClick) setTimeout(() => { suppressClick = false; }, 0);
+            }
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('pointercancel', finishDrag);
+            tabs.addEventListener('click', e => {
+                if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); suppressClick = false; }
+            }, true);
             tabs.addEventListener('scroll', update, {passive:true});
             window.addEventListener('resize', update);
             if (typeof ResizeObserver !== 'undefined') new ResizeObserver(update).observe(tabs);
@@ -103,8 +137,11 @@
         .r6-policy-tour-actions .next{background:white;color:#1a73e8;border-radius:4px;font-weight:600}
         .r6-site-page-tabs-wrap{display:flex;gap:8px;border-radius:0;overflow:visible;align-items:stretch}
         .r6-site-page-tabs-scroll{position:relative;flex:1;min-width:0;border-radius:8px;overflow:hidden}
-        .r6-site-page-tabs{border-radius:8px;box-sizing:border-box}
-        .r6-policy-search{width:52px;min-height:56px;border-radius:8px;flex:none}
+        .r6-site-page-tabs{border-radius:8px;box-sizing:border-box;width:100%;height:48px;padding:0 16px;gap:16px;cursor:grab;user-select:none;-webkit-user-select:none}
+        .r6-site-page-tabs a{cursor:inherit;-webkit-user-drag:none}
+        .r6-site-page-tabs.is-dragging,.r6-site-page-tabs.is-dragging a{cursor:grabbing}
+        .r6-site-page-tabs-wrap{width:100%;max-width:100%;box-sizing:border-box}
+        .r6-policy-search{width:48px;min-height:48px;border-radius:8px;flex:none}
         .r6-policy-search:hover{color:var(--accent)}
         @media(max-width:700px){.r6-site-page-tabs-wrap{gap:6px}.r6-policy-search{width:44px}}
     </style>
