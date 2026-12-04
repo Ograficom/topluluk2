@@ -91,8 +91,7 @@
                 </span>
             @else
                 <button type="button" class="idug" data-r6-tema aria-label="Koyu temayı aç ya da kapat"><x-redesign.icon name="moon" /></button>
-                <a class="giris-d" href="{{ route('login') }}">Giriş yap</a>
-                <a class="giris-d m" href="{{ route('register') }}">Hesap oluştur</a>
+                <a class="giris-d m r6-header-login" href="{{ route('login') }}" style="gap:7px"><x-redesign.icon name="log-in" style="width:18px;height:18px;flex:none" /><span>Giriş yap</span></a>
             @endauth
         </div>
         @unless ($r6Home)
