@@ -3,7 +3,7 @@
 @section('r6-duzen', 'genis')
 @section('r6-fab-yok', '1')
 @section('title', 'Ografi PRO')
-@section('description', 'Ografi PRO ile reklamsız okuma, özel profil rozeti ve kişiselleştirilebilir temaları keşfet.')
+@section('description', 'Ografi PRO ile reklamsız okuma, özel profil rozeti, temalar, emoji ve GIF tepkileri ile özel kullanıcı adı ayrıcalıklarını keşfet.')
 @section('canonical', route('pro.index'))
 @php
     $prices = config('redesign.pro.prices', []);
@@ -15,6 +15,8 @@
         ['eye-off', 'Reklamsız deneyim', 'Ana akışta ve sağ sütunda reklam olmadan içerikleri keşfet.'],
         ['badge-check', 'PRO profil rozeti', 'Profilinde ve gönderilerinde PRO üyeliğini göster.'],
         ['palette', 'Özel temalar', 'Ografi’nin vurgu rengini kendi zevkine göre değiştir.'],
+        ['smile', 'Özel tepkiler', 'Gönderi ve yorumlarda PRO üyelerine özel emoji ve GIF tepkilerini kullan.'],
+        ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir kullanıcı adı seçerek profil adresini kişiselleştir.'],
         ['sparkles', 'Ografi’ye destek', 'Topluluğun gelişimine ve sunucu giderlerine katkıda bulun.'],
     ];
 @endphp
