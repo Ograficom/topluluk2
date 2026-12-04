@@ -59,9 +59,89 @@ class AuthController extends Controller
 
     public function showLogin(): View { return view('auth.login'); }
 
+    private function accountStamp(User $user): string
+    {
+        return hash_hmac('sha256', json_encode([$user->getAuthPassword(), $user->two_factor_confirmed_at?->getTimestamp(), $user->two_factor_secret, $user->getRememberToken()]), (string) config('app.key'));
+    }
+
+    private function savedAccounts(Request $request): array
+    {
+        $saved = $request->session()->get('ografi_accounts', []);
+        $current = $request->user();
+        $accounts = [];
+        foreach ($saved as $id => $stamp) {
+            $user = User::query()->find($id);
+            if ($user && $user->hasVerifiedEmail() && is_string($stamp) && hash_equals($this->accountStamp($user), $stamp)) {
+                $accounts[$user->id] = $stamp;
+            }
+        }
+        if ($current && $current->hasVerifiedEmail()) {
+            $accounts[$current->id] = $this->accountStamp($current);
+        }
+        return $accounts;
+    }
+
+    private function activateAccount(Request $request, User $user, array $accounts): RedirectResponse
+    {
+        $accounts[$user->id] = $this->accountStamp($user);
+        $request->session()->invalidate();
+        Auth::login($user, false);
+        $request->session()->regenerate();
+        $request->session()->put('ografi_accounts', $accounts);
+        return redirect()->route('posts.index');
+    }
+
+    public function addAccount(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['login_name' => 'required|string|max:255', 'password' => 'required|string', 'code' => 'nullable|string|max:20']);
+        $accounts = $this->savedAccounts($request);
+        $key = 'login:'.mb_strtolower($data['login_name']).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return back()->withErrors(['login_name' => 'Çok fazla deneme. Bir dakika sonra tekrar deneyin.'])->onlyInput('login_name');
+        }
+        $user = User::query()->where('email', $data['login_name'])->orWhere('username', $data['login_name'])->first();
+        if (! $user || ! \Illuminate\Support\Facades\Hash::check($data['password'], $user->getAuthPassword())) {
+            RateLimiter::hit($key, 60);
+            return back()->withErrors(['login_name' => 'Giriş bilgileri eşleşmiyor.'])->onlyInput('login_name');
+        }
+        if (! $user->hasVerifiedEmail()) {
+            return back()->withErrors(['login_name' => 'Önce hesabının e-posta adresini doğrula.'])->onlyInput('login_name');
+        }
+        if (! isset($accounts[$user->id]) && count($accounts) >= 2) {
+            return back()->withErrors(['login_name' => 'En fazla iki hesap ekleyebilirsin.'])->onlyInput('login_name');
+        }
+        if ($user->two_factor_confirmed_at && ! $this->consumeTwoFactorCode($user, $data['code'] ?? '')) {
+            RateLimiter::hit($key, 60);
+            return back()->withErrors(['code' => 'İki aşamalı doğrulama kodunu gir.'])->onlyInput('login_name');
+        }
+        RateLimiter::clear($key);
+        return $this->activateAccount($request, $user, $accounts);
+    }
+
+    public function switchAccount(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['account_id' => 'required|integer']);
+        $accounts = $this->savedAccounts($request);
+        abort_unless(isset($accounts[$data['account_id']]), 403);
+        $user = User::query()->findOrFail($data['account_id']);
+        return $this->activateAccount($request, $user, $accounts);
+    }
+
+    public function removeAccount(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['account_id' => 'required|integer']);
+        $accounts = $this->savedAccounts($request);
+        abort_if((int) $data['account_id'] === (int) $request->user()->id, 422);
+        unset($accounts[$data['account_id']]);
+        $request->session()->put('ografi_accounts', $accounts);
+        return redirect()->route('accounts.login');
+    }
+
     public function showAccountLogin(Request $request): View
     {
-        return view('auth.login', ['accountLogin' => true]);
+        $accounts = $this->savedAccounts($request);
+        $request->session()->put('ografi_accounts', $accounts);
+        return view('auth.login', ['accountLogin' => true, 'savedProfiles' => User::query()->whereIn('id', array_keys($accounts))->get()]);
     }
 
     public function login(Request $request): RedirectResponse
