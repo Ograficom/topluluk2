@@ -2311,3 +2311,12 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 .tepki-sec .ts-liste::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 .tepki-sec .ts-liste .ts-izgara{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .tepki-sec .ts-liste .ts-izgara :is(a,button){width:100%;min-width:0}
+
+/* Custom reaction packs: static images and animated GIFs share the emoji footprint. */
+.r6-custom-reaction{display:block;width:100%;height:100%;object-fit:contain;border-radius:5px}
+.tepki-sec .ts-sekme,.tepki-sec .ts-izgara a{position:relative}
+.r6-reaction-gem{display:inline-grid;place-items:center;color:#fff;background:#168bff;border-radius:4px;font:700 9px/12px var(--font);width:12px;height:12px;flex:none}
+.tepki-sec :is(.ts-sekme,.ts-izgara a)>.r6-reaction-gem{position:absolute;right:1px;bottom:1px;box-shadow:0 0 0 1px var(--card)}
+.tepki-sec .ts-baslik{display:flex;align-items:center;gap:5px}
+.tepki-sec .r6-reaction-upgrade{margin-left:auto;color:var(--accent);font-size:12px;padding:3px 5px;white-space:nowrap}
+.tepki-sec .ts-izgara .r6-custom-reaction{border-radius:8px}
