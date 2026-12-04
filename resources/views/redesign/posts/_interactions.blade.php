@@ -38,10 +38,11 @@
             @endauth
         </span>
     </span>
-    @if ($showPostStatistics ?? false)
-        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-controls="post-statistics-dialog" aria-label="Gönderi istatistiklerini göster"><i><x-redesign.icon name="chart-line" /></i></button>
-    @endif
     <span class="sag-g">
-        <span class="adug" aria-label="{{ number_format($post->views ?? 0, 0, ',', '.') }} görüntülenme"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($post->views ?? 0) }}</span>
+        @if ($showPostStatistics ?? false)
+            <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="post-statistics-dialog" aria-label="{{ number_format($post->views ?? 0, 0, ',', '.') }} görüntülenme, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($post->views ?? 0) }}</button>
+        @else
+            <span class="adug" aria-label="{{ number_format($post->views ?? 0, 0, ',', '.') }} görüntülenme"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($post->views ?? 0) }}</span>
+        @endif
     </span>
 </div>
