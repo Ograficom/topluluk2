@@ -1051,8 +1051,21 @@ body.eski-sayfa .duzen{grid-template-columns:220px minmax(0,1010px)}
 .galeri::-webkit-scrollbar{display:none}
 .galeri > .medya{flex:0 0 86%;scroll-snap-align:center;position:relative}
 .galeri-say{position:absolute;right:10px;top:10px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px var(--font)}
-.sansur{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:var(--r-img);background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);color:#fff;font:500 15px/22px var(--font)}
-.sansur .gri{background:#fff;color:#000}
+/* 18+ kapağı (Enes'in örneği, dtf ve Telegram gibi): kutuyu ilk görselin çok bulanık kopyası doldurur (.sansur-arka;
+   görsel yoksa arkadaki bulanıklaşır), üstünde kıpırdayan kıvılcımlar (sansur.js canvas'a çizer; betik yoksa ::before'daki
+   duran noktalar), ortada 18+ ve Göster. Kapağın her yerine basınca açılır. */
+.sansur{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border-radius:var(--r-img);cursor:pointer;background:rgba(0,0,0,.12);-webkit-backdrop-filter:blur(42px) saturate(1.25);backdrop-filter:blur(42px) saturate(1.25);color:#fff;font:500 15px/22px var(--font);transition:opacity .35s ease}
+.sansur::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9) 0 .9px,transparent 1.4px) 0 0/21px 17px,radial-gradient(circle,rgba(255,255,255,.6) 0 .7px,transparent 1.2px) 8px 6px/15px 13px;opacity:.7}
+.sansur.kivilcimli::before{display:none}
+.sansur > canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sansur > .sansur-arka{position:absolute;left:-12%;top:-12%;width:124%;height:124%;max-width:none;object-fit:cover;filter:blur(40px) saturate(1.35) brightness(.92);pointer-events:none}
+.sansur:has(> .sansur-arka){background:#5b5b5b;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sansur > span{position:relative;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:28px;background:rgba(0,0,0,.4);font:600 13px/13px var(--font)}
+.sansur .gri{position:relative;background:#fff;color:#000}
+.sansur.aciliyor{opacity:0;pointer-events:none}
+.medya.video{position:relative}
+.medya-k:has(> .sansur){overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sansur{transition:none}}
 .medya.video{display:block;position:relative}
 .medya.video video{display:block;width:100%;max-height:72vh;background:#000}
 .medya .post__media-player-slide{aspect-ratio:16/9}

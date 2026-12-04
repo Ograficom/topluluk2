@@ -167,7 +167,6 @@ class ChannelController extends Controller
                 'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE),
                 'reactions as dislikes_count' => fn (Builder $query) => $query->where('type', PostReaction::DISLIKE),
             ])
-            ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
             ->when($viewer, function (Builder $query) use ($viewer): void {
                 $query->with(['reactions' => fn (Relation $reactions) => $reactions->where('user_id', $viewer->id)]);
             });

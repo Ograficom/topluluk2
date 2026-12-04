@@ -31,7 +31,8 @@ class AdminPanelProvider extends PanelProvider
     {
         if (class_exists(\MortalKiller\FilamentSkeletonLoading\SkeletonLoadingPlugin::class)) {
             $panel->plugin(\MortalKiller\FilamentSkeletonLoading\SkeletonLoadingPlugin::make()
-                ->deferTables(fn (\Filament\Tables\Table $table): bool => $table->getLivewire() instanceof \Filament\Resources\Pages\ListRecords)
+                // Testlerde tablolar sayfayla birlikte gelir: ertelenen tabloda ilk HTML'de satır olmaz, liste testleri bozulurdu.
+                ->deferTables(fn (\Filament\Tables\Table $table): bool => ! app()->runningUnitTests() && $table->getLivewire() instanceof \Filament\Resources\Pages\ListRecords)
                 ->showSkeletonsOnTableUpdate()
                 ->globalSearchSkeletons()
                 ->selectSearchSkeletons());

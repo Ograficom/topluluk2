@@ -2,6 +2,8 @@
 @php
     $r6HasMedia = $post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url) || filled($post->video_path);
     $r6Long = mb_strlen(strip_tags((string) $post->body)) > mb_strlen((string) $post->excerpt) + 280;
+    // 18+ yazı, 18+ içeriği açmamış okura: görseli bulanık (posts._media), devamı kartın içinde açılmaz, yazı sayfasına gider.
+    $r6Censored = $post->is_adult && ! auth()->user()?->show_adult_content;
 @endphp
 <article class="kart yazi" data-post-id="{{ $post->id }}">
     @include('posts._author', ['post' => $post])
@@ -15,7 +17,9 @@
     @if ($r6HasMedia)
         @include('posts._media', ['post' => $post])
     @endif
-    @if ($r6Long)
+    @if ($r6Long && $r6Censored)
+        <a class="devam" href="{{ route('posts.show', $post) }}">Devamını oku<x-redesign.icon name="chevron-down" /></a>
+    @elseif ($r6Long)
         <div class="r6-card-continuation" data-card-continuation hidden></div>
         <button type="button" class="devam r6-card-expand" data-card-expand data-post-url="{{ route('posts.show', $post) }}" aria-expanded="false"><span data-card-expand-label>Devamını oku</span><x-redesign.icon name="chevron-down" /></button>
         <p class="r6-card-expand-error" data-card-expand-error role="status" hidden>İçerik yüklenemedi. Tekrar deneyebilirsiniz.</p>

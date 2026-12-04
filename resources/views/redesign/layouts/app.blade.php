@@ -230,6 +230,7 @@
     <script src="{{ asset('assets/js/app.js') }}?v=20261202-scroll-dock"></script>
     <script src="{{ asset('assets/js/init.js') }}?v=20261126-panorama-toolbar"></script>
     <script src="{{ asset('assets/redesign/redesign.js') }}?v={{ @filemtime(public_path('assets/redesign/redesign.js')) }}"></script>
+    <script src="{{ asset('assets/redesign/sansur.js') }}?v={{ @filemtime(public_path('assets/redesign/sansur.js')) }}"></script>
     @auth
         {{-- Bildirim akışı ve çevrimiçi sinyali 'verified' grubunda: e-postasını doğrulamamış kullanıcıda istenmez (403 olurdu). --}}
         @if (auth()->user()->hasVerifiedEmail())
