@@ -68,7 +68,7 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
-                        <div class="r6-account-title">Profilim</div>
+                        <div class="r6-account-title">Profilim<span class="r6-account-switch" title="Çoklu profil" aria-label="Çoklu profil"><x-redesign.icon name="users" /></span></div>
                         <a class="kim" href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}">
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
                             <div><b>{{ $notificationUser->displayName() }}</b><span>{{ $notificationUser->username ? '@'.$notificationUser->username : '@id'.$notificationUser->id }}</span></div>
@@ -103,7 +103,9 @@
 
 <style>
 #r6Hesap{width:338px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:16px 16px 12px;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 4px 18px #00000012,0 0 0 1px var(--line)}
-#r6Hesap .r6-account-title{font-size:16px;font-weight:600;padding:0 2px 12px}
+#r6Hesap .r6-account-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:600;padding:0 2px 12px}
+#r6Hesap .r6-account-switch{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:var(--chip);color:var(--ink)}
+#r6Hesap .r6-account-switch svg{width:20px;height:20px;color:currentColor}
 #r6Hesap :is(a,button){box-sizing:border-box;min-height:54px;height:auto;padding:10px 4px;gap:16px;font-size:17px;line-height:24px;color:var(--ink);border-radius:12px}
 #r6Hesap :is(a,button)>svg{width:22px;height:22px;flex:0 0 22px;color:var(--ink)}
 #r6Hesap .kim{box-shadow:none;margin:0;padding:8px 2px}
