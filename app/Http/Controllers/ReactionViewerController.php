@@ -32,6 +32,17 @@ class ReactionViewerController extends Controller
                 abort_unless(Comment::query()->whereKey($comment->parent_id)->where('post_id',$post->id)->where('is_spam',false)->whereNotIn('user_id',$blocked)->exists(),404);
             }
         }
+        if (!$comment && $request->boolean('all')) {
+            $query = PostReaction::query()->where('post_id', $post->id)->whereNotIn('user_id', $blocked)->whereHas('user');
+            $total = (clone $query)->distinct()->count('user_id');
+            $ids = (clone $query)->select('user_id')->distinct()->orderBy('user_id')->simplePaginate(25);
+            $users = \App\Models\User::query()->whereIn('id', collect($ids->items())->pluck('user_id'))->orderBy('id')->get();
+            return response()->json(['total' => $total, 'users' => $users->map(fn ($user) => [
+                'name' => $user->displayName(),
+                'url' => route('profiles.show', $user->username ?: $user->id),
+                'avatar' => $user->avatarUrl(),
+            ])->values(), 'more' => $ids->hasMorePages()])->header('Cache-Control', 'private, no-store');
+        }
         $data = $request->validate(['emoji'=>['required','string','max:64']]);
         $token = CustomReactions::tokenFor($data['emoji']);
         $query = $comment ? CommentReaction::query()->where('comment_id',$comment->id) : PostReaction::query()->where('post_id',$post->id);
