@@ -2302,3 +2302,12 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 @media(hover:none){.yorum:has(> .g > .yorum-bas .secim-y){padding-left:24px}}
 .yorum > .g > p .r6-comment-mention{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.yorum:has(> .g > .yorum-bas .secim-y){transition:none}}
+
+/* Visible, theme-aware vertical scrollbar for the emoji picker. */
+.tepki-sec .ts-liste{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;scrollbar-gutter:stable;padding-right:3px}
+.tepki-sec .ts-liste::-webkit-scrollbar{display:block;width:7px}
+.tepki-sec .ts-liste::-webkit-scrollbar-track{background:transparent}
+.tepki-sec .ts-liste::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 55%,var(--card));border:1px solid var(--card);border-radius:8px}
+.tepki-sec .ts-liste::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+.tepki-sec .ts-liste .ts-izgara{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tepki-sec .ts-liste .ts-izgara :is(a,button){width:100%;min-width:0}
