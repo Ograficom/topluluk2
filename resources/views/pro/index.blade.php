@@ -15,7 +15,7 @@
         ['eye-off', 'Reklamsız deneyim', 'Ana akışta ve sağ sütunda reklam olmadan içerikleri keşfet.'],
         ['badge-check', 'PRO profil rozeti', 'Profilinde ve gönderilerinde PRO üyeliğini göster.'],
         ['palette', 'Özel temalar', 'Ografi’nin vurgu rengini kendi zevkine göre değiştir.'],
-        ['smile', 'Özel tepkiler', 'Gönderi ve yorumlarda PRO üyelerine özel emoji ve GIF tepkilerini kullan.'],
+        ['smile', 'Özel tepkiler', 'Gönderi ve yorumlarda özel emoji ve GIF tepkilerini kullan, tepki veren kullanıcıları gör.'],
         ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir kullanıcı adı seçerek profil adresini kişiselleştir.'],
         ['sparkles', 'Ografi’ye destek', 'Topluluğun gelişimine ve sunucu giderlerine katkıda bulun.'],
     ];
