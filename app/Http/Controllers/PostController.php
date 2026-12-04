@@ -82,6 +82,22 @@ class PostController extends Controller
         return view($view, compact('posts', 'ads', 'search', 'sort', 'period'));
     }
 
+    public function latestIndicator(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $viewer = $request->user();
+        $post = Post::query()->published()->whereNull('advertisement_id')
+            ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
+            ->when($viewer, fn (Builder $query) => $query->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
+                ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
+            ->tap(fn (Builder $query) => \App\Support\FeedFilters::apply($query, $viewer))
+            ->orderByDesc('published_at')->orderByDesc('id')->first(['id', 'published_at']);
+
+        return response()->json([
+            'time' => $post?->published_at?->getTimestamp() ?? 0,
+            'id' => $post?->id ?? 0,
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function tagSuggestions(Request $request): \Illuminate\Http\JsonResponse
     {
         $validated = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
