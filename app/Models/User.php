@@ -27,6 +27,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'two_factor_recovery_codes',
         // Yeni ayarlar bölümü (2026-12-03): yorum izni, akış, görünüş. pro_until yalnız yönetici onayıyla değişir.
         'comment_policy', 'feed_default', 'muted_words', 'muted_channels', 'theme', 'accent',
+        'editorial_role',
     ];
 
     protected $hidden = [
@@ -137,6 +138,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function hasVerifiedCompanyBadge(): bool
     {
         return $this->is_company && $this->is_company_verified;
+    }
+
+    public function editorialRoleLabel(): ?string
+    {
+        return match ($this->editorial_role) {
+            'author' => 'Yazar',
+            'editor' => 'Editör',
+            'chief_editor' => 'Baş editör',
+            default => null,
+        };
     }
 
     public function displayName(): string
