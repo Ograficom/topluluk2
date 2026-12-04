@@ -13,7 +13,7 @@
         {{-- Sayfanın kendi sağ sütunu (@section('r6-sag')), ör. reklam oluştur ve düzenle: önizleme ve "Nasıl işler?". --}}
         @yield('r6-sag')
     @else
-    @if (! $widgetStates['advertisement'] || (auth()->user()?->isPro() && ! auth()->user()?->is_admin))
+    @if (! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @elseif ($sidebarAdvertisement)
         <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}">
@@ -26,11 +26,11 @@
                     <span class="acilir sag-ac" style="display:inline-flex">
                         <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
                         <span class="menu-k" id="r6AdOptions" role="menu" hidden>
-                            <button type="button" onclick="this.closest('section').hidden = true">Devre dışı bırak</button>
+                            <button type="button" data-ad-pro-open>Reklamları kaldır</button>
                             <button type="button" onclick="this.closest('.menu-k').hidden = true; this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false'); document.getElementById('r6AdvertiserDialog').showModal()">Reklamveren hakkında</button>
                         </span>
                     </span>
-                    <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
+                    <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
                 </div>
             </div>
             @if (filled($sidebarAdvertisement->html_code))
@@ -57,11 +57,11 @@
                     <span class="acilir sag-ac" style="display:inline-flex">
                         <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
                         <span class="menu-k" id="r6AdOptions" role="menu" hidden>
-                            <button type="button" onclick="this.closest('section').hidden = true">Devre dışı bırak</button>
+                            <button type="button" data-ad-pro-open>Reklamları kaldır</button>
                             <button type="button" onclick="this.closest('.menu-k').hidden = true; this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false'); document.getElementById('r6AdvertiserDialog').showModal()">Reklamveren hakkında</button>
                         </span>
                     </span>
-                    <button type="button" aria-label="Kapat" onclick="this.closest('section').hidden = true" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
+                    <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
                 </div>
             </div>
             <b>Markanı {{ $brandName }} topluluğuna tanıt</b>
@@ -144,7 +144,7 @@
     @endif
 </aside>
 
-@unless (! $widgetStates['advertisement'] || (auth()->user()?->isPro() && ! auth()->user()?->is_admin) || $__env->hasSection('r6-sag'))
+@unless (! $widgetStates['advertisement'] || auth()->user()?->isPro() || $__env->hasSection('r6-sag'))
     <dialog id="r6AdvertiserDialog" class="r6-advertiser-dialog" aria-labelledby="r6AdvertiserTitle" onclick="if(event.target===this)this.close()">
         <div class="r6-advertiser-header">
             <h2 id="r6AdvertiserTitle">Reklamveren hakkında</h2>
