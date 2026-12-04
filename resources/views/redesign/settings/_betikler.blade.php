@@ -282,54 +282,24 @@
         return Uint8Array.from(raw, (character) => character.charCodeAt(0));
     };
 
-    const showStatus = (message) => { status.textContent = message; };
-
-    const existingSubscription = async () => {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
-        const registration = await navigator.serviceWorker.getRegistration('/');
-        return registration ? registration.pushManager.getSubscription() : null;
-    };
-
-    const refresh = async () => {
-        if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-            showStatus('Bu tarayıcı web push bildirimlerini desteklemiyor.');
-            button.disabled = true;
-            return;
-        }
-
-        if (!publicKey) {
-            showStatus('Push sunucu anahtarları henüz yapılandırılmadı. Yönetici VAPID anahtarlarını eklemeli.');
-            button.disabled = true;
-            return;
-        }
-
-        if (Notification.permission === 'denied') {
-            showStatus('Bildirim izni tarayıcı tarafından engellendi. Site izinlerinden açmalısın.');
-            button.textContent = 'Tarayıcı izni engellendi';
-            button.disabled = true;
-            return;
-        }
-
-        if (Notification.permission === 'granted') {
-            try {
-                const subscription = await existingSubscription();
-                if (subscription) {
-                    showStatus('Bu cihazda tarayıcı izni ve abonelik var. Sunucu kaydını yenilemek için yeniden bağlanabilirsin.');
-                    button.textContent = 'Bu cihazı yeniden bağla';
-                    button.disabled = false;
-                    return;
-                }
-            } catch (error) {}
-        }
-
-        showStatus('Bu cihazda arka plan push bildirimlerini etkinleştir.');
-        button.textContent = 'Tarayıcı bildirimlerini etkinleştir';
-        button.disabled = false;
+    const showStatus = (message) => { status.textContent = message; status.hidden = !message; };
+    const refresh = () => {
+        const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+        const permission = supported ? Notification.permission : 'unsupported';
+        const granted = permission === 'granted';
+        button.style.color = granted ? '#16803c' : 'var(--muted,#666)';
+        button.style.background = granted ? 'rgba(22,128,60,.12)' : 'var(--chip,#f1f1f1)';
+        button.querySelector('[data-permission-shackle]')?.setAttribute('d', granted ? 'M8 10V7a4 4 0 0 1 8 0' : 'M8 10V7a4 4 0 0 1 8 0v3');
+        const label = granted ? 'Bildirim izni açık — cihaz kaydını yenile' : permission === 'denied' ? 'Bildirim izni engelli — site izinlerinden aç' : 'Bildirim izni ver';
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.disabled = !supported || !publicKey;
     };
 
     button.addEventListener('click', async () => {
+        if (Notification.permission === 'denied') { showStatus('Adres çubuğundaki site ayarlarından Bildirimler iznini aç veya izni sıfırla.'); return; }
         button.disabled = true;
-        showStatus('Tarayıcı bildirimi hazırlanıyor...');
+        showStatus('');
 
         try {
             const permission = Notification.permission === 'granted'
@@ -340,7 +310,7 @@
                 showStatus(permission === 'denied'
                     ? 'İzin reddedildi. Tarayıcı site ayarlarından bildirim iznini aç.'
                     : 'Bildirim izni henüz verilmedi.');
-                button.disabled = false;
+                refresh();
                 return;
             }
 
@@ -381,16 +351,17 @@
                 throw new Error(error.message || 'Push aboneliği sunucuya kaydedilemedi.');
             }
 
-            showStatus('Cihaz aboneliği sunucuya kaydedildi. Almak istediğin Push bildirim türlerini seçip Kaydet düğmesine bas.');
-            button.textContent = 'Bu cihazı yeniden bağla';
-            button.disabled = false;
+            showStatus('');
+            refresh();
         } catch (error) {
             showStatus(error.message || 'Push kurulamadı. HTTPS, VAPID anahtarları ve tarayıcı izinlerini kontrol et.');
-            button.disabled = false;
+            refresh();
         }
     });
 
     refresh();
+    window.addEventListener('focus', refresh);
+    if (navigator.permissions?.query) navigator.permissions.query({name:'notifications'}).then(p => p.addEventListener('change', refresh)).catch(() => {});
 })();
     </script>
 @endif
