@@ -74,7 +74,7 @@
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
                             <div><b>{{ $notificationUser->displayName() }}</b><span>{{ $notificationUser->username ? '@'.$notificationUser->username : '@id'.$notificationUser->id }}</span></div>
                         </a>
-                        <button type="button" id="r6PushEnable" data-vapid="{{ config('webpush.public_key') }}" data-url="{{ route('notifications.push-subscriptions.store') }}"><x-redesign.icon name="bell" />Bildirimler <span class="say-m">Aç</span></button>
+                        <div class="r6-push-row"><a href="{{ route('notifications.index') }}"><x-redesign.icon name="bell" />Bildirimler</a><button type="button" id="r6PushEnable" data-user="{{ $notificationUser->id }}" data-vapid="{{ config('webpush.public_key') }}" data-url="{{ route('notifications.push-subscriptions.store') }}" aria-label="Cihaz bildirimlerini aç"><span class="say-m">Aç</span></button></div>
                         <p id="r6PushStatus" role="status" hidden></p>
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
@@ -120,6 +120,11 @@
 @media(max-width:700px){#r6Hesap{position:fixed;top:64px;right:8px;left:auto;max-height:calc(100dvh - 144px)}}
 
 #r6Hesap .r6-account-title .r6-account-switch{ text-decoration:none;display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;flex:0 0 32px;border-radius:50%;background:var(--chip);cursor:pointer}
+#r6Hesap .r6-push-row{display:flex;align-items:center;gap:8px}
+#r6Hesap .r6-push-row>a{flex:1;min-width:0}
+#r6Hesap #r6PushEnable{width:auto;min-height:30px;height:30px;padding:0;background:transparent;flex:none}
+#r6Hesap #r6PushEnable .say-m{margin:0}
+#r6Hesap #r6PushEnable[hidden]{display:none!important}
 #r6PushStatus{font-size:12px;line-height:1.4;padding:4px 8px;color:var(--muted)}
 #r6PushStatus[hidden]{display:none}
 </style>
@@ -133,6 +138,29 @@
     if (!button || !status) return;
     const badge = button.querySelector('.say-m');
     const show = (message) => { status.hidden = false; status.textContent = message; };
+    const storageKey = 'ografi-push-enabled:' + button.dataset.user;
+    const refresh = async () => {
+        let enabled = false;
+        try {
+            if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator && 'PushManager' in window) {
+                const registration = await navigator.serviceWorker.getRegistration('/');
+                const subscription = await registration?.pushManager.getSubscription();
+                enabled = !!subscription && localStorage.getItem(storageKey) === subscription.endpoint;
+            } else {
+                localStorage.removeItem(storageKey);
+            }
+        } catch (_) {}
+        button.hidden = enabled;
+        if (enabled) status.hidden = true;
+        else badge.textContent = 'Aç';
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    document.getElementById('desktopUserMenuButton')?.addEventListener('click', refresh);
+    if (navigator.permissions?.query) navigator.permissions.query({name:'notifications'}).then(permission => permission.addEventListener('change', refresh)).catch(() => {});
+
     button.addEventListener('click', async () => {
         if (button.disabled) return;
         if (!window.isSecureContext || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -168,11 +196,12 @@
                 body:JSON.stringify({...subscription.toJSON(),enable_notifications:true})
             });
             if (!response.ok) throw new Error('Cihaz sunucuya kaydedilemedi.');
-            badge.textContent = 'Açık';
-            show('Cihaz bildirimleri etkinleştirildi.');
-            await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/assets/img/meta/logo.svg',tag:'ografi-push-enabled'});
+            try { localStorage.setItem(storageKey, subscription.endpoint); } catch (_) {}
+            button.hidden = true;
+            status.hidden = true;
+            try { await registration.showNotification('Ografi', {body:'Bildirimler artık bu cihazda açık.',icon:'/assets/img/meta/logo.svg',tag:'ografi-push-enabled'}); } catch (_) {}
         } catch (error) {
-            if (badge.textContent !== 'Açık') badge.textContent = 'Aç';
+            badge.textContent = 'Aç';
             show(error.message || 'Bildirimler etkinleştirilemedi.');
         } finally { button.disabled = false; }
     });
