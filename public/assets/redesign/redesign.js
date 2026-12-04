@@ -204,6 +204,22 @@
   })();
   const SEARCH_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const customReactions = (() => {
+    try { return JSON.parse(document.getElementById('r6-custom-reactions')?.textContent || '{}'); } catch { return {}; }
+  })();
+  const reactionItem = token => customReactions.items?.[token];
+  const reactionLabel = token => reactionItem(token)?.name || token;
+  const reactionHtml = token => {
+    const item = reactionItem(token);
+    if (item?.url) return '<img class="r6-custom-reaction" src="' + escapeHtml(item.url) + '" alt="' + escapeHtml(item.name) + '">';
+    return escapeHtml(item?.symbol || token);
+  };
+  const lockedReaction = token => {
+    const item = reactionItem(token);
+    return item && (!item.active || (item.pro && !customReactions.pro));
+  };
+  const gem = '<span class="r6-reaction-gem" aria-label="PRO">◆</span>';
+  const upgradeReactions = () => { window.location.assign(customReactions.upgrade || '/pro'); };
   const formatCount = n => {
     if (n >= 1000000) return (Math.round(n / 100000) / 10).toLocaleString('tr-TR') + ' M';
     if (n >= 10000) return Math.round(n / 1000).toLocaleString('tr-TR') + ' B';
@@ -225,8 +241,8 @@
       b.dataset.emo = emoji;
       if (emoji === mine) b.classList.add('secili');
       b.setAttribute('aria-pressed', String(emoji === mine));
-      b.setAttribute('aria-label', `${emoji} ${count}`);
-      b.innerHTML = `<i class="emo">${escapeHtml(emoji)}</i>${escapeHtml(formatCount(count))}`;
+      b.setAttribute('aria-label', `${reactionLabel(emoji)} ${count}`);
+      b.innerHTML = `<i class="emo">${reactionHtml(emoji)}</i>${escapeHtml(formatCount(count))}`;
       form.insertBefore(b, add);
     });
     box.dataset.r6Benim = mine || '';
@@ -239,7 +255,7 @@
     main.dataset.emo = top;
     main.classList.toggle('secili', Boolean(mine));
     main.setAttribute('aria-pressed', String(Boolean(mine)));
-    main.querySelector('.emo').textContent = top;
+    main.querySelector('.emo').innerHTML = reactionHtml(top);
     main.querySelector('.say').textContent = total ? formatCount(total) : '';
     box.dataset.r6Benim = mine || '';
   };
@@ -273,7 +289,7 @@
     for (let i = 0; i < count; i++) {
       const p = document.createElement('i');
       p.className = 'emo';
-      p.textContent = emoji;
+      p.innerHTML = reactionHtml(emoji);
       const size = Math.round(18 + Math.random() * 14);
       p.style.cssText = `font-size:${size}px;width:${size + 6}px;height:${size + 6}px;line-height:${size + 6}px`;
       layer.appendChild(p);
@@ -318,6 +334,7 @@
 
   const react = async (box, emoji) => {
     if (box.dataset.r6Mesgul) return;
+    if (lockedReaction(emoji) && box.dataset.r6Benim !== emoji) { if (reactionItem(emoji)?.pro && !customReactions.pro) upgradeReactions(); return; }
     const form = box.querySelector('form');
     if (!form) return;
     const comment = box.classList.contains('ye');
@@ -353,12 +370,12 @@
   const pickerHtml = () => {
     let html = `<div class="ts-bas"><span class="ts-sekme ts-ara" aria-hidden="true">${SEARCH_ICON}</span><div class="ts-kay">`;
     groups.forEach((g, i) => {
-      html += `<span class="ts-sekme${i ? '' : ' aktif'}" data-b="${i}" title="${escapeHtml(g.name)}"><i class="emo">${escapeHtml(g.items[0])}</i></span>`;
+      html += `<span class="ts-sekme${i ? '' : ' aktif'}" data-b="${i}" title="${escapeHtml(g.name)}"><i class="emo">${reactionHtml(g.items[0])}</i>${g.pro ? gem : ''}</span>`;
     });
     html += '</div></div><div class="ts-liste">';
     groups.forEach((g, i) => {
-      html += `<div class="ts-grup" data-b="${i}"><div class="ts-baslik">${escapeHtml(g.name)}</div><div class="ts-izgara">`
-        + g.items.map(e => `<a role="button" tabindex="0" data-emo="${escapeHtml(e)}" aria-label="${escapeHtml(e)}"><i class="emo">${escapeHtml(e)}</i></a>`).join('')
+      html += `<div class="ts-grup" data-b="${i}"><div class="ts-baslik">${escapeHtml(g.name)}${g.pro ? gem : ''}${g.pro && !customReactions.pro ? '<a class="r6-reaction-upgrade" href="' + escapeHtml(customReactions.upgrade || '/pro') + '">Kilidi aç</a>' : ''}</div><div class="ts-izgara">`
+        + g.items.map(e => `<a role="button" tabindex="0" data-emo="${escapeHtml(e)}" aria-label="${escapeHtml(reactionLabel(e))}"><i class="emo">${reactionHtml(e)}</i>${reactionItem(e)?.pro ? gem : ''}</a>`).join('')
         + '</div></div>';
     });
     return html + '</div>';
@@ -402,8 +419,9 @@
 
     const add = el.closest('[data-r6-tepki] .tepki-ekle, [data-r6-tepki] .ye-t.ekle');
     if (add) {
-      event.preventDefault();
       const box = add.closest('[data-r6-tepki]');
+      if (!box.querySelector('form')) return;
+      event.preventDefault();
       const wasOpen = picker && picker.parentNode === box;
       closePicker();
       if (wasOpen || !box.querySelector('form')) return;

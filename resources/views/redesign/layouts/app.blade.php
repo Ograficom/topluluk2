@@ -205,7 +205,8 @@
         </div>
     </div>
 
-    <script id="r6-tepki-gruplari" type="application/json">{!! json_encode(collect(config('redesign.reactions.groups', []))->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <script id="r6-tepki-gruplari" type="application/json">{!! json_encode(\App\Support\CustomReactions::groups(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+    <script id="r6-custom-reactions" type="application/json">{!! json_encode(['items'=>\App\Support\CustomReactions::catalog(),'pro'=>(bool) auth()->user()?->isPro(),'upgrade'=>url('/pro')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
     <script src="{{ asset('assets/libs/fancyapp/fancybox.umd.js') }}"></script>
     <script src="{{ asset('assets/libs/fancyapp/carousel.umd.js') }}"></script>
     <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
