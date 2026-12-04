@@ -37,9 +37,9 @@
                     <details class="r6-card-sub-menu">
                         <summary class="hap r6-sub-more" aria-label="Abonelik seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
                         <div class="r6-card-sub-options">
-                            <a href="{{ route('channels.show', $r6Channel) }}">Kanalı görüntüle</a>
-                            <a href="{{ route('posts.show', $post) }}">Gönderiyi görüntüle</a>
-                            <a href="{{ route('subscriptions.index') }}">Abonelikleri yönet</a>
+                            <a href="{{ route('channels.show', $r6Channel) }}"><x-redesign.icon name="layers" /><span>Kanalı görüntüle</span></a>
+                            <a href="{{ route('posts.show', $post) }}"><x-redesign.icon name="file-text" /><span>Gönderiyi görüntüle</span></a>
+                            <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="settings" /><span>Abonelikleri yönet</span></a>
                         </div>
                     </details>
                 @endunless
