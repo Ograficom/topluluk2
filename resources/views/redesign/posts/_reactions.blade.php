@@ -9,7 +9,7 @@
         $r6Mine = $r6MineRow ? \App\Support\Reactions::display($r6MineRow->emoji, $r6MineRow->type) : null;
     }
 @endphp
-<div class="tepkiler" data-r6-tepki data-r6-benim="{{ $r6Mine }}" data-r6-ozet='@json($r6Summary)'>
+<div class="tepkiler" data-r6-tepki data-r6-viewers="{{ route('posts.reaction-viewers', $post) }}" data-r6-benim="{{ $r6Mine }}" data-r6-ozet='@json($r6Summary)'>
     @auth
         <form class="tepki" action="{{ route('posts.reactions.store', ['post' => $post, 'type' => 'like']) }}" method="POST">
             @csrf

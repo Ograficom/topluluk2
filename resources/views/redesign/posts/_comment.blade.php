@@ -44,7 +44,7 @@
         @if (($showPostLink ?? false) && $comment->post)
             <a class="yorum-yazi" href="{{ route('posts.show', $comment->post) }}"><x-redesign.icon name="file-text" /><span>{{ $comment->post->title }}</span></a>
         @endif
-        <div class="tepkiler yorum-tepki" data-r6-tepki data-r6-benim="{{ $r6CommentMine }}" data-r6-ozet='@json($r6CommentSummary)'>
+        <div class="tepkiler yorum-tepki" data-r6-tepki data-r6-viewers="{{ route('comments.reaction-viewers', ['post'=>$post, 'comment'=>$comment]) }}" data-r6-benim="{{ $r6CommentMine }}" data-r6-ozet='@json($r6CommentSummary)'>
             @auth
                 <form class="tepki" action="{{ route('posts.comments.reactions.like', ['post' => $post, 'comment' => $comment]) }}" method="POST">
                     @csrf

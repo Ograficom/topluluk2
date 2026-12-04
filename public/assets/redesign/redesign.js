@@ -371,6 +371,100 @@
     }
   };
 
+  // Reaction identities: hover on desktop, long press on touch, context menu or Shift+Enter.
+  const viewerPill = el => el?.closest?.('[data-r6-viewers] .tepki [data-emo]');
+  let viewerPopup = null, viewerAnchor = null, viewerTimer = null, viewerCloseTimer = null;
+  let viewerTouch = null, suppressViewerClick = false;
+  const closeViewers = () => {
+    clearTimeout(viewerTimer); clearTimeout(viewerCloseTimer);
+    viewerPopup?.remove(); viewerPopup = null; viewerAnchor = null;
+  };
+  const showViewers = async anchor => {
+    if (!anchor?.isConnected) return;
+    closeViewers();
+    viewerAnchor = anchor;
+    const box = anchor.closest('[data-r6-viewers]');
+    const popup = document.createElement('div');
+    viewerPopup = popup;
+    popup.className = 'r6-reaction-viewers';
+    popup.setAttribute('role','dialog');
+    popup.setAttribute('aria-label','Tepki verenler');
+    const heading = document.createElement('div');
+    heading.className = 'r6-viewers-head';
+    heading.innerHTML = '<i class="emo">' + reactionHtml(anchor.dataset.emo) + '</i><b>Tepki verenler</b>';
+    const close = document.createElement('button');
+    close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Kapat');
+    close.onclick = closeViewers; heading.append(close); popup.append(heading);
+    const body = document.createElement('div'); body.className = 'r6-viewers-body'; popup.append(body);
+    document.body.append(popup);
+    const position = () => {
+      const rect = anchor.getBoundingClientRect();
+      popup.style.left = Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-popup.offsetWidth-8))+'px';
+      popup.style.top = Math.max(8, rect.bottom+7+popup.offsetHeight <= window.innerHeight-8 ? rect.bottom+7 : rect.top-popup.offsetHeight-7)+'px';
+    };
+    const locked = () => {
+      body.replaceChildren();
+      const note = document.createElement('p'); note.textContent = 'Tepki verenler listesi PRO üyelerine özeldir.';
+      const link = document.createElement('a'); link.className='r6-viewers-upgrade'; link.href=customReactions.upgrade || '/pro'; link.textContent='PRO’yu incele';
+      body.append(note,link); position();
+    };
+    popup.addEventListener('pointerenter',()=>clearTimeout(viewerCloseTimer));
+    popup.addEventListener('pointerleave',()=>{if(matchMedia('(hover:hover)').matches) viewerCloseTimer=setTimeout(closeViewers,220)});
+    position();
+    if (!customReactions.pro) {locked();return;}
+    let page = 1, busy = false;
+    const load = async () => {
+      if(busy || viewerPopup!==popup)return;
+      busy=true;
+      body.querySelector('.r6-viewers-more')?.remove();
+      const status=document.createElement('p');status.textContent='Yükleniyor…';body.append(status);
+      try {
+        const url=new URL(box.dataset.r6Viewers,location.origin);
+        url.searchParams.set('emoji',anchor.dataset.emo);url.searchParams.set('page',String(page));
+        const res=await fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'},cache:'no-store'});
+        if(viewerPopup!==popup)return;
+        if(res.status===403||res.status===401){locked();return;}
+        if(!res.ok)throw Error('request');
+        const data=await res.json();status.remove();
+        for(const user of data.users||[]){
+          const a=document.createElement('a');a.className='r6-viewers-user';a.href=user.url;
+          const img=document.createElement('img');img.src=user.avatar;img.alt='';img.width=30;img.height=30;
+          const name=document.createElement('span');name.textContent=user.name;a.append(img,name);body.append(a);
+        }
+        if(page===1&&!data.users?.length){status.textContent='Gösterilebilecek kullanıcı yok.';body.append(status);}
+        if(data.more){const more=document.createElement('button');more.type='button';more.className='r6-viewers-more';more.textContent='Daha fazla göster';more.onclick=()=>{page++;load();};body.append(more);}
+      }catch{status.textContent='Liste yüklenemedi.';}finally{busy=false;if(viewerPopup===popup)position();}
+    };
+    load();
+  };
+  document.addEventListener('pointerover',e=>{
+    const pill=viewerPill(e.target);
+    if(e.pointerType!=='mouse'||!pill||pill.contains(e.relatedTarget))return;
+    if(pill===viewerAnchor){clearTimeout(viewerCloseTimer);return;}
+    closeViewers();viewerTimer=setTimeout(()=>showViewers(pill),450);
+  });
+  document.addEventListener('pointerout',e=>{
+    const pill=viewerPill(e.target);
+    if(e.pointerType!=='mouse'||!pill||pill.contains(e.relatedTarget))return;
+    clearTimeout(viewerTimer);
+    if(viewerAnchor===pill)viewerCloseTimer=setTimeout(closeViewers,250);
+  });
+  document.addEventListener('pointerdown',e=>{
+    const pill=viewerPill(e.target);
+    if(!viewerPopup?.contains(e.target)&&pill!==viewerAnchor)closeViewers();
+    suppressViewerClick=false;
+    if(e.pointerType==='mouse'||!pill)return;
+    viewerTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+    viewerTimer=setTimeout(()=>{suppressViewerClick=true;showViewers(pill)},500);
+  });
+  document.addEventListener('pointermove',e=>{if(viewerTouch?.id===e.pointerId&&Math.hypot(e.clientX-viewerTouch.x,e.clientY-viewerTouch.y)>8){clearTimeout(viewerTimer);viewerTouch=null;}});
+  ['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,e=>{if(viewerTouch?.id===e.pointerId){clearTimeout(viewerTimer);viewerTouch=null;}}));
+  document.addEventListener('contextmenu',e=>{const pill=viewerPill(e.target);if(pill){e.preventDefault();showViewers(pill);}});
+  document.addEventListener('click',e=>{if(suppressViewerClick&&viewerPill(e.target)){e.preventDefault();e.stopImmediatePropagation();suppressViewerClick=false;}else if(viewerPill(e.target)){closeViewers();}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewers();if(e.shiftKey&&e.key==='Enter'&&viewerPill(e.target)){e.preventDefault();showViewers(viewerPill(e.target));}});
+  window.addEventListener('resize',closeViewers);
+  window.addEventListener('scroll',e=>{if(viewerPopup&&!viewerPopup.contains(e.target))closeViewers();},true);
+
   // seçici
   let picker = null;
   function closePicker() { picker?.remove(); picker = null; }
