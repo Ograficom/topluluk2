@@ -44,8 +44,10 @@
 
     <div class="tel-sekme" role="navigation" aria-label="Akış">
         <a href="{{ route('posts.index', ['sort' => 'popular']) }}" @class(['aktif' => $sort === 'popular'])>Popüler</a>
-        <a href="{{ route('posts.index', array_filter(['sort' => $r6YeniSort])) }}" @class(['aktif' => $sort === 'latest'])>Yeni</a>
-        <a href="{{ auth()->check() ? route('community.following') : route('login') }}">Abonelikler</a>
+        <a href="{{ route('posts.index', array_filter(['sort' => $r6YeniSort])) }}" @class(['aktif' => $sort === 'latest']) data-r6-latest-tab>Yeni<span class="r6-latest-dot" hidden aria-label="Yeni paylaşım var"></span></a>
+        @auth
+            <a href="{{ route('community.following') }}">Abonelikler</a>
+        @endauth
         <span class="acilir sag-ac" style="margin-left:auto">
             <button type="button" class="idug" data-r6-ac="r6DonemTel" aria-expanded="false" aria-haspopup="menu" aria-label="Zaman aralığı: {{ $r6PeriodLabel }}"><x-redesign.icon name="arrow-up-down" /></button>
             <span class="menu-k" id="r6DonemTel" role="menu" hidden>
@@ -56,6 +58,43 @@
             </span>
         </span>
     </div>
+
+    <script>
+    (() => {
+        const dot = document.querySelector('.r6-latest-dot');
+        if (!dot || !matchMedia('(max-width:700px)').matches) return;
+        const key = 'ografi-latest-seen-v1-{{ auth()->id() ?? "guest" }}';
+        const endpoint = @json(route('posts.latest-indicator'));
+        const viewingLatest = @json($sort === 'latest' && blank($period) && blank($search) && $posts->onFirstPage());
+        const rendered = @json($posts->first() && $sort === 'latest' && blank($period) && blank($search) && $posts->onFirstPage() ? ['time' => $posts->first()->published_at?->getTimestamp() ?? 0, 'id' => $posts->first()->id] : null);
+        let seen = null;
+        try { seen = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+        const newer = (a,b) => a.time > b.time || (a.time === b.time && a.id > b.id);
+        const save = value => {
+            seen = value;
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+        };
+        if (viewingLatest && rendered && (!seen || newer(rendered, seen))) save(rendered);
+        let busy = false;
+        const check = async () => {
+            if (busy || document.hidden) return;
+            busy = true;
+            try {
+                const response = await fetch(endpoint, {cache:'no-store', credentials:'same-origin', headers:{Accept:'application/json'}});
+                if (!response.ok) return;
+                const latest = await response.json();
+                if (!Number.isFinite(latest.time) || !Number.isFinite(latest.id)) return;
+                try { const stored = JSON.parse(localStorage.getItem(key)); if (stored && (!seen || newer(stored,seen))) seen = stored; } catch (_) {}
+                if (!seen) save(latest);
+                dot.hidden = !newer(latest,seen);
+            } catch (_) {} finally { busy = false; }
+        };
+        check();
+        setInterval(check, 30000);
+        document.addEventListener('visibilitychange', check);
+        window.addEventListener('pageshow', check);
+    })();
+    </script>
 
     <div class="siralama">
         <span class="acilir">
