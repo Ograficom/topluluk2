@@ -251,6 +251,44 @@
     </script>
     <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
     <script src="{{ asset('assets/js/post-panorama.js') }}?v=9" defer></script>
+    @guest
+        @if (request()->routeIs('posts.index', 'legacy.home') && ! request()->filled('q') && ($oneTapSettings = \App\Models\SiteSetting::current())?->isGoogleLoginEnabled())
+            <script>
+                (() => {
+                    const start = async () => {
+                        try {
+                            const response = await fetch(@json(route('oauth.google.one-tap.challenge')), {credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}});
+                            if (!response.ok) return;
+                            const {nonce} = await response.json();
+                            if (!nonce || !window.google?.accounts?.id) return;
+                            google.accounts.id.initialize({
+                                client_id: @json($oneTapSettings->google_client_id),
+                                nonce,
+                                auto_select: false,
+                                use_fedcm_for_prompt: true,
+                                callback: ({credential}) => {
+                                    if (!credential) return;
+                                    const form = document.createElement('form');
+                                    form.method = 'POST';
+                                    form.action = @json(route('oauth.google.one-tap'));
+                                    for (const [name,value] of Object.entries({_token: @json(csrf_token()), credential})) {
+                                        const input = document.createElement('input');
+                                        input.type = 'hidden'; input.name = name; input.value = value; form.append(input);
+                                    }
+                                    document.body.append(form); form.submit();
+                                }
+                            });
+                            google.accounts.id.prompt();
+                        } catch (_) { /* Normal login remains available. */ }
+                    };
+                    const script = document.createElement('script');
+                    script.src = 'https://accounts.google.com/gsi/client';
+                    script.async = true; script.onload = start;
+                    document.head.append(script);
+                })();
+            </script>
+        @endif
+    @endguest
     @stack('scripts')
     @if ($newYearActive)
         @include('layouts._new-year-effects')
