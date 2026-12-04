@@ -2294,3 +2294,11 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
         .post-statistics__author{min-width:0;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
         @media(max-width:340px){.post-statistics__header{padding:12px}.post-statistics__grid{padding:12px;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.post-statistics__details{padding:0 12px 8px}}
 
+
+/* Reserve space inside the comment for the moderator checkbox when visible. */
+.yorum:has(> .g > .yorum-bas .secim-y){transition:padding-left .15s ease}
+.yorum:has(> .g > .yorum-bas .secim-y):hover,.yorum:has(> .g > .yorum-bas .secim-y:checked),.yorum:has(> .g > .yorum-bas .secim-y:focus-visible){padding-left:24px}
+.yorum > .g > .yorum-bas .secim-y{left:2px}
+@media(hover:none){.yorum:has(> .g > .yorum-bas .secim-y){padding-left:24px}}
+.yorum > .g > p .r6-comment-mention{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.yorum:has(> .g > .yorum-bas .secim-y){transition:none}}
