@@ -1060,6 +1060,7 @@
         const element = document.createElement('div');
         element.className = 'editor-inline-gallery';
         element.dataset.inlineImageKey = imageKey(this.data);
+        this.element = element;
         const source = gallerySources().find(item => imageKey(item) === imageKey(this.data));
         if (source) {
           const tile = document.createElement('div');
@@ -1069,6 +1070,14 @@
           if (source.photo360) image.dataset.ografiPhoto360 = '1';
           image.alt = 'Gönderi görseli';
           tile.append(image);
+          const adultBadge = document.createElement('span');
+          adultBadge.dataset.imageAdultBadge = '1';
+          adultBadge.textContent = '18+';
+          adultBadge.style.cssText = 'position:absolute;left:10px;bottom:10px;background:#222;color:#fff;border-radius:12px;padding:4px 9px;font-size:12px;pointer-events:none';
+          tile.style.position = 'relative';
+          tile.append(adultBadge);
+          this.updateAdultBadge();
+          adultBadge.hidden = !this.data.isAdult;
           if (!this.readOnly) {
             const button = document.createElement('button');
             button.type = 'button';
@@ -1085,6 +1094,20 @@
           element.textContent = 'Görsel artık mevcut değil.';
         }
         return element;
+      }
+      renderSettings() {
+        return [{
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>',
+          label: '18+ fotoğraf',
+          toggle: true,
+          isActive: this.data.isAdult === true,
+          onActivate: () => { this.data.isAdult = !this.data.isAdult; this.updateAdultBadge(); }
+        }];
+      }
+      updateAdultBadge() {
+        if (!this.element) return;
+        const badge = this.element.querySelector('[data-image-adult-badge]');
+        if (badge) badge.hidden = !this.data.isAdult;
       }
       save() { return this.data; }
       validate(data) { return Boolean(imageKey(data)); }
@@ -1423,7 +1446,7 @@
             const indices = new Map(files.map((file, index) => [fileKey(file), index]));
             for (const block of savedData.blocks) {
               if (block.type === 'postImage' && typeof block.data.uploadKey === 'string') {
-                block.data = { uploadIndex: indices.get(block.data.uploadKey) };
+                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true };
               }
             }
             if (!savedData.blocks.length) {
