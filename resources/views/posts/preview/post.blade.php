@@ -1,7 +1,7 @@
 @php
     $viewerReaction = $post->relationLoaded('reactions') ? $post->reactions->first()?->type : null;
     $bookmarked = $post->getAttribute('is_bookmarked') ?? auth()->user()->bookmarks()->whereKey($post->id)->exists();
-    $pictures = collect(array_merge([$post->coverImageUrl()], $post->galleryImageUrls()))->filter()->unique()->values();
+    $pictures = collect(array_merge([$post->coverImageUrl()], array_diff($post->galleryImageUrls(), auth()->user()?->show_adult_content ? [] : $post->adultImageUrls())))->filter()->unique()->values();
     $latestComment = $post->relationLoaded('comments') ? $post->comments->where('is_spam', false)->first() : null;
 @endphp
 <article class="box post feed__item l-island-round preview-card pc-v2" data-post-id="{{ $post->id }}">
