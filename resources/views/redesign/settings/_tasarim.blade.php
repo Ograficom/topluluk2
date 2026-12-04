@@ -45,6 +45,7 @@
     </form>
 </section>
 
+@if (class_exists(\App\Support\PersonalAppIcon::class) && \Illuminate\Support\Facades\Route::has('settings.app-icon') && \Illuminate\Support\Facades\Route::has('pwa.personal-icon'))
 <section class="kart bolum-k ayar-b">
     <h2>Uygulama simgesi <span class="cip-d mavi-c">PRO</span></h2>
     <p class="acik">Ografi'nin simgesini bu cihazda kişiselleştir.</p>
@@ -74,3 +75,5 @@
 .r6-app-icon-option:has(input:focus-visible){outline:2px solid var(--accent)}
 .r6-app-icon-option:has(input:disabled){opacity:.55;cursor:default}
 </style>
+
+@endif
