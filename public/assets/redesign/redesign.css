@@ -2453,3 +2453,11 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .haber.gundem > a{border-bottom:0;margin:0;padding:6px 2px;line-height:22px}
 .haber.gundem > .daha{margin-top:3px;min-height:30px;padding:5px 2px}
 @media(max-width:700px){.haber.gundem > a{padding:5px 2px;line-height:21px}}
+
+/* Gündem: readable, interactive text action. */
+.haber.gundem > .daha{font-size:16px;font-weight:600;line-height:24px;gap:7px;cursor:pointer;transition:color .15s ease,transform .15s ease}
+.haber.gundem > .daha svg{width:17px;height:17px;transition:transform .15s ease}
+@media(hover:hover){.haber.gundem > .daha:hover{color:var(--accent)}.haber.gundem > .daha:hover svg{translate:0 2px}}
+.haber.gundem > .daha:active{color:var(--accent);transform:scale(.97);transform-origin:left center}
+.haber.gundem > .daha:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){.haber.gundem > .daha,.haber.gundem > .daha svg{transition:none}}
