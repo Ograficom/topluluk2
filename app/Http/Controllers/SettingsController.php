@@ -91,6 +91,10 @@ class SettingsController extends Controller
             'delete_cover' => ['sometimes', 'boolean'],
         ]);
 
+        if (array_key_exists('username', $validated) && $validated['username'] !== $user->username && ! $user->isPro()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'Kullanıcı adı değiştirme PRO üyelerine özeldir.']);
+        }
+
         $newAvatar = $request->file('avatar')?->store('avatars', 'public');
 
         if ($request->hasFile('avatar') && ! $newAvatar) {
@@ -140,6 +144,10 @@ class SettingsController extends Controller
         $validated = $request->validate([
             'username' => ['required', 'string', 'max:30', Rule::unique('users', 'username')->ignore($user->id)],
         ]);
+
+        if (trim($validated['username']) !== $user->username && ! $user->isPro()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'Kullanıcı adı değiştirme PRO üyelerine özeldir.']);
+        }
 
         $user->username = trim($validated['username']);
         $user->save();
