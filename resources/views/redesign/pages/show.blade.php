@@ -49,6 +49,15 @@
     </nav>
     </div>
     <button type="button" class="r6-policy-search" id="policy-search-toggle" aria-label="Sayfalarda ara" aria-expanded="false" aria-controls="policy-search-panel"><x-redesign.icon name="search" /></button>
+    <div class="r6-policy-search-panel" id="policy-search-panel" hidden>
+        <input type="search" aria-label="Sayfalarda ara" placeholder="Sayfalarda ara" id="policy-search-input">
+        <div class="r6-policy-results">
+            @foreach ($r6SitePages as $siteTab)
+                <a href="{{ route('pages.show', $siteTab->slug) }}">{{ $siteTab->title }}</a>
+            @endforeach
+            <p id="policy-search-empty" hidden>Sonuç bulunamadı.</p>
+        </div>
+    </div>
     </div>
     <style>
         .r6-site-page-tabs{display:flex;align-items:stretch;gap:18px;height:56px;min-width:0;max-width:100%;padding:0 20px;margin:0;background:var(--card);border-radius:14px;box-shadow:inset 0 -1px 0 var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -120,9 +129,14 @@
     </script>
     <style>
         .r6-policy-search{flex:none;border:0;background:var(--card);color:var(--ink);width:44px;cursor:pointer;display:grid;place-items:center}
-        .r6-policy-search-panel{background:var(--card);padding:12px;border-radius:12px;margin-bottom:8px}
+        .r6-policy-search-panel{position:absolute;right:0;top:calc(100% + 7px);z-index:15;width:min(320px,100%);box-sizing:border-box;background:var(--card);padding:8px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;transform-origin:top right;animation:r6-policy-pop .16s ease-out}
+        @keyframes r6-policy-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+        @media(prefers-reduced-motion:reduce){.r6-policy-search-panel{animation:none}}
+        .r6-policy-results{max-height:240px;overflow:auto;scrollbar-width:thin;margin-top:5px}
+        .r6-policy-search[aria-expanded=true]{color:var(--accent)}
         .r6-policy-search-panel input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-        .r6-policy-results a{display:block;padding:8px;color:var(--ink)}
+        .r6-policy-results a{display:block;padding:9px 10px;border-radius:7px;color:var(--ink);font:400 14px/20px var(--font)}
+        .r6-policy-results a:hover,.r6-policy-results a:focus-visible{background:var(--chip);color:var(--accent)}
         .r6-policy-shade{position:fixed;z-index:9999;background:rgba(20,25,35,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;overscroll-behavior:contain}
         html.r6-policy-locked,html.r6-policy-locked body{overflow:hidden!important;overscroll-behavior:none!important}
         .r6-policy-tour{position:fixed;z-index:10000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:16px;background:#1a73e8;color:white;border-radius:8px;font:14px/1.5 system-ui,sans-serif}
@@ -145,15 +159,6 @@
         .r6-policy-search:hover{color:var(--accent)}
         @media(max-width:700px){.r6-site-page-tabs-wrap{gap:6px}.r6-policy-search{width:44px}}
     </style>
-    <div class="r6-policy-search-panel" id="policy-search-panel" hidden>
-        <input type="search" aria-label="Sayfalarda ara" placeholder="Sayfalarda ara" id="policy-search-input">
-        <div class="r6-policy-results">
-            @foreach ($r6SitePages as $siteTab)
-                <a href="{{ route('pages.show', $siteTab->slug) }}">{{ $siteTab->title }}</a>
-            @endforeach
-            <p id="policy-search-empty" hidden>Sonuç bulunamadı.</p>
-        </div>
-    </div>
     <div class="r6-policy-tour" id="policy-tour" role="region" aria-label="Sayfa öğreticisi" hidden>
         <strong id="policy-tour-title"></strong>
         <p id="policy-tour-text" aria-live="polite"></p>
@@ -170,10 +175,22 @@
             const panel = document.getElementById('policy-search-panel');
             const input = document.getElementById('policy-search-input');
             const links = [...panel.querySelectorAll('a')];
+            const closeSearch = (restoreFocus = false) => {
+                panel.hidden = true;
+                search.setAttribute('aria-expanded','false');
+                if (restoreFocus) search.focus({preventScroll:true});
+            };
             search.addEventListener('click', () => {
-                panel.hidden = !panel.hidden;
-                search.setAttribute('aria-expanded', String(!panel.hidden));
-                if (!panel.hidden) input.focus();
+                if (!panel.hidden) { closeSearch(); return; }
+                panel.hidden = false;
+                search.setAttribute('aria-expanded','true');
+                input.focus({preventScroll:true});
+            });
+            document.addEventListener('pointerdown', e => {
+                if (!panel.hidden && !panel.contains(e.target) && !search.contains(e.target)) closeSearch();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); closeSearch(true); }
             });
             input.addEventListener('input', () => {
                 const q = input.value.trim().toLocaleLowerCase('tr-TR');
