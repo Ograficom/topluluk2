@@ -137,18 +137,7 @@
         .r6-policy-search-panel input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
         .r6-policy-results a{display:block;padding:9px 10px;border-radius:7px;color:var(--ink);font:400 14px/20px var(--font)}
         .r6-policy-results a:hover,.r6-policy-results a:focus-visible{background:var(--chip);color:var(--accent)}
-        .r6-policy-shade{position:fixed;z-index:9999;background:rgba(20,25,35,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;overscroll-behavior:contain}
-        html.r6-policy-locked,html.r6-policy-locked body{overflow:hidden!important;overscroll-behavior:none!important}
-        .r6-policy-tour{position:fixed;z-index:10000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:16px;background:#1a73e8;color:white;border-radius:8px;font:14px/1.5 system-ui,sans-serif}
-        .r6-policy-tour[hidden],.r6-policy-search-panel[hidden],.r6-policy-results a[hidden]{display:none}
-        .r6-policy-tour:before{content:"";position:absolute;left:var(--tip,24px);top:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid #1a73e8}
-        .r6-policy-tour.above:before{top:auto;bottom:-8px;border-bottom:0;border-top:8px solid #1a73e8}
-        .r6-policy-tour strong{font-size:16px;display:block;color:white}
-        .r6-policy-tour p{margin:8px 0 14px;color:white}
-        .r6-policy-tour-actions{display:flex;align-items:center;gap:12px}
-        .r6-policy-tour-actions span{margin-right:auto}
-        .r6-policy-tour-actions button{border:0;background:transparent;color:white;padding:8px 10px;cursor:pointer;font:inherit}
-        .r6-policy-tour-actions .next{background:white;color:#1a73e8;border-radius:4px;font-weight:600}
+        .r6-policy-search-panel[hidden],.r6-policy-results a[hidden]{display:none}
         .r6-site-page-tabs-wrap{display:flex;gap:8px;border-radius:0;overflow:visible;align-items:stretch}
         .r6-site-page-tabs-scroll{position:relative;flex:1;min-width:0;border-radius:8px;overflow:hidden}
         .r6-site-page-tabs{border-radius:8px;box-sizing:border-box;width:100%;height:48px;padding:0 16px;gap:16px;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -159,18 +148,8 @@
         .r6-policy-search:hover{color:var(--accent)}
         @media(max-width:700px){.r6-site-page-tabs-wrap{gap:6px}.r6-policy-search{width:44px}}
     </style>
-    <div class="r6-policy-tour" id="policy-tour" role="region" aria-label="Sayfa öğreticisi" hidden>
-        <strong id="policy-tour-title"></strong>
-        <p id="policy-tour-text" aria-live="polite"></p>
-        <div class="r6-policy-tour-actions">
-            <span id="policy-tour-count"></span>
-            <button type="button" id="policy-tour-back">Atla</button>
-            <button type="button" class="next" id="policy-tour-next">İleri</button>
-        </div>
-    </div>
     <script>
         (() => {
-            const tabs = document.querySelector('.r6-site-page-tabs');
             const search = document.getElementById('policy-search-toggle');
             const panel = document.getElementById('policy-search-panel');
             const input = document.getElementById('policy-search-input');
@@ -197,95 +176,6 @@
                 links.forEach(a => { a.hidden = !a.textContent.toLocaleLowerCase('tr-TR').includes(q); });
                 document.getElementById('policy-search-empty').hidden = links.some(a => !a.hidden);
             });
-            const key = 'ografi-policy-tour-v1';
-            try { if (localStorage.getItem('ografi-tutorials-repeat') === '0' && localStorage.getItem(key)) return; } catch {}
-            const tour = document.getElementById('policy-tour');
-            document.body.appendChild(tour);
-            const shades = Array.from({length:4}, () => {
-                const el = document.createElement('div');
-                el.className = 'r6-policy-shade';
-                el.setAttribute('aria-hidden','true');
-                document.body.appendChild(el);
-                return el;
-            });
-            const headerBottom = () => {
-                let bottom = 0;
-                document.querySelectorAll('header, [role="banner"], .site-header').forEach(el => {
-                    const r = el.getBoundingClientRect(), p = getComputedStyle(el).position;
-                    if (r.top < 100 && r.bottom > 0 && (p === 'fixed' || p === 'sticky' || r.top >= 0)) bottom = Math.max(bottom,r.bottom);
-                });
-                return Math.min(bottom, window.innerHeight / 3);
-            };
-            const scrollY = window.scrollY;
-            if (tabs.getBoundingClientRect().top < headerBottom() + 12 || tabs.getBoundingClientRect().bottom > window.innerHeight - 200) {
-                window.scrollTo({top:Math.max(0,scrollY + tabs.getBoundingClientRect().top - headerBottom() - 16),behavior:'instant'});
-            }
-            const lockedY = window.scrollY;
-            const lockedX = window.scrollX;
-            document.documentElement.classList.add('r6-policy-locked');
-            const preventScroll = e => { if (!tour.contains(e.target)) e.preventDefault(); };
-            const keepPosition = () => { if (window.scrollY !== lockedY || window.scrollX !== lockedX) window.scrollTo(lockedX,lockedY); };
-            window.addEventListener('wheel',preventScroll,{passive:false});
-            window.addEventListener('touchmove',preventScroll,{passive:false});
-            window.addEventListener('scroll',keepPosition);
-            const shadeRect = (el,x,y,w,h) => Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'});
-
-            const back = document.getElementById('policy-tour-back');
-            const next = document.getElementById('policy-tour-next');
-            const steps = [
-                ['Yeni menü konumu','Tüm politikalarımıza ve topluluk kurallarımıza artık buradan ulaşabilirsiniz.'],
-                ['Devamı için kaydırın','Menüyü sağa veya sola kaydırarak diğer sayfalara ulaşabilirsiniz.'],
-                ['Arama yapabilirsiniz','Aradığınız sayfayı bulmak için arama özelliğini kullanabilirsiniz.']
-            ];
-            let step = 0;
-            const position = () => {
-                if (tour.hidden) return;
-                const r = (step === 2 ? search : tabs).getBoundingClientRect();
-                const vw = window.innerWidth, vh = window.innerHeight;
-                const x1 = Math.max(0,r.left-3), x2 = Math.min(vw,r.right+3);
-                const y1 = Math.max(headerBottom(),r.top-3), y2 = Math.max(y1,Math.min(vh,r.bottom+3));
-                shadeRect(shades[0],0,0,vw,y1);
-                shadeRect(shades[1],0,y2,vw,vh-y2);
-                shadeRect(shades[2],0,y1,x1,y2-y1);
-                shadeRect(shades[3],x2,y1,vw-x2,y2-y1);
-                const anchor = step === 0 ? r.left + 28 : step === 1 ? r.right - 20 : r.left + r.width / 2;
-                const width = tour.offsetWidth, height = tour.offsetHeight;
-                const left = Math.max(12, Math.min(anchor - 28, window.innerWidth - width - 12));
-                const above = r.bottom + height + 12 > window.innerHeight && r.top - headerBottom() > height + 12;
-                tour.classList.toggle('above', above);
-                tour.style.left = left + 'px';
-                tour.style.top = Math.max(headerBottom()+12, Math.min(above ? r.top - height - 10 : r.bottom + 10, window.innerHeight - height - 8)) + 'px';
-                tour.style.setProperty('--tip', Math.max(8, Math.min(width - 24, anchor - left - 8)) + 'px');
-                tour.style.visibility = r.bottom < 0 || r.top > window.innerHeight ? 'hidden' : 'visible';
-            };
-            const render = () => {
-                document.getElementById('policy-tour-title').textContent = steps[step][0];
-                document.getElementById('policy-tour-text').textContent = steps[step][1];
-                document.getElementById('policy-tour-count').textContent = (step + 1) + '/3';
-                back.textContent = step ? 'Geri' : 'Atla';
-                next.textContent = step === 2 ? 'Anladım' : 'İleri';
-                tour.hidden = false;
-                position();
-            };
-            const finish = () => {
-                tour.hidden = true;
-                shades.forEach(el => el.remove());
-                document.documentElement.classList.remove('r6-policy-locked');
-                window.removeEventListener('wheel',preventScroll);
-                window.removeEventListener('touchmove',preventScroll);
-                window.removeEventListener('scroll',keepPosition);
-                try { localStorage.setItem(key, '1'); } catch {}
-                window.removeEventListener('resize', position);
-                window.removeEventListener('scroll', position, true);
-                document.removeEventListener('keydown', escapeTour);
-            };
-            const escapeTour = e => { if (e.key === 'Escape') finish(); };
-            back.addEventListener('click', () => { if (step === 0) finish(); else { step--; render(); } });
-            next.addEventListener('click', () => { if (step === 2) finish(); else { step++; render(); } });
-            window.addEventListener('resize', position);
-            window.addEventListener('scroll', position, true);
-            document.addEventListener('keydown', escapeTour);
-            requestAnimationFrame(render);
         })();
     </script>
     <article class="kart makale sayfa-m">
