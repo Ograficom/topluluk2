@@ -18,6 +18,9 @@
         ['smile', 'Özel tepkiler', 'Gönderi ve yorumlarda özel emoji ve GIF tepkilerini kullan, tepki veren kullanıcıları gör.'],
         ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir kullanıcı adı seçerek profil adresini kişiselleştir.'],
         ['sparkles', 'Ografi’ye destek', 'Topluluğun gelişimine ve sunucu giderlerine katkıda bulun.'],
+        ['users', 'Çoklu hesap desteği', 'İki hesabını aynı tarayıcıda sakla ve yeniden şifre girmeden profiller arasında geçiş yap.'],
+        ['volume-2', 'Premium sesler', 'Gönderileri premium ses seçenekleriyle dinle ve okuma deneyimini kişiselleştir.'],
+        ['file-text', 'Gönderi özetleme', 'PRO üyeliğinle uzun gönderilerin özetini oku, önemli noktaları daha hızlı keşfet.'],
     ];
 @endphp
 @section('content')
@@ -67,6 +70,15 @@
                                 @break
                             @case(4)
                                 <div class="ogpro-mini-name"><b>@</b><span>seninadin</span><x-redesign.icon name="check" /></div>
+                                @break
+                            @case(6)
+                                <div class="ogpro-mini-accounts"><span><x-redesign.icon name="user-round" /></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg><span><x-redesign.icon name="user-round" /></span></div>
+                                @break
+                            @case(7)
+                                <div class="ogpro-mini-audio"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z"/></svg></span><div class="ogpro-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small class="ogpro-mini-pro">PRO</small></div>
+                                @break
+                            @case(8)
+                                <div class="ogpro-mini-summary"><i></i><i></i><i></i><span><x-redesign.icon name="sparkles" /> Özet</span></div>
                                 @break
                             @default
                                 <div class="ogpro-mini-support"><x-redesign.icon name="heart" /><x-redesign.icon name="sparkles" /></div>
@@ -122,7 +134,7 @@
             <h2>Farkı keşfet.</h2>
             <table><thead><tr><th>Özellikler</th><th>Ücretsiz</th><th>PRO</th></tr></thead><tbody>
                 <tr><td>İçerik okuma ve paylaşma</td><td>✓</td><td>✓</td></tr>
-                @foreach ($features as [$icon,$title,$desc])<tr><td>{{ $title }}</td><td>—</td><td>✓</td></tr>@endforeach
+                @foreach ($features as [$icon,$title,$desc])<tr><td>{{ $title }}</td><td>{{ $icon === 'users' ? '✓' : '—' }}</td><td>✓</td></tr>@endforeach
             </tbody></table>
         </div>
         <div class="ogpro-faq">
@@ -267,6 +279,27 @@
 .ogpro-join .ogpro-button{background:var(--chip);color:var(--p-ink);border:1px solid var(--p-line);border-radius:10px}
 .ogpro-join .ogpro-button:hover{background:#0b5dd7;color:white}
 @media(max-width:700px){.ogpro-join{grid-template-columns:1fr;gap:18px;padding:22px 16px}}
+
+.ogpro-art-6{background:color-mix(in srgb,#4588ed 8%,var(--p-card))}
+.ogpro-art-7{background:color-mix(in srgb,#8b72df 8%,var(--p-card))}
+.ogpro-art-8{background:color-mix(in srgb,#35ad91 8%,var(--p-card))}
+.ogpro-mini-accounts,.ogpro-mini-audio,.ogpro-mini-summary{background:var(--p-card);border-radius:12px;padding:12px;box-shadow:0 5px 16px #142a5010}
+.ogpro-mini-accounts{display:flex;align-items:center;gap:9px;color:#1965d5}
+.ogpro-mini-accounts span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#dceaff}
+.ogpro-mini-accounts span:last-child{background:#e9e0ff;color:#8759dc}
+.ogpro-mini-accounts svg{width:19px;height:19px}
+.ogpro-mini-audio{display:flex;align-items:center;gap:8px}
+.ogpro-mini-audio>span{width:30px;height:30px;display:grid;place-items:center;background:#8759dc;color:#fff;border-radius:50%}
+.ogpro-mini-audio svg{width:17px;height:17px}
+.ogpro-wave{display:flex;gap:3px;align-items:center;height:32px}
+.ogpro-wave i{width:3px;height:14px;border-radius:4px;background:#8759dc}
+.ogpro-wave i:nth-child(2n){height:24px}.ogpro-wave i:nth-child(3n){height:30px}
+.ogpro-mini-summary{width:128px;display:grid;gap:6px}
+.ogpro-mini-summary>i{height:5px;border-radius:4px;background:var(--p-line)}
+.ogpro-mini-summary>i:nth-child(2){width:80%}.ogpro-mini-summary>i:nth-child(3){width:58%}
+.ogpro-mini-summary>span{display:flex;align-items:center;gap:5px;color:#249a80;font-size:11px;font-weight:600;margin-top:3px}
+.ogpro-mini-summary svg{width:15px;height:15px}
+@media(max-width:540px){.ogpro-mini-accounts,.ogpro-mini-audio,.ogpro-mini-summary{padding:8px}.ogpro-mini-accounts{gap:6px}.ogpro-mini-accounts span{width:28px;height:28px}.ogpro-mini-audio{gap:5px}.ogpro-wave{gap:2px}}
 </style>
 
 @endsection
