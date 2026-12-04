@@ -103,9 +103,9 @@
                         >
                         <button type="button" class="view-pass-btn" data-pass-btn="login" aria-label="Şifreyi göster" title="Şifreyi göster" aria-pressed="false"></button>
                     </div>
-            @if (!empty($accountLogin))
-                <label class="ografi-account-code">İki aşamalı doğrulama kodu (hesabında etkinse)
-                    <input type="text" name="code" autocomplete="one-time-code" maxlength="20" placeholder="Doğrulama veya kurtarma kodu">
+            @if (!empty($accountLogin) && session('account_two_factor_required'))
+                <label class="ografi-account-code">İki aşamalı doğrulama kodu
+                    <input type="text" name="code" autocomplete="one-time-code" required maxlength="20" placeholder="Doğrulama veya kurtarma kodu">
                 </label>
             @endif
                     <div class="d-flex justify-content-between align-items-center">
