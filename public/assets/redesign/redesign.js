@@ -1237,3 +1237,61 @@ document.addEventListener('click', async event => {
     active.querySelector('summary')?.focus({preventScroll:true});
   });
 })();
+
+/* Feed card action dialogs, delegated for dynamically loaded posts. */
+(() => {
+  document.addEventListener('click', async event => {
+    const unsub = event.target.closest?.('[data-card-unsubscribe]');
+    if (unsub) {
+      const group = unsub.closest('[data-card-subscription]');
+      unsub.closest('details').open = false;
+      group?.querySelector('form')?.requestSubmit();
+      return;
+    }
+    const trigger = event.target.closest?.('[data-card-dialog]');
+    if (!trigger) return;
+    const kind = trigger.dataset.cardDialog;
+    const menu = trigger.closest('details');
+    const template = menu?.querySelector('template[data-card-dialog-template="'+kind+'"]');
+    if (!template) return;
+    menu.open = false;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'r6-card-action-dialog';
+    dialog.setAttribute('aria-label', {hide:'Gizle',report:'Şikâyet et',reactions:'Tepkiler'}[kind]);
+    const header = document.createElement('header');
+    const title = document.createElement('strong');
+    title.textContent = dialog.getAttribute('aria-label');
+    const close = document.createElement('button');
+    close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Kapat');
+    close.addEventListener('click',()=>dialog.close());
+    header.append(title,close);
+    const body = document.createElement('div'); body.className = 'r6-card-action-body';
+    body.append(template.content.cloneNode(true));
+    dialog.append(header,body); document.body.append(dialog);
+    dialog.addEventListener('close',()=>{dialog.remove();menu.querySelector('summary')?.focus({preventScroll:true});},{once:true});
+    dialog.addEventListener('click', e=>{if(e.target===dialog)dialog.close();});
+    dialog.showModal();
+    const list = body.querySelector('[data-card-reaction-list]');
+    if (!list) return;
+    let page = 1;
+    const load = async () => {
+      try {
+        const url = new URL(list.dataset.url,location.href);
+        url.searchParams.set('all','1'); url.searchParams.set('page',String(page));
+        const res = await fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'}});
+        if (!res.ok) throw Error();
+        const data = await res.json();
+        if (!dialog.open) return;
+        list.querySelector('[data-load-more]')?.remove();
+        if(page===1){list.replaceChildren();const count=document.createElement('p');count.className='r6-card-reaction-count';count.textContent=data.total+' kişi tepki verdi';list.append(count);}
+        for(const user of data.users||[]){
+          const link=document.createElement('a');link.className='r6-card-reaction-user';link.href=user.url;
+          const img=document.createElement('img');img.src=user.avatar;img.alt='';img.loading='lazy';
+          const name=document.createElement('span');name.textContent=user.name;link.append(img,name);list.append(link);
+        }
+        if(data.more){const more=document.createElement('button');more.type='button';more.dataset.loadMore='';more.textContent='Daha fazla göster';more.onclick=()=>{more.disabled=true;page++;load();};list.append(more);}
+      }catch{const message=document.createElement('p');message.textContent='Tepkiler yüklenemedi.';list.replaceChildren(message);}
+    };
+    load();
+  });
+})();
