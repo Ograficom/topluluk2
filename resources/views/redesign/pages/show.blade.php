@@ -87,6 +87,8 @@
         .r6-policy-search-panel{background:var(--card);padding:12px;border-radius:12px;margin-bottom:8px}
         .r6-policy-search-panel input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
         .r6-policy-results a{display:block;padding:8px;color:var(--ink)}
+        .r6-policy-shade{position:fixed;z-index:9999;background:rgba(20,25,35,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;overscroll-behavior:contain}
+        html.r6-policy-locked,html.r6-policy-locked body{overflow:hidden!important;overscroll-behavior:none!important}
         .r6-policy-tour{position:fixed;z-index:10000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:16px;background:#1a73e8;color:white;border-radius:8px;font:14px/1.5 system-ui,sans-serif}
         .r6-policy-tour[hidden],.r6-policy-search-panel[hidden],.r6-policy-results a[hidden]{display:none}
         .r6-policy-tour:before{content:"";position:absolute;left:var(--tip,24px);top:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid #1a73e8}
@@ -139,6 +141,35 @@
             try { if (localStorage.getItem(key)) return; } catch {}
             const tour = document.getElementById('policy-tour');
             document.body.appendChild(tour);
+            const shades = Array.from({length:4}, () => {
+                const el = document.createElement('div');
+                el.className = 'r6-policy-shade';
+                el.setAttribute('aria-hidden','true');
+                document.body.appendChild(el);
+                return el;
+            });
+            const headerBottom = () => {
+                let bottom = 0;
+                document.querySelectorAll('header, [role="banner"], .site-header').forEach(el => {
+                    const r = el.getBoundingClientRect(), p = getComputedStyle(el).position;
+                    if (r.top < 100 && r.bottom > 0 && (p === 'fixed' || p === 'sticky' || r.top >= 0)) bottom = Math.max(bottom,r.bottom);
+                });
+                return Math.min(bottom, window.innerHeight / 3);
+            };
+            const scrollY = window.scrollY;
+            if (tabs.getBoundingClientRect().top < headerBottom() + 12 || tabs.getBoundingClientRect().bottom > window.innerHeight - 200) {
+                window.scrollTo({top:Math.max(0,scrollY + tabs.getBoundingClientRect().top - headerBottom() - 16),behavior:'instant'});
+            }
+            const lockedY = window.scrollY;
+            const lockedX = window.scrollX;
+            document.documentElement.classList.add('r6-policy-locked');
+            const preventScroll = e => { if (!tour.contains(e.target)) e.preventDefault(); };
+            const keepPosition = () => { if (window.scrollY !== lockedY || window.scrollX !== lockedX) window.scrollTo(lockedX,lockedY); };
+            window.addEventListener('wheel',preventScroll,{passive:false});
+            window.addEventListener('touchmove',preventScroll,{passive:false});
+            window.addEventListener('scroll',keepPosition);
+            const shadeRect = (el,x,y,w,h) => Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'});
+
             const back = document.getElementById('policy-tour-back');
             const next = document.getElementById('policy-tour-next');
             const steps = [
@@ -150,13 +181,20 @@
             const position = () => {
                 if (tour.hidden) return;
                 const r = (step === 2 ? search : tabs).getBoundingClientRect();
+                const vw = window.innerWidth, vh = window.innerHeight;
+                const x1 = Math.max(0,r.left-3), x2 = Math.min(vw,r.right+3);
+                const y1 = Math.max(headerBottom(),r.top-3), y2 = Math.max(y1,Math.min(vh,r.bottom+3));
+                shadeRect(shades[0],0,0,vw,y1);
+                shadeRect(shades[1],0,y2,vw,vh-y2);
+                shadeRect(shades[2],0,y1,x1,y2-y1);
+                shadeRect(shades[3],x2,y1,vw-x2,y2-y1);
                 const anchor = step === 0 ? r.left + 28 : step === 1 ? r.right - 20 : r.left + r.width / 2;
                 const width = tour.offsetWidth, height = tour.offsetHeight;
                 const left = Math.max(12, Math.min(anchor - 28, window.innerWidth - width - 12));
-                const above = r.bottom + height + 12 > window.innerHeight && r.top > height + 12;
+                const above = r.bottom + height + 12 > window.innerHeight && r.top - headerBottom() > height + 12;
                 tour.classList.toggle('above', above);
                 tour.style.left = left + 'px';
-                tour.style.top = Math.max(8, Math.min(above ? r.top - height - 10 : r.bottom + 10, window.innerHeight - height - 8)) + 'px';
+                tour.style.top = Math.max(headerBottom()+12, Math.min(above ? r.top - height - 10 : r.bottom + 10, window.innerHeight - height - 8)) + 'px';
                 tour.style.setProperty('--tip', Math.max(8, Math.min(width - 24, anchor - left - 8)) + 'px');
                 tour.style.visibility = r.bottom < 0 || r.top > window.innerHeight ? 'hidden' : 'visible';
             };
@@ -171,6 +209,11 @@
             };
             const finish = () => {
                 tour.hidden = true;
+                shades.forEach(el => el.remove());
+                document.documentElement.classList.remove('r6-policy-locked');
+                window.removeEventListener('wheel',preventScroll);
+                window.removeEventListener('touchmove',preventScroll);
+                window.removeEventListener('scroll',keepPosition);
                 try { localStorage.setItem(key, '1'); } catch {}
                 window.removeEventListener('resize', position);
                 window.removeEventListener('scroll', position, true);
@@ -182,7 +225,7 @@
             window.addEventListener('resize', position);
             window.addEventListener('scroll', position, true);
             document.addEventListener('keydown', escapeTour);
-            render();
+            requestAnimationFrame(render);
         })();
     </script>
     <article class="kart makale sayfa-m">
