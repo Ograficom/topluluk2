@@ -2360,3 +2360,11 @@ html:not([data-theme=dark]) .ust .sagu > .yaz{background:#D9F0FF}
 .tepki-sec:not(.yazici-sec),.tepki-sec:not(.yazici-sec) *{-webkit-user-select:none;user-select:none}
 .tepki-sec:not(.yazici-sec) :is(input,textarea){-webkit-user-select:text;user-select:text}
 .tepki-sec:not(.yazici-sec) img{-webkit-user-drag:none}
+
+/* Inline reaction search replaces the category strip while active. */
+.tepki-sec:not(.yazici-sec) .ts-bas[hidden],.tepki-sec:not(.yazici-sec) .ts-grup[hidden],.tepki-sec:not(.yazici-sec) .ts-izgara [hidden],.tepki-sec .r6-reaction-search-empty[hidden]{display:none!important}
+.tepki-sec .r6-reaction-search{display:flex;align-items:center;gap:12px;padding:8px 10px;height:56px;flex:none;box-sizing:border-box}
+.tepki-sec .r6-reaction-search input{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:400 14px/20px var(--font);outline:none}
+.tepki-sec .r6-reaction-search input:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.tepki-sec .r6-reaction-search button{color:var(--accent);background:transparent;border:0;padding:7px 3px;cursor:pointer;font:400 14px/20px var(--font);white-space:nowrap}
+.tepki-sec .r6-reaction-search-empty{padding:22px 8px;text-align:center;color:var(--muted);font:400 13px/20px var(--font)}
