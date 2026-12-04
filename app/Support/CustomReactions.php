@@ -55,6 +55,6 @@ final class CustomReactions {
     }
     public static function allowed(string $token, $user, ?string $mine = null): bool {
         $item = self::catalog()[$token] ?? null;
-        return $item && ($token === $mine || ($item['active'] && (! $item['pro'] || $user?->isPro())));
+        return $item && ($token === $mine || ($item['active'] && (! $item['pro'] || $user?->isPro()) && collect(self::groups())->contains(fn ($group) => in_array($token, $group['items'], true))));
     }
 }
