@@ -138,7 +138,40 @@
     if (!button || !status) return;
     const badge = button.querySelector('.say-m');
     const row = button.closest('.r6-push-row');
-    const show = (message) => { status.hidden = false; status.textContent = message; };
+    let noticeTimer;
+    const show = (message) => {
+        status.hidden = true;
+        clearTimeout(noticeTimer);
+        let popup = document.getElementById('r6MenuPushNotice');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'r6MenuPushNotice';
+            popup.setAttribute('role', 'alert');
+            Object.assign(popup.style, {position:'fixed',top:'calc(76px + env(safe-area-inset-top, 0px))',right:'16px',width:'min(360px, calc(100vw - 32px))',boxSizing:'border-box',zIndex:'2147483647',display:'flex',alignItems:'flex-start',gap:'12px',padding:'16px',borderRadius:'16px',background:'var(--paper, #fff)',color:'var(--ink, #222)',border:'1px solid var(--line, #e5e7eb)',boxShadow:'0 8px 30px rgba(0,0,0,.15)'});
+            const icon = document.createElement('span');
+            icon.style.cssText = 'flex:none;color:#d97706;display:grid;place-items:center;width:32px;height:32px;background:rgba(217,119,6,.1);border-radius:50%';
+            icon.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>';
+            const body = document.createElement('div');
+            body.style.cssText = 'flex:1;min-width:0;font-size:13px;line-height:1.5';
+            const title = document.createElement('strong');
+            title.textContent = 'Bildirim izni';
+            title.style.cssText = 'display:block;font-size:14px;margin-bottom:3px';
+            const detail = document.createElement('div');
+            detail.dataset.menuPushMessage = 'true';
+            body.append(title, detail);
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.setAttribute('aria-label','Kapat');
+            close.textContent = '×';
+            close.style.cssText = 'border:0;background:transparent;color:inherit;font-size:22px;line-height:24px;padding:0 4px;cursor:pointer;flex:none';
+            close.addEventListener('click', () => { clearTimeout(noticeTimer); popup.remove(); });
+            popup.append(icon, body, close);
+            const dialog = document.querySelector('dialog[open]');
+            (dialog || document.body).append(popup);
+        }
+        popup.querySelector('[data-menu-push-message]').textContent = message;
+        noticeTimer = setTimeout(() => popup.remove(), 6500);
+    };
     const storageKey = 'ografi-push-enabled:' + button.dataset.user;
     const refresh = () => {
         const enabled = 'Notification' in window && Notification.permission === 'granted';
