@@ -1,7 +1,11 @@
 <section class="cookie-consent" data-cookie-consent hidden aria-label="Çerez tercihleri">
     <div class="cookie-consent__notice" role="status">
-        <p>Çerez kullanıyoruz. <a href="{{ url('/page/privacy-policy') }}">Detaylar</a></p>
-        <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>TAMAM</button>
+        <p>İsteğe bağlı analiz ve reklam çerezleri için tercihini seç. <a href="{{ url('/page/privacy-policy') }}">Gizlilik</a> · <a href="https://policies.google.com/technologies/partner-sites?hl=tr" target="_blank" rel="noopener noreferrer">Google veri kullanımı</a></p>
+        <div class="cookie-consent__quick-actions">
+            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-reject>Reddet</button>
+            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-accept>Kabul et</button>
+            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-details-open>Tercihler</button>
+        </div>
     </div>
 
     <div class="cookie-consent__details" data-cookie-details hidden>
@@ -50,6 +54,8 @@
 .cookie-consent__notice a:hover,.cookie-consent__legal a:hover{text-decoration:underline}
 .cookie-consent__button{min-height:30px;padding:6px 11px;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap}
 .cookie-consent__notice .cookie-consent__button{flex-shrink:0}
+.cookie-consent__quick-actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:700px){.cookie-consent__notice{flex-wrap:wrap}.cookie-consent__quick-actions{width:100%}}
 .cookie-consent__button--quiet{border:1px solid #e5e7eb;background:#f5f5f5;color:#333}
 .cookie-consent__button--outline{border:1px solid #dbe2ea;background:#fff;color:#334155}
 .cookie-consent__button--primary{border:1px solid #2563eb;background:#2563eb;color:#fff}
@@ -108,9 +114,10 @@
     };
     const getConsent = () => {
         const value = readConsent();
-        return value && value.version === 1 && value.categories ? value : null;
+        return value && value.version === 1 && value.categories && Number.isFinite(Date.parse(value.updatedAt)) && Date.now() - Date.parse(value.updatedAt) < 15552000000 ? value : null;
     };
     const saveConsent = (selected) => {
+        const previous = getConsent();
         const consent = {
             version: 1,
             necessary: true,
@@ -124,6 +131,10 @@
         root.hidden = true;
         document.documentElement.dataset.cookieConsent = 'saved';
         window.dispatchEvent(new CustomEvent('ografi:cookie-consent-updated', { detail: consent }));
+        if (categories.some(key => previous?.categories?.[key] && !consent.categories[key])) {
+            location.reload();
+            return;
+        }
         activateApprovedScripts(consent);
     };
     const activateApprovedScripts = (consent) => {
