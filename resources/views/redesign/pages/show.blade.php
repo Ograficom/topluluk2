@@ -46,6 +46,7 @@
             <a href="{{ route('pages.show', $siteTab->slug) }}" @class(['aktif' => $siteTab->slug === $page->slug]) @if ($siteTab->slug === $page->slug) aria-current="page" @endif>{{ $siteTab->title }}</a>
         @endforeach
     </nav>
+    <button type="button" class="r6-policy-search" id="policy-search-toggle" aria-label="Sayfalarda ara" aria-expanded="false" aria-controls="policy-search-panel"><x-redesign.icon name="search" /></button>
     </div>
     <style>
         .r6-site-page-tabs{display:flex;align-items:stretch;gap:18px;height:56px;min-width:0;max-width:100%;padding:0 20px;margin:0;background:var(--card);border-radius:14px;box-shadow:inset 0 -1px 0 var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -79,6 +80,109 @@
             if (typeof ResizeObserver !== 'undefined') new ResizeObserver(update).observe(tabs);
             document.fonts?.ready.then(update);
             update();
+        })();
+    </script>
+    <style>
+        .r6-policy-search{flex:none;border:0;background:var(--card);color:var(--ink);width:44px;cursor:pointer;display:grid;place-items:center}
+        .r6-policy-search-panel{background:var(--card);padding:12px;border-radius:12px;margin-bottom:8px}
+        .r6-policy-search-panel input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+        .r6-policy-results a{display:block;padding:8px;color:var(--ink)}
+        .r6-policy-tour{position:fixed;z-index:10000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:16px;background:#1a73e8;color:white;border-radius:8px;font:14px/1.5 system-ui,sans-serif}
+        .r6-policy-tour[hidden],.r6-policy-search-panel[hidden],.r6-policy-results a[hidden]{display:none}
+        .r6-policy-tour:before{content:"";position:absolute;left:var(--tip,24px);top:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid #1a73e8}
+        .r6-policy-tour.above:before{top:auto;bottom:-8px;border-bottom:0;border-top:8px solid #1a73e8}
+        .r6-policy-tour strong{font-size:16px;display:block;color:white}
+        .r6-policy-tour p{margin:8px 0 14px;color:white}
+        .r6-policy-tour-actions{display:flex;align-items:center;gap:12px}
+        .r6-policy-tour-actions span{margin-right:auto}
+        .r6-policy-tour-actions button{border:0;background:transparent;color:white;padding:8px 10px;cursor:pointer;font:inherit}
+        .r6-policy-tour-actions .next{background:white;color:#1a73e8;border-radius:4px;font-weight:600}
+        .r6-site-page-tabs-wrap{display:flex}
+        .r6-site-page-tabs{flex:1}
+    </style>
+    <div class="r6-policy-search-panel" id="policy-search-panel" hidden>
+        <input type="search" aria-label="Sayfalarda ara" placeholder="Sayfalarda ara" id="policy-search-input">
+        <div class="r6-policy-results">
+            @foreach ($r6SitePages as $siteTab)
+                <a href="{{ route('pages.show', $siteTab->slug) }}">{{ $siteTab->title }}</a>
+            @endforeach
+            <p id="policy-search-empty" hidden>Sonuç bulunamadı.</p>
+        </div>
+    </div>
+    <div class="r6-policy-tour" id="policy-tour" role="region" aria-label="Sayfa öğreticisi" hidden>
+        <strong id="policy-tour-title"></strong>
+        <p id="policy-tour-text" aria-live="polite"></p>
+        <div class="r6-policy-tour-actions">
+            <span id="policy-tour-count"></span>
+            <button type="button" id="policy-tour-back">Atla</button>
+            <button type="button" class="next" id="policy-tour-next">İleri</button>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const tabs = document.querySelector('.r6-site-page-tabs');
+            const search = document.getElementById('policy-search-toggle');
+            const panel = document.getElementById('policy-search-panel');
+            const input = document.getElementById('policy-search-input');
+            const links = [...panel.querySelectorAll('a')];
+            search.addEventListener('click', () => {
+                panel.hidden = !panel.hidden;
+                search.setAttribute('aria-expanded', String(!panel.hidden));
+                if (!panel.hidden) input.focus();
+            });
+            input.addEventListener('input', () => {
+                const q = input.value.trim().toLocaleLowerCase('tr-TR');
+                links.forEach(a => { a.hidden = !a.textContent.toLocaleLowerCase('tr-TR').includes(q); });
+                document.getElementById('policy-search-empty').hidden = links.some(a => !a.hidden);
+            });
+            const key = 'ografi-policy-tour-v1';
+            try { if (localStorage.getItem(key)) return; } catch {}
+            const tour = document.getElementById('policy-tour');
+            document.body.appendChild(tour);
+            const back = document.getElementById('policy-tour-back');
+            const next = document.getElementById('policy-tour-next');
+            const steps = [
+                ['Yeni menü konumu','Tüm politikalarımıza ve topluluk kurallarımıza artık buradan ulaşabilirsiniz.'],
+                ['Devamı için kaydırın','Menüyü sağa veya sola kaydırarak diğer sayfalara ulaşabilirsiniz.'],
+                ['Arama yapabilirsiniz','Aradığınız sayfayı bulmak için arama özelliğini kullanabilirsiniz.']
+            ];
+            let step = 0;
+            const position = () => {
+                if (tour.hidden) return;
+                const r = (step === 2 ? search : tabs).getBoundingClientRect();
+                const anchor = step === 0 ? r.left + 28 : step === 1 ? r.right - 20 : r.left + r.width / 2;
+                const width = tour.offsetWidth, height = tour.offsetHeight;
+                const left = Math.max(12, Math.min(anchor - 28, window.innerWidth - width - 12));
+                const above = r.bottom + height + 12 > window.innerHeight && r.top > height + 12;
+                tour.classList.toggle('above', above);
+                tour.style.left = left + 'px';
+                tour.style.top = Math.max(8, Math.min(above ? r.top - height - 10 : r.bottom + 10, window.innerHeight - height - 8)) + 'px';
+                tour.style.setProperty('--tip', Math.max(8, Math.min(width - 24, anchor - left - 8)) + 'px');
+                tour.style.visibility = r.bottom < 0 || r.top > window.innerHeight ? 'hidden' : 'visible';
+            };
+            const render = () => {
+                document.getElementById('policy-tour-title').textContent = steps[step][0];
+                document.getElementById('policy-tour-text').textContent = steps[step][1];
+                document.getElementById('policy-tour-count').textContent = (step + 1) + '/3';
+                back.textContent = step ? 'Geri' : 'Atla';
+                next.textContent = step === 2 ? 'Anladım' : 'İleri';
+                tour.hidden = false;
+                position();
+            };
+            const finish = () => {
+                tour.hidden = true;
+                try { localStorage.setItem(key, '1'); } catch {}
+                window.removeEventListener('resize', position);
+                window.removeEventListener('scroll', position, true);
+                document.removeEventListener('keydown', escapeTour);
+            };
+            const escapeTour = e => { if (e.key === 'Escape') finish(); };
+            back.addEventListener('click', () => { if (step === 0) finish(); else { step--; render(); } });
+            next.addEventListener('click', () => { if (step === 2) finish(); else { step++; render(); } });
+            window.addEventListener('resize', position);
+            window.addEventListener('scroll', position, true);
+            document.addEventListener('keydown', escapeTour);
+            render();
         })();
     </script>
     <article class="kart makale sayfa-m">
