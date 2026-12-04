@@ -2355,3 +2355,8 @@ html:not([data-theme=dark]) .ust .sagu > .yaz{background:#D9F0FF}
 .tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar-track{background:transparent}
 .tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 55%,var(--card));border-radius:8px}
 .tepki-sec:not(.yazici-sec) .ts-kay::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* Prevent accidental text/image selection while browsing reaction packs. */
+.tepki-sec:not(.yazici-sec),.tepki-sec:not(.yazici-sec) *{-webkit-user-select:none;user-select:none}
+.tepki-sec:not(.yazici-sec) :is(input,textarea){-webkit-user-select:text;user-select:text}
+.tepki-sec:not(.yazici-sec) img{-webkit-user-drag:none}
