@@ -502,7 +502,7 @@ class PostController extends Controller
             if (is_int($index)) $path = $newPaths[$index] ?? null;
             if (! is_string($path) || ! in_array($path, $allowedPaths, true) || isset($seen[$path])) continue;
             $seen[$path] = true;
-            $block['data'] = ['path' => $path];
+            $block['data'] = ['path' => $path, 'isAdult' => ($block['data']['isAdult'] ?? false) === true];
             $blocks[] = $block;
         }
         $data['blocks'] = $blocks;
