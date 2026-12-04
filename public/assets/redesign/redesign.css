@@ -2251,3 +2251,11 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 @media(hover:hover){.alt .adug:hover{color:var(--accent)}}
 .alt .adug:active,.alt .adug:focus-visible,.alt .adug[aria-expanded=true],.alt .adug[aria-pressed=true]{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.alt .adug{transition:none}}
+
+/* Compact post share menu, using the current theme's neutral surfaces. */
+.alt .paylas-k > .menu-k{width:232px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:5px;border-radius:12px;background:var(--card);box-shadow:0 5px 20px rgba(0,0,0,.10),0 0 0 1px var(--line)}
+.alt .paylas-k > .menu-k > :is(a,button),.alt .paylas-k > .menu-k > form > button{min-height:38px;height:auto;box-sizing:border-box;padding:8px 10px;gap:9px;border-radius:8px;font:400 14px/20px var(--font);color:var(--ink)}
+.alt .paylas-k > .menu-k :is(a,button)>svg{width:17px;height:17px;flex:none;color:var(--muted)}
+.alt .paylas-k > .menu-k :is(a,button):is(:hover,:focus-visible,:active){background:var(--chip);color:var(--accent)}
+.alt .paylas-k > .menu-k :is(a,button):is(:hover,:focus-visible,:active)>svg{color:var(--accent)}
+.alt .paylas-k > .menu-k .say-m{margin-left:auto}
