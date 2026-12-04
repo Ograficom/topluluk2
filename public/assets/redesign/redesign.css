@@ -2218,3 +2218,8 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 .notification-empty .emo.bos-yuz{position:static;display:grid;place-items:center;width:56px;height:56px;min-height:56px;flex:0 0 56px;font-size:40px;line-height:56px;margin:0 0 6px}
 .notification-empty b{display:block;margin:0;font:600 17px/24px var(--font)}
 .notification-empty span{display:block;max-width:290px;margin:0;font:400 14px/21px var(--font);color:var(--muted)}
+
+/* Subtle bell motion when the notification panel opens. */
+#notificationMenuButton[aria-expanded="true"] > svg{transform-origin:50% 18%;animation:r6-bell-open .42s ease-in-out both}
+@keyframes r6-bell-open{0%{transform:rotate(0)}30%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}82%{transform:rotate(4deg)}100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){#notificationMenuButton[aria-expanded="true"] > svg{animation:none}}
