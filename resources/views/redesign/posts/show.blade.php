@@ -559,8 +559,12 @@
         #post-report-dialog .r6-report-label{display:block;font-size:14px;font-weight:600;margin:0 0 7px}
         #post-report-dialog .r6-report-details-label{margin-top:16px}
         #post-report-dialog .post-report-select__trigger{min-height:44px;background:var(--card);color:var(--ink);border-color:var(--line);font-size:14px;border-radius:10px}
-        #post-report-dialog .post-report-select__menu{background:var(--card);border-color:var(--line);max-height:220px;overflow:auto}
-        #post-report-dialog .post-report-select__menu button{font-size:14px;color:var(--ink)}
+        #post-report-dialog .post-report-select.is-open{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+        #post-report-dialog .post-report-select.is-open .post-report-select__trigger{border:0;border-radius:9px 9px 0 0;min-height:43px;box-shadow:inset 0 -1px 0 var(--line)}
+        #post-report-dialog .post-report-select__menu{position:static;z-index:auto;width:100%;padding:4px;border:0;border-radius:0;background:transparent;box-shadow:none;max-height:none;overflow:visible}
+        #post-report-dialog .post-report-select__menu[hidden]{display:none!important}
+        #post-report-dialog .post-report-select__menu button{display:block;width:100%;min-height:36px;padding:8px 10px;border-radius:6px;font:400 13px/20px var(--font);color:var(--ink);text-align:left}
+        #post-report-dialog .post-report-select__menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
         #post-report-dialog .post-report-select__menu button:hover,#post-report-dialog .post-report-select__menu button[aria-selected=true]{background:var(--chip);color:var(--accent)}
         #post-report-dialog #post-report-details{display:block;width:100%;height:104px;min-height:90px;max-height:180px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:400 14px/20px var(--font,inherit);resize:vertical;overflow:auto}
         #post-report-dialog #post-report-details::placeholder{color:var(--muted)}
