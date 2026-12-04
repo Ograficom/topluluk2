@@ -15,7 +15,15 @@ final class CustomReactions {
     public static function groups(): array {
         $groups = [];
         $keyFor = static fn (string $name): string => mb_strtolower(trim($name), 'UTF-8');
+        $catalog = self::catalog();
+        $disabled = [];
+        foreach (ReactionPickerSettings::rows() as $row) {
+            if (! ($row['enabled'] ?? true)) $disabled[$keyFor($row['name'])] = true;
+        }
         foreach (ReactionPickerSettings::groups() as $group) {
+            $key = $keyFor($group['name']);
+            $group['items'] = array_values(array_filter($group['items'], fn ($token) => !str_starts_with($token,'r:') || (isset($catalog[$token]) && $catalog[$token]['active'] && $keyFor($catalog[$token]['pack']) === $key)));
+            if (! $group['items']) continue;
             $key = $keyFor($group['name']);
             if (! isset($groups[$key])) {
                 $groups[$key] = $group;
@@ -23,12 +31,12 @@ final class CustomReactions {
                 $groups[$key]['items'] = array_values(array_unique(array_merge($groups[$key]['items'], $group['items'])));
             }
         }
-        $catalog = self::catalog();
         foreach ($catalog as $token => $item) {
             if (! $item['active']) continue;
             $key = $keyFor($item['pack']);
+            if (isset($disabled[$key])) continue;
             $groups[$key] ??= ['name' => $item['pack'], 'items' => []];
-            $groups[$key]['items'][] = $token;
+            if (! in_array($token, $groups[$key]['items'], true)) $groups[$key]['items'][] = $token;
         }
         foreach ($groups as &$group) {
             // Category badge only when every reaction in it is premium.
