@@ -2346,5 +2346,5 @@ html[data-theme=dark] #notificationMenu .bild.notification-item.is-unread{backgr
 .ust .sagu #notificationMenuButton > .nokta{top:5px;right:5px}
 
 /* White header in light mode; keep the original header blue on the compose action. */
-html:not([data-theme=dark]) .ust{--header:#FFFFFF}
+html:not([data-theme=dark]) .ust{--header:#F7F7F7}
 html:not([data-theme=dark]) .ust .sagu > .yaz{background:#D9F0FF}
