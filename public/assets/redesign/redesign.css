@@ -2585,3 +2585,18 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-card-subscription .r6-sub-bell[aria-pressed=true] .r6-bell-off,.r6-card-subscription .r6-sub-bell[aria-pressed=false] .r6-bell-on{display:none}
 .r6-card-subscription .abone.oldu{background:var(--chip);color:var(--ink);border:0}
 @media(max-width:700px){.r6-card-subscription{gap:4px}.r6-card-subscription .abone{font-size:12px;padding-inline:9px}}
+
+/* Match compact three-control subscription row. */
+.r6-card-subscription{gap:8px}
+.r6-card-subscription .abone.oldu{height:30px;width:auto;padding:0 12px;font:500 13px/1 var(--font);gap:0}
+.r6-card-subscription .abone.oldu .yazi-t{display:inline}
+.r6-card-subscription .r6-sub-bell,.r6-card-subscription .r6-sub-more{width:30px;height:30px;min-width:30px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--chip);cursor:pointer}
+.r6-card-subscription .r6-sub-bell svg,.r6-card-subscription .r6-sub-more svg{width:15px;height:15px}
+.r6-card-sub-menu{order:3;position:relative;flex:none}
+.r6-card-sub-menu summary{list-style:none}
+.r6-card-sub-menu summary::-webkit-details-marker{display:none}
+.r6-card-subscription>form[data-r6-durum="0"]~.r6-card-sub-menu{display:none}
+.r6-card-sub-options{position:absolute;right:0;top:36px;z-index:25;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 8px 24px #0002}
+.r6-card-sub-options a{display:block;padding:9px 10px;color:var(--ink);font-size:13px;white-space:nowrap;border-radius:7px}
+.r6-card-sub-options a:hover{background:var(--chip)}
+@media(max-width:700px){.r6-card-subscription{gap:5px}.r6-card-subscription .abone.oldu{padding:0 8px;font-size:12px}}
