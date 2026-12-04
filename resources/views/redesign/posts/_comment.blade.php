@@ -32,7 +32,7 @@
             <a class="zaman" href="#comment-{{ $comment->id }}"><time datetime="{{ $comment->created_at->toAtomString() }}" title="{{ $comment->created_at->format('d.m.Y H:i') }}">{{ $comment->created_at->diffForHumans() }}</time></a>
         </div>
         @if (filled($comment->body))
-            <p>{!! nl2br(e($comment->body)) !!}</p>
+            <p>{!! nl2br(preg_replace_callback('/(?<![\\p{L}\\p{N}_.@])@[\\p{L}\\p{N}_][\\p{L}\\p{N}_.-]*/u', static fn ($match) => '<span class="r6-comment-mention">'.e($match[0]).'</span>', e($comment->body)) ?? e($comment->body)) !!}</p>
         @endif
         @if ($imageUrls = $comment->imageUrls())
             <div class="yorum-gorsel comments-image-gallery">
