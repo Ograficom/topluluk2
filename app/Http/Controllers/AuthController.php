@@ -111,8 +111,8 @@ class AuthController extends Controller
             return back()->withErrors(['login_name' => 'En fazla iki hesap ekleyebilirsin.'])->onlyInput('login_name');
         }
         if ($user->two_factor_confirmed_at && ! $this->consumeTwoFactorCode($user, $data['code'] ?? '')) {
-            RateLimiter::hit($key, 60);
-            return back()->withErrors(['code' => 'İki aşamalı doğrulama kodunu gir.'])->onlyInput('login_name');
+            if (! empty($data['code'])) RateLimiter::hit($key, 60);
+            return back()->with('account_two_factor_required', true)->withErrors(['code' => 'İki aşamalı doğrulama kodunu gir.'])->onlyInput('login_name');
         }
         RateLimiter::clear($key);
         return $this->activateAccount($request, $user, $accounts);
