@@ -8,6 +8,7 @@
     $r6BookmarkCount = \App\Support\ViewerState::bookmarkCount((int) $post->id);
     $r6RepostCount = \App\Support\ViewerState::repostCount((int) $post->id);
     $r6ShareId = 'r6Paylas'.$post->id.($r6ShareSuffix ?? '');
+    $r6StatisticsId = 'r6Stats-'.\Illuminate\Support\Str::uuid();
     $r6PostUrl = route('posts.show', $post);
 @endphp
 <div class="alt">
@@ -39,10 +40,8 @@
         </span>
     </span>
     <span class="sag-g">
-        @if ($showPostStatistics ?? false)
-            <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="post-statistics-dialog" aria-label="{{ number_format($post->views ?? 0, 0, ',', '.') }} görüntülenme, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($post->views ?? 0) }}</button>
-        @else
-            <span class="adug" aria-label="{{ number_format($post->views ?? 0, 0, ',', '.') }} görüntülenme"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($post->views ?? 0) }}</span>
-        @endif
+        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" aria-label="{{ number_format($post->views ?? 0, 0, ',', '.') }} görüntülenme, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($post->views ?? 0) }}</button>
     </span>
 </div>
+
+@include('posts._statistics', ['post' => $post, 'r6StatisticsId' => $r6StatisticsId])
