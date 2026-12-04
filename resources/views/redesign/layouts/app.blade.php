@@ -36,7 +36,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     @if ($pwaSettings?->pwa_enabled ?? true)
         <link rel="manifest" href="{{ route('pwa.manifest', [], false) }}">
-        <link rel="apple-touch-icon" href="{{ \App\Http\Controllers\PwaIconController::manifestIcons($pwaSettings)[0]['src'] }}">
+        @php($personalIcon = \App\Support\PersonalAppIcon::selected(request()))
+        <link rel="apple-touch-icon" href="{{ $personalIcon === 'classic' ? \App\Http\Controllers\PwaIconController::manifestIcons($pwaSettings)[0]['src'] : route('pwa.personal-icon', ['variant'=>$personalIcon,'size'=>192], false) }}">
     @endif
     <title>@yield('title', $brandName) — {{ $brandName }}</title>
     @php
@@ -95,7 +96,7 @@
     <meta name="twitter:title" content="{{ $seoTitle }} — {{ $brandName }}">
     <meta name="twitter:description" content="{{ $seoDescription }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
-    <link rel="icon" href="{{ $faviconUrl ?? asset('assets/img/meta/logo.svg') }}" type="{{ $faviconMimeType ?? 'image/svg+xml' }}">
+    <link rel="icon" href="{{ ($personalIcon ?? 'classic') !== 'classic' ? route('pwa.personal-icon', ['variant'=>$personalIcon,'size'=>192], false) : ($faviconUrl ?? asset('assets/img/meta/logo.svg')) }}" type="{{ ($personalIcon ?? 'classic') !== 'classic' ? 'image/png' : ($faviconMimeType ?? 'image/svg+xml') }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $brandName }} RSS" href="{{ url('/rss.xml') }}">
     <script>
         (() => {

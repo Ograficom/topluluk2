@@ -46,6 +46,42 @@ class PwaIconController extends Controller
         return $icons;
     }
 
+    public function personal(string $variant, string $size): Response
+    {
+        $options = \App\Support\PersonalAppIcon::OPTIONS;
+        abort_unless(isset($options[$variant]) && $variant !== 'classic' && in_array($size, ['192','512'], true), 404);
+        $settings = SiteSetting::current();
+        $original = $this->show('512')->getContent();
+        if (! function_exists('imagecreatefromstring')) return $this->show($size);
+        $source = @imagecreatefromstring($original);
+        if (! $source) return $this->show($size);
+        $n = (int) $size;
+        $canvas = imagecreatetruecolor($n, $n);
+        $rgb = static fn ($hex) => [hexdec(substr($hex,1,2)),hexdec(substr($hex,3,2)),hexdec(substr($hex,5,2))];
+        $bg = $rgb($options[$variant][1]);
+        $fg = $rgb($options[$variant][2]);
+        $bgColor = imagecolorallocate($canvas, ...$bg);
+        imagefill($canvas, 0, 0, $bgColor);
+        $area = (int) ($n * .68);
+        $offset = (int) (($n - $area) / 2);
+        $scaled = imagecreatetruecolor($area,$area);
+        imagealphablending($scaled,false);
+        imagefill($scaled,0,0,imagecolorallocatealpha($scaled,0,0,0,127));
+        imagecopyresampled($scaled,$source,0,0,0,0,$area,$area,imagesx($source),imagesy($source));
+        for ($y=0;$y<$area;$y++) for ($x=0;$x<$area;$x++) {
+            $pixel = imagecolorat($scaled,$x,$y);
+            $alpha = 1 - (($pixel >> 24) & 127)/127;
+            $r = ($pixel >> 16) & 255; $g = ($pixel >> 8) & 255; $b = $pixel & 255;
+            // Preserve the blue brand silhouette, discard light neutral background.
+            $weight = $alpha * max(0,min(1,($b-min($r,$g))/65));
+            if ($weight < .01) continue;
+            $color = imagecolorallocate($canvas,(int)round($bg[0]+($fg[0]-$bg[0])*$weight),(int)round($bg[1]+($fg[1]-$bg[1])*$weight),(int)round($bg[2]+($fg[2]-$bg[2])*$weight));
+            imagesetpixel($canvas,$x+$offset,$y+$offset,$color);
+        }
+        ob_start(); imagepng($canvas); $png = ob_get_clean();
+        return response($png,200,['Content-Type'=>'image/png','Cache-Control'=>'public, max-age=3600','X-Content-Type-Options'=>'nosniff']);
+    }
+
     public function show(string $icon): Response
     {
         abort_unless(isset(self::ICONS[$icon]), 404);

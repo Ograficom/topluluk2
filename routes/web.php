@@ -28,11 +28,16 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/pwa/icon/{icon}', [\App\Http\Controllers\PwaIconController::class, 'show'])
     ->where('icon', '192|512|maskable-512')->name('pwa.icon');
 
-Route::get('/manifest.webmanifest', function () {
+Route::get('/pwa/personal-icon/{variant}/{size}', [\App\Http\Controllers\PwaIconController::class, 'personal'])
+    ->where('variant', 'night|ocean|gold|pastel|ice')->where('size', '192|512')->name('pwa.personal-icon');
+
+Route::get('/manifest.webmanifest', function (\Illuminate\Http\Request $request) {
     $settings = \App\Models\SiteSetting::current();
     abort_unless($settings?->pwa_enabled ?? true, 404);
 
     $icons = \App\Http\Controllers\PwaIconController::manifestIcons($settings);
+    $variant = \App\Support\PersonalAppIcon::selected($request);
+    if ($variant !== 'classic') $icons = \App\Support\PersonalAppIcon::icons($variant);
     $shortcutIcon = $icons[0];
 
     $startUrl = $settings?->pwa_start_url ?: '/';
@@ -143,7 +148,7 @@ Route::get('/manifest.webmanifest', function () {
     }
 
     return response()->json($manifest)->header('Content-Type', 'application/manifest+json; charset=UTF-8')
-      ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
+      ->header('Cache-Control', 'private, no-cache, no-store, must-revalidate')->header('Vary', 'Cookie');
 })->name('pwa.manifest');
 
 // Device-local notes and public widget data do not use authenticated content.

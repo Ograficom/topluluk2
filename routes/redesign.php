@@ -19,6 +19,11 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->where('section', 'blog|akis|engellenenler|genel|tasarim|bildirimler|pro')
         ->name('settings.section');
 
+    Route::post('/settings/app-icon', function (\Illuminate\Http\Request $request) {
+        $data = $request->validate(['icon' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Support\PersonalAppIcon::OPTIONS))]]);
+        abort_unless($data['icon'] === 'classic' || $request->user()->isPro(), 403);
+        return back()->with('status', 'Uygulama simgesi tercihin kaydedildi.')->withCookie(cookie('ografi_app_icon', $data['icon'], 525600));
+    })->name('settings.app-icon');
     Route::patch('/settings/comments', [AccountSettingsController::class, 'updateComments'])->name('settings.comments.update');
     Route::patch('/settings/feed', [AccountSettingsController::class, 'updateFeed'])->name('settings.feed.update');
     Route::patch('/settings/appearance', [AccountSettingsController::class, 'updateAppearance'])
