@@ -56,7 +56,11 @@ class AccountSettingsController extends Controller
         $user = $request->user();
         $validated = $request->validate([
             'theme' => ['sometimes', Rule::in(['light', 'dark', 'system'])],
-            'accent' => ['sometimes', 'nullable', Rule::in(array_keys(config('redesign.accents', [])))],
+            'accent' => ['sometimes', 'nullable', 'string', function ($attribute, $value, $fail) {
+                if (! in_array($value, array_keys(config('redesign.accents', [])), true) && ! preg_match('/\\A#[0-9a-fA-F]{6}\\z/', $value)) {
+                    $fail('Geçerli bir renk seç.');
+                }
+            }],
         ]);
 
         $accent = $validated['accent'] ?? null;
