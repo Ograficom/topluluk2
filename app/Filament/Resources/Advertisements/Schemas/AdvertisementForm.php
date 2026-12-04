@@ -52,6 +52,12 @@ class AdvertisementForm
                         ->helperText('Etkinleştirildiğinde reklam, ana akışta tanıtım etiketiyle gönderi kartı olarak yayınlanır.')
                         ->default(true)
                         ->inline(false),
+                    Toggle::make('show_above_header')
+                        ->label('Header üstünde geniş reklam olarak göster')
+                        ->helperText('Masaüstünde, üst menünün üzerinde kapatılabilir yatay reklam alanı. Önerilen görsel: 1200 × 250 px.')
+                        ->default(false)
+                        ->inline(false)
+                        ->visible(fn (): bool => \Illuminate\Support\Facades\Schema::hasColumn('advertisements', 'show_above_header')),
                     Toggle::make('show_in_sidebar_widget')
                         ->label("Sağ widget'ta göster")
                         ->helperText('Etkinleştirildiğinde reklam, sitenin sağ sütunundaki reklam kutusunda yayınlanır.')
