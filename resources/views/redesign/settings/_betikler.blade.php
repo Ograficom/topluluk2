@@ -42,6 +42,28 @@
             root.style.setProperty('--accent', dark() ? input.dataset.koyu : input.dataset.acik);
             root.style.setProperty('--tab-aktif', dark() ? input.dataset.koyu : input.dataset.acik);
         };
+        const customPicker = form.querySelector('#r6CustomColor');
+        const customRadio = form.querySelector('[data-custom-accent]');
+        if (customPicker && customRadio && !customRadio.disabled) {
+            const syncCustom = () => {
+                const color = customPicker.value.toUpperCase();
+                if (!/^#[0-9A-F]{6}$/.test(color)) return;
+                customRadio.value = color;
+                customRadio.dataset.acik = color;
+                customRadio.dataset.koyu = color;
+                customRadio.checked = true;
+                const swatch = form.querySelector('.r6-custom-swatch');
+                if (swatch) {
+                    swatch.style.setProperty('--r-acik', color);
+                    swatch.style.setProperty('--r-koyu', color);
+                }
+                const output = form.querySelector('#r6CustomColorValue');
+                if (output) output.textContent = color;
+                applyAccent();
+            };
+            customPicker.addEventListener('input', syncCustom);
+            customPicker.addEventListener('change', syncCustom);
+        }
         form.addEventListener('change', event => {
             if (event.target.name === 'theme') {
                 const value = event.target.value === 'system'
