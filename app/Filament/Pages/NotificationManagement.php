@@ -175,7 +175,7 @@ class NotificationManagement extends Page
         }
 
         $sent = 0;
-        User::query()->select('id')->chunkById(100, function ($users) use (&$sent, $validated): void {
+        User::query()->chunkById(100, function ($users) use (&$sent, $validated): void {
             foreach ($users as $user) {
                 UserNotificationService::send(
                     $user,
@@ -192,8 +192,8 @@ class NotificationManagement extends Page
         $this->announcementMessage = '';
 
         Notification::make()
-            ->title('Duyuru bildirimi gönderim kuyruğuna alındı')
-            ->body(number_format($sent).' kullanıcı için bildirim işlemi başlatıldı. Her kullanıcının kanal tercihleri ve sistem ayarları uygulandı.')
+            ->title('Duyuru bildirim işlemi tamamlandı')
+            ->body(number_format($sent).' kullanıcı işlendi. Cihaz teslimatı, kayıtlı push aboneliklerine ve kullanıcı izinlerine bağlıdır.')
             ->success()
             ->send();
 
