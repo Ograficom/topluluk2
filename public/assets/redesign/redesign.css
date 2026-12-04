@@ -2476,3 +2476,20 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-viewers-user img{border-radius:50%;object-fit:cover;flex:none}
 .r6-viewers-user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r6-viewers-more{width:100%;padding:8px;color:var(--accent);cursor:pointer}
+
+/* Reaction viewers: centered close control and touch-friendly mobile layout. */
+.r6-viewers-head{min-height:38px;box-sizing:border-box;padding:0 2px 8px}
+.r6-viewers-head button{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:0;line-height:1;border-radius:50%;background:var(--chip);color:var(--muted)}
+.r6-viewers-head button svg{display:block;width:16px;height:16px;flex:none}
+.r6-viewers-head button:hover{color:var(--ink);background:var(--cip-ust,var(--chip))}
+.r6-viewers-head button:active{transform:scale(.94)}
+.r6-viewers-head button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){
+ .r6-reaction-viewers.r6-viewers-mobile{left:12px;right:12px;top:auto;bottom:calc(80px + env(safe-area-inset-bottom));width:auto;max-width:460px;margin:0 auto;max-height:calc(100dvh - 120px);padding:12px;border-radius:16px}
+ .r6-viewers-mobile .r6-viewers-head{min-height:46px;padding-bottom:8px}
+ .r6-viewers-mobile .r6-viewers-head button{width:40px;height:40px;flex-basis:40px}
+ .r6-viewers-mobile .r6-viewers-body{max-height:min(50dvh,320px);overscroll-behavior:contain}
+ .r6-viewers-mobile .r6-viewers-user{min-height:46px;padding:7px 8px}
+ .r6-viewers-mobile .r6-viewers-user img{width:34px;height:34px}
+ .r6-viewers-mobile .r6-viewers-more,.r6-viewers-mobile .r6-viewers-upgrade{min-height:44px}
+}
