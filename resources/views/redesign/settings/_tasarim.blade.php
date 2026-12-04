@@ -5,6 +5,8 @@
     $r6Pro = $user->isPro();
     $r6Renk = old('accent', $user->accent ?? 'mavi');
     $r6Renkler = config('redesign.accents', []);
+    $r6OzelSecili = $r6Pro && is_string($r6Renk) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $r6Renk);
+    $r6OzelRenk = $r6OzelSecili ? $r6Renk : '#0B5DD7';
 @endphp
 @include('settings._durum')
 <section class="kart bolum-k ayar-b">
@@ -36,7 +38,20 @@
                         <span class="ad">{{ $r6R['name'] }}</span>
                     </label>
                 @endforeach
+                <label class="renk-k r6-custom-accent" title="Kendi rengini seç">
+                    <input type="radio" name="accent" value="{{ $r6OzelRenk }}" data-custom-accent data-acik="{{ $r6OzelRenk }}" data-koyu="{{ $r6OzelRenk }}" @checked($r6OzelSecili) @disabled(!$r6Pro)>
+                    <span class="renk r6-custom-swatch" style="--r-acik:{{ $r6OzelRenk }};--r-koyu:{{ $r6OzelRenk }}"><x-redesign.icon name="check" /></span>
+                    <span class="ad">Özel renk</span>
+                </label>
             </div>
+            @if ($r6Pro)
+                <div class="r6-custom-color-field">
+                    <label for="r6CustomColor">Kendi rengini seç</label>
+                    <input type="color" id="r6CustomColor" value="{{ $r6OzelRenk }}" aria-label="Özel tema rengini seç">
+                    <output id="r6CustomColorValue" for="r6CustomColor">{{ strtoupper($r6OzelRenk) }}</output>
+                </div>
+                <p class="ipucu">Renk anında önizlenir. Kalıcı yapmak için Kaydet'e bas.</p>
+            @endif
             @unless ($r6Pro)
                 <p class="ipucu">Vurgu rengini değiştirmek Pro aboneler içindir. <a href="{{ route('settings.section', 'pro') }}">Pro'ya bak</a></p>
             @endunless
@@ -77,3 +92,10 @@
 </style>
 
 @endif
+
+<style>
+.r6-custom-color-field{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:14px}
+.r6-custom-color-field input[type=color]{width:42px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.r6-custom-color-field output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.r6-custom-accent:not(:has(input:checked)) .r6-custom-swatch{background:conic-gradient(#f05252,#f4b842,#40bf78,#3283ef,#a56aee,#f05252)}
+</style>
