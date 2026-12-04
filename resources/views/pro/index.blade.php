@@ -26,39 +26,25 @@
         <div class="ogpro-intro">
             <div class="ogpro-mark"><svg viewBox="0 0 100 100" width="100" height="100"><path d="M20 15 38 8H65L82 17 94 38 50 92 6 38Z" fill="#1973e8"/><path d="M20 15 38 8H65L82 17 94 38H6Z" fill="#a7dcff"/><path d="M6 38H32L50 92Z" fill="#4aafff"/><path d="M32 38H68L50 92Z" fill="#7cd5ff"/><path d="M68 38H94L50 92Z" fill="#064dc9"/><path d="M38 8 32 38 6 38 20 15Z" fill="#70c6ff"/><path d="M38 8H65L68 38H32Z" fill="#d0efff"/><path d="M65 8 82 17 94 38H68Z" fill="#4a9af2"/></svg></div>
             <div class="ogpro-brand">Ografi <span>PRO</span></div>
-            <h1>Senin Ografi'n.<br>Senin kuralların.</h1>
-            <p>Sevdiğin içeriklere odaklan. Deneyimini kişiselleştir ve topluluğumuzun geleceğine katkıda bulun.</p>
+            <h1>Hayal et, keşfet,<br><em>kendin ol!</em></h1>
+            <p>Bir düşünce, bir renk, bir gülümseme… Her şey küçük bir merakla başlar. Ografi'de kendine ait bir dünya kur, sevdiğin şeyleri paylaş ve içindeki heyecanı özgürce göster.</p>
+            <div class="ogpro-hero-actions"><a href="#ogpro-benefit-title" class="ogpro-discover">Neler yapabilirim? <x-redesign.icon name="arrow-right" /></a><a href="#pro-planlar" class="ogpro-quiet-link">PRO'yu incele</a></div>
         </div>
-        <div class="ogpro-pricing" id="pro-planlar">
-            <div class="ogpro-price-head">
-                <span class="ogpro-kicker">PRO ÜYELİK</span>
-                <h2>Planını seç</h2>
-                <p>Tüm ayrıcalıklar her iki pakette de dahil.</p>
+        <div class="ogpro-play" aria-hidden="true">
+            <div class="ogpro-orbit"></div>
+            <div class="ogpro-play-profile">
+                <div class="ogpro-play-cover"><span>✦</span><span>✧</span></div>
+                <div class="ogpro-play-avatar"><x-redesign.icon name="user-round" /></div>
+                <div class="ogpro-play-name">Tam da ben! <span class="ogpro-mini-pro">PRO</span></div>
+                <small>@benimdunyam</small>
+                <div class="ogpro-play-line"></div><div class="ogpro-play-line short"></div>
+                <div class="ogpro-play-emojis"><span>💙</span><span>🥳</span><span>✨</span></div>
             </div>
-            @if (auth()->user()?->isPro())
-                <p class="ogpro-active"><x-redesign.icon name="check" /> PRO üyeliğin aktif.</p>
-            @endif
-            <form action="{{ route('settings.section', 'pro') }}" method="GET" class="ogpro-form">
-                <fieldset>
-                    <legend class="ogpro-sr">Abonelik dönemi</legend>
-                    <label class="ogpro-option">
-                        <input type="radio" name="plan" value="yearly" checked>
-                        <span class="ogpro-radio"></span>
-                        <span class="ogpro-option-info"><b>Yıllık</b><small>{{ $money($yearly) }} / yıl</small></span>
-                        @if ($saving > 0)<span class="ogpro-saving">%{{ $saving }} avantaj</span>@endif
-                        <span class="ogpro-option-price">{{ $money($yearly / 12) }}<small>/ ay</small></span>
-                    </label>
-                    <label class="ogpro-option">
-                        <input type="radio" name="plan" value="monthly">
-                        <span class="ogpro-radio"></span>
-                        <span class="ogpro-option-info"><b>Aylık</b><small>1 aylık üyelik</small></span>
-                        <span class="ogpro-option-price">{{ $money($monthly) }}<small>/ ay</small></span>
-                    </label>
-                </fieldset>
-                <button class="ogpro-button" type="submit">{{ auth()->user()?->isPro() ? 'Üyeliğini uzat' : 'PRO’ya geç' }} <x-redesign.icon name="arrow-right" /></button>
-            </form>
-            <div class="ogpro-payment"><x-redesign.icon name="shield" /><span>Havale / EFT ile ödeme.<br>Üyeliğin ödeme onayından sonra başlar.</span></div>
-            <div class="ogpro-terms"><a href="{{ route('settings.section','pro') }}">Aboneliğini yönet</a><span>·</span><a href="{{ route('contacts') }}">Yardım al</a></div>
+            <div class="ogpro-sticker ogpro-sticker-one"><x-redesign.icon name="palette" /></div>
+            <div class="ogpro-sticker ogpro-sticker-two">🚀</div>
+            <div class="ogpro-sticker ogpro-sticker-three">✦</div>
+            <div class="ogpro-sticker ogpro-sticker-four">💬</div>
+            <span class="ogpro-play-note">Biraz daha sen!</span>
         </div>
     </section>
     <section class="ogpro-benefits" aria-labelledby="ogpro-benefit-title">
@@ -90,6 +76,40 @@
                     <div class="ogpro-benefit-copy"><h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
                 </article>
             @endforeach
+        </div>
+    </section>
+    <section class="ogpro-join">
+        <div class="ogpro-join-copy"><span class="ogpro-kicker">KENDİ HİKÂYENİ YAZ</span><h2>Bu yolculuğa birlikte devam edelim.</h2><p>Ografi'yi keşfetmek herkes için ücretsiz. Dilersen PRO ile deneyimine yeni renkler katabilir ve gelişimimize destek olabilirsin.</p></div>
+        <div class="ogpro-pricing" id="pro-planlar">
+            <div class="ogpro-price-head">
+                <span class="ogpro-kicker">PRO ÜYELİK</span>
+                <h2>Sana uygun üyelik</h2>
+                <p>Tüm ayrıcalıklar her iki pakette de dahil.</p>
+            </div>
+            @if (auth()->user()?->isPro())
+                <p class="ogpro-active"><x-redesign.icon name="check" /> PRO üyeliğin aktif.</p>
+            @endif
+            <form action="{{ route('settings.section', 'pro') }}" method="GET" class="ogpro-form">
+                <fieldset>
+                    <legend class="ogpro-sr">Abonelik dönemi</legend>
+                    <label class="ogpro-option">
+                        <input type="radio" name="plan" value="yearly" checked>
+                        <span class="ogpro-radio"></span>
+                        <span class="ogpro-option-info"><b>Yıllık</b><small>{{ $money($yearly) }} / yıl</small></span>
+                        @if ($saving > 0)<span class="ogpro-saving">%{{ $saving }} avantaj</span>@endif
+                        <span class="ogpro-option-price">{{ $money($yearly / 12) }}<small>/ ay</small></span>
+                    </label>
+                    <label class="ogpro-option">
+                        <input type="radio" name="plan" value="monthly">
+                        <span class="ogpro-radio"></span>
+                        <span class="ogpro-option-info"><b>Aylık</b><small>1 aylık üyelik</small></span>
+                        <span class="ogpro-option-price">{{ $money($monthly) }}<small>/ ay</small></span>
+                    </label>
+                </fieldset>
+                <button class="ogpro-button" type="submit">{{ auth()->user()?->isPro() ? 'Üyeliğini uzat' : 'PRO’ya geç' }} <x-redesign.icon name="arrow-right" /></button>
+            </form>
+            <div class="ogpro-payment"><x-redesign.icon name="shield" /><span>Havale / EFT ile ödeme.<br>Üyeliğin ödeme onayından sonra başlar.</span></div>
+            <div class="ogpro-terms"><a href="{{ route('settings.section','pro') }}">Aboneliğini yönet</a><span>·</span><a href="{{ route('contacts') }}">Yardım al</a></div>
         </div>
     </section>
     <section class="ogpro-more">
@@ -177,5 +197,37 @@
 .ogpro-faq details[open] .ogpro-faq-plus::after{transform:translate(-50%,-50%) rotate(0deg);opacity:0}
 .ogpro-faq details>p{margin:0;padding:0 14px 15px;font-size:13px;line-height:1.65;color:var(--p-muted)}
 @media(prefers-reduced-motion:reduce){.ogpro-faq details,.ogpro-faq-plus::before,.ogpro-faq-plus::after{transition:none}}
+
+/* Discovery-first hero; subscription follows the benefits. */
+.ogpro-main{background:radial-gradient(ellipse at 85% 50%,color-mix(in srgb,#a9d5ff 32%,var(--p-card)),transparent 56%),var(--p-card);padding:42px 36px;gap:20px;min-height:350px}
+.ogpro-intro h1{font-size:clamp(36px,4.5vw,56px);letter-spacing:-2px;line-height:1.1;margin:16px 0}
+.ogpro-intro h1 em{font-style:normal;color:var(--accent,#0062f5)}
+.ogpro-intro>p{max-width:470px;font-size:15px;line-height:1.75}
+.ogpro-mark{width:48px;height:48px;margin-bottom:8px}.ogpro-mark svg{width:46px;height:46px}
+.ogpro-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px}
+.ogpro-discover{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border-radius:24px;background:#0b5dd7;color:#fff;font-size:14px;font-weight:600}
+.ogpro-discover svg{width:16px;height:16px}.ogpro-quiet-link{font-size:13px;color:var(--p-muted);padding:8px}
+.ogpro-play{position:relative;min-height:310px;display:grid;place-items:center;isolation:isolate}
+.ogpro-orbit{position:absolute;width:86%;aspect-ratio:1;border-radius:50%;border:1px dashed #76b9f777;transform:rotate(-18deg);z-index:-1}
+.ogpro-play-profile{width:210px;max-width:72%;padding:10px 10px 15px;border-radius:21px;background:var(--p-card);border:1px solid var(--p-line);box-shadow:0 18px 55px #2165b520;transform:rotate(-5deg)}
+.ogpro-play-cover{height:74px;border-radius:13px;background:linear-gradient(135deg,#a8d8ff,#d9c7ff 60%,#ffe0c0);display:flex;align-items:center;justify-content:space-evenly;color:#fff;font-size:30px}
+.ogpro-play-avatar{display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:#e5efff;color:#2563c9;border:3px solid var(--p-card);margin:-19px 0 5px 8px;position:relative}.ogpro-play-avatar svg{width:25px;height:25px}
+.ogpro-play-name{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;margin:0 8px}
+.ogpro-play-profile>small{font-size:11px;color:var(--p-muted);margin:0 8px}
+.ogpro-play-line{height:7px;border-radius:8px;background:var(--p-line);margin:10px 8px 0}.ogpro-play-line.short{width:55%;margin-top:6px}
+.ogpro-play-emojis{display:flex;gap:7px;margin:12px 8px 0}.ogpro-play-emojis span{background:var(--chip);padding:5px 9px;border-radius:15px;font-size:18px}
+.ogpro-sticker{position:absolute;display:grid;place-items:center;box-shadow:0 8px 20px #2453a321;border-radius:18px;width:55px;height:55px;font-size:30px;animation:ogpro-float 4s ease-in-out infinite}
+.ogpro-sticker-one{left:5%;top:18%;background:#e8ddff;color:#885acb;transform:rotate(-12deg)}.ogpro-sticker-one svg{width:29px;height:29px}
+.ogpro-sticker-two{right:5%;top:8%;background:#fff0d7;animation-delay:-1s;transform:rotate(12deg)}
+.ogpro-sticker-three{left:9%;bottom:11%;background:#dff6ee;color:#37a68a;animation-delay:-2s}
+.ogpro-sticker-four{right:3%;bottom:20%;background:#ffe2eb;animation-delay:-3s}
+.ogpro-play-note{position:absolute;bottom:0;right:13%;font-size:14px;font-weight:600;color:var(--accent,#0062f5);transform:rotate(5deg)}
+@keyframes ogpro-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.ogpro-join{margin-top:12px;padding:28px;background:var(--p-card);border-radius:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:30px}
+.ogpro-join-copy h2{font-size:28px;letter-spacing:-.7px;line-height:1.25;margin:10px 0}.ogpro-join-copy p{font-size:14px;line-height:1.7;color:var(--p-muted);max-width:380px}
+#ogpro-benefit-title{scroll-margin-top:85px}
+@media(max-width:1000px){.ogpro-main{grid-template-columns:1fr 1fr;padding:26px;gap:12px}.ogpro-play{min-height:280px}}
+@media(max-width:700px){.ogpro-main,.ogpro-join{grid-template-columns:1fr;padding:22px 18px}.ogpro-intro h1{font-size:38px;letter-spacing:-1.4px}.ogpro-play{min-height:265px;max-width:360px;width:100%;margin:auto}.ogpro-join{gap:14px}.ogpro-join-copy h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.ogpro-sticker{animation:none}}
 </style>
 @endsection
