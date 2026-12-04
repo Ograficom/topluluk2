@@ -26,6 +26,9 @@
 <style>
 .r6-ad-pro-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:0;border-radius:24px;padding:0;background:linear-gradient(150deg,#e4f2ff,#f7fbff 54%,#dbeeff);color:#101827;box-shadow:0 22px 70px #0003}
 .r6-ad-pro-dialog::backdrop{background:#0007}
+html:has(#r6AdProDialog[open]),html:has(#r6AdProDialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
+html{scrollbar-gutter:stable}
+.r6-ad-pro-dialog{overscroll-behavior:contain;touch-action:pan-y}
 .r6-ad-pro-inner{position:relative;padding:42px 28px 25px;text-align:center;box-sizing:border-box}
 .r6-ad-pro-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:#dbe9f6;color:#172033;cursor:pointer;padding:0}
 .r6-ad-pro-close svg{width:19px;height:19px}
@@ -47,6 +50,17 @@ html[data-theme=dark] .r6-ad-pro-plans>div+div{border-color:#3b4c60}
 (() => {
     const dialog = document.getElementById('r6AdProDialog');
     if (!dialog) return;
+    let scrollPosition = null;
+    const lockScroll = () => { scrollPosition = {x:window.scrollX,y:window.scrollY}; };
+    const preventBackgroundScroll = event => { if (dialog.open && !dialog.contains(event.target)) event.preventDefault(); };
+    document.addEventListener('wheel', preventBackgroundScroll, {passive:false,capture:true});
+    document.addEventListener('touchmove', preventBackgroundScroll, {passive:false,capture:true});
+    dialog.addEventListener('close', () => {
+        if (!scrollPosition) return;
+        const {x,y} = scrollPosition;
+        scrollPosition = null;
+        window.scrollTo({left:x,top:y,behavior:'instant'});
+    });
     document.addEventListener('click', event => {
         const trigger = event.target.closest('[data-ad-pro-open]');
         if (!trigger) return;
@@ -56,7 +70,7 @@ html[data-theme=dark] .r6-ad-pro-plans>div+div{border-color:#3b4c60}
             menu.hidden = true;
             menu.closest('.acilir')?.querySelector('button[data-r6-ac]')?.setAttribute('aria-expanded','false');
         }
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) { lockScroll(); dialog.showModal(); }
     });
     dialog.querySelector('[data-ad-pro-close]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
