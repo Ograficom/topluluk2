@@ -27,7 +27,7 @@ final class Reactions
     /** @return list<string> */
     public static function allowed(): array
     {
-        return array_values(array_unique(array_merge(...array_values(config('redesign.reactions.groups', [])))));
+        return ReactionPickerSettings::allowed();
     }
 
     public static function isAllowed(?string $emoji): bool
