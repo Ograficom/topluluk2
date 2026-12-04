@@ -306,6 +306,7 @@
         @endif
 
         @include('posts._reactions', ['post' => $post])
+        @include('posts._yuzen', ['post' => $post])
         @include('posts._interactions', ['post' => $post, 'showPostStatistics' => true])
     </article>
 

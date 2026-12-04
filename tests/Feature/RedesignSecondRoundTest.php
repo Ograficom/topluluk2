@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Channel;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\PostReaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -13,7 +14,8 @@ use Tests\TestCase;
 
 /**
  * Yeni tasarımın ikinci turu: sol sütunun Hizmetler bölümü ve uygulama QR kodu, telefonun hesap sayfası, dtf gibi yorum
- * alanı ve yorumlar, kapak fotoğrafı, sitenin kendi doğrulama rozeti ve yapısal verinin @context anahtarı.
+ * alanı ve yorumlar, kapak fotoğrafı, sitenin kendi doğrulama rozeti, yapısal verinin @context anahtarı ve yazı sayfasındaki
+ * yüzen hap (dtf gibi).
  */
 class RedesignSecondRoundTest extends TestCase
 {
@@ -98,6 +100,37 @@ class RedesignSecondRoundTest extends TestCase
         User::factory()->create(['username' => 'sirket', 'is_company' => true, 'is_company_verified' => true]);
 
         $this->get(route('profiles.show', 'sirket'))->assertOk()->assertSee('assets/img/icons/company-verify.svg', false);
+    }
+
+    public function test_post_page_has_the_floating_bar_like_dtf(): void
+    {
+        config(['redesign.enabled' => true]);
+        [$user, , $post] = $this->content();
+        foreach (['❤️', '🔥'] as $emoji) {
+            PostReaction::create(['post_id' => $post->id, 'user_id' => User::factory()->create()->id, 'type' => 'like', 'emoji' => $emoji]);
+        }
+        $bar = function ($response): string {
+            preg_match('~<div class="yuzen" data-r6-yuzen>(.*?)</div>\s*</div>~s', $response->getContent(), $match);
+
+            return $match[1] ?? '';
+        };
+
+        $guest = $bar($this->get(route('posts.show', $post))->assertOk());
+        $this->assertNotSame('', $guest);
+        $this->assertStringContainsString('href="'.route('login').'"', $guest);
+        $this->assertStringContainsString('Favorilere eklemek için giriş yap', $guest);
+        $this->assertStringNotContainsString('data-r6-yuzen-kalp', $guest);
+
+        $member = $bar($this->actingAs($user)->get(route('posts.show', $post))->assertOk());
+        $this->assertMatchesRegularExpression('~data-r6-yuzen-kalp[^>]*>.*?</i>2</button>~s', $member);
+        $this->assertStringContainsString('data-r6-yuzen-kalp="'.\App\Support\CustomReactions::tokenFor('❤️').'"', $member);
+        $this->assertMatchesRegularExpression('~#comments"[^>]*>.*?</i>1</a>~s', $member);
+        $order = array_map(fn ($text) => strpos($member, $text), ['Bağlantıyı kopyala', "Telegram'da paylaş", 'Favorilere ekle', 'Yorumla yeniden paylaş']);
+        $this->assertNotContains(false, $order);
+        $this->assertSame($order, array_values(collect($order)->sort()->all()));
+        $this->assertStringContainsString('data-r6-yuzen-kaydet', $member);
+
+        $this->get(route('posts.index'))->assertOk()->assertDontSee('data-r6-yuzen', false);
     }
 
     public function test_structured_data_keeps_its_context_key(): void

@@ -2493,3 +2493,26 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
  .r6-viewers-mobile .r6-viewers-user img{width:34px;height:34px}
  .r6-viewers-mobile .r6-viewers-more,.r6-viewers-mobile .r6-viewers-upgrade{min-height:44px}
 }
+
+/* --- yazi sayfasinda yuzen hap (dtf, 2026-12-04): yazi okunurken ekranin altinda durur; kalp (tepki toplami), yorumlar, paylas.
+   Paylas kutusu yukari, dugmenin ortasina gore acilir; ekrandan tasarsa redesign.js --yz-kay ile kaydirir. Yazinin alt satiri
+   (.alt) gorununce .gizli olur. Cam gorunusu telefonun alt menusuyle ayni (--tab, --tab-line). --- */
+.yuzen{position:sticky;bottom:8px;z-index:19;display:flex;justify-content:center;align-items:flex-end;height:0;pointer-events:none}
+.yz-hap{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:50px;pointer-events:auto;background:var(--tab);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 1px var(--tab-line),0 2px 14px rgba(0,0,0,.08);
+  transition:opacity .2s ease,transform .2s ease,visibility 0s linear 0s}
+.yuzen.gizli .yz-hap{opacity:0;transform:translateY(12px);visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.yz-b{display:flex;align-items:center;gap:2px;height:28px;padding:0;border:0;background:none;color:var(--ink);font:400 15px/22px var(--font);white-space:nowrap;cursor:pointer}
+.yz-b > i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;transition:background-color .15s}
+.yz-b > i svg{width:20px;height:20px}
+.yz-b.secili > i{color:var(--red)}
+.yz-b.secili > i svg{fill:currentColor}
+.yz-paylas > .yz-b[aria-expanded="true"] > i{background:var(--unread);color:var(--accent)}
+@media (hover:hover){.yz-b:hover > i{background:var(--chip)}}
+.yz-paylas > .menu-k{top:auto;bottom:calc(100% + 10px);left:50%;right:auto;width:240px;transform:translateX(calc(-50% + var(--yz-kay,0px)))}
+.yuzen:has(.menu-k:not([hidden])){z-index:31}  /* acik kutu telefonda yazma dugmesinin (.fab, 30) ustunde kalir */
+@media (max-width:700px){
+  .yuzen{bottom:calc(66px + env(safe-area-inset-bottom))}
+  html:has(.cookie-consent:not([hidden])) .yuzen{bottom:calc(126px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.yz-hap,.yuzen.gizli .yz-hap{transition:none;transform:none}}

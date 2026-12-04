@@ -322,17 +322,18 @@
     now.animate([{ transform: `translateY(${up ? '100%' : '-100%'})`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], opts)
       .finished.then(() => { if (wrap.isConnected) wrap.replaceWith(document.createTextNode(formatCount(to))); }).catch(() => {});
   };
-  const animateReaction = (box, before, after, mine) => {
+  // from: emojilerin uçacağı yer (verilmezse tepki satırındaki hap; yüzen hapın kalbi kendini verir)
+  const animateReaction = (box, before, after, mine, from) => {
     const was = new Map(before.map(r => [r.emoji, r.count]));
     after.forEach(r => rollCount(box.querySelector(`button[data-emo="${CSS.escape(r.emoji)}"]`), was.get(r.emoji) || 0, r.count));
-    if (mine) burst(box.querySelector(`button[data-emo="${CSS.escape(mine)}"]`), mine);
+    if (mine) burst(from || box.querySelector(`button[data-emo="${CSS.escape(mine)}"]`), mine);
   };
   const sameReactions = (a, b) => {
     const key = list => JSON.stringify([...list].map(r => [r.emoji, r.count]).sort((x, y) => (x[0] < y[0] ? -1 : 1)));
     return key(a) === key(b);
   };
 
-  const react = async (box, emoji) => {
+  const react = async (box, emoji, from) => {
     if (box.dataset.r6Mesgul) return;
     // Membership may have changed since the page loaded; the server decides access.
     if (reactionItem(emoji) && !reactionItem(emoji).active && box.dataset.r6Benim !== emoji) return;
@@ -345,7 +346,7 @@
     box.dataset.r6Ozet = JSON.stringify(guess.list);
     const chosen = box.querySelector(`[data-emo="${CSS.escape(guess.mine)}"]`);
     if (chosen) pop(chosen);
-    if (!comment) animateReaction(box, guess.before.list, guess.list, guess.mine);
+    if (!comment) animateReaction(box, guess.before.list, guess.list, guess.mine, from);
     box.dataset.r6Mesgul = '1';
     try {
       const data = await send(form, { emoji });
@@ -916,6 +917,99 @@
     });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSheet(); });
     window.addEventListener('resize', () => { if (!window.matchMedia('(max-width: 700px)').matches) closeSheet(); });
+  }
+
+  // ---- yazı sayfasında yüzen hap (dtf gibi): yazı okunurken ekranın altında durur, yazının alt satırı görününce gizlenir ----
+  // Kalp yazının tepki toplamını gösterir ve ❤️ verir: tepki satırının kendi isteğiyle (react), sayı satırla birlikte değişir.
+  // Paylaş kutusundaki "Favorilere ekle" alt satırdaki kaydet formunu gönderir; ikisi aynı durumu gösterir.
+  const floatBar = document.querySelector('[data-r6-yuzen]');
+  if (floatBar) {
+    const article = floatBar.closest('article');
+    const footer = article?.querySelector(':scope > .alt');
+    const reactionBox = article?.querySelector(':scope > .tepkiler[data-r6-tepki]');
+    const heart = floatBar.querySelector('[data-r6-yuzen-kalp]');
+    const LIKE = heart?.dataset.r6YuzenKalp || '❤️'; // ❤️'in tepki kataloğundaki anahtarı (r:<id>)
+    const shareMenu = floatBar.querySelector('.yz-paylas > .menu-k');
+
+    const totalOf = () => {
+      try {
+        return JSON.parse(reactionBox?.dataset.r6Ozet || '[]').reduce((sum, r) => sum + (Number(r.count) || 0), 0);
+      } catch (error) {
+        return 0;
+      }
+    };
+    const writeCount = (el, value) => {
+      el.querySelectorAll(':scope > .say-don').forEach(n => n.remove());
+      [...el.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
+      if (value) el.append(formatCount(value));
+    };
+    let shownTotal = totalOf();
+    const syncHeart = () => {
+      if (!heart) return;
+      const total = totalOf();
+      const liked = (reactionBox?.dataset.r6Benim || '') === LIKE;
+      heart.classList.toggle('secili', liked);
+      heart.setAttribute('aria-pressed', String(liked));
+      heart.setAttribute('aria-label', `${liked ? 'Kalbi geri al' : 'Kalp bırak'}, ${total} tepki`);
+      if (total === shownTotal) return;
+      const rolling = heart.querySelector(':scope > .say-don');
+      if (rolling) rolling.replaceWith(document.createTextNode(formatCount(shownTotal)));
+      if (shownTotal && total && !reduceMotion()) rollCount(heart, shownTotal, total);
+      else writeCount(heart, total);
+      shownTotal = total;
+    };
+    if (heart && reactionBox) {
+      syncHeart();
+      new MutationObserver(syncHeart).observe(reactionBox, { attributes: true, attributeFilter: ['data-r6-ozet', 'data-r6-benim'] });
+      heart.addEventListener('click', event => {
+        event.preventDefault();
+        if (!reactionBox.querySelector('form') || reactionBox.dataset.r6Mesgul) return;
+        closePicker();
+        const liking = (reactionBox.dataset.r6Benim || '') !== LIKE;
+        react(reactionBox, LIKE, liking ? heart : null);
+      });
+    }
+
+    const bookmarkForm = footer?.querySelector('form[data-r6-alan="bookmarked"]');
+    const bookmarkItem = floatBar.querySelector('[data-r6-yuzen-kaydet]');
+    if (bookmarkItem && bookmarkForm) {
+      const syncBookmark = () => {
+        const on = bookmarkForm.dataset.r6Durum === '1';
+        bookmarkItem.setAttribute('aria-pressed', String(on));
+        bookmarkItem.querySelector('svg')?.classList.toggle('kayitli', on);
+        const label = bookmarkItem.querySelector('.yazi-t');
+        if (label) label.textContent = on ? 'Favorilerden çıkar' : 'Favorilere ekle';
+      };
+      syncBookmark();
+      new MutationObserver(syncBookmark).observe(bookmarkForm, { attributes: true, attributeFilter: ['data-r6-durum'] });
+      bookmarkItem.addEventListener('click', event => {
+        event.preventDefault();
+        if (bookmarkForm.dataset.r6Mesgul) return;
+        if (typeof bookmarkForm.requestSubmit === 'function') bookmarkForm.requestSubmit();
+        else bookmarkForm.querySelector('[type="submit"]')?.click();
+      });
+    } else if (bookmarkItem) {
+      bookmarkItem.hidden = true;
+    }
+
+    // paylaş kutusu düğmenin ortasına göre yukarı açılır; telefonda ekrandan taşarsa yana kayar
+    document.addEventListener('click', event => {
+      if (!shareMenu || shareMenu.hidden || !event.target.closest?.('.yz-paylas > [data-r6-ac]')) return;
+      shareMenu.style.setProperty('--yz-kay', '0px');
+      const box = shareMenu.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const shift = box.right > width - 8 ? width - 8 - box.right : box.left < 8 ? 8 - box.left : 0;
+      if (shift) shareMenu.style.setProperty('--yz-kay', `${Math.round(shift)}px`);
+    });
+
+    if (footer && 'IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        const entry = entries[entries.length - 1];
+        const hide = entry.isIntersecting || entry.boundingClientRect.top < 0;
+        floatBar.classList.toggle('gizli', hide);
+        if (hide && shareMenu && !shareMenu.hidden) closeMenu(shareMenu);
+      }).observe(footer);
+    }
   }
 })();
 
