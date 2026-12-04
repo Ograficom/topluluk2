@@ -25,3 +25,10 @@ Schedule::command('rss:fetch')
     ->name('external-rss-fetch')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/rss-schedule.log'));
+
+// Koleksiyon: biten ayın yazar ve yorumcu rozetleri (bir kez), yıl rozetleri ve seriler.
+Schedule::command('koleksiyon:dagit')
+    ->dailyAt('00:20')
+    ->timezone('Europe/Istanbul')
+    ->name('koleksiyon-dagit')
+    ->withoutOverlapping();

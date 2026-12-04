@@ -18,6 +18,7 @@ use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\RssController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\RssReaderController;
 use App\Http\Controllers\SocialAuthController;
 use App\Models\SupportTicket;
@@ -244,6 +245,7 @@ Route::get('/stats.html', [StatisticsController::class, 'index'])->name('stats.i
 
 Route::get('/members', [MemberController::class, 'index'])->name('members.index');
 Route::get('/gorevler', [TaskController::class, 'index'])->name('tasks.index');
+Route::get('/koleksiyon', [CollectionController::class, 'index'])->name('collection.index');
 Route::get('/site-branding/logo', [SiteBrandingController::class, 'logo'])->name('site-branding.logo');
 Route::get('/site-branding/favicon', [SiteBrandingController::class, 'favicon'])->name('site-branding.favicon');
 Route::get('/last-posts', [CommunityController::class, 'latestPosts'])->name('posts.latest');
@@ -444,5 +446,6 @@ Route::get('/channels/{channel:slug}/edit', [ChannelController::class, 'edit'])-
 Route::patch('/channels/{channel:slug}', [ChannelController::class, 'update'])->middleware(['auth', 'throttle:10,1,channels-update'])->name('channels.update');
 Route::post('/channels', [ChannelController::class, 'store'])->middleware(['auth', 'throttle:10,1,channels-store'])->name('channels.store');
 Route::get('/channels/{channel:slug}', [ChannelController::class, 'show'])->name('channels.show');
+Route::get('/@{identifier}/koleksiyon', [CollectionController::class, 'show'])->name('collection.user');
 Route::get('/@{identifier}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/users/{identifier}', [ProfileController::class, 'show'])->name('profiles.legacy');

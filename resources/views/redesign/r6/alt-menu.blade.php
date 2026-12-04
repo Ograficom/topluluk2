@@ -44,6 +44,7 @@
                 <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" /><span>Favorilerim</span></a>
                 <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" /><span>Abonelikler</span></a>
                 <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" /><span>Görevler</span></a>
+                <a href="{{ route('collection.index') }}"><x-redesign.icon name="award" /><span>Koleksiyon</span></a>
                 <a href="{{ route('advertisements.index') }}"><x-redesign.icon name="megaphone" /><span>Reklam yöneticisi</span></a>
                 <a href="{{ route('settings.section', 'tasarim') }}"><x-redesign.icon name="palette" /><span>Tasarım</span></a>
                 <a href="{{ route('settings.edit') }}"><x-redesign.icon name="settings" /><span>Ayarlar</span></a>
