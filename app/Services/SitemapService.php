@@ -116,7 +116,7 @@ class SitemapService
                     $caption = trim((string) ($post->meta_description ?: $post->excerpt ?: $post->title));
                     $imageUrls = array_filter([
                         $post->coverImageUrl(),
-                        ...$post->galleryImageUrls(),
+                        ...array_diff($post->galleryImageUrls(), $post->adultImageUrls()),
                     ]);
 
                     $images = collect($imageUrls)
