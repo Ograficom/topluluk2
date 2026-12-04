@@ -331,10 +331,10 @@ class SocialAuthController extends Controller
         if (! $linked && User::query()->where('email',$identity['email'])->exists()) {
             return redirect()->route('login')->withErrors(['social'=>'Bu e-posta ile mevcut hesabın var. Önce giriş yap ve güvenlik ayarlarından Google hesabını bağla.']);
         }
-        return $this->finishLogin($request, 'google', $identity);
+        return $this->finishLogin($request, 'google', $identity, false);
     }
 
-    private function finishLogin(Request $request, string $provider, array $identity): RedirectResponse
+    private function finishLogin(Request $request, string $provider, array $identity, bool $allowEmailLink = true): RedirectResponse
     {
         $social = SocialAccount::query()
             ->where('provider', $provider)
@@ -347,6 +347,10 @@ class SocialAuthController extends Controller
             $user = $social->user;
         } else {
             $user = User::query()->where('email', $identity['email'])->first();
+
+            if ($user && ! $allowEmailLink) {
+                return redirect()->route('login')->withErrors(['social'=>'Önce mevcut hesabına giriş yapıp Google hesabını bağla.']);
+            }
 
             if (! $user) {
                 $usernameNumber = 1;
