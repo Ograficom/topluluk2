@@ -41,6 +41,19 @@ class CommunityController extends Controller
     {
         abort_unless($channel->is_active, 404);
         $subscriptions = $request->user()->channels();
+        if ($request->has('notifications')) {
+            $request->validate(['notifications' => ['required', 'boolean']]);
+            abort_unless($subscriptions->whereKey($channel->id)->exists(), 403);
+            $user = $request->user();
+            $preferences = $user->notification_preferences ?? [];
+            $muted = array_map('intval', (array) ($preferences['muted_channels'] ?? []));
+            $enabled = $request->boolean('notifications');
+            $preferences['muted_channels'] = array_values(array_unique($enabled
+                ? array_diff($muted, [$channel->id])
+                : array_merge($muted, [$channel->id])));
+            $user->forceFill(['notification_preferences' => $preferences])->save();
+            return response()->json(['notifications' => $enabled]);
+        }
         if ($subscriptions->whereKey($channel->id)->exists()) {
             $subscriptions->detach($channel->id);
             $message = 'Kanal aboneliği kaldırıldı.';
