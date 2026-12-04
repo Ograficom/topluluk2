@@ -77,9 +77,9 @@
             </label>
             <div style="height:10px"></div>
             @include('auth._password', ['name' => 'password', 'key' => 'login', 'placeholder' => 'Şifre'])
-            @if (!empty($accountLogin))
-                <label class="ografi-account-code">İki aşamalı doğrulama kodu (hesabında etkinse)
-                    <input type="text" name="code" autocomplete="one-time-code" maxlength="20" placeholder="Doğrulama veya kurtarma kodu">
+            @if (!empty($accountLogin) && session('account_two_factor_required'))
+                <label class="ografi-account-code">İki aşamalı doğrulama kodu
+                    <input type="text" name="code" autocomplete="one-time-code" required maxlength="20" placeholder="Doğrulama veya kurtarma kodu">
                 </label>
             @endif
             <div class="sat">
