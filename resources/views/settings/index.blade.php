@@ -225,7 +225,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][replies]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][replies]" value="1" @checked(old('notification_preferences.push.replies', data_get($notificationPreferences, 'push.replies', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][replies]" value="1" @checked(old('notification_preferences.push.replies', data_get($notificationPreferences, 'push.replies', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
@@ -237,7 +237,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][likes]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][likes]" value="1" @checked(old('notification_preferences.push.likes', data_get($notificationPreferences, 'push.likes', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][likes]" value="1" @checked(old('notification_preferences.push.likes', data_get($notificationPreferences, 'push.likes', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
@@ -249,7 +249,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][posts]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][posts]" value="1" @checked(old('notification_preferences.push.posts', data_get($notificationPreferences, 'push.posts', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][posts]" value="1" @checked(old('notification_preferences.push.posts', data_get($notificationPreferences, 'push.posts', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
@@ -261,7 +261,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][announcements]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][announcements]" value="1" @checked(old('notification_preferences.push.announcements', data_get($notificationPreferences, 'push.announcements', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][announcements]" value="1" @checked(old('notification_preferences.push.announcements', data_get($notificationPreferences, 'push.announcements', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
@@ -273,7 +273,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][followers]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][followers]" value="1" @checked(old('notification_preferences.push.followers', data_get($notificationPreferences, 'push.followers', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][followers]" value="1" @checked(old('notification_preferences.push.followers', data_get($notificationPreferences, 'push.followers', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
@@ -285,7 +285,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][messages]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][messages]" value="1" @checked(old('notification_preferences.push.messages', data_get($notificationPreferences, 'push.messages', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][messages]" value="1" @checked(old('notification_preferences.push.messages', data_get($notificationPreferences, 'push.messages', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
@@ -297,7 +297,7 @@
                                         </label>
                                         <label class="notification-channel-switch"><span>Push</span>
                                             <input type="hidden" name="notification_preferences[push][mentions]" value="0">
-                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][mentions]" value="1" @checked(old('notification_preferences.push.mentions', data_get($notificationPreferences, 'push.mentions', false)))>
+                                            <input class="notification-preference__switch" type="checkbox" name="notification_preferences[push][mentions]" value="1" @checked(old('notification_preferences.push.mentions', data_get($notificationPreferences, 'push.mentions', true)))>
                                         </label>
                                     </div>
                                     <div class="notification-channel-row">
