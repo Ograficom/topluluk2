@@ -2546,6 +2546,15 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-gallery-arrow:disabled{opacity:0;pointer-events:none}
 @media(hover:hover){.r6-gallery-arrow:not(:disabled):hover{background:rgba(20,24,30,.9)}}
 @media(max-width:700px){.r6-gallery-arrow{width:32px;height:32px}.r6-gallery-arrow svg{width:19px;height:19px}.r6-gallery-prev{left:5px}.r6-gallery-next{right:5px}}
+
+/* Feed media: fit the entire image in a compact, height-limited slide. */
+.yazi .medya-k{--r6-feed-media-height:300px}
+.yazi .medya-k > .medya{display:flex;align-items:center;justify-content:center;min-width:0;background:transparent}
+.yazi .medya-k > .medya > img{display:block;width:auto;max-width:100%;height:auto;max-height:var(--r6-feed-media-height);aspect-ratio:auto;object-fit:contain;border-radius:var(--r-img)}
+.yazi .galeri{align-items:center}
+.yazi .galeri > .medya{flex:0 0 auto;max-width:86%;align-self:center}
+@media(max-width:700px){.yazi .medya-k{--r6-feed-media-height:min(300px,65vw)}}
+
 /* Koleksiyon (dtf.ru/collectibles gibi): /koleksiyon ve /@kullanici/koleksiyon; rozete basınca profildeki 3D pencere */
 .koleksiyon{padding:4px 20px 20px}
 .koleksiyon > h2{font:500 17px/24px var(--font);padding:16px 0 8px}
