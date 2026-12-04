@@ -273,22 +273,17 @@
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
 
-        @php
-            $source = trim((string) ($post->content_source ?? ''));
-            if ($source === '') $source = trim((string) ($rssItem?->link ?? ''));
-            $sourceUrl = filter_var($source, FILTER_VALIDATE_URL)
-                && in_array(strtolower((string) parse_url($source, PHP_URL_SCHEME)), ['http', 'https'], true)
-                && ! preg_match('/[\x00-\x20\x7f\\\\]/', $source)
-                ? $source : null;
-            $sourceHost = $sourceUrl ? parse_url($sourceUrl, PHP_URL_HOST) : null;
-            $sourceLabel = $sourceHost ? preg_replace('/^www\./i', '', $sourceHost) : $source;
-        @endphp
-        @if ($source !== '')
-            @if ($sourceUrl)
-                <a class="kaynak post-source-card" href="{{ $sourceUrl }}" target="_blank" rel="nofollow noopener noreferrer" aria-label="İçerik kaynağı: {{ $sourceLabel }}"><x-redesign.icon name="link" />{{ $sourceLabel }}<span>Kaynak<x-redesign.icon name="external-link" /></span></a>
-            @else
-                <div class="kaynak post-source-card" aria-label="İçerik kaynağı"><x-redesign.icon name="link" />{{ $sourceLabel }}<span>Kaynak</span></div>
-            @endif
+        @php $references = $post->bibliography($rssItem?->link); @endphp
+        @if ($references)
+            <section aria-label="İçerik kaynağı">
+                @foreach ($references as $reference)
+                    @if ($reference['url'])
+                        <a class="kaynak post-source-card" href="{{ $reference['url'] }}" target="_blank" rel="nofollow noopener noreferrer"><x-redesign.icon name="link" />{{ $reference['label'] }}<span>{{ count($references) > 1 ? 'Kaynak '.$loop->iteration : 'Kaynak' }}<x-redesign.icon name="external-link" /></span></a>
+                    @else
+                        <div class="kaynak post-source-card"><x-redesign.icon name="link" />{{ $reference['label'] }}<span>Kaynak</span></div>
+                    @endif
+                @endforeach
+            </section>
         @endif
 
         @if ($post->tagRecords->isNotEmpty())
