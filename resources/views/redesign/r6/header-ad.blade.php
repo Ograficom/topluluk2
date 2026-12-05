@@ -31,23 +31,29 @@
             .r6-header-ad-content iframe:not([popover]){max-height:250px;margin:0!important}
             .r6-header-ad-content img{display:block;max-width:100%;max-height:238px;object-fit:contain}
             .r6-header-ad-text{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--ink)}
+            @@media(max-width:900px){
+                .r6-header-ad-inner{height:210px;padding:36px 12px 10px}
+                .r6-header-ad-content{max-height:164px;min-width:0}
+                .r6-header-ad-content iframe:not([popover]){max-height:164px;width:100%}
+                .r6-header-ad-content img{max-height:164px;width:auto;height:auto;object-fit:contain}
+                .r6-header-ad-label{top:12px}
+                .r6-header-ad-close{top:6px;right:10px}
+            }
         </style>
         <script>
             (() => {
                 const ad = document.getElementById('r6HeaderAd');
 
-                const media = window.matchMedia('(min-width: 901px)');
                 let counted = false;
 
                 const update = () => {
-                    ad.hidden = !media.matches;
+                    ad.hidden = false;
                     if (!ad.hidden && !counted) {
                         counted = true;
                         fetch(ad.dataset.adUrl, {method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':@json(csrf_token()),'Accept':'application/json'}}).catch(() => {});
                     }
                 };
 
-                media.addEventListener('change', update);
                 update();
             })();
         </script>
