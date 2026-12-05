@@ -68,16 +68,7 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
-                        <div class="r6-account-title">Profilim<a class="r6-account-switch" href="{{ route('accounts.login') }}" title="Hesaplar" aria-label="Hesaplar">
-@php
-    $r6SwitchAvatar = app(\App\Http\Controllers\AuthController::class)->otherAccountAvatar(request());
-@endphp
-@if ($r6SwitchAvatar)
-    <img src="{{ $r6SwitchAvatar }}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;object-fit:cover;border-radius:50%">
-@else
-    <x-redesign.icon name="users" />
-@endif
-</a></div>
+                        <div class="r6-account-title">Profilim<a class="r6-account-switch" href="{{ route('accounts.login') }}" title="Hesaplar" aria-label="Hesaplar"><x-redesign.icon name="users" /></a></div>
 
                         <a class="kim" href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}">
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
@@ -253,3 +244,28 @@
 })();
 </script>
 @endauth
+
+<script>
+(() => {
+    const refresh = () => {
+        const links = document.querySelectorAll('a.r6-account-switch, a.r6-mobile-switch');
+        if (!links.length) return;
+        fetch('/accounts/avatar', {credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}})
+            .then(response => response.ok ? response.json() : null)
+            .then(data => {
+                if (!data || typeof data.avatar !== 'string' || !data.avatar) return;
+                links.forEach(link => {
+                    const image = new Image();
+                    image.alt = '';
+                    image.width = 32;
+                    image.height = 32;
+                    image.style.cssText = 'display:block;width:32px;height:32px;object-fit:cover;border-radius:50%';
+                    image.onload = () => link.replaceChildren(image);
+                    image.src = data.avatar;
+                });
+            }).catch(() => {});
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, {once:true});
+    else refresh();
+})();
+</script>
