@@ -107,6 +107,18 @@ class CommunityController extends Controller
         $viewer = $request->user();
         abort_if($viewer->is($target), 422, 'Kendi hesabınızı takip edemezsiniz.');
         abort_if($viewer->blockedUsers()->whereKey($target->id)->exists() || $viewer->blockedByUsers()->whereKey($target->id)->exists(), 403, 'Engellenmiş hesaplar arasında takip işlemi yapılamaz.');
+        if ($request->has('notifications')) {
+            $request->validate(['notifications' => ['required', 'boolean']]);
+            abort_unless($viewer->following()->whereKey($target->id)->exists(), 403);
+            $preferences = $viewer->notification_preferences ?? [];
+            $muted = array_map('intval', (array) ($preferences['muted_authors'] ?? []));
+            $enabled = $request->boolean('notifications');
+            $preferences['muted_authors'] = array_values(array_unique($enabled
+                ? array_diff($muted, [$target->id])
+                : array_merge($muted, [$target->id])));
+            $viewer->forceFill(['notification_preferences' => $preferences])->save();
+            return response()->json(['notifications' => $enabled]);
+        }
         if ($viewer->following()->whereKey($target->id)->exists()) {
             $viewer->following()->detach($target->id);
             $message = 'Takip bırakıldı.';
