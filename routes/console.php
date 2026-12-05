@@ -32,3 +32,18 @@ Schedule::command('koleksiyon:dagit')
     ->timezone('Europe/Istanbul')
     ->name('koleksiyon-dagit')
     ->withoutOverlapping();
+
+Artisan::command('seo:sitemap-check', function () {
+    $settings = \App\Models\SitemapSetting::current();
+    $published = \App\Models\Post::query()->published();
+    $eligible = (clone $published)->whereNull('advertisement_id')->where('is_adult', false)->whereNotNull('slug');
+    $this->table(['Kontrol', 'Sonuç'], [
+        ['Yayımlanmış gönderi', (clone $published)->count()],
+        ['Reklamsız, yetişkin olmayan, slug bulunan gönderi', $eligible->count()],
+        ['Sitemap etkin', $settings->enabled ? 'Evet' : 'Hayır'],
+        ['Sitemap gönderileri içeriyor', in_array('posts', $settings->include ?? [], true) ? 'Evet' : 'Hayır'],
+        ['Sitemap adresi', route('sitemap')],
+    ]);
+    $result = app(SitemapService::class)->rebuild();
+    $this->info('Sitemap toplam URL: '.$result['url_count']);
+})->purpose('Check public post eligibility and regenerate sitemap');
