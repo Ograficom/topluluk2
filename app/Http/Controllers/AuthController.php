@@ -105,11 +105,17 @@ class AuthController extends Controller
 
     private function activateAccount(Request $request, User $user, array $accounts): RedirectResponse
     {
+        // Clear account-specific state without destroying the session before the guard logs in.
+        $session = $request->session();
+        $session->flush();
+        Auth::guard('web')->login($user, false);
+        $session->regenerateToken();
         $accounts[$user->id] = $this->accountStamp($user);
-        $request->session()->invalidate();
-        Auth::login($user, false);
-        $request->session()->regenerate();
-        $request->session()->put('ografi_accounts', $accounts);
+        $session->put('ografi_accounts', $accounts);
+        // A persistent cookie for the previous user must not restore that identity.
+        \Illuminate\Support\Facades\Cookie::queue(
+            \Illuminate\Support\Facades\Cookie::forget(Auth::guard('web')->getRecallerName())
+        );
         return redirect()->route('posts.index');
     }
 
