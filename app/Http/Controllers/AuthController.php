@@ -81,6 +81,27 @@ class AuthController extends Controller
         return $accounts;
     }
 
+    public function otherAccountAvatar(Request $request): ?string
+    {
+        try {
+            if (! $request->user() || ! $request->hasSession()) {
+                return null;
+            }
+
+            $accounts = $this->savedAccounts($request);
+            foreach (array_reverse(array_keys($accounts)) as $id) {
+                if ((int) $id === (int) $request->user()->id) {
+                    continue;
+                }
+                return User::query()->find($id)?->avatarUrl();
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
+        return null;
+    }
+
     private function activateAccount(Request $request, User $user, array $accounts): RedirectResponse
     {
         $accounts[$user->id] = $this->accountStamp($user);
