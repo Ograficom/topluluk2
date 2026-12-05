@@ -47,6 +47,10 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('36px')
             ->favicon(fn (): ?string => SiteSetting::current()?->faviconUrl() ?? asset('assets/img/meta/logo.svg'))
             ->login()
+            ->hiddenErrorNotification(500)
+            ->hiddenErrorNotification(502)
+            ->hiddenErrorNotification(503)
+            ->hiddenErrorNotification(504)
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->navigationGroups([
