@@ -2,7 +2,7 @@
 
 @section('r6', '1')
 @section('r6-duzen', 'tek')
-@section('title', 'Giriş yap')
+@section('title', !empty($accountLogin) ? 'Çoklu hesap girişi' : 'Giriş yap')
 
 @section('content')
     <section class="kart giris-k">
@@ -66,8 +66,10 @@
         </style>
     @endif
 
-        <h1>Giriş yap</h1>
-        <p class="alt-y">Topluluğa katılmak ve hesabına erişmek için giriş yap.</p>
+        <h1>{{ !empty($accountLogin) ? 'Çoklu hesap girişi' : 'Giriş yap' }}</h1>
+        @if (empty($accountLogin))
+            <p class="alt-y">Topluluğa katılmak ve hesabına erişmek için giriş yap.</p>
+            @endif
         @include('auth._errors')
         <div style="height:8px"></div>
         @include('auth._social-buttons')
