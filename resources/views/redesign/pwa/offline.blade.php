@@ -38,6 +38,8 @@
     </script>
     <style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}</style>
     <link rel="stylesheet" href="{{ asset('assets/redesign/redesign.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-pages.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-pages.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-overrides.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-overrides.css')) }}">
 </head>
 <body class="r6">
     <header class="ust">
