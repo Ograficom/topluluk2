@@ -109,7 +109,7 @@
                     $r6BadgeItems = $r6BadgeItems->concat($earnedRewardBadges)->unique(fn ($b) => ($b['name'] ?? '').'|'.($b['image'] ?? ''))->values();
                 @endphp
                 <div class="rozet" aria-label="Rozetler">
-                    @foreach ($r6BadgeItems->take(6) as $item)
+                    @foreach ($r6BadgeItems->take(4) as $item)
                         <button type="button" class="r6-badge-trigger" data-r6-badge-index="{{ $loop->index }}" aria-label="{{ $item['name'] ?? 'Rozet' }}" aria-haspopup="dialog">
                             @if (filled($item['image'] ?? null))
                                 <img class="kav" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item['image']) }}" alt="{{ $item['name'] ?? 'Rozet' }}">
@@ -118,7 +118,7 @@
                             @endif
                         </button>
                     @endforeach
-                    @if ($r6BadgeItems->count() > 6)<button type="button" class="hap r6-badge-trigger" data-r6-badge-all aria-haspopup="dialog">+{{ $r6BadgeItems->count() - 6 }}</button>@endif
+                    @if ($r6BadgeItems->count() > 4)<button type="button" class="hap r6-badge-trigger" data-r6-badge-all aria-haspopup="dialog">+{{ $r6BadgeItems->count() - 4 }}</button>@endif
                     <a class="hap r6-koleksiyon-l" href="{{ route('collection.user', $user) }}"><x-redesign.icon name="award" />Koleksiyon</a>
                 </div>
                 @include('r6.rozet-3d', ['r6BadgeItems' => $r6BadgeItems])
