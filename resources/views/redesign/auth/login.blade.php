@@ -9,6 +9,7 @@
         @include('auth._logo')
 
     @if (!empty($accountLogin) && auth()->check())
+        @if (($savedProfiles ?? collect([auth()->user()]))->count() > 1)
         <section class="ografi-account-picker" aria-label="Hesaplarım">
             <h2>Hesaplarım</h2>
             <p>Bir profil seç veya başka bir hesapla giriş yap.</p>
@@ -42,6 +43,7 @@
                 @endif
             </div>
         </section>
+        @endif
         <style>
             .ografi-account-wrap{position:relative;min-width:0}
             .ografi-account-wrap form{margin:0}
