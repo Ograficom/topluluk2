@@ -207,9 +207,55 @@ function initFancybox() {
   document.body.dataset.fancyboxInit = "true";
 }
 
+const fancyAssetPromises = {};
+function loadFancyAsset(name) {
+  const src = window.ografiFancyAssets?.[name];
+  if (!src) return Promise.resolve();
+  if (!fancyAssetPromises[name]) {
+    fancyAssetPromises[name] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => {
+        delete fancyAssetPromises[name];
+        script.remove();
+        reject(new Error("Gallery asset unavailable"));
+      };
+      document.head.append(script);
+    });
+  }
+  return fancyAssetPromises[name];
+}
+
 function initFancyapp() {
-  initFancyCarousels();
-  initFancybox();
+  if (!window.ografiFancyAssets) {
+    initFancyCarousels();
+    initFancybox();
+    return;
+  }
+  const scan = () => {
+    if (document.querySelector('[data-fancy-carousel]:not([data-fancy-carousel-init])')) {
+      loadFancyAsset("carousel").then(initFancyCarousels).catch(() => {});
+    }
+  };
+  scan();
+  new MutationObserver(scan).observe(document.body, {childList:true, subtree:true});
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest("a[data-fancybox]") : null;
+    if (!link || document.body.dataset.fancyboxInit || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    // Do not bypass the existing adult-media overlay.
+    if (link.closest('[data-adult-hidden="true"]') || link.closest('.sansur')) return;
+    event.preventDefault();
+    if (link.dataset.fancyLoading) return;
+    link.dataset.fancyLoading = "1";
+    loadFancyAsset("fancybox").then(() => {
+      initFancybox();
+      if (link.isConnected) link.click();
+    }).catch(() => {
+      if (link.isConnected) window.location.assign(link.href);
+    }).finally(() => delete link.dataset.fancyLoading);
+  });
 }
 
 if (document.readyState === "loading") {
