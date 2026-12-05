@@ -68,7 +68,16 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
-                        <div class="r6-account-title">Profilim<a class="r6-account-switch" href="{{ route('accounts.login') }}" title="Hesaplar" aria-label="Hesaplar"><x-redesign.icon name="users" /></a></div>
+                        <div class="r6-account-title">Profilim@php($r6OtherAccount = app(\App\Http\Controllers\AuthController::class)->otherSavedProfile(request()))
+                        @if ($r6OtherAccount)
+                            <form class="r6-account-switch-form" action="{{ route('accounts.switch') }}" method="POST" style="margin:0">
+                                @csrf
+                                <input type="hidden" name="account_id" value="{{ $r6OtherAccount->id }}">
+                                <button class="r6-account-switch" type="submit" aria-label="{{ '@'.($r6OtherAccount->username ?: 'id'.$r6OtherAccount->id) }} hesabına geç" title="{{ '@'.($r6OtherAccount->username ?: 'id'.$r6OtherAccount->id) }} hesabına geç" style="border:0;padding:0;overflow:hidden;cursor:pointer"><img src="{{ $r6OtherAccount->avatarUrl() }}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;object-fit:cover;border-radius:50%"></button>
+                            </form>
+                        @else
+                            <a class="r6-account-switch" href="{{ route('accounts.login') }}" title="Hesaplar" aria-label="Hesaplar"><x-redesign.icon name="users" /></a>
+                        @endif</div>
 
                         <a class="kim" href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}">
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
@@ -81,6 +90,9 @@
                         <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
                         <a href="{{ route('collection.index') }}"><x-redesign.icon name="award" />Koleksiyon</a>
                         <a href="{{ route('advertisements.index') }}"><x-redesign.icon name="megaphone" />Reklam yöneticisi</a>
+@if ($r6OtherAccount ?? null)
+                            <a href="{{ route('accounts.login') }}"><x-redesign.icon name="users" />Hesapları yönet</a>
+                        @endif
                         <a href="{{ route('settings.edit') }}"><x-redesign.icon name="settings" />Ayarlar</a>
                         @if ($notificationUser->is_admin)
                             <a href="{{ url('/admin') }}"><x-redesign.icon name="shield" />Yönetim paneli</a>
