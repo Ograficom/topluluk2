@@ -282,7 +282,14 @@
                                 form.append(input);
                             }
                             document.body.append(form);
-                            form.submit();
+                            link.setAttribute('aria-busy', 'true');
+                            link.setAttribute('aria-disabled', 'true');
+                            link.title = 'Hesaba geçiliyor…';
+                            const spinner = document.createElement('span');
+                            spinner.className = 'r6-switch-spinner';
+                            spinner.setAttribute('aria-hidden', 'true');
+                            link.append(spinner);
+                            requestAnimationFrame(() => requestAnimationFrame(() => form.submit()));
                         });
                     };
                     image.src = data.avatar;
@@ -293,3 +300,17 @@
     else refresh();
 })();
 </script>
+
+<style>
+a.r6-account-switch,a.r6-mobile-switch{cursor:pointer;transition:transform .14s ease,box-shadow .14s ease; -webkit-tap-highlight-color:transparent}
+a.r6-account-switch img,a.r6-mobile-switch img{transition:opacity .14s ease}
+a.r6-account-switch:active,a.r6-mobile-switch:active{transform:scale(.88)}
+a.r6-account-switch:focus-visible,a.r6-mobile-switch:focus-visible{outline:2px solid var(--accent,#1769ed);outline-offset:3px}
+a.r6-account-switch:hover,a.r6-mobile-switch:hover{box-shadow:0 0 0 3px var(--chip,#eee)}
+a.r6-account-switch[data-switching="1"],a.r6-mobile-switch[data-switching="1"]{cursor:progress;pointer-events:none;box-shadow:0 0 0 2px var(--accent,#1769ed)}
+a[data-switching="1"] img{opacity:.35}
+.r6-switch-spinner{grid-area:1/1;width:18px;height:18px;border:2px solid transparent;border-top-color:var(--accent,#1769ed);border-right-color:var(--accent,#1769ed);border-radius:50%;animation:r6-switch-spin .65s linear infinite;pointer-events:none}
+a[data-switching="1"] img{grid-area:1/1}
+@@keyframes r6-switch-spin{to{transform:rotate(360deg)}}
+@@media(prefers-reduced-motion:reduce){a.r6-account-switch,a.r6-mobile-switch{transition:none}.r6-switch-spinner{animation-duration:1.5s}}
+</style>
