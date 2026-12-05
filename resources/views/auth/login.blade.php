@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Giriş yap')
+@section('title', !empty($accountLogin) ? 'Çoklu hesap girişi' : 'Giriş yap')
 
 @section('content')
     <section class="card card-body">
@@ -63,8 +63,10 @@
             html[data-theme=dark] .ografi-account-tile{background:transparent}
         </style>
     @endif
-            <h1 class="text-center h1">Giriş yap</h1>
+            <h1 class="text-center h1">{{ !empty($accountLogin) ? 'Çoklu hesap girişi' : 'Giriş yap' }}</h1>
+            @if (empty($accountLogin))
             <p class="text-center color-gray">Topluluğa katılmak ve hesabına erişmek için giriş yap.</p>
+            @endif
 
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">
