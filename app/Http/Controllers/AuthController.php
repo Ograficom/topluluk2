@@ -81,15 +81,6 @@ class AuthController extends Controller
         return $accounts;
     }
 
-    public function otherSavedProfile(Request $request): ?User
-    {
-        return once(function () use ($request): ?User {
-            if (! $request->user()) return null;
-            $ids = array_diff(array_keys($this->savedAccounts($request)), [$request->user()->id]);
-            return User::query()->whereIn('id', $ids)->first();
-        });
-    }
-
     private function activateAccount(Request $request, User $user, array $accounts): RedirectResponse
     {
         $accounts[$user->id] = $this->accountStamp($user);
