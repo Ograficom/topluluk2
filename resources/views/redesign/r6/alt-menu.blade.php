@@ -33,16 +33,7 @@
                 <x-redesign.avatar :user="$r6Me" :size="50" class="kav" />
                 <span><b>{{ $r6Me->displayName() }}</b>@if ($r6Me->publicUsername())<small>{{ '@'.$r6Me->publicUsername() }}</small>@endif</span>
             </a>
-            <a class="r6-mobile-switch" href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar">
-@php
-    $r6SwitchAvatar = app(\App\Http\Controllers\AuthController::class)->otherAccountAvatar(request());
-@endphp
-@if ($r6SwitchAvatar)
-    <img src="{{ $r6SwitchAvatar }}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;object-fit:cover;border-radius:50%">
-@else
-    <x-redesign.icon name="users" />
-@endif
-</a>
+            <a class="r6-mobile-switch" href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar"><x-redesign.icon name="users" /></a>
             @else
             <a class="kim" href="{{ route('login') }}"><span class="kav" style="display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--ink);flex:none"><x-redesign.icon name="user-round" /></span><span><b>Giriş ve kayıt</b></span></a>
             @endif
