@@ -641,8 +641,8 @@
     if (form.dataset.r6Mesgul) return;
     const wasOn = form.dataset.r6Durum === '1';
     const apply = on => {
-      const targets = form.dataset.r6Alan === 'subscribed'
-        ? Array.from(document.querySelectorAll('form[data-r6-gecis][data-r6-alan="subscribed"]')).filter(peer => peer.action === form.action)
+      const targets = ['subscribed', 'following'].includes(form.dataset.r6Alan)
+        ? Array.from(document.querySelectorAll('form[data-r6-gecis]')).filter(peer => peer.dataset.r6Alan === form.dataset.r6Alan && peer.action === form.action)
         : [form];
       if (!targets.includes(form)) targets.push(form);
       targets.forEach(target => {
@@ -1212,7 +1212,7 @@ document.addEventListener('click', async event => {
       const b = group.querySelector('[data-card-sub-bell]');
       if (!b) return;
       b.setAttribute('aria-pressed', String(data.notifications));
-      b.setAttribute('aria-label', data.notifications ? 'Kanal bildirimlerini kapat' : 'Kanal bildirimlerini aç');
+      b.setAttribute('aria-label', (form.dataset.r6Alan === 'following' ? 'Yazar' : 'Kanal') + (data.notifications ? ' bildirimlerini kapat' : ' bildirimlerini aç'));
     });
   } catch {
     bell.setAttribute('title','Bildirim tercihi kaydedilemedi. Tekrar deneyin.');
