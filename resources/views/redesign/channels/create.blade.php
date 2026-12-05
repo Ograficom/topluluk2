@@ -61,6 +61,25 @@
             </div>
 
             <div class="alan">
+                <div class="et">Kanal kapak fotoğrafı</div>
+                <div class="dosya">
+                    <span class="onizleme kapak-o" data-r6f-onizleme>
+                        <x-redesign.icon name="image-plus" />
+                    </span>
+                    <div class="bilgi">
+                        <b>Kapak görseli</b>
+                        <span>Önerilen: 1200 × 400 px · JPG, PNG, WebP · En fazla 5 MB</span>
+                        <div class="secs">
+                            <label class="gri"><x-redesign.icon name="upload" />Kapak seç<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-r6f-dosya></label>
+                            <span data-r6f-dosya-ad hidden></span>
+                            
+                        </div>
+                    </div>
+                </div>
+                @error('cover')<p class="hata-m">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="alan">
                 <label class="et" for="channel-description">Açıklama</label>
                 <textarea @class(['girdi', 'hata' => $errors->has('description')]) id="channel-description" name="description" rows="4" maxlength="2000" placeholder="Bu kanalda hangi içerikler paylaşılabilir?" aria-describedby="channel-description-ipucu @error('description') channel-description-hata @enderror" @error('description') aria-invalid="true" @enderror>{{ old('description') }}</textarea>
                 @error('description')<p class="hata-m" id="channel-description-hata"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
@@ -91,7 +110,7 @@
                     if (name) name.textContent = 'Henüz dosya seçilmedi';
                     return;
                 }
-                if (name) name.textContent = file.name;
+                if (name) { name.textContent = file.name; name.hidden = false; }
                 if (!preview || !file.type.startsWith('image/')) return;
                 const reader = new FileReader();
                 reader.onload = event => {
