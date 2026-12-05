@@ -4,7 +4,7 @@
     Koleksiyon (dtf.ru/collectibles gibi). Veriler CollectionController'dan: owner (sayfası açılan üye; misafirde null),
     isMine, items (katalogdaki her rozet: collectible, owned, count, last, periods), rewards (itibar ayarlarındaki ödül
     rozetleri: badge, owned), ownedCount, totalCount. Rozete basınca profildeki 3D pencere açılır (r6.rozet-3d).
-    Üyenin sayfasında kazanılmayan rozetler soluk görünür; misafire katalog renkli gösterilir.
+    Üyenin sayfasında yalnızca kazanılan rozetler görünür; misafire katalog gösterilir.
 --}}
 
 @section('r6', '1')
@@ -64,7 +64,7 @@
                 <p><a href="{{ route('profiles.show', $owner) }}">{{ $owner->displayName() }}</a> · {{ $ownedCount }} rozet</p>
             @elseif ($owner)
                 <h1>Koleksiyon</h1>
-                <p>{{ $ownedCount > 0 ? $ownedCount.' rozet kazandın, kazanmadıkların soluk görünür.' : 'Henüz rozetin yok, kazandıkların burada renklenir.' }}</p>
+                <p>{{ $ownedCount > 0 ? $ownedCount.' rozet kazandın.' : 'Henüz rozetin yok.' }}</p>
             @else
                 <h1>Koleksiyon</h1>
                 <p>Ayın yazarları ve yorumcuları, giriş serileri ve sitedeki yıllar.</p>
@@ -118,7 +118,7 @@
         @endif
 
         @if ($items->isEmpty() && $rewards->isEmpty())
-            @include('r6.bos', ['ikon' => 'award', 'baslik' => 'Koleksiyon henüz boş', 'aciklama' => 'Yeni rozetler eklendiğinde burada görünecek.'])
+            @include('r6.bos', ['ikon' => 'award', 'baslik' => 'Koleksiyon henüz boş', 'aciklama' => $owner ? 'Kazanılan rozetler burada görünecek.' : 'Yeni rozetler eklendiğinde burada görünecek.'])
         @endif
     </section>
 
