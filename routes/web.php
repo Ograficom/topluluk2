@@ -226,20 +226,20 @@ Route::get('/2026-yil-ozeti', function () {
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
 Route::get('/feed/latest-indicator', [PostController::class, 'latestIndicator'])->middleware('throttle:30,1,feed-indicator')->name('posts.latest-indicator');
 Route::get('/yeni-ana-sayfa', [PostController::class, 'index'])->middleware('auth')->name('home.preview');
-Route::get('/index.html', [PostController::class, 'index'])->name('legacy.home');
-Route::get('/channels.html', [ChannelController::class, 'index'])->name('legacy.channels');
-Route::get('/channel/{channel:slug}', [ChannelController::class, 'show'])->name('legacy.channel');
-Route::get('/last-posts.html', [CommunityController::class, 'latestPosts'])->name('legacy.last-posts');
+Route::get('/index.html', fn (\Illuminate\Http\Request $request) => redirect()->route('posts.index', $request->query(), 301))->name('legacy.home');
+Route::get('/channels.html', fn (\Illuminate\Http\Request $request) => redirect()->route('channels.index', $request->query(), 301))->name('legacy.channels');
+Route::get('/channel/{channel:slug}', fn (\Illuminate\Http\Request $request, \App\Models\Channel $channel) => redirect()->route('channels.show', ['channel' => $channel->slug] + $request->query(), 301))->name('legacy.channel');
+Route::get('/last-posts.html', fn (\Illuminate\Http\Request $request) => redirect()->route('posts.latest', $request->query(), 301))->name('legacy.last-posts');
 Route::get('/last-comments.html', [CommunityController::class, 'latestComments'])->name('legacy.last-comments');
 Route::get('/rating-users.html', [MemberController::class, 'index'])->name('legacy.rating-users');
 Route::get('/favorites.html', fn () => redirect()->route('favorites.index'))->middleware('auth')->name('legacy.favorites');
 Route::get('/messenger.html', fn () => redirect()->route('messenger.index'))->middleware('auth')->name('legacy.messenger');
 Route::get('/dialog.html', fn () => redirect()->route('messenger.index'))->middleware('auth')->name('legacy.dialog');
 Route::get('/lostpassword.html', fn () => redirect()->route('password.request'))->middleware('guest')->name('legacy.password');
-Route::get('/contacts.html', [CommunityController::class, 'contacts'])->name('legacy.contacts');
+Route::get('/contacts.html', fn (\Illuminate\Http\Request $request) => redirect()->route('contacts', $request->query(), 301))->name('legacy.contacts');
 Route::get('/page.html', fn () => redirect()->route('pages.show', 'about'))->name('legacy.page');
-Route::get('/tagscloud.html', [CommunityController::class, 'tags'])->name('legacy.tags');
-Route::get('/tags-catalog.html', [CommunityController::class, 'tags'])->name('legacy.tag-catalog');
+Route::get('/tagscloud.html', fn (\Illuminate\Http\Request $request) => redirect()->route('tags.index', $request->query(), 301))->name('legacy.tags');
+Route::get('/tags-catalog.html', fn (\Illuminate\Http\Request $request) => redirect()->route('tags.index', $request->query(), 301))->name('legacy.tag-catalog');
 Route::get('/subscriptions.html', fn () => redirect()->route('subscriptions.index'))->middleware('auth')->name('legacy.subscriptions');
 Route::get('/stats.html', [StatisticsController::class, 'index'])->name('stats.index');
 
