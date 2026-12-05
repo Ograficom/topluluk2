@@ -68,7 +68,16 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
-                        <div class="r6-account-title">Profilim@php($r6OtherAccount = app(\App\Http\Controllers\AuthController::class)->otherSavedProfile(request()))
+                        <div class="r6-account-title">Profilim 
+                        @php
+                            $r6OtherAccount = null;
+                            try {
+                                $r6OtherAccount = app(\App\Http\Controllers\AuthController::class)->otherSavedProfile(request());
+                            } catch (\Throwable $exception) {
+                                report($exception);
+                            }
+                        @endphp
+
                         @if ($r6OtherAccount)
                             <form class="r6-account-switch-form" action="{{ route('accounts.switch') }}" method="POST" style="margin:0">
                                 @csrf
