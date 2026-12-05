@@ -1,0 +1,329 @@
+/* ---- ek-mesajlar.css ---- */
+/* ===== Mesajlar ve sohbet (resources/views/redesign/messenger/index ve show, 2026-12-03). Tasarim 6'nin mesajlar.html ve
+   sohbet.html'i g.css'te; buradakiler gercek siteye ozgu parcalar: arama kutusu, satirin menusu, mesaj kullanimi cubugu, iki
+   sutunlu sohbet (sagda kisi karti ve paylasilan medya), balonun menusu, duzenleme formu, dosya ve GIF ekleri, emoji ve GIF
+   secicisi, dar ekranda "Kullanici bilgisi" paneli, telefonda tam ekran sohbet. ===== */
+
+/* --- konusma listesi --- */
+.ara-k{cursor:text}
+.ara-k input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0;font:inherit;color:var(--ink);-webkit-appearance:none;appearance:none}
+.ara-k input::placeholder{color:var(--muted);opacity:1}
+.ara-k:focus-within{background:var(--card);box-shadow:inset 0 0 0 2px var(--accent)}
+.suz-s > span{color:var(--muted)}
+.suz-s .anah .g b{font:400 13px/18px var(--font);color:var(--muted)}
+.kon-liste{padding-bottom:8px}
+.konusma{position:relative}
+.konusma.ilk{box-shadow:none}
+.kon-ac{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit}
+.kon-ac::after{content:"";position:absolute;inset:0}
+.kon-ac:focus-visible{outline:0}
+.kon-ac:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
+.kon-bos{padding:40px 24px}
+/* satirin menusu: fareyle ustune gelince saatin ve sayacin yerinde; dokunmatik ekranda yok (islemler sohbetin menusunde) */
+.kon-menu{position:absolute;right:16px;top:50%;z-index:1;margin-top:-16px;display:none}
+.kon-menu .idug{width:32px;height:32px;background:var(--card);color:var(--muted)}
+.kon-menu .idug svg{width:20px;height:20px}
+.kon-menu > .menu-k{top:38px;width:260px}
+@media (hover:hover){
+  .kon-menu{display:block;opacity:0;transition:opacity .12s}
+  .konusma:hover,.konusma:has(.kon-menu [aria-expanded=true]){background:var(--chip)}
+  .konusma:is(:hover,:focus-within) .kon-menu,.kon-menu:has([aria-expanded=true]){opacity:1}
+  .konusma:is(:hover,:focus-within) :is(.s1 time,.say-r),.konusma:has(.kon-menu [aria-expanded=true]) :is(.s1 time,.say-r){visibility:hidden}
+}
+/* mesaj kullanimi (eski sayfanin "% / (50 mesaj)" cubugu) */
+.kullanim{display:flex;align-items:center;gap:10px;padding:12px 20px 16px;box-shadow:inset 0 1px 0 var(--line);font:400 13px/18px var(--font);color:var(--muted)}
+.kullanim .cubuk{flex:1;min-width:40px;height:4px;border-radius:2px;background:var(--chip);overflow:hidden}
+.kullanim .cubuk i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.kullanim b{font-weight:500;color:var(--ink);white-space:nowrap}
+.menu-k .kullanim{flex-wrap:wrap;justify-content:space-between;gap:8px 10px;padding:6px 10px 8px;box-shadow:none}
+.menu-k .kullanim .cubuk{order:3;flex:1 0 100%}
+
+/* --- sohbet: masaustunde sohbet + sag sutun (kisi karti, paylasilan medya), ana iskeletin sag sutunu kapali --- */
+@media (min-width:1301px){
+  body.is-messenger-conversation .duzen > .akis{grid-column:2 / -1}
+  .sohbet-d{display:grid;grid-template-columns:minmax(0,640px) 320px;column-gap:50px;align-items:start}
+  .sohbet-yan{position:sticky;top:76px;padding-left:10px}
+  .sohbet-yan .yan-bas,.menu-k .dar-g{display:none}
+}
+/* dar ekranda kisi karti ve medya: sagdan acilan panel */
+@media (max-width:1300px){
+  .sohbet-yan{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.32);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
+  .sohbet-yan.acik{opacity:1;visibility:visible;transition:opacity .2s}
+  .yan-ic{position:absolute;top:0;right:0;bottom:0;width:min(380px,100%);overflow-y:auto;overscroll-behavior:contain;padding:0 12px 24px;background:var(--page);box-shadow:0 0 24px rgba(0,0,0,.16);transform:translateX(32px);transition:transform .2s}
+  .sohbet-yan.acik .yan-ic{transform:none}
+  .yan-bas{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;height:56px;margin:0 -12px 8px;padding:0 12px;background:var(--page)}
+  .yan-bas b{font:500 17px/26px var(--font)}
+}
+@media (prefers-reduced-motion:reduce){.sohbet-yan,.yan-ic{transition:none}}
+
+/* ust satir */
+.sohbet-k{position:relative}
+.s-ust .kim-l{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit}
+.s-ust .kim-s b,.s-ust .kim-s .durum{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.s-ust .durum.pasif,.kisi-k .durum.pasif{color:var(--muted)}
+.s-ust .eyl{align-items:center}
+.s-ust .eyl .idug{width:36px;height:36px}
+.s-ust .eyl .acilir > .menu-k{top:44px;width:280px}
+
+/* mesajlar */
+.mesajlar-a{overflow-x:hidden;overscroll-behavior:contain}
+.balon{position:relative;overflow-wrap:anywhere}
+.balon .metin,.balon .ali{white-space:pre-wrap}
+.balon a.bag{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.balon .ek-g{display:block;margin:4px 0 2px}
+.balon .ek-g img{width:260px;max-width:100%;border-radius:14px;background:rgba(0,0,0,.06)}
+.balon.foto .ek-g{margin:0}
+.balon .gif{width:220px;max-width:100%;border-radius:14px;margin:4px 0 2px}
+.balon.foto .gif{margin:0}
+.balon .ek-d{display:flex;align-items:center;gap:10px;min-width:min(220px,100%);margin:2px 0;color:inherit}
+.balon .ek-d .ikon-k{width:40px;height:40px;border-radius:12px}
+.balon .ek-d .ikon-k svg{width:20px;height:20px}
+.balon.o .ek-d .ikon-k{background:var(--card)}
+.balon.b .ek-d .ikon-k{background:rgba(255,255,255,.2);color:#fff}
+.balon .ek-d .g{min-width:0}
+.balon .ek-d b{display:block;font:500 15px/20px var(--font)}
+.balon .ek-d .g > span{display:block;font:400 13px/18px var(--font);opacity:.75}
+.balon .zaman{white-space:nowrap}
+/* balonun menusu: sag ustte, fareyle ustune gelince; dokunmatik ekranda balona dokununca */
+.msj-d{position:absolute;top:4px;right:4px;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .12s}
+.msj-d svg{width:18px;height:18px}
+.balon.o .msj-d{background:var(--chip);color:var(--muted);box-shadow:-4px 0 8px 2px var(--chip)}
+.balon.b .msj-d{background:var(--accent);color:#fff;box-shadow:-4px 0 8px 2px var(--accent)}
+.balon.foto .msj-d{top:8px;right:8px}
+@media (hover:hover){.balon:is(:hover,:focus-within) .msj-d{opacity:1;pointer-events:auto}}
+.msj-d:focus-visible,.msj-d[aria-expanded=true]{opacity:1;pointer-events:auto}
+.balon .msj-menu{position:static}
+.balon .msj-menu > .menu-k{top:32px;width:230px;white-space:normal}
+.balon.o .msj-menu > .menu-k{left:0;right:auto}
+.balon.b .msj-menu > .menu-k{left:auto;right:0}
+.balon .msj-menu.ust-ac > .menu-k{top:auto;bottom:calc(100% + 4px)}
+@media (hover:none){.balon{-webkit-touch-callout:none}}
+/* duzenleme formu (balonun yerinde) */
+.duzenle-f{align-self:flex-end;width:min(78%,480px);display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:18px;border-bottom-right-radius:6px;background:var(--chip)}
+.duzenle-f textarea{display:block;width:100%;min-height:66px;max-height:220px;padding:8px 12px;border:0;border-radius:12px;outline:0;resize:none;overflow-y:auto;background:var(--card);color:var(--ink);font:400 15px/22px var(--font)}
+.duzenle-f textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.duzenle-f .dug-sira{margin-top:0}
+/* eski ve yeni mesajlar (50'ser sayfa), bos konusma */
+.sayfa-s{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0}
+.sayfa-s .gri,.sayfa-s .mavi{height:30px;padding:0 12px;font-size:13px}
+.sayfa-s svg{width:16px;height:16px}
+.sohbet-bos{margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px;text-align:center;font:400 15px/22px var(--font);color:var(--muted)}
+.sohbet-bos svg{width:34px;height:34px;color:var(--accent)}
+.sohbet-bos b{font:500 17px/26px var(--font);color:var(--ink)}
+
+/* yazi kutusu */
+.yazici-f{flex:none;box-shadow:inset 0 1px 0 var(--line)}
+.yazici-f .yazici{align-items:flex-end;box-shadow:none}
+.yazici .ek-k{flex:none}
+.yazici .ek-k > .menu-k{top:auto;bottom:52px;left:0;right:auto;width:240px}
+.yazici .yuv,.yazici .gonder{cursor:pointer}
+.yazici .gonder:disabled{opacity:.6;cursor:default}
+.yazici .girdi{height:auto;min-height:44px;align-items:flex-end;padding:0 4px 0 16px}
+.yazici .girdi > textarea{flex:1;min-width:0;height:44px;min-height:44px;max-height:160px;padding:11px 0;border:0;outline:0;resize:none;overflow-y:auto;background:transparent;color:var(--ink);font:400 16px/22px var(--font)}
+.yazici .girdi > textarea::placeholder{color:var(--muted);opacity:1}
+.yazici .girdi > .idug{width:36px;height:36px;margin-bottom:4px;flex:none}
+/* odak halkasi yalniz yazi alanindayken (tasarimin .girdi:focus-within'i emoji dugmesine basinca da yaniyordu) */
+.yazici .girdi:focus-within:not(:has(> textarea:focus)){background:var(--chip);box-shadow:none}
+.ek-on{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.ek-on .cip-d{height:30px;max-width:100%;gap:6px;padding:0 6px 0 10px;font-size:13px}
+.ek-on .cip-d > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ek-on .cip-d img{width:22px;height:22px;border-radius:4px;object-fit:cover}
+.ek-on .cip-d img:not([src]){display:none}
+.ek-on .cip-d button{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ek-on .cip-d button svg{width:14px;height:14px}
+.yazici-f .hata-y{padding:0 16px 10px}
+/* emoji ve GIF secicisi: tasarimin tepki secicisi (.tepki-sec), yazi kutusunun ustunde */
+.yazici .girdi > .yazici-sec{left:auto;right:-4px;top:auto;bottom:calc(100% + 10px);transform-origin:bottom right}
+.yazici-sec .ts-bas{grid-template-columns:40px minmax(0,1fr)}
+.yazici-sec .gif-t{width:36px;font:700 11px/1 var(--font);letter-spacing:.02em}
+.yazici-sec .gif-t.aktif{background:var(--cip-ust);color:var(--ink)}
+.yazici-sec .ts-izgara button{width:40px;height:40px;border-radius:14px;display:grid;place-items:center}
+@media (hover:hover){.yazici-sec .ts-izgara button:hover{background:var(--cip-ust)}}
+.gif-p{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 8px}
+.gif-p .girdi{flex:none;height:38px;border-radius:19px;padding:0 12px;font-size:15px}
+.gif-s{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start;scrollbar-width:thin}
+.gif-s button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--chip)}
+.gif-s img{width:100%;height:100%;object-fit:cover}
+.gif-s .bilgi{grid-column:1 / -1;padding:8px 4px;font:400 13px/18px var(--font);color:var(--muted)}
+
+/* sag sutun: kisi karti ve paylasilan medya */
+.paylasilan .medya-iz{margin-top:0}
+.yan-panel{margin-top:12px}
+.medya-iz a{display:block;border-radius:8px;overflow:hidden}
+.medya-iz .vid{display:grid;place-items:center;aspect-ratio:1;background:var(--chip);color:var(--muted)}
+.medya-iz .vid svg{width:24px;height:24px}
+.medya-iz + .dosya-s{margin-top:8px}
+a.dosya-s{color:var(--muted)}
+.dosya-s > div{min-width:0}
+.dosya-s b{overflow-wrap:anywhere}
+.bag-s{display:flex;align-items:center;gap:10px;padding:8px 0;font:400 13px/18px var(--font);color:var(--accent)}
+.bag-s .ikon-k{width:36px;height:36px;border-radius:10px}
+.bag-s .ikon-k svg{width:18px;height:18px}
+.bag-s > span:last-child{min-width:0;overflow-wrap:anywhere}
+.yan-bos{padding:8px 0 4px;text-align:center;font:400 13px/18px var(--font);color:var(--muted)}
+
+/* durum mesaji (Mesaj guncellendi, silindi): sohbetin boyunu bozmasin diye sohbetin ust satirinin altinda kisa sure gorunur */
+body.is-messenger-conversation .akis{position:relative}
+body.is-messenger-conversation .akis > .durum-m{position:absolute;left:50%;top:100px;z-index:70;width:max-content;max-width:calc(100% - 32px);margin:0;transform:translateX(-50%);box-shadow:0 4px 20px rgba(0,0,0,.12);pointer-events:none;animation:sohbet-durum 5s ease forwards}
+@media (min-width:1301px){body.is-messenger-conversation .akis > .durum-m{left:320px}}
+@keyframes sohbet-durum{0%,80%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+
+/* telefon: liste kenar boslugu; sohbet tam ekran (ust cubuk gizli, alt menu zaten yok) */
+@media (max-width:700px){
+  .kullanim{padding-left:16px;padding-right:16px}
+  .kon-menu{right:12px}
+  body.is-messenger-conversation .ust{display:none}
+  body.is-messenger-conversation .akis{padding:0}
+  body.is-messenger-conversation .akis > .durum-m{top:84px;border-radius:16px}
+  .yan-ic{width:100%}
+}
+
+/* ---- ek-sayfalar.css ---- */
+/* ===== Sayfalar (2026-12-03): gorevler, santral, 2026 ozeti, iletisim, e-posta dogrulama, cevrimdisi, hizli not ve dogrudan
+   acilan yeni yazi sayfasi (resources/views/redesign/...). Tasarimin kendi siniflari g.css'te; burada yalniz gercek siteye
+   ozgu ekler. ===== */
+
+/* yazma dugmesi (fab): iletisim, santral, 2026 ozeti ve yazi sayfasi duzenin @section('r6-fab-yok') anahtariyla kapatir */
+
+/* ---- gorevler: 640 + 320 (sag sutun bu sayfanin kendisi, yapiskan); dar ekranda ve telefonda alt alta ---- */
+.gorev-duzen{display:grid;grid-template-columns:640px 320px;column-gap:50px;align-items:start}
+.gorev-ana,.gorev-sag{min-width:0}
+.gorev-sag{position:sticky;top:76px;padding:0 0 24px 10px}
+.bas-k .puan-c{height:30px;padding:0 12px;font-size:13px}
+.sayfa-bas h2{font:500 20px/26px var(--font)}
+.gorev-k{padding-bottom:4px}
+.gorev-liste{padding-top:6px}
+.gorev-giris{display:flex;align-items:center;gap:8px;margin:12px 20px 0;padding:10px 14px;border-radius:14px;background:var(--unread);font:400 15px/22px var(--font)}
+.gorev-giris svg{width:18px;height:18px;color:var(--accent)}
+.gorev-giris a{color:var(--accent);font-weight:500}
+.gorev .ikon-k{overflow:hidden}
+.gorev .ikon-k img{width:100%;height:100%;object-fit:cover}
+.gorev .meta .rozet-k{width:16px;height:16px;border-radius:4px;object-fit:cover}
+.gorev .tamam-m,.gorev .durum-y{margin-top:10px}
+.gorev .durum-y{display:flex;align-items:center;gap:6px;font:400 13px/18px var(--font);color:var(--muted)}
+.gorev .durum-y svg{width:16px;height:16px;flex:none}
+.gorev .durum-y.tamam-m{color:var(--green)}
+.gorev .durum-y.hata-m{color:var(--red)}
+.gorev p.not-y{margin-top:10px}
+.gorev .eylem :is(.mavi,.gri){height:40px;border-radius:40px;padding:0 16px}
+.gorev-gecmis .gg-liste{margin-top:8px}
+.gorev-gecmis .bilgi-s > .gg-ad{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink)}
+.gorev-gecmis .gg-ad svg{width:20px;height:20px;flex:none;color:var(--green)}
+.gorev-gecmis .gg-ad small{display:block;font:400 13px/18px var(--font);color:var(--muted)}
+.gorev-gecmis .bilgi-s b{color:var(--green);white-space:nowrap}
+.lider-k .seg{margin-bottom:10px}
+.lider-not{margin:0 0 6px;font:400 13px/18px var(--font);color:var(--muted)}
+.lider-l{list-style:none;margin:0;padding:0}
+.lider .kim{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--ink)}
+@media (hover:hover){.lider a.kim:hover b{color:var(--accent)}}
+.lider.ben-ozet{margin-top:8px}
+.lider-daha{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:34px;margin-top:6px;border-radius:34px;background:var(--chip);font:500 13px/13px var(--font);color:var(--ink)}
+.lider-daha svg{width:16px;height:16px}
+.rozet-k .rozet-s div{overflow-wrap:anywhere}
+.rozet-k .rozet-s i{overflow:hidden}
+.rozet-k .rozet-s i img{width:100%;height:100%;object-fit:cover}
+@media (max-width:1300px){.gorev-duzen{display:block;max-width:640px}.gorev-sag{position:static;padding:0}}
+@media (max-width:700px){
+  .gorev-duzen{max-width:none}
+  .gorev-giris{margin:12px 16px 0}
+  .gorev-sag .kutu{border-radius:0}
+  .gorev .eylem .girdi{min-width:0;flex-basis:100%}
+}
+
+/* ---- santral ---- */
+.santral-s .aktiv-b .dug-sira{flex:none;margin-top:0}
+.santral-s .aktiv-b,.r6-yazi-sayfa > #createPostModal{scroll-margin-top:76px}
+@media (max-width:700px){.santral-s .aktiv-b,.r6-yazi-sayfa > #createPostModal{scroll-margin-top:64px}}
+.santral-s .aktiv-b:focus{outline:none}
+.s-hero .g > p.s-not{margin-top:16px;font:400 13px/18px var(--font);color:var(--muted)}
+.s-adim{list-style:none;margin:0;padding:0}
+.cagri .hat{align-items:flex-start}
+/* g.css'teki ".cagri .hat span" satirin simge kutusunu da sariyor (simge kosede kaliyordu): kutu yine ortalanir */
+.cagri .hat span.ikon-k{display:grid;color:var(--accent)}
+.cagri .hat span.ikon-k.yesil-i{color:var(--green)}
+.cagri .hat .g span{margin-top:2px}
+.s-slayt{overflow:hidden}
+.s-slayt-o{display:none}
+.s-slayt-o.is-active{display:block}
+.s-slayt-o img{width:100%;aspect-ratio:16/7;object-fit:cover;background:var(--chip)}
+.s-slayt-y{padding:16px 20px 4px}
+.s-slayt-y h2{font:500 20px/26px var(--font)}
+.s-slayt-y p{margin-top:4px;font:400 15px/22px var(--font);color:var(--muted)}
+.s-slayt-y a{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font:500 15px/22px var(--font);color:var(--accent)}
+.s-slayt-y a svg{width:16px;height:16px}
+.s-slayt-d{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 16px 14px}
+.s-slayt-n{display:flex;gap:6px}
+.s-slayt-n button{width:8px;height:8px;border-radius:50%;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+.s-slayt-n button.is-active{background:var(--accent);box-shadow:none}
+.s-paket .paket-bas .ust-e{color:var(--accent)}
+.paket-s:focus-visible{outline-offset:-2px}
+.paket-kaydir{display:none}
+.altyapi .g p{margin-top:4px;font:400 15px/22px var(--font);color:var(--muted)}
+.altyapi .cipler{flex:0 1 auto;justify-content:flex-end;list-style:none;margin:0;padding:0}
+.altyapi .cipler li{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:34px;background:var(--chip);font:500 15px/15px var(--font);color:var(--ink);white-space:nowrap}
+.son-k .ikon-k{margin-bottom:16px}
+@media (max-width:700px){
+  .paket-kaydir{display:block;margin-top:-12px;padding:0 16px 16px;text-align:center;font:400 13px/18px var(--font);color:var(--muted)}
+  .altyapi .cipler{justify-content:flex-start}
+  .s-slayt-y{padding:14px 16px 4px}
+}
+
+/* ---- 2026 ozeti ---- */
+.yil-hero > :not(.isaret-b){position:relative;z-index:1}
+.yil-hero h1 .yil-no{display:block}
+.yil-hero h1 .yil-ad{display:block;margin-top:10px;font:500 24px/30px var(--font);letter-spacing:-.01em;color:#fff}
+.yil-hero .g > p,.olay p,.yil-s .son-k p{white-space:pre-line}
+.olay-l{margin-top:4px}
+.olay .donem{font:500 15px/24px var(--font);color:var(--accent)}
+@media (max-width:700px){.yil-hero h1 .yil-ad{font-size:20px;line-height:26px}}
+
+/* ---- iletisim ---- */
+.iletisim-k > .durum-m{margin:16px 0 0}
+.iletisim-k .kod-a{padding-right:6px}
+.iletisim-k .kod-a .sag-y{padding:8px 10px;border-radius:10px}
+.iletisim-k .kod-a .sag-y:disabled{color:var(--muted);cursor:not-allowed}
+.iletisim-k .kod-a.kapali input{cursor:not-allowed}
+.iletisim-k .ipucu.hata{color:var(--red)}
+.iletisim-k .dosya-sec{position:relative}
+.iletisim-k .dosya-sec input[type=file]{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.iletisim-k .dosya-sec:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.iletisim-k [data-contact-files]{overflow-wrap:anywhere}
+.iletisim-k > .iletisim-not{margin-top:14px;font:400 13px/18px var(--font);color:var(--muted);text-align:right}
+
+/* ---- e-posta dogrulama ---- */
+.dogrula-k .dug-sira{margin-top:24px}
+.dogrula-k .verify-send-button:disabled{opacity:.45;cursor:not-allowed}
+.dogrula-k .alt-y b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.dogrula-k .dogrula-not{margin-top:10px;font-size:13px;line-height:18px}
+.dogrula-k .dip .cikis-d{display:inline-flex;align-items:center;gap:6px;font:400 15px/22px var(--font);color:var(--muted)}
+.dogrula-k .dip .cikis-d svg{width:18px;height:18px}
+
+/* ---- cevrimdisi ve hizli not (kendi basina duran sayfalar) ---- */
+.cevrim-k h1{margin-top:0}
+.not-k .kayit-y{min-height:22px}
+
+/* ---- yeni yazi sayfasi (posts/create dogrudan acilinca): sitenin formu pencere yerine sayfanin ortasinda, tasarim 6 karti.
+   Pencerenin gorunusu ek.css'te (#createPostModal, #createPostBox); burada yalniz .r6-yazi-sayfa icindeki form. "Yaz"
+   penceresi body'ye eklenir, .r6-yazi-sayfa'nin icinde olmaz, bu kurallar ona dokunmaz. ---- */
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal.repost-modal-backdrop{position:static!important;inset:auto!important;z-index:auto!important;display:block!important;width:auto!important;height:auto!important;padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > #createPostBox,
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > #createPostBox.is-expanded{width:100%!important;max-width:none!important;min-height:560px!important;max-height:none!important;margin:0 0 8px!important;box-shadow:none!important}
+/* Gorseller, Video, Widget acikken pencere formu gizler; sayfada form yerinde kalir, ara pencere ustte acilir */
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal:is(.is-gallery-open,.is-video-open,.is-widget-open) > #createPostBox{display:flex!important}
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > .post-gallery-modal:not([hidden]){position:fixed!important;inset:0!important;z-index:12000!important;display:flex!important;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox #toggleExpandBtn{display:none}
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox .repost-modal-userbar{padding-right:72px}
+html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox .repost-modal-body{overflow:visible}
+/* Sitenin hata kutusu formun ustunde (eski sinif adlariyla gelir) */
+.r6-yazi-sayfa > .card[role=alert]{padding:14px 20px;margin-bottom:8px;border-radius:var(--r-card);background:var(--red-bg);color:var(--red);font:500 15px/22px var(--font)}
+.r6-yazi-sayfa > .card[role=alert] p + p{margin-top:4px}
+@media (max-width:700px){
+  html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > #createPostBox,
+  html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > #createPostBox.is-expanded{height:auto!important;min-height:480px!important;max-height:none!important;border-radius:0!important}
+  html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox .repost-modal-topbar{top:14px}
+  html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox .repost-modal-userbar{padding:16px 64px 0 16px}
+  html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa #createPostBox .repost-modal-footer{padding:8px 16px 16px}
+  html[data-tasarim=yeni] body.r6 .r6-yazi-sayfa > #createPostModal > .post-gallery-modal:not([hidden]){padding:12px}
+  .r6-yazi-sayfa > .card[role=alert]{border-radius:0}
+}
+
