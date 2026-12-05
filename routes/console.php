@@ -55,3 +55,11 @@ Schedule::command('seo:google-sync')
     ->when(fn () => is_readable(storage_path('app/private/google-search-console.json')))
     ->withoutOverlapping(30)
     ->appendOutputTo(storage_path('logs/search-console-sync.log'));
+
+// Read Google's recorded index status daily; this does not request indexing.
+Schedule::command('seo:google-sync --inspect')
+    ->dailyAt('04:30')
+    ->timezone('Europe/Istanbul')
+    ->when(fn () => is_readable(storage_path('app/private/google-search-console.json')))
+    ->withoutOverlapping(60)
+    ->appendOutputTo(storage_path('logs/search-console-inspection.log'));
