@@ -260,7 +260,31 @@
                     image.width = 32;
                     image.height = 32;
                     image.style.cssText = 'display:block;width:32px;height:32px;object-fit:cover;border-radius:50%';
-                    image.onload = () => link.replaceChildren(image);
+                    image.onload = () => {
+                        link.replaceChildren(image);
+                        const accountId = Number(data.account_id);
+                        if (!Number.isSafeInteger(accountId) || accountId <= 0) return;
+                        link.addEventListener('click', event => {
+                            event.preventDefault();
+                            if (link.dataset.switching === '1') return;
+                            const token = document.querySelector('meta[name="csrf-token"]')?.content;
+                            if (!token) { window.location.assign(link.href); return; }
+                            link.dataset.switching = '1';
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = '/accounts/switch';
+                            form.hidden = true;
+                            for (const [name, value] of [['_token', token], ['account_id', String(accountId)]]) {
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = name;
+                                input.value = value;
+                                form.append(input);
+                            }
+                            document.body.append(form);
+                            form.submit();
+                        });
+                    };
                     image.src = data.avatar;
                 });
             }).catch(() => {});
