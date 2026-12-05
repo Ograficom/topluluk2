@@ -1,3 +1,53 @@
+@php
+    $adSenseHtml = (string) $creativeAd->html_code;
+    $isAdSense = str_contains($adSenseHtml, 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
+    $adSenseSlots = [];
+    if ($isAdSense && class_exists(\DOMDocument::class)) {
+        $document = new \DOMDocument();
+        $document->loadHTML('<?xml encoding="UTF-8">'. $adSenseHtml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        foreach ($document->getElementsByTagName('ins') as $unit) {
+            $slot = $unit->getAttribute('data-ad-slot');
+            if (in_array('adsbygoogle', preg_split('/\s+/', trim($unit->getAttribute('class'))), true)
+                && $unit->getAttribute('data-ad-client') === 'ca-pub-2757890964104827'
+                && preg_match('/\A[0-9]{1,20}\z/', $slot)) {
+                $adSenseSlots[] = $slot;
+            }
+        }
+    }
+@endphp
+@if ($isAdSense)
+    {{-- Only fixed first-party publisher and validated numeric slots are rendered; never execute stored HTML outside the sandbox. --}}
+    @if ($creativeAd->status === 'approved' && !auth()->user()?->isPro() && !request()->is('admin/*') && !($preview ?? false))
+        @foreach (array_unique($adSenseSlots) as $adSenseSlot)
+            <ins class="adsbygoogle" style="display:block;width:100%;min-width:0" data-ografi-adsense data-ad-client="ca-pub-2757890964104827" data-ad-slot="{{ $adSenseSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        @endforeach
+        @if ($adSenseSlots !== [])
+            @once
+                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2757890964104827" crossorigin="anonymous"></script>
+                <script>
+                (() => {
+                    const seen = new WeakSet();
+                    const observer = new IntersectionObserver(entries => {
+                        for (const entry of entries) {
+                            const unit = entry.target;
+                            if (!entry.isIntersecting || unit.clientWidth === 0 || seen.has(unit)) continue;
+                            seen.add(unit);
+                            observer.unobserve(unit);
+                            (window.adsbygoogle = window.adsbygoogle || []).push({});
+                        }
+                    }, {rootMargin:'0px'});
+                    const scan = () => document.querySelectorAll('ins[data-ografi-adsense]').forEach(unit => {
+                        if (!seen.has(unit)) observer.observe(unit);
+                    });
+                    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan, {once:true});
+                    else scan();
+                    new MutationObserver(scan).observe(document.body, {childList:true,subtree:true});
+                })();
+                </script>
+            @endonce
+        @endif
+    @endif
+@else
 {{-- Advertiser scripts execute only inside an opaque-origin sandbox. No parent access, forms, popups or top navigation. --}}
 @php
     $creativeSize = $creativeAd->creativeDimensions();
@@ -131,3 +181,5 @@ JS;
 })();
 </script>
 @endonce
+
+@endif
