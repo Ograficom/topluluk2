@@ -108,7 +108,9 @@
 #createPostBox .compose-previews:not(:has(img,p,label)) {display:none;}
 #createPostBox .compose-previews img {width:56px;height:56px;object-fit:cover;border-radius:8px;}
 #createPostBox .post-composer-gallery-item {display:flex;gap:6px;align-items:center;font-size:12px;max-width:180px;overflow:hidden;}
-#createPostBox [data-post-gallery-list] {gap:8px;margin:0;}
+#createPostBox [data-post-gallery-list],#createPostBox .post-create-simple__existing-media {display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:8px;margin:0;min-width:0;width:100%;}
+#createPostBox [data-post-gallery-list] .post-composer-gallery-item,#createPostBox .post-create-simple__existing-media > [data-existing-image] {flex:0 0 auto;}
+#createPostBox [data-post-gallery-list]:empty {display:none!important;}
 #createPostBox [data-post-gallery-list]:empty {display:none;}
 #createPostBox [data-post-gallery-list] .post-composer-gallery-item {position:relative;padding:0;border:0;border-radius:9px;width:76px;height:76px;overflow:hidden;}
 #createPostBox [data-post-gallery-list] .post-composer-gallery-item img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
