@@ -17,6 +17,7 @@ class Channel extends Model
         'slug',
         'description',
         'image_path',
+        'cover_path',
         'is_active',
         'meta_title', 'meta_description', 'meta_keywords', 'canonical_url', 'robots_index', 'og_image',
     ];
