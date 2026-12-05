@@ -305,7 +305,18 @@
                     const script = document.createElement('script');
                     script.src = 'https://accounts.google.com/gsi/client';
                     script.async = true; script.onload = start;
-                    document.head.append(script);
+                    // Start the optional One Tap prompt after a real visitor interaction.
+                    // Normal Google sign-in remains available on the login screen.
+                    let started = false;
+                    const activate = (event) => {
+                        if (started || !event.isTrusted) return;
+                        started = true;
+                        window.removeEventListener('pointerdown', activate);
+                        window.removeEventListener('keydown', activate);
+                        document.head.append(script);
+                    };
+                    window.addEventListener('pointerdown', activate, {passive:true});
+                    window.addEventListener('keydown', activate);
                 })();
             </script>
         @endif
