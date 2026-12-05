@@ -68,7 +68,16 @@
                         <x-redesign.avatar :user="$notificationUser" :size="40" />
                     </button>
                     <div class="menu-k" id="r6Hesap" role="menu" hidden>
-                        <div class="r6-account-title">Profilim<a class="r6-account-switch" href="{{ route('accounts.login') }}" title="Hesaplar" aria-label="Hesaplar"><x-redesign.icon name="users" /></a></div>
+                        <div class="r6-account-title">Profilim<a class="r6-account-switch" href="{{ route('accounts.login') }}" title="Hesaplar" aria-label="Hesaplar">
+@php
+    $r6SwitchAvatar = app(\App\Http\Controllers\AuthController::class)->otherAccountAvatar(request());
+@endphp
+@if ($r6SwitchAvatar)
+    <img src="{{ $r6SwitchAvatar }}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;object-fit:cover;border-radius:50%">
+@else
+    <x-redesign.icon name="users" />
+@endif
+</a></div>
 
                         <a class="kim" href="{{ route('profiles.show', $notificationUser->username ?: $notificationUser->id) }}">
                             <span class="ben"><x-redesign.avatar :user="$notificationUser" :size="50" /></span>
