@@ -119,7 +119,6 @@
                         </button>
                     @endforeach
                     @if ($r6BadgeItems->count() > 4)<a class="hap r6-badge-trigger" data-r6-badge-count href="{{ route('collection.user', $user) }}" aria-label="Koleksiyon sayfasını aç">+{{ $r6BadgeItems->count() - 4 }}</a>@endif
-                    <a class="hap r6-koleksiyon-l" href="{{ route('collection.user', $user) }}"><x-redesign.icon name="award" />Koleksiyon</a>
                 </div>
                 @include('r6.rozet-3d', ['r6BadgeItems' => $r6BadgeItems])
             @endif
