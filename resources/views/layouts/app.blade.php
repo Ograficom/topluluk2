@@ -89,6 +89,9 @@
     @php
         $seoDescription = trim($__env->yieldContent('description', $seoSettings?->seo_default_description ?: 'OgraFi; teknoloji, gündem, yaşam ve ilgi alanlarında yazıların, fikirlerin ve topluluk sohbetlerinin buluştuğu platformdur.'));
         $seoTitle = trim($__env->yieldContent('title', $seoSettings?->seo_default_title ?: $brandName));
+        // Blade sections may already contain HTML entities; normalize before escaping the meta attributes.
+        $seoDescription = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($seoDescription, ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?? ''), 160, '');
+        $seoTitle = trim(strip_tags(html_entity_decode($seoTitle, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
         $seoImage = trim($__env->yieldContent('seo_image'));
         if ($seoImage === '') {
