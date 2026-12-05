@@ -157,7 +157,9 @@
     @if ($r6Vurgu)
         <style id="r6-vurgu">html[data-vurgu]{--accent:{{ $r6Vurgu['light'] }};--tab-aktif:{{ $r6Vurgu['light'] }}}html[data-vurgu][data-theme=dark]{--accent:{{ $r6Vurgu['dark'] }};--tab-aktif:{{ $r6Vurgu['dark'] }}}</style>
     @endif
-    @vite('resources/js/app.js')
+    @auth
+        @vite('resources/js/app.js')
+    @endauth
     @stack('head')
     <script type="application/ld+json">
         {!! json_encode([
@@ -227,8 +229,12 @@
 
     <script id="r6-tepki-gruplari" type="application/json">{!! json_encode(\App\Support\CustomReactions::groups(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
     <script id="r6-custom-reactions" type="application/json">{!! json_encode(['items'=>\App\Support\CustomReactions::catalog(),'pro'=>(bool) auth()->user()?->isPro(),'upgrade'=>url('/pro')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
-    <script src="{{ asset('assets/libs/fancyapp/fancybox.umd.js') }}"></script>
-    <script src="{{ asset('assets/libs/fancyapp/carousel.umd.js') }}"></script>
+    <script>
+        window.ografiFancyAssets = {
+            fancybox: @json(asset('assets/libs/fancyapp/fancybox.umd.js')),
+            carousel: @json(asset('assets/libs/fancyapp/carousel.umd.js'))
+        };
+    </script>
     <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
     <script src="{{ asset('assets/js/app.js') }}?v=20261202-scroll-dock"></script>
     <script src="{{ asset('assets/js/init.js') }}?v=20261126-panorama-toolbar"></script>
