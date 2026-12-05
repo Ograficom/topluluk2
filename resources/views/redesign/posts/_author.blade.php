@@ -22,13 +22,13 @@
         </span>
     </div>
     @auth
-        @if ($r6Channel || ($r6Author && ! auth()->user()->is($r6Author)))
+        @if ($r6Author && ! auth()->user()->is($r6Author))
             @php
-                $r6SubscriptionUrl = $r6Channel ? route('channels.subscribe', $r6Channel) : route('users.follow', $r6Author);
-                $r6SubscriptionField = $r6Channel ? 'subscribed' : 'following';
-                $r6SubscriptionId = (int) ($r6Channel ? $r6Channel->id : $r6Author->id);
-                $r6Sub = in_array($r6SubscriptionId, $r6Channel ? \App\Support\ViewerState::channelIds() : \App\Support\ViewerState::followingIds(), true);
-                $r6MutedKey = $r6Channel ? 'muted_channels' : 'muted_authors';
+                $r6SubscriptionUrl = route('users.follow', $r6Author);
+                $r6SubscriptionField = 'following';
+                $r6SubscriptionId = (int) $r6Author->id;
+                $r6Sub = in_array($r6SubscriptionId, \App\Support\ViewerState::followingIds(), true);
+                $r6MutedKey = 'muted_authors';
                 $r6Notify = ! in_array($r6SubscriptionId, array_map('intval', (array) data_get(auth()->user()->notification_preferences, $r6MutedKey, [])), true);
             @endphp
             <div class="r6-card-subscription" data-card-subscription>
@@ -80,7 +80,7 @@
             </div>
         @endif
     @else
-        @if ($r6Channel)
+        @if ($r6Author)
             <a class="hap abone" href="{{ route('login') }}" aria-label="Abone olmak için giriş yap"><x-redesign.icon name="plus" /><span class="yazi-t">Abone ol</span></a>
         @endif
     @endauth
