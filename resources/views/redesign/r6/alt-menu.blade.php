@@ -33,7 +33,16 @@
                 <x-redesign.avatar :user="$r6Me" :size="50" class="kav" />
                 <span><b>{{ $r6Me->displayName() }}</b>@if ($r6Me->publicUsername())<small>{{ '@'.$r6Me->publicUsername() }}</small>@endif</span>
             </a>
-            @php($r6OtherAccount = app(\App\Http\Controllers\AuthController::class)->otherSavedProfile(request()))
+             
+                        @php
+                            $r6OtherAccount = null;
+                            try {
+                                $r6OtherAccount = app(\App\Http\Controllers\AuthController::class)->otherSavedProfile(request());
+                            } catch (\Throwable $exception) {
+                                report($exception);
+                            }
+                        @endphp
+
                         @if ($r6OtherAccount)
                             <form class="r6-mobile-switch-form" action="{{ route('accounts.switch') }}" method="POST" style="margin:0">
                                 @csrf
