@@ -29,15 +29,6 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        if (class_exists(\MortalKiller\FilamentSkeletonLoading\SkeletonLoadingPlugin::class)) {
-            $panel->plugin(\MortalKiller\FilamentSkeletonLoading\SkeletonLoadingPlugin::make()
-                // Testlerde tablolar sayfayla birlikte gelir: ertelenen tabloda ilk HTML'de satır olmaz, liste testleri bozulurdu.
-                ->deferTables(fn (\Filament\Tables\Table $table): bool => ! app()->runningUnitTests() && $table->getLivewire() instanceof \Filament\Resources\Pages\ListRecords)
-                ->showSkeletonsOnTableUpdate()
-                ->globalSearchSkeletons()
-                ->selectSearchSkeletons());
-        }
-
         return $panel
             ->default()
             ->id('admin')
@@ -47,10 +38,6 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('36px')
             ->favicon(fn (): ?string => SiteSetting::current()?->faviconUrl() ?? asset('assets/img/meta/logo.svg'))
             ->login()
-            ->hiddenErrorNotification(500)
-            ->hiddenErrorNotification(502)
-            ->hiddenErrorNotification(503)
-            ->hiddenErrorNotification(504)
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->navigationGroups([
