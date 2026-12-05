@@ -72,6 +72,31 @@
             </div>
 
             <div class="alan">
+                <div class="et">Kanal kapak fotoğrafı</div>
+                <div class="dosya">
+                    <span class="onizleme kapak-o" data-r6f-onizleme>
+                        @if ($channel->cover_path)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($channel->cover_path) }}" alt="Kanal kapak fotoğrafı">
+                        @else
+                            <x-redesign.icon name="image-plus" />
+                        @endif
+                    </span>
+                    <div class="bilgi">
+                        <b>Kapak görseli</b>
+                        <span>Önerilen: 1200 × 400 px · JPG, PNG, WebP · En fazla 5 MB</span>
+                        <div class="secs">
+                            <label class="gri"><x-redesign.icon name="upload" />Kapak seç<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-r6f-dosya></label>
+                            <span data-r6f-dosya-ad hidden></span>
+                            @if ($channel->cover_path)
+                                <label class="onay"><input type="checkbox" name="remove_cover" value="1" @checked(old('remove_cover'))><i class="kutucuk"><x-redesign.icon name="check" /></i><span>Kapağı kaldır</span></label>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                @error('cover')<p class="hata-m">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="alan">
                 <label class="et" for="channel-description">Açıklama</label>
                 <textarea @class(['girdi', 'hata' => $errors->has('description')]) id="channel-description" name="description" rows="4" maxlength="2000" placeholder="Bu kanalda hangi içerikler paylaşılabilir?" aria-describedby="channel-description-ipucu @error('description') channel-description-hata @enderror" @error('description') aria-invalid="true" @enderror>{{ old('description', $channel->description) }}</textarea>
                 @error('description')<p class="hata-m" id="channel-description-hata"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
@@ -102,7 +127,7 @@
                     if (name) name.textContent = 'Henüz dosya seçilmedi';
                     return;
                 }
-                if (name) { name.textContent = file.name; name.hidden = false; }
+                if (name) { name.textContent = file.name; name.hidden = false; name.hidden = false; }
                 if (preview && file.type.startsWith('image/')) {
                     const reader = new FileReader();
                     reader.onload = event => {
@@ -113,7 +138,7 @@
                     };
                     reader.readAsDataURL(file);
                 }
-                const remove = box?.querySelector('input[name="remove_image"]');
+                const remove = box?.querySelector('input[name="remove_image"], input[name="remove_cover"]');
                 if (remove) remove.checked = false;
             }));
         })();
