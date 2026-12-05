@@ -53,8 +53,8 @@ class CollectionController extends Controller
         return view('collection.index', [
             'owner' => $owner,
             'isMine' => $owner && $request->user()?->is($owner),
-            'items' => $items,
-            'rewards' => $rewards,
+            'items' => $owner ? $items->where('owned', true)->values() : $items,
+            'rewards' => $owner ? $rewards->where('owned', true)->values() : $rewards,
             'ownedCount' => $items->where('owned', true)->count() + $rewards->where('owned', true)->count(),
             'totalCount' => $items->count() + $rewards->count(),
         ]);
