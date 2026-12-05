@@ -18,7 +18,7 @@
                             <input type="hidden" name="account_id" value="{{ $profile->id }}">
                             <button class="ografi-account-tile" type="submit">
                                 <img src="{{ $profile->avatarUrl() }}" alt="">
-                                <b>{{ $profile->displayName() }}</b>
+                                <b>{{ '@'.($profile->username ?: 'id'.$profile->id) }}</b>
                                 <small>{{ $profile->id === auth()->id() ? 'Aktif hesap' : 'Hesaba geç' }}</small>
                             </button>
                         </form>
@@ -43,21 +43,21 @@
         <style>
             .ografi-account-wrap{position:relative;min-width:0}
             .ografi-account-wrap form{margin:0}
-            .ografi-account-wrap .ografi-account-tile{width:100%}
-            .ografi-account-wrap .ografi-account-remove{position:absolute;top:6px;right:6px;width:auto;height:auto;margin:0;padding:0;z-index:2}
-            .ografi-account-wrap .ografi-account-remove button{display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--chip,#eee);color:inherit;border:0;cursor:pointer;line-height:1}.ografi-account-remove button svg{display:block;width:14px;height:14px;pointer-events:none}.ografi-account-remove button:hover{background:var(--line,#ddd)}.ografi-account-remove button:focus-visible{outline:2px solid var(--accent,#0866ff);outline-offset:2px}
+            .ografi-account-wrap .ografi-account-tile{width:112px;max-width:100%;margin-inline:auto}
+            .ografi-account-wrap .ografi-account-remove{position:absolute;top:0;right:0;width:auto;height:auto;margin:0;padding:0;z-index:2}
+            .ografi-account-wrap .ografi-account-remove button{display:grid;place-items:center;box-sizing:border-box;width:22px;height:22px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--chip,#eee);color:inherit;border:0;cursor:pointer;line-height:1}.ografi-account-remove button svg{display:block;width:14px;height:14px;pointer-events:none}.ografi-account-remove button:hover{background:var(--line,#ddd)}.ografi-account-remove button:focus-visible{outline:2px solid var(--accent,#0866ff);outline-offset:2px}
             .ografi-account-code{display:block;margin:12px 0;font-size:13px}
             .ografi-account-code input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
             .ografi-account-picker{text-align:left;margin:0 0 16px;padding:0}
             .ografi-account-picker h2{font-size:18px;margin:0 0 4px}
             .ografi-account-picker p{font-size:14px;color:var(--muted,#777);margin:0 0 10px}
-            .ografi-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-            .ografi-account-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 6px;border:1px solid var(--line,#ddd);border-radius:16px;background:var(--card,#fff);color:inherit;text-align:center;text-decoration:none;cursor:pointer;min-width:0}
+            .ografi-account-grid{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:16px}.ografi-account-grid > *{flex:0 0 112px;width:112px;max-width:calc(50% - 8px)}
+            .ografi-account-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border:1px solid var(--line,#ddd);border-radius:50%;width:112px;height:112px;box-sizing:border-box;background:var(--card,#fff);color:inherit;text-align:center;text-decoration:none;cursor:pointer;min-width:0}
             .ografi-account-tile:hover{border-color:var(--accent,#0866ff);background:var(--chip,#f5f5f5)}
-            .ografi-account-tile img,.ografi-account-plus{width:40px;height:40px;border-radius:50%;object-fit:cover}
+            .ografi-account-tile img,.ografi-account-plus{width:36px;height:36px;border-radius:50%;object-fit:cover}
             .ografi-account-plus{display:grid;place-items:center;font-size:25px;background:var(--chip,#eee);color:var(--accent,#0866ff)}
-            .ografi-account-tile b{font-size:14px;max-width:100%;overflow-wrap:anywhere}
-            .ografi-account-tile small{font-size:12px;color:var(--muted,#777)}
+            .ografi-account-tile b{font-size:12px;line-height:16px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .ografi-account-tile small{font-size:10px;line-height:14px;color:var(--muted,#777)}
             html[data-theme=dark] .ografi-account-tile{background:var(--card,#202124)}
         </style>
     @endif
