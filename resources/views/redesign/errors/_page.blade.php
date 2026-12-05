@@ -20,6 +20,8 @@
         })();
     </script>
     <link rel="stylesheet" href="{{ asset('assets/redesign/redesign.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-pages.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-pages.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-overrides.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-overrides.css')) }}">
 </head>
 <body class="r6">
     <header class="ust"><div class="ust-ic" style="display:flex;justify-content:center">
