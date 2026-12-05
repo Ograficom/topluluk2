@@ -1,14 +1,16 @@
 @extends('layouts.app')
 
 @section('title', $channel->meta_title ?: $channel->name.' Forumu ve Güncel Konular')
-@section('description', \Illuminate\Support\Str::limit(trim(strip_tags($channel->description ?: $channel->name.' kanalındaki güncel forum yazılarını, soruları ve topluluk yorumlarını keşfedin.')), 160, ''))
+@section('description', \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' kanalındaki güncel forum yazılarını, soruları ve topluluk yorumlarını keşfedin.')), 160, ''))
 @section('canonical', $channel->canonical_url ?: route('channels.show', $channel))
 @section('robots', ($channel->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
 @if (filled($channel->meta_keywords))
     @section('seo_keywords', $channel->meta_keywords)
 @endif
 @section('og_type', 'website')
-@if ($channel->image_path)
+@if (filled($channel->og_image))
+    @section('seo_image', filter_var($channel->og_image, FILTER_VALIDATE_URL) ? $channel->og_image : \Illuminate\Support\Facades\Storage::disk('public')->url($channel->og_image))
+@elseif ($channel->image_path)
     @section('seo_image', \Illuminate\Support\Facades\Storage::disk('public')->url($channel->image_path))
 @endif
 
@@ -18,7 +20,7 @@
             '@@context' => 'https://schema.org',
             '@type' => 'CollectionPage',
             'name' => $channel->name.' Forumu',
-            'description' => \Illuminate\Support\Str::limit(trim(strip_tags($channel->description ?: $channel->name.' forumundaki güncel konular ve topluluk paylaşımları.')), 300, ''),
+            'description' => \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' forumundaki güncel konular ve topluluk paylaşımları.')), 300, ''),
             'url' => route('channels.show', $channel),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
             'breadcrumb' => [
