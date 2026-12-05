@@ -33,25 +33,7 @@
                 <x-redesign.avatar :user="$r6Me" :size="50" class="kav" />
                 <span><b>{{ $r6Me->displayName() }}</b>@if ($r6Me->publicUsername())<small>{{ '@'.$r6Me->publicUsername() }}</small>@endif</span>
             </a>
-             
-                        @php
-                            $r6OtherAccount = null;
-                            try {
-                                $r6OtherAccount = app(\App\Http\Controllers\AuthController::class)->otherSavedProfile(request());
-                            } catch (\Throwable $exception) {
-                                report($exception);
-                            }
-                        @endphp
-
-                        @if ($r6OtherAccount)
-                            <form class="r6-mobile-switch-form" action="{{ route('accounts.switch') }}" method="POST" style="margin:0">
-                                @csrf
-                                <input type="hidden" name="account_id" value="{{ $r6OtherAccount->id }}">
-                                <button class="r6-mobile-switch" type="submit" aria-label="{{ '@'.($r6OtherAccount->username ?: 'id'.$r6OtherAccount->id) }} hesabına geç" title="{{ '@'.($r6OtherAccount->username ?: 'id'.$r6OtherAccount->id) }} hesabına geç" style="border:0;padding:0;overflow:hidden;cursor:pointer"><img src="{{ $r6OtherAccount->avatarUrl() }}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;object-fit:cover;border-radius:50%"></button>
-                            </form>
-                        @else
-                            <a class="r6-mobile-switch" href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar"><x-redesign.icon name="users" /></a>
-                        @endif
+            <a class="r6-mobile-switch" href="{{ route('accounts.login') }}" aria-label="Hesaplar" title="Hesaplar"><x-redesign.icon name="users" /></a>
             @else
             <a class="kim" href="{{ route('login') }}"><span class="kav" style="display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--ink);flex:none"><x-redesign.icon name="user-round" /></span><span><b>Giriş ve kayıt</b></span></a>
             @endif
@@ -64,9 +46,6 @@
                 <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" /><span>Görevler</span></a>
                 <a href="{{ route('collection.index') }}"><x-redesign.icon name="award" /><span>Koleksiyon</span></a>
                 <a href="{{ route('advertisements.index') }}"><x-redesign.icon name="megaphone" /><span>Reklam yöneticisi</span></a>
-@if ($r6OtherAccount ?? null)
-                            <a href="{{ route('accounts.login') }}"><x-redesign.icon name="users" />Hesapları yönet</a>
-                        @endif
                 <a href="{{ route('settings.section', 'tasarim') }}"><x-redesign.icon name="palette" /><span>Tasarım</span></a>
                 <a href="{{ route('settings.edit') }}"><x-redesign.icon name="settings" /><span>Ayarlar</span></a>
                 <a href="{{ route('settings.section', 'pro') }}"><x-redesign.icon name="crown" /><span>Pro abonelik</span></a>
