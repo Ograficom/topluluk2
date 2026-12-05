@@ -2648,3 +2648,12 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
   .yazar .r6-card-subscription .r6-sub-bell svg,.yazar .r6-card-subscription .r6-sub-more svg,.r6-mobile-unsubscribe svg{width:14px;height:14px}
   .yazar:has(.r6-card-subscription) .ad{min-width:0;flex:1}
 }
+
+/* Profile collectible stack: overlapping round badges with a dark remainder counter. */
+.profil .rozet{gap:0;flex-wrap:wrap;row-gap:6px;isolation:isolate}
+.profil .rozet > .r6-badge-trigger{position:relative;display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;min-width:40px;padding:0;border:2px solid var(--card);border-radius:50%;background:var(--chip);overflow:hidden;box-sizing:border-box;cursor:pointer}
+.profil .rozet > .r6-badge-trigger + .r6-badge-trigger{margin-inline-start:-12px}
+.profil .rozet > .r6-badge-trigger .kav{width:100%;height:100%;border-radius:50%;object-fit:contain}
+.profil .rozet > .r6-badge-trigger[data-r6-badge-all]{background:#41434e;color:#fff;font:600 14px/1 var(--font);z-index:2}
+.profil .rozet > .r6-badge-trigger:hover,.profil .rozet > .r6-badge-trigger:focus-visible{z-index:3}
+.profil .rozet > .r6-koleksiyon-l{margin-inline-start:8px}
