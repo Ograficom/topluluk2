@@ -3,6 +3,8 @@
 @section('r6', '1')
 @section('title', '#'.$tag)
 @section('description', 'OgraFi üzerinde #'.$tag.' etiketiyle yayınlanan yazılar.')
+@section('canonical', route('tags.show', ['tag' => $tagRecord->slug]))
+@section('robots', $posts->total() > 0 ? 'index,follow' : 'noindex,follow')
 
 @section('content')
     @php(\App\Support\ViewerState::prime($posts->pluck('id')))
