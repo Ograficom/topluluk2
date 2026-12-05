@@ -63,3 +63,10 @@ Schedule::command('seo:google-sync --inspect')
     ->when(fn () => is_readable(storage_path('app/private/google-search-console.json')))
     ->withoutOverlapping(60)
     ->appendOutputTo(storage_path('logs/search-console-inspection.log'));
+
+Schedule::command('seo:pagespeed')
+    ->dailyAt('05:00')
+    ->timezone('Europe/Istanbul')
+    ->when(fn () => filled(config('services.pagespeed.key')))
+    ->withoutOverlapping(15)
+    ->appendOutputTo(storage_path('logs/pagespeed.log'));
