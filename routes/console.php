@@ -47,3 +47,11 @@ Artisan::command('seo:sitemap-check', function () {
     $result = app(SitemapService::class)->rebuild();
     $this->info('Sitemap toplam URL: '.$result['url_count']);
 })->purpose('Check public post eligibility and regenerate sitemap');
+
+
+// Submit changed sitemap contents without requesting unsupported article indexing.
+Schedule::command('seo:google-sync')
+    ->hourly()
+    ->when(fn () => is_readable(storage_path('app/private/google-search-console.json')))
+    ->withoutOverlapping(30)
+    ->appendOutputTo(storage_path('logs/search-console-sync.log'));
