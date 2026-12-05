@@ -641,31 +641,30 @@
     if (form.dataset.r6Mesgul) return;
     const wasOn = form.dataset.r6Durum === '1';
     const apply = on => {
-      form.dataset.r6Durum = on ? '1' : '0';
-      if (form.closest('[data-card-subscription]')) {
-        document.querySelectorAll('[data-card-subscription] form').forEach(peer => {
-          if (peer === form || peer.action !== form.action) return;
-          peer.dataset.r6Durum = on ? '1' : '0';
-          const b = peer.querySelector('button[type="submit"]');
-          if (!b) return;
-          b.classList.toggle('oldu', on);
-          b.setAttribute('aria-pressed', String(on));
-          b.querySelector('.yazi-t').textContent = on ? peer.dataset.r6Acik : peer.dataset.r6Kapali;
-        });
-      }
-      const button = form.querySelector('button');
+      const targets = form.dataset.r6Alan === 'subscribed'
+        ? Array.from(document.querySelectorAll('form[data-r6-gecis][data-r6-alan="subscribed"]')).filter(peer => peer.action === form.action)
+        : [form];
+      if (!targets.includes(form)) targets.push(form);
+      targets.forEach(target => {
+        target.dataset.r6Durum = on ? '1' : '0';
+        if (!on) {
+          const menu = target.closest('[data-card-subscription]')?.querySelector('details');
+          if (menu) menu.open = false;
+        }
+      const button = target.querySelector('button');
       if (!button) return;
       button.classList.toggle('oldu', on);
       button.classList.toggle('secili', on && button.hasAttribute('data-r6-secili'));
       button.setAttribute('aria-pressed', String(on));
       const label = button.querySelector('.yazi-t');
-      const text = on ? form.dataset.r6Acik : form.dataset.r6Kapali;
+      const text = on ? target.dataset.r6Acik : target.dataset.r6Kapali;
       if (label && text) label.textContent = text;
       if (text) button.setAttribute('aria-label', text);
-      const icon = on ? form.dataset.r6IkonAcik : form.dataset.r6IkonKapali;
+      const icon = on ? target.dataset.r6IkonAcik : target.dataset.r6IkonKapali;
       const svg = button.querySelector('svg');
       if (icon && svg) svg.outerHTML = icon;
-      button.querySelector('svg')?.classList.toggle('kayitli', on && form.hasAttribute('data-r6-dolu'));
+      button.querySelector('svg')?.classList.toggle('kayitli', on && target.hasAttribute('data-r6-dolu'));
+      });
     };
     apply(!wasOn);
     form.dataset.r6Mesgul = '1';
