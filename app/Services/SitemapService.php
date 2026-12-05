@@ -13,12 +13,13 @@ use Illuminate\Support\Facades\Cache;
 
 class SitemapService
 {
-    private const CACHE_KEY = 'ografI.sitemap.xml.v5';
+    private const CACHE_KEY = 'ografI.sitemap.xml.v6';
 
     public function xml(): string
     {
-        $xml = Cache::rememberForever(
+        $xml = Cache::remember(
             self::CACHE_KEY,
+            now()->addMinutes(15),
             fn (): string => $this->buildAndStore(),
         );
 
@@ -108,15 +109,13 @@ class SitemapService
                 ->whereNotNull('slug')
                 ->orderByDesc('updated_at')
                 ->limit(50000)
-                ->get(['title', 'slug', 'excerpt', 'meta_description', 'cover_image', 'media', 'updated_at', 'published_at'])
+                ->get(['title', 'slug', 'excerpt', 'meta_description', 'cover_image', 'media', 'body', 'updated_at', 'published_at'])
                 ->each(function (Post $post) use (&$urls, $add, $baseUrl): void {
                     $postUrl = $baseUrl.'/posts/'.rawurlencode($post->slug);
                     $add('/posts/'.rawurlencode($post->slug), $post->updated_at ?? $post->published_at);
 
-                    $caption = trim((string) ($post->meta_description ?: $post->excerpt ?: $post->title));
                     $imageUrls = array_filter([
-                        $post->coverImageUrl(),
-                        ...array_diff($post->galleryImageUrls(), $post->adultImageUrls()),
+                        ...array_diff(array_filter([$post->coverImageUrl(), ...$post->galleryImageUrls()]), $post->adultImageUrls()),
                     ]);
 
                     $images = collect($imageUrls)
@@ -126,8 +125,6 @@ class SitemapService
                         ->take(1000)
                         ->map(fn (string $imageUrl): array => [
                             'loc' => $imageUrl,
-                            'title' => (string) $post->title,
-                            'caption' => $caption,
                         ])
                         ->values()
                         ->all();
@@ -174,12 +171,6 @@ class SitemapService
             foreach ($url['images'] ?? [] as $image) {
                 $xml .= "    <image:image>\n";
                 $xml .= '      <image:loc>'.htmlspecialchars($image['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</image:loc>\n";
-                if ($image['title'] !== '') {
-                    $xml .= '      <image:title>'.htmlspecialchars($image['title'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</image:title>\n";
-                }
-                if ($image['caption'] !== '') {
-                    $xml .= '      <image:caption>'.htmlspecialchars($image['caption'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</image:caption>\n";
-                }
                 $xml .= "    </image:image>\n";
             }
 
