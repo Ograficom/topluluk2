@@ -56,6 +56,17 @@ class ChannelForm
                     ->extraAttributes(['class' => 'rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700'])
                     ->description('Bu görsel kanal sayfasında ve sosyal medya bağlantı önizlemelerinde otomatik kullanılır.')
                     ->schema([
+                        FileUpload::make('cover_path')
+                            ->label('Kapak fotoğrafı')
+                            ->image()
+                            ->disk('public')
+                            ->directory('channels/covers')
+                            ->visibility('public')
+                            ->imagePreviewHeight('120')
+                            ->maxSize(5120)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->helperText('Önerilen boyut 1200 × 400 px. Kanalın üst kısmında görünür.')
+                            ->columnSpanFull(),
                         FileUpload::make('image_path')
                             ->label('Profil görseli')
                             ->image()
