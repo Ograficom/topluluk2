@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 class AdvertisementEvent extends Model
 {
@@ -31,35 +32,40 @@ class AdvertisementEvent extends Model
             return null;
         }
 
-        if ($type === 'impression') {
-            $alreadyCounted = self::query()
-                ->where('advertisement_id', $advertisement->id)
-                ->where('visitor_token', $visitorToken)
-                ->where('event_type', 'impression')
-                ->where('created_at', '>=', now()->startOfDay())
-                ->exists();
-
-            if ($alreadyCounted) {
+        return DB::transaction(function () use ($advertisement, $request, $type, $seconds, $visitorToken, $userId): ?self {
+            // Serialize counters for this advertisement and avoid firing creative-save observers
+            // when recording statistics. An impression must not rewrite the linked post.
+            $locked = Advertisement::query()->whereKey($advertisement->id)->lockForUpdate()->first();
+            if (! $locked) {
                 return null;
             }
 
-            $advertisement->increment('impressions');
-        }
+            if ($type === 'impression' && self::query()
+                ->where('advertisement_id', $locked->id)
+                ->where('visitor_token', $visitorToken)
+                ->where('event_type', 'impression')
+                ->where('created_at', '>=', now()->startOfDay())
+                ->exists()) {
+                return null;
+            }
 
-        if ($type === 'click') {
-            $advertisement->increment('clicks');
-        }
+            $event = self::query()->create([
+                'advertisement_id' => $locked->id,
+                'user_id' => $userId,
+                'visitor_token' => $visitorToken,
+                'event_type' => $type,
+                'seconds' => min(max($seconds, 0), 65535),
+                'referrer_host' => $request->headers->has('referer')
+                    ? parse_url((string) $request->headers->get('referer'), PHP_URL_HOST)
+                    : null,
+            ]);
 
-        return self::query()->create([
-            'advertisement_id' => $advertisement->id,
-            'user_id' => $userId,
-            'visitor_token' => $visitorToken,
-            'event_type' => $type,
-            'seconds' => min(max($seconds, 0), 65535),
-            'referrer_host' => $request->headers->has('referer')
-                ? parse_url((string) $request->headers->get('referer'), PHP_URL_HOST)
-                : null,
-        ]);
+            if (in_array($type, ['impression', 'click'], true)) {
+                DB::table('advertisements')->where('id', $locked->id)->increment($type === 'impression' ? 'impressions' : 'clicks');
+            }
+
+            return $event;
+        }, 3);
     }
 
     public function advertisement(): BelongsTo
