@@ -81,25 +81,23 @@ class AuthController extends Controller
         return $accounts;
     }
 
-    public function otherAccountAvatar(Request $request): ?string
+    public function otherAccountAvatar(Request $request): \Illuminate\Http\JsonResponse
     {
+        $avatar = null;
         try {
-            if (! $request->user() || ! $request->hasSession()) {
-                return null;
-            }
-
-            $accounts = $this->savedAccounts($request);
-            foreach (array_reverse(array_keys($accounts)) as $id) {
-                if ((int) $id === (int) $request->user()->id) {
-                    continue;
+            if ($request->user() && $request->hasSession()) {
+                foreach (array_reverse(array_keys($this->savedAccounts($request))) as $id) {
+                    if ((int) $id !== (int) $request->user()->id) {
+                        $avatar = User::query()->find($id)?->avatarUrl();
+                        break;
+                    }
                 }
-                return User::query()->find($id)?->avatarUrl();
             }
         } catch (\Throwable $exception) {
             report($exception);
         }
 
-        return null;
+        return response()->json(['avatar' => $avatar])->header('Cache-Control', 'private, no-store');
     }
 
     private function activateAccount(Request $request, User $user, array $accounts): RedirectResponse
