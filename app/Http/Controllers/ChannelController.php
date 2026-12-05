@@ -69,6 +69,8 @@ class ChannelController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'alpha_dash:ascii', Rule::unique('channels', 'slug')->ignore($channel->id)],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_cover' => ['nullable', 'boolean'],
             'remove_image' => ['nullable', 'boolean'],
         ]);
 
@@ -95,15 +97,27 @@ class ChannelController extends Controller
             $imagePath = $request->file('image')->store('channels', 'public');
         }
 
+        $oldCoverPath = $channel->cover_path;
+        $coverPath = $request->boolean('remove_cover') ? null : $oldCoverPath;
+        if ($request->hasFile('cover')) {
+            $coverPath = $request->file('cover')->store('channels/covers', 'public');
+            if (! $coverPath) throw new \RuntimeException('Channel cover upload failed.');
+        }
+
         $channel->update([
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'image_path' => $imagePath,
+            'cover_path' => $coverPath,
         ]);
 
         if ($oldImagePath && $oldImagePath !== $imagePath) {
             Storage::disk('public')->delete($oldImagePath);
+        }
+
+        if ($oldCoverPath && $oldCoverPath !== $coverPath) {
+            Storage::disk('public')->delete($oldCoverPath);
         }
 
         return redirect()->route('channels.show', $channel)->with('status', 'Kategori güncellendi.');
@@ -118,6 +132,8 @@ class ChannelController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'alpha_dash:ascii', Rule::unique('channels', 'slug')],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_cover' => ['nullable', 'boolean'],
         ]);
 
         $slug = filled($validated['slug'] ?? null)
@@ -136,11 +152,15 @@ class ChannelController extends Controller
             ? $request->file('image')->store('channels', 'public')
             : null;
 
+        $coverPath = $request->hasFile('cover') ? $request->file('cover')->store('channels/covers', 'public') : null;
+        if ($request->hasFile('cover') && ! $coverPath) throw new \RuntimeException('Channel cover upload failed.');
+
         $channel = Channel::create([
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'image_path' => $imagePath,
+            'cover_path' => $coverPath,
             'is_active' => true,
         ]);
 
