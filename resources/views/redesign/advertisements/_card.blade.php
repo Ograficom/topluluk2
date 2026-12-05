@@ -1,4 +1,4 @@
-{{-- Akıştaki sponsorlu içerik kartı (yeni tasarım). Gösterim, görünür olunca bir kez sayılır. --}}
+{{-- Sponsored feed card. Count an impression once the card becomes visible. --}}
 @php
     $preview = $preview ?? false;
     $post = $ad->post;
@@ -9,7 +9,11 @@
 <article class="kart yazi sponsor r6-promotion" @if ($post) data-post-id="{{ $post->id }}" @endif @unless ($preview) data-ad-impression-url="{{ route('advertisements.impression', $ad) }}" @endunless>
     <div class="yazar">
         @if ($ad->user)
-            <a class="yavk" href="{{ $preview ? '#' : route('profiles.show', $ad->user) }}"><x-redesign.avatar :user="$ad->user" :size="40" /></a>
+            @if ($preview)
+                <span class="yavk"><x-redesign.avatar :user="$ad->user" :size="40" /></span>
+            @else
+                <a class="yavk" href="{{ route('profiles.show', $ad->user) }}" aria-label="{{ $ad->user->displayName() ?: $ad->user->username ?: 'OgraFi' }}"><x-redesign.avatar :user="$ad->user" :size="40" /></a>
+            @endif
         @else
             <span class="kav yok" style="width:40px;height:40px"><x-redesign.icon name="megaphone" /></span>
         @endif
@@ -51,7 +55,7 @@
     @elseif ($post && ($post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url)))
         @include('posts._media', ['post' => $post])
     @elseif ($ad->imageUrl())
-        <div class="medya-k"><a class="medya" href="{{ $detailUrl ?? '#' }}"><img src="{{ $ad->imageUrl() }}" alt="{{ $ad->title }}" loading="lazy"></a></div>
+        <div class="medya-k"><a class="medya" href="{{ $detailUrl ?? '#' }}"><img src="{{ $ad->imageUrl() }}" alt="{{ $ad->title ?: $ad->advertiser_company_name ?: 'Reklam' }}" loading="lazy"></a></div>
     @endif
     @unless ($preview)
         <a class="devam" href="{{ $detailUrl }}">Devamını oku</a>
