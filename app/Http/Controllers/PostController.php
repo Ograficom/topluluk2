@@ -263,7 +263,7 @@ class PostController extends Controller
             if (! $quoteSource) {
                 app(\App\Services\ReputationService::class)->award($request->user(), \App\Services\ReputationService::POST_PUBLISHED, 'post:'.$post->id.':published', 'Yazı yayınladı', Post::class, $post->id);
             }
-            $recipients = $request->user()->followers()->get();
+            $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
 
             if ($post->channel_id) {
                 $channel = Channel::query()->find($post->channel_id);
