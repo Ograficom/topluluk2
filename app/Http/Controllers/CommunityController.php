@@ -335,15 +335,18 @@ class CommunityController extends Controller
         return view('pages.tags', compact('tags'));
     }
 
-    public function tag(Request $request, string $tag): View
+    public function tag(Request $request, string $tag): View|RedirectResponse
     {
         $tagRecord = Tag::query()->where('slug', $tag)->orWhere('name', $tag)->firstOrFail();
+        if ($request->routeIs('legacy.tag') || $tag !== $tagRecord->slug) {
+            return redirect()->route('tags.show', ['tag' => $tagRecord->slug] + $request->query(), 301);
+        }
         $posts = $this->postQuery($request->user())->whereHas('tagRecords', fn (Builder $query) => $query->whereKey($tagRecord->id))
             ->latest('published_at')->paginate(15)->withQueryString();
         $posts->getCollection()->each(fn (Post $post) => $post->load('tagRecords'));
         $this->setViewerReactions($posts);
         $tag = $tagRecord->name;
-        return view('pages.tag', compact('tag', 'posts'));
+        return view('pages.tag', compact('tag', 'posts', 'tagRecord'));
     }
 
     public function page(string $slug): View
