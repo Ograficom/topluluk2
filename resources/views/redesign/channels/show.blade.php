@@ -50,7 +50,7 @@
             : [];
     @endphp
     <section class="kart profil kanal-k">
-        <div class="kapak"></div>
+        <div class="kapak" @if ($channel->cover_path) style="position:relative;overflow:hidden" @endif>@if ($channel->cover_path)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($channel->cover_path) }}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center">@endif</div>
         <div class="ust3">
             <x-redesign.channel-icon :channel="$channel" class="buyuk" />
             <div class="dug">
