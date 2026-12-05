@@ -111,9 +111,9 @@
 #r6Hesap .r6-account-switch svg{width:20px;height:20px;color:currentColor}
 #r6Hesap :is(a,button){box-sizing:border-box;min-height:54px;height:auto;padding:10px 4px;gap:16px;font-size:17px;line-height:24px;color:var(--ink);border-radius:12px}
 #r6Hesap :is(a,button)>svg{width:22px;height:22px;flex:0 0 22px;color:var(--ink)}
-#r6Hesap .kim{box-shadow:none;margin:0 0 6px;padding:8px 10px;border-radius:14px;background:var(--chip);cursor:pointer;transition:background-color .15s ease}
-#r6Hesap .kim:hover,#r6Hesap .kim:focus-visible{background:var(--cip-ust,var(--line))}
-#r6Hesap .kim:active{background:var(--line)}
+#r6Hesap .kim{box-shadow:none;margin:0 0 6px;padding:8px 10px;border-radius:14px;background:transparent;cursor:pointer;transition:background-color .15s ease}
+@@media (hover:hover){#r6Hesap .kim:hover{background:var(--chip)}}
+#r6Hesap .kim:active{background:var(--cip-ust,var(--chip))}
 #r6Hesap .kim:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #r6Hesap .kim .ben{width:50px;height:50px;flex:0 0 50px}
 #r6Hesap .kim b{font-size:18px;font-weight:600;line-height:24px}
