@@ -154,6 +154,10 @@
     <link rel="stylesheet" href="{{ asset('assets/css/post-quote.css') }}?v=4">
     <link rel="stylesheet" href="{{ asset('assets/css/post-panorama.css') }}?v=14">
     <link rel="stylesheet" href="{{ asset('assets/redesign/redesign.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign.css')) }}">
+    @if (auth()->check() || ! request()->routeIs('posts.index', 'legacy.home'))
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-pages.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-pages.css')) }}">
+    @endif
+    <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-overrides.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-overrides.css')) }}">
     @if ($r6Vurgu)
         <style id="r6-vurgu">html[data-vurgu]{--accent:{{ $r6Vurgu['light'] }};--tab-aktif:{{ $r6Vurgu['light'] }}}html[data-vurgu][data-theme=dark]{--accent:{{ $r6Vurgu['dark'] }};--tab-aktif:{{ $r6Vurgu['dark'] }}}</style>
     @endif
@@ -237,7 +241,7 @@
     </script>
     <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
     <script src="{{ asset('assets/js/app.js') }}?v=20261202-scroll-dock"></script>
-    <script src="{{ asset('assets/js/init.js') }}?v=20261126-panorama-toolbar"></script>
+    <script src="{{ asset('assets/js/init.js') }}?v={{ @filemtime(public_path('assets/js/init.js')) }}"></script>
     <script src="{{ asset('assets/redesign/redesign.js') }}?v={{ @filemtime(public_path('assets/redesign/redesign.js')) }}"></script>
     <script src="{{ asset('assets/redesign/sansur.js') }}?v={{ @filemtime(public_path('assets/redesign/sansur.js')) }}"></script>
     @auth
