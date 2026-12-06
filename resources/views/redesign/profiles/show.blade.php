@@ -25,6 +25,64 @@
     @if ($r6Me && ($errors->has('avatar') || $errors->has('cover')))
         <div class="kart" style="padding:12px 16px;color:var(--red)">{{ $errors->first('avatar') ?: $errors->first('cover') }}</div>
     @endif
+    @if ($r6Me)
+        <style>
+            .profil:has(.r6-avatar-options:not([hidden])),.profil .ust3:has(.r6-avatar-options:not([hidden])),.profil .buyuk-k:has(.r6-avatar-options:not([hidden])){overflow:visible}
+            .profil .r6-avatar-upload{z-index:5}
+            .profil .r6-avatar-upload .r6-avatar-edit{border:0; padding:0; width:34px;height:34px;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:rgba(35,40,50,.65);color:white;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+            .profil .r6-avatar-upload .r6-avatar-edit svg{width:18px;height:18px;filter:none}
+            .r6-avatar-options[hidden]{display:none!important}
+            .r6-avatar-options{position:absolute;top:calc(100% + 12px);left:0;z-index:100;display:flex;flex-direction:column;width:min(222px,calc(100vw - 40px));padding:6px;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#171717);border:1px solid var(--line,#e4e4e4);border-radius:13px;box-shadow:0 8px 26px #0002;text-align:left}
+            .r6-avatar-options button{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;box-sizing:border-box;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font:400 14px/20px var(--font,inherit);cursor:pointer}
+            .r6-avatar-options button:hover,.r6-avatar-options button:focus-visible{background:var(--chip,#f1f1f1)}
+            .r6-avatar-options button svg{width:18px;height:18px;flex:none}
+            .r6-avatar-options button span{flex:1}
+            .r6-avatar-options button b{font-size:9px;line-height:17px;padding:0 5px;border-radius:4px;color:#fff;background:#0062f5}
+            .r6-avatar-options button:last-child svg{color:#0062f5}
+            html[data-theme=dark] .r6-avatar-options{background:#24262b;color:#f5f5f5}
+            .r6-avatar-viewer{position:fixed;inset:0;margin:auto;border:0;padding:18px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#171717);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box}
+            .r6-avatar-viewer::backdrop{background:#0008;backdrop-filter:blur(4px)}
+            .r6-avatar-viewer img{display:block;width:min(320px,75vw);height:auto;max-height:70dvh;object-fit:contain;border-radius:12px}
+            .r6-avatar-viewer button{display:block;margin:0 0 12px auto;border:0;border-radius:50%;width:32px;height:32px;background:var(--chip,#eee);color:inherit;cursor:pointer;font-size:21px}
+        </style>
+        <dialog class="r6-avatar-viewer" aria-label="Profil fotoğrafı" data-avatar-viewer>
+            <button type="button" data-avatar-view-close aria-label="Kapat">×</button>
+            <img src="{{ $user->avatarUrl() }}" alt="{{ $user->displayName() }} profil fotoğrafı">
+        </dialog>
+        <script>
+        (() => {
+            const init = () => {
+                const form = document.querySelector('.r6-avatar-upload');
+                if (!form || form.dataset.avatarMenuReady) return;
+                form.dataset.avatarMenuReady = '1';
+                const toggle = form.querySelector('[data-avatar-menu-toggle]');
+                const menu = form.querySelector('.r6-avatar-options');
+                const viewer = document.querySelector('[data-avatar-viewer]');
+                const still = form.querySelector('[data-avatar-still]');
+                const motion = form.querySelector('[data-avatar-motion]');
+                const close = () => {menu.hidden = true;toggle.setAttribute('aria-expanded','false');};
+                toggle.addEventListener('click',()=>{const opening=menu.hidden;menu.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));});
+                document.addEventListener('click',e=>{if(!form.contains(e.target))close();});
+                document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();toggle.focus();}});
+                menu.querySelector('[data-avatar-view]').addEventListener('click',()=>{close();if(!viewer.open)viewer.showModal();});
+                viewer.querySelector('[data-avatar-view-close]').addEventListener('click',()=>viewer.close());
+                viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close();});
+                menu.querySelectorAll('[data-avatar-pick]').forEach(button=>button.addEventListener('click',()=>{
+                    const input=button.dataset.avatarPick==='motion'?motion:still;
+                    if(!input)return;
+                    close(); input.disabled=false; input.value='';input.click();
+                }));
+                menu.querySelector('[data-ad-pro-open]')?.addEventListener('click',close);
+                [still,motion].filter(Boolean).forEach(input=>input.addEventListener('change',()=>{
+                    if(!input.files.length)return;
+                    [still,motion].filter(Boolean).forEach(other=>{other.disabled=other!==input;});
+                    form.requestSubmit();
+                }));
+            };
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+        })();
+        </script>
+    @endif
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
@@ -44,7 +102,16 @@
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="full_name" value="{{ $user->full_name ?: $user->displayName() }}">
-                        <label class="r6-avatar-edit" title="{{ $user->isPro() ? 'Profil fotoğrafı veya 5 saniyelik video/GIF yükle' : 'Profil fotoğrafını değiştir' }}"><x-redesign.icon name="image-plus" /><input type="file" name="avatar" accept="{{ $user->isPro() ? 'image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png' }}" aria-label="Profil fotoğrafını değiştir" onchange="if(this.files.length)this.form.requestSubmit()"></label>
+                        <button type="button" class="r6-avatar-edit" data-avatar-menu-toggle aria-label="Profil fotoğrafı seçenekleri" aria-expanded="false" aria-controls="r6AvatarOptions"><x-redesign.icon name="image-plus" /></button>
+                        <input type="file" name="avatar" accept="image/jpeg,image/png" data-avatar-still hidden aria-label="Profil fotoğrafı seç">
+                        @if ($user->isPro())
+                            <input type="file" name="avatar" accept="image/gif,video/mp4,video/quicktime,video/webm" data-avatar-motion hidden disabled aria-label="GIF veya video seç">
+                        @endif
+                        <div id="r6AvatarOptions" class="r6-avatar-options" hidden>
+                            <button type="button" data-avatar-view><x-redesign.icon name="image" /><span>Görüntüle</span></button>
+                            <button type="button" data-avatar-pick="still"><x-redesign.icon name="pencil" /><span>Değiştir</span></button>
+                            <button type="button" @if ($user->isPro()) data-avatar-pick="motion" @else data-ad-pro-open @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>GIF / video avatar</span><b>PRO</b></button>
+                        </div>
                     </form>
                 @endif
             </span>
