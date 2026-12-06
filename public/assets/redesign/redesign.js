@@ -1413,12 +1413,14 @@ document.addEventListener('click', async event => {
       audio.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 23px 12px;flex-shrink:0;min-width:0';
       const play = document.createElement('button');
       play.type = 'button'; play.className = 'hap';
-      play.style.cssText = 'display:inline-flex;align-items:center;gap:6px;border:0;border-radius:24px;padding:9px 13px;background:#2563eb;color:white;font-size:13px;cursor:pointer';
+      play.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;box-sizing:border-box;border:0;border-radius:50%;padding:0;background:#2563eb;color:white;font-size:20px;cursor:pointer';
       const playIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.266 13.516a1.917 1.917 0 0 0 0-3.032A35.8 35.8 0 0 0 9.35 5.068l-.653-.232c-1.248-.443-2.567.401-2.736 1.69a42.5 42.5 0 0 0 0 10.948c.17 1.289 1.488 2.133 2.736 1.69l.653-.232a35.8 35.8 0 0 0 9.916-5.416"/></svg>';
       const pauseIcon = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
-      play.innerHTML = playIcon + '<span>Sesli dinle</span>';
+      play.innerHTML = playIcon;
+      play.setAttribute('aria-label','Sesli dinle');
+      play.title = 'Sesli dinle';
       const setPlayIcon = playing => { play.querySelector('svg').outerHTML = playing ? pauseIcon : playIcon; };
-      const label = play.querySelector('span');
+      const setPlayLabel = text => { play.setAttribute('aria-label',text); play.title = text; };
       const rate = document.createElement('select');
       rate.setAttribute('aria-label','Okuma hızı');
       const voice = document.createElement('select');
@@ -1426,17 +1428,23 @@ document.addEventListener('click', async event => {
       for (const control of [rate,voice]) control.style.cssText = 'border:0;border-radius:20px;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:13px;padding:8px 10px;max-width:145px;min-width:0;cursor:pointer';
       for (const speed of [.75,1,1.25,1.5,2]) rate.add(new Option(speed+'x',String(speed),false,speed===1));
       const stop = document.createElement('button');
-      stop.type = 'button'; stop.className = 'hap'; stop.textContent = 'Durdur'; stop.hidden = true;
-      stop.style.cssText = 'border-radius:20px;padding:8px 12px;font-size:13px;cursor:pointer';
+      stop.type = 'button'; stop.className = 'hap'; stop.innerHTML = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'; stop.setAttribute('aria-label','Durdur'); stop.title='Durdur'; stop.hidden = true;
+      stop.style.cssText = 'border:0;border-radius:50%;padding:0;width:36px;height:36px;min-height:36px;font-size:20px;text-align:center;cursor:pointer';
       const status = document.createElement('span');
       status.setAttribute('role','status'); status.style.cssText = 'font-size:12px;opacity:.7;width:100%';
       const wrapSelect = (control, icon) => {
         const wrap = document.createElement('div');
-        wrap.style.cssText = 'position:relative;display:inline-flex;align-items:center;min-width:0;max-width:100%';
+        wrap.style.cssText = 'position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:rgba(128,128,128,.12);color:inherit';
         const graphic = document.createElement('span');
-        graphic.style.cssText = 'position:absolute;left:10px;display:flex;align-items:center;pointer-events:none;font-size:16px';
+        graphic.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:19px';
         graphic.innerHTML = icon;
-        control.style.paddingLeft = '32px';
+        control.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0';
+        wrap.title = control.getAttribute('aria-label');
+        const syncTitle = () => { wrap.title = control.getAttribute('aria-label') + ': ' + (control.selectedOptions[0]?.textContent || ''); };
+        control.addEventListener('change',syncTitle);
+        control.addEventListener('focus',()=>{wrap.style.outline='2px solid #2563eb';wrap.style.outlineOffset='2px';});
+        control.addEventListener('blur',()=>{wrap.style.outline='';wrap.style.outlineOffset='';});
+        syncTitle();
         wrap.append(graphic,control);
         return wrap;
       };
@@ -1476,7 +1484,7 @@ document.addEventListener('click', async event => {
         const clear = () => {if(current){current.style.outline='';current.style.outlineOffset='';current=null;}};
         const reset = (message='') => {
           generation++; if(state!=='idle')synth.cancel(); state='idle'; index=0; clear();
-          label.textContent='Sesli dinle';setPlayIcon(false);stop.hidden=true;status.textContent=message;
+          setPlayLabel('Sesli dinle');setPlayIcon(false);stop.hidden=true;status.textContent=message;
         };
         const speak = () => {
           if(!panel.open || index>=parts.length){reset('Okuma tamamlandı.');return;}
@@ -1492,8 +1500,8 @@ document.addEventListener('click', async event => {
           synth.speak(utterance);
         };
         play.addEventListener('click',()=>{
-          if(state==='playing'){generation++;synth.cancel();state='paused';label.textContent='Devam et';setPlayIcon(false);status.textContent='Duraklatıldı.';}
-          else{state='playing';label.textContent='Duraklat';setPlayIcon(true);stop.hidden=false;speak();}
+          if(state==='playing'){generation++;synth.cancel();state='paused';setPlayLabel('Devam et');setPlayIcon(false);status.textContent='Duraklatıldı.';}
+          else{state='playing';setPlayLabel('Duraklat');setPlayIcon(true);stop.hidden=false;speak();}
         });
         stop.addEventListener('click',()=>reset());
         for(const control of [rate,voice])control.addEventListener('change',()=>{if(state==='playing'){generation++;synth.cancel();speak();}});
