@@ -309,6 +309,12 @@
             .profil .buyuk-k .profile-thought::before{width:13px;height:13px;left:35px;bottom:-6px}
             .profil .buyuk-k .profile-thought::after{width:7px;height:7px;left:44px;bottom:-12px}
             html[data-theme=dark] .profil .buyuk-k .profile-thought{background:#252527;color:#f7f7f7}
+            .profile-thought .note-spam-mask{display:block;position:relative;width:110px;height:17px;margin:0 auto;overflow:hidden;isolation:isolate}
+            .profile-thought .note-spam-mask::before,.profile-thought .note-spam-mask::after{content:"";position:absolute;inset:-3px;background-image:radial-gradient(circle,currentColor .65px,transparent 1.05px),radial-gradient(circle,currentColor .4px,transparent .9px),radial-gradient(circle,currentColor .8px,transparent 1.2px);background-size:7px 5px,11px 7px,13px 9px;background-position:0 0,3px 4px,6px 1px;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);animation:note-spam-grain 1.5s steps(7,end) infinite}
+            .profile-thought .note-spam-mask::after{opacity:.25;filter:blur(.55px);animation-direction:reverse;animation-duration:1.1s}
+            .profile-thought .note-spam-caption{display:block;font-size:10px;line-height:14px;margin-top:3px;opacity:.72}
+            @keyframes note-spam-grain{0%{background-position:0 0,3px 4px,6px 1px}100%{background-position:14px 10px,-19px 18px,19px -17px}}
+            @media(prefers-reduced-motion:reduce){.profile-thought .note-spam-mask::before,.profile-thought .note-spam-mask::after{animation:none}}
             .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
             .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
             .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -645,7 +651,7 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: ($pendingProfileNote ? 'Not incelemede' : 'Not bırak…') }}</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">@if ($pendingProfileNote)<span class="note-spam-mask" aria-hidden="true"></span><span class="note-spam-caption">İncelemede</span>@else{{ $activeProfileNote ?: 'Not bırak…' }}@endif</button>
                 @elseif ($activeProfileNote)
                     <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{{ $activeProfileNote }}</span>
                 @endif
