@@ -44,7 +44,7 @@
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="full_name" value="{{ $user->full_name ?: $user->displayName() }}">
-                        <label class="r6-avatar-edit" title="Profil fotoğrafını değiştir"><x-redesign.icon name="image-plus" /><input type="file" name="avatar" accept="image/jpeg,image/png,image/gif" aria-label="Profil fotoğrafını değiştir" onchange="if(this.files.length)this.form.requestSubmit()"></label>
+                        <label class="r6-avatar-edit" title="{{ $user->isPro() ? 'Profil fotoğrafı veya 5 saniyelik video/GIF yükle' : 'Profil fotoğrafını değiştir' }}"><x-redesign.icon name="image-plus" /><input type="file" name="avatar" accept="{{ $user->isPro() ? 'image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png' }}" aria-label="Profil fotoğrafını değiştir" onchange="if(this.files.length)this.form.requestSubmit()"></label>
                     </form>
                 @endif
             </span>
