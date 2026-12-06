@@ -11,9 +11,9 @@
                 <span class="onizleme yuvarlak-o" data-r6-onizleme><x-redesign.avatar :user="$user" :size="72" /></span>
                 <div class="bilgi">
                     <b>Profil fotoğrafı</b>
-                    <span>JPG, PNG veya GIF, en fazla 2 MB</span>
+                    <span>{{ $user->isPro() ? 'JPG, PNG (2 MB); GIF veya video (en fazla 5 saniye, 10 MB)' : 'JPG, PNG (2 MB). Hareketli profil PRO üyelerine özeldir.' }}</span>
                     <div class="secs">
-                        <label class="gri"><x-redesign.icon name="image-plus" />Fotoğraf seç<input type="file" name="avatar" accept="image/jpeg,image/png,image/gif" data-r6-dosya></label>
+                        <label class="gri"><x-redesign.icon name="image-plus" />{{ $user->isPro() ? 'Fotoğraf / video seç' : 'Fotoğraf seç' }}<input type="file" name="avatar" accept="{{ $user->isPro() ? 'image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png' }}" data-r6-dosya></label>
                         <span data-r6-dosya-ad>Dosya seçilmedi</span>
                         @if ($user->avatar_path)
                             <label class="onay"><input type="checkbox" name="delete_avatar" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Fotoğrafı kaldır</label>
