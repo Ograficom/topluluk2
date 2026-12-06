@@ -1495,9 +1495,7 @@ document.addEventListener('click', async event => {
       voice.setAttribute('aria-label','Türkçe ses');
       for (const control of [rate,voice]) control.style.cssText = 'border:0;border-radius:20px;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:13px;padding:8px 10px;max-width:145px;min-width:0;cursor:pointer';
       for (const speed of [.75,1,1.25,1.5,2]) rate.add(new Option(speed+'x',String(speed),false,speed===1));
-      const stop = document.createElement('button');
-      stop.type = 'button'; stop.className = 'hap'; stop.innerHTML = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'; stop.setAttribute('aria-label','Durdur'); stop.title='Durdur'; stop.hidden = true;
-      stop.style.cssText = 'border:0;border-radius:50%;padding:0;background:var(--chip,#f2f2f2);color:inherit;cursor:pointer';
+
       const status = document.createElement('span');
       status.setAttribute('role','status'); status.style.cssText = 'font-size:12px;opacity:.7;width:100%';
       const wrapSelect = (control, icon) => {
@@ -1519,7 +1517,7 @@ document.addEventListener('click', async event => {
       };
       const controls = document.createElement('div');
       controls.className = 'r6-reader-controls';
-      controls.append(play,stop,wrapSelect(rate,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.46 10a1 1 0 0 0-.07 1a7.6 7.6 0 0 1 .52 1.81a8 8 0 0 1-.69 4.73a1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.7 7.7 0 0 1 2.11.56a1 1 0 0 0 1-.07a1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1a10 10 0 0 0 .55-8.89a1 1 0 0 0-1.75-.11"/><path fill="currentColor" d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></svg>'),wrapSelect(voice,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z" fill="none"/><path fill="currentColor" d="m10.878.282l.348 1.071a2.2 2.2 0 0 0 1.398 1.397l1.072.348l.021.006a.423.423 0 0 1 0 .798l-1.071.348a2.2 2.2 0 0 0-1.399 1.397l-.348 1.07a.423.423 0 0 1-.798 0l-.348-1.07a2.2 2.2 0 0 0-1.399-1.403l-1.072-.348a.423.423 0 0 1 0-.798l1.072-.348a2.2 2.2 0 0 0 1.377-1.397l.348-1.07a.423.423 0 0 1 .799 0m4.905 7.931l-.765-.248a1.58 1.58 0 0 1-1-.999l-.248-.764a.302.302 0 0 0-.57 0l-.25.764a1.58 1.58 0 0 1-.983.999l-.765.248a.303.303 0 0 0 0 .57l.765.249a1.58 1.58 0 0 1 1 1.002l.248.764a.302.302 0 0 0 .57 0l.249-.764a1.58 1.58 0 0 1 .999-.999l.765-.248a.303.303 0 0 0 0-.57zm-3.027 3.557c.219.149.477.229.746.23q.13 0 .256-.018a7 7 0 1 1-4.976-10.94c-.06.18-.16.34-.29.47s-.29.24-.45.29l-1.091.35c-.28.101-.52.281-.69.522c-.17.24-.261.52-.261.821s.09.581.26.821s.41.431.71.531l1.062.35c.15.051.29.131.47.291c.11.11.2.24.29.471l.179.54A.5.5 0 0 0 8.5 7v2a.5.5 0 0 0 1 0V7.59q.078.079.173.153q.21.15.45.21c-.08.17-.12.361-.12.551c0 .27.08.531.24.752c.161.22.381.38.651.48l.761.25c.08.03.16.08.22.14c.07.061.11.141.14.221l.26.802c.1.25.26.46.481.62M7 6a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0zM4 9a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-1 0v1A.5.5 0 0 0 4 9"/></svg>'),readerTitle);
+      controls.append(play,wrapSelect(rate,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.46 10a1 1 0 0 0-.07 1a7.6 7.6 0 0 1 .52 1.81a8 8 0 0 1-.69 4.73a1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.7 7.7 0 0 1 2.11.56a1 1 0 0 0 1-.07a1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1a10 10 0 0 0 .55-8.89a1 1 0 0 0-1.75-.11"/><path fill="currentColor" d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></svg>'),wrapSelect(voice,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z" fill="none"/><path fill="currentColor" d="m10.878.282l.348 1.071a2.2 2.2 0 0 0 1.398 1.397l1.072.348l.021.006a.423.423 0 0 1 0 .798l-1.071.348a2.2 2.2 0 0 0-1.399 1.397l-.348 1.07a.423.423 0 0 1-.798 0l-.348-1.07a2.2 2.2 0 0 0-1.399-1.403l-1.072-.348a.423.423 0 0 1 0-.798l1.072-.348a2.2 2.2 0 0 0 1.377-1.397l.348-1.07a.423.423 0 0 1 .799 0m4.905 7.931l-.765-.248a1.58 1.58 0 0 1-1-.999l-.248-.764a.302.302 0 0 0-.57 0l-.25.764a1.58 1.58 0 0 1-.983.999l-.765.248a.303.303 0 0 0 0 .57l.765.249a1.58 1.58 0 0 1 1 1.002l.248.764a.302.302 0 0 0 .57 0l.249-.764a1.58 1.58 0 0 1 .999-.999l.765-.248a.303.303 0 0 0 0-.57zm-3.027 3.557c.219.149.477.229.746.23q.13 0 .256-.018a7 7 0 1 1-4.976-10.94c-.06.18-.16.34-.29.47s-.29.24-.45.29l-1.091.35c-.28.101-.52.281-.69.522c-.17.24-.261.52-.261.821s.09.581.26.821s.41.431.71.531l1.062.35c.15.051.29.131.47.291c.11.11.2.24.29.471l.179.54A.5.5 0 0 0 8.5 7v2a.5.5 0 0 0 1 0V7.59q.078.079.173.153q.21.15.45.21c-.08.17-.12.361-.12.551c0 .27.08.531.24.752c.161.22.381.38.651.48l.761.25c.08.03.16.08.22.14c.07.061.11.141.14.221l.26.802c.1.25.26.46.481.62M7 6a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0zM4 9a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-1 0v1A.5.5 0 0 0 4 9"/></svg>'),readerTitle);
       audio.append(controls,seek,timeRow,status);
       status.style.margin = '0';
       status.style.display = 'none';
@@ -1580,7 +1578,7 @@ document.addEventListener('click', async event => {
         const clear = () => {if(current){current.style.outline='';current.style.outlineOffset='';current=null;}};
         const reset = (message='') => {
           generation++; if(state!=='idle')synth.cancel(); state='idle'; index=0; clear();
-          setPlayLabel('Sesli dinle');setPlayIcon(false);stop.hidden=true;audio.dataset.playing='false';updateProgress(message==='Okuma tamamlandı.'?total:0);status.textContent=message;
+          setPlayLabel('Sesli dinle');setPlayIcon(false);audio.dataset.playing='false';updateProgress(message==='Okuma tamamlandı.'?total:0);status.textContent=message;
         };
         const speak = () => {
           if(!panel.open || index>=parts.length){reset('Okuma tamamlandı.');return;}
@@ -1599,9 +1597,9 @@ document.addEventListener('click', async event => {
         };
         play.addEventListener('click',()=>{
           if(state==='playing'){generation++;synth.cancel();state='paused';audio.dataset.playing='false';setPlayLabel('Devam et');setPlayIcon(false);status.textContent='Duraklatıldı.';}
-          else{state='playing';setPlayLabel('Duraklat');setPlayIcon(true);stop.hidden=false;speak();}
+          else{state='playing';setPlayLabel('Duraklat');setPlayIcon(true);speak();}
         });
-        stop.addEventListener('click',()=>reset());
+
         for(const control of [rate,voice])control.addEventListener('change',()=>{updateProgress();if(state==='playing'){generation++;synth.cancel();speak();}});
         panel.addEventListener('close',()=>{reset();synth.removeEventListener('voiceschanged',loadVoices);},{once:true});
       }
