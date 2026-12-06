@@ -428,6 +428,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1,comments-update')->name('posts.comments.update');
     Route::post('/posts/{post:slug}/comments/moderate', [PostInteractionController::class, 'moderateComments'])->name('posts.comments.moderate');
     Route::post('/posts/{post:slug}/comments/{comment}/reactions/like', [PostInteractionController::class, 'reactToComment'])->middleware('throttle:30,1,comment-reactions')->name('posts.comments.reactions.like');
+    Route::post('/posts/{post:slug}/summary', \App\Http\Controllers\PostSummaryController::class)->middleware('throttle:6,1,post-summary')->name('posts.summary');
     Route::get('/posts/{post:slug}/reaction-viewers', [\App\Http\Controllers\ReactionViewerController::class, 'index'])->middleware('throttle:60,1,reaction-viewers')->name('posts.reaction-viewers');
     Route::get('/posts/{post:slug}/comments/{comment}/reaction-viewers', [\App\Http\Controllers\ReactionViewerController::class, 'index'])->middleware('throttle:60,1,reaction-viewers')->name('comments.reaction-viewers');
     Route::post('/posts/{post:slug}/reactions/{type}', [PostInteractionController::class, 'react'])->whereIn('type', ['like', 'dislike'])->middleware('throttle:30,1,post-reactions')->name('posts.reactions.store');

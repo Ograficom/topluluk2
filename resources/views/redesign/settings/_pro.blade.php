@@ -15,6 +15,7 @@
         ['badge-check', 'Pro rozeti', 'Profilinde ve yazılarının yanında'],
         ['eye-off', 'Reklamsız okuma', 'Akışta ve yan sütunda reklam görmezsin'],
         ['palette', 'Özel temalar', 'Sitenin vurgu rengini kendin seçersin'],
+        ['sparkles', 'Kısaca', 'Uzun gönderileri yapay zekâ ile özetle'],
         ['sparkles', 'Özel tepkiler', 'Yazı ve yorumlarda PRO üyelerine özel emoji ve GIF tepkilerini kullan'],
         ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir takma ad seç ve profil adresini kişiselleştir'],
         ['sparkles', 'Ografi\'ye destek', 'Topluluğun sunucularına ve geliştirilmesine katkı'],

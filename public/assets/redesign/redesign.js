@@ -1294,3 +1294,56 @@ document.addEventListener('click', async event => {
     load();
   });
 })();
+
+
+/* PRO article summaries. Delegated for dynamically loaded feed cards. */
+(() => {
+  document.addEventListener('click', async event => {
+    const button = event.target.closest?.('[data-post-summary]');
+    if (!button || button.disabled) return;
+    const header = button.closest('.yazar');
+    if (!header) return;
+    let panel = header.nextElementSibling;
+    if (!panel?.matches('[data-summary-panel]')) {
+      panel = document.createElement('section');
+      panel.dataset.summaryPanel = '';
+      panel.setAttribute('aria-live', 'polite');
+      panel.style.cssText = 'margin:12px 0;padding:14px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 4%,transparent);font-size:14px;line-height:1.55;overflow-wrap:anywhere';
+      header.after(panel);
+    }
+    if (button.getAttribute('aria-expanded') === 'true') {
+      panel.hidden = true;
+      button.setAttribute('aria-expanded','false');
+      return;
+    }
+    panel.hidden = false;
+    button.setAttribute('aria-expanded','true');
+    if (panel.dataset.loaded) return;
+    button.disabled = true;
+    panel.textContent = 'Özet hazırlanıyor…';
+    try {
+      const response = await fetch(button.dataset.postSummary, {
+        method:'POST', credentials:'same-origin',
+        headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content || ''}
+      });
+      if (!response.ok) throw new Error('Summary unavailable');
+      const data = await response.json();
+      if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Empty summary');
+      const title = document.createElement('strong');
+      title.textContent = 'Kısaca';
+      const body = document.createElement('div');
+      body.style.cssText = 'white-space:pre-wrap;margin:8px 0';
+      body.textContent = data.summary;
+      const note = document.createElement('small');
+      note.style.opacity = '.7';
+      note.textContent = 'Yapay zekâ ile oluşturuldu. Hatalar içerebilir.';
+      panel.replaceChildren(title,body,note);
+      panel.dataset.loaded = '1';
+    } catch {
+      panel.textContent = 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
+      button.setAttribute('aria-expanded','false');
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
