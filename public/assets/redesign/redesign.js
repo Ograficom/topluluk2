@@ -1422,27 +1422,34 @@ document.addEventListener('click', async event => {
           .r6-reader-controls svg{display:block;width:18px;height:18px;flex-shrink:0}
           .r6-reader-controls .r6-reader-title{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:5px}
           @media(max-width:360px){.r6-reader-controls{gap:5px}.r6-reader-controls .r6-reader-title{font-size:12px!important;margin-right:0}}
-          .r6-reader-seek{position:relative;flex:1 0 100%;min-width:0;height:24px;isolation:isolate;color:var(--accent,#0b5dd7)}
+          .r6-reader-seek{position:relative;flex:1 0 100%;min-width:0;height:40px;isolation:isolate;color:var(--accent,#0b5dd7)}
           .r6-reader-track{position:absolute;left:8px;right:8px;top:50%;height:2px;background:color-mix(in srgb,var(--ink,#171717) 18%,transparent);border-radius:5px;pointer-events:none}
-          .r6-reader-fill{position:absolute;left:0;top:0;width:var(--read-progress,0%);height:2px;background:currentColor;box-shadow:0 0 7px currentColor;overflow:visible}
-          .r6-reader-wave{position:absolute;left:0;bottom:0;width:100%;height:13px;overflow:hidden;filter:drop-shadow(0 0 4px currentColor);opacity:.85}
-          .r6-reader-wave svg{width:200%;height:100%;display:block;animation:r6-reader-flow 2.6s linear infinite;animation-play-state:paused}
-          .r6-premium-reader[data-playing="true"] .r6-reader-wave svg{animation-play-state:running}
-          .r6-reader-seek input{position:absolute;inset:0;width:100%;height:24px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;z-index:2}
+          .r6-reader-fill{position:absolute;left:0;top:0;width:var(--read-progress,0%);height:2px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 55%,transparent),currentColor,color-mix(in srgb,currentColor 45%,white));box-shadow:0 0 5px currentColor,0 0 12px color-mix(in srgb,currentColor 65%,transparent);border-radius:5px;overflow:visible}
+          .r6-reader-wave{position:absolute;left:0;bottom:-15px;width:100%;height:34px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 94%,transparent);filter:drop-shadow(0 0 3px currentColor);pointer-events:none}
+          .r6-reader-wave svg{position:absolute;inset:0 auto 0 0;width:200%;height:100%;display:block;overflow:visible}
+          .r6-reader-wave .r6-wave-layer{transform-box:fill-box;transform-origin:center;animation:r6-reader-flow 2.8s linear infinite;animation-play-state:paused}
+          .r6-reader-wave .r6-wave-layer:nth-child(2){animation-duration:4.1s;animation-direction:reverse}
+          .r6-reader-wave .r6-wave-layer:nth-child(3){animation-duration:1.9s}
+          .r6-reader-wave .r6-wave-layer:nth-child(4){animation-duration:3.3s;animation-direction:reverse}
+          .r6-premium-reader[data-playing="true"] .r6-reader-wave .r6-wave-layer{animation-play-state:running}
+          .r6-reader-fill::after{content:"";position:absolute;right:-3px;top:50%;width:22px;height:22px;transform:translate(50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,currentColor 70%,white),transparent 70%);filter:blur(3px);opacity:.65;animation:r6-reader-pulse 1.6s ease-in-out infinite;animation-play-state:paused}
+          .r6-premium-reader[data-playing="true"] .r6-reader-fill::after{animation-play-state:running}
+          @keyframes r6-reader-pulse{0%,100%{opacity:.45;transform:translate(50%,-50%) scale(.8)}50%{opacity:.9;transform:translate(50%,-50%) scale(1.35)}}
+          .r6-reader-seek input{position:absolute;inset:0;width:100%;height:40px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;z-index:2}
           .r6-reader-seek input::-webkit-slider-runnable-track{height:2px;background:transparent}
-          .r6-reader-seek input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:2px solid white;border-radius:50%;background:var(--accent,#0b5dd7);box-shadow:0 0 8px var(--accent,#0b5dd7);margin-top:-7px}
+          .r6-reader-seek input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:2px solid white;border-radius:50%;background:var(--accent,#0b5dd7);box-shadow:0 0 5px var(--accent,#0b5dd7),0 0 13px var(--accent,#0b5dd7);margin-top:-7px}
           .r6-reader-seek input::-moz-range-track{height:2px;background:transparent}
-          .r6-reader-seek input::-moz-range-thumb{width:12px;height:12px;border:2px solid white;border-radius:50%;background:var(--accent,#0b5dd7);box-shadow:0 0 8px var(--accent,#0b5dd7)}
+          .r6-reader-seek input::-moz-range-thumb{width:12px;height:12px;border:2px solid white;border-radius:50%;background:var(--accent,#0b5dd7);box-shadow:0 0 5px var(--accent,#0b5dd7),0 0 13px var(--accent,#0b5dd7)}
           .r6-reader-seek input:focus-visible{outline:2px solid var(--accent,#0b5dd7);outline-offset:2px;border-radius:6px}
           @keyframes r6-reader-flow{to{transform:translateX(-50%)}}
-          @media(prefers-reduced-motion:reduce){.r6-reader-wave svg{animation:none}}
+          @media(prefers-reduced-motion:reduce){.r6-reader-wave .r6-wave-layer,.r6-reader-fill::after{animation:none}}
           @media(max-width:480px){.r6-premium-reader{margin-left:12px!important;margin-right:12px!important;padding:10px!important;gap:6px!important}}
         `;
         document.head.append(style);
       }
       const seek = document.createElement('div');
       seek.className = 'r6-reader-seek';
-      seek.innerHTML = '<div class="r6-reader-track" aria-hidden="true"><div class="r6-reader-fill"><div class="r6-reader-wave"><svg viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 24 Q25 24 50 10 T100 20 T150 5 T200 24 Q225 24 250 10 T300 20 T350 5 T400 24Z" fill="currentColor" opacity=".45"/><path d="M0 24 Q25 14 50 21 T100 10 T150 21 T200 24 Q225 14 250 21 T300 10 T350 21 T400 24Z" fill="currentColor" opacity=".65"/></svg></div></div></div><input type="range" min="0" max="100" step="1" value="0" aria-label="Okuma konumu" disabled>';
+      seek.innerHTML = '<div class="r6-reader-track" aria-hidden="true"><div class="r6-reader-fill"><div class="r6-reader-wave"><svg viewBox="0 0 400 40" preserveAspectRatio="none"><g class="r6-wave-layer"><path d="M0 20 C20 20 30 2 50 4 S80 34 100 28 S130 0 150 5 S180 20 200 20 C220 20 230 2 250 4 S280 34 300 28 S330 0 350 5 S380 20 400 20 L400 20 L0 20Z" fill="currentColor" opacity=".33"/></g><g class="r6-wave-layer"><path d="M0 20 C20 36 40 37 60 20 S90 4 110 20 S150 37 170 20 S190 12 200 20 C220 36 240 37 260 20 S290 4 310 20 S350 37 370 20 S390 12 400 20Z" fill="currentColor" opacity=".55"/></g><g class="r6-wave-layer"><path d="M0 20 C20 20 35 8 50 12 S75 27 100 18 S125 3 150 13 S180 23 200 20 C220 20 235 8 250 12 S275 27 300 18 S325 3 350 13 S380 23 400 20" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".95"/></g><g class="r6-wave-layer"><path d="M0 20 Q25 9 50 20 T100 20 T150 20 T200 20 Q225 9 250 20 T300 20 T350 20 T400 20" fill="none" stroke="white" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".85"/><path d="M0 20 Q25 31 50 20 T100 20 T150 20 T200 20 Q225 31 250 20 T300 20 T350 20 T400 20" fill="none" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke"/></g></svg></div></div></div><input type="range" min="0" max="100" step="1" value="0" aria-label="Okuma konumu" disabled>';
       const seekInput = seek.querySelector('input');
       const timeRow = document.createElement('div');
       timeRow.style.cssText = 'display:flex;justify-content:space-between;flex:1 0 100%;font-size:11px;color:var(--muted,#595959);font-variant-numeric:tabular-nums';
