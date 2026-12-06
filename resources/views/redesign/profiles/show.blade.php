@@ -148,7 +148,10 @@
             <div class="dug">
                 @auth
                     @if (! $r6Me && ! $isBlocked)
-                        @php($profileNotify = $isFollowing && ! in_array((int) $user->id, array_map('intval', (array) data_get(auth()->user()->notification_preferences, 'muted_authors', [])), true))
+                        @php
+                            $profileMutedAuthors = array_map('intval', (array) data_get(auth()->user()->notification_preferences, 'muted_authors', []));
+                            $profileNotify = $isFollowing && ! in_array((int) $user->id, $profileMutedAuthors, true);
+                        @endphp
                         <style>
                             .profil .profile-subscription{display:flex;align-items:center;flex:none}
                             .profil .profile-subscription form[data-r6-durum="1"]{display:none}
