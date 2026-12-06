@@ -1506,12 +1506,9 @@ document.addEventListener('click', async event => {
       elapsedBadge.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity=".35"/><path d="M12 3a9 9 0 0 1 9 9M12 7v5l3 2"/></svg>';
       durationBadge.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M12 3v3"/><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2 1"/></svg>';
       elapsedBadge.title = 'Tahmini geçen süre'; durationBadge.title = 'Tahmini toplam süre';
-      const percentLabel = document.createElement('span');
-      percentLabel.style.cssText = 'font-size:10px;font-weight:600;color:var(--muted,#595959);letter-spacing:.2px;white-space:nowrap';
-      percentLabel.textContent = '%0';
       elapsed.textContent = '≈ 0:00'; duration.textContent = '≈ 0:00';
       elapsedBadge.append(elapsed); durationBadge.append(duration);
-      timeRow.append(elapsedBadge,percentLabel,durationBadge);
+      timeRow.append(elapsedBadge,durationBadge);
       const readerTitle = document.createElement('div');
       readerTitle.className = 'r6-reader-title';
       readerTitle.style.cssText = 'font-size:13px;font-weight:600';
@@ -1556,15 +1553,14 @@ document.addEventListener('click', async event => {
       controls.className = 'r6-reader-controls';
       controls.append(play,wrapSelect(rate,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.46 10a1 1 0 0 0-.07 1a7.6 7.6 0 0 1 .52 1.81a8 8 0 0 1-.69 4.73a1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.7 7.7 0 0 1 2.11.56a1 1 0 0 0 1-.07a1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1a10 10 0 0 0 .55-8.89a1 1 0 0 0-1.75-.11"/><path fill="currentColor" d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></svg>'),wrapSelect(voice,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z" fill="none"/><path fill="currentColor" d="m10.878.282l.348 1.071a2.2 2.2 0 0 0 1.398 1.397l1.072.348l.021.006a.423.423 0 0 1 0 .798l-1.071.348a2.2 2.2 0 0 0-1.399 1.397l-.348 1.07a.423.423 0 0 1-.798 0l-.348-1.07a2.2 2.2 0 0 0-1.399-1.403l-1.072-.348a.423.423 0 0 1 0-.798l1.072-.348a2.2 2.2 0 0 0 1.377-1.397l.348-1.07a.423.423 0 0 1 .799 0m4.905 7.931l-.765-.248a1.58 1.58 0 0 1-1-.999l-.248-.764a.302.302 0 0 0-.57 0l-.25.764a1.58 1.58 0 0 1-.983.999l-.765.248a.303.303 0 0 0 0 .57l.765.249a1.58 1.58 0 0 1 1 1.002l.248.764a.302.302 0 0 0 .57 0l.249-.764a1.58 1.58 0 0 1 .999-.999l.765-.248a.303.303 0 0 0 0-.57zm-3.027 3.557c.219.149.477.229.746.23q.13 0 .256-.018a7 7 0 1 1-4.976-10.94c-.06.18-.16.34-.29.47s-.29.24-.45.29l-1.091.35c-.28.101-.52.281-.69.522c-.17.24-.261.52-.261.821s.09.581.26.821s.41.431.71.531l1.062.35c.15.051.29.131.47.291c.11.11.2.24.29.471l.179.54A.5.5 0 0 0 8.5 7v2a.5.5 0 0 0 1 0V7.59q.078.079.173.153q.21.15.45.21c-.08.17-.12.361-.12.551c0 .27.08.531.24.752c.161.22.381.38.651.48l.761.25c.08.03.16.08.22.14c.07.061.11.141.14.221l.26.802c.1.25.26.46.481.62M7 6a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0zM4 9a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-1 0v1A.5.5 0 0 0 4 9"/></svg>'),readerTitle);
       audio.append(controls,seek,timeRow,status);
-      status.style.margin = '0';
-      status.style.display = 'none';
-      new MutationObserver(() => { status.style.display = status.textContent ? '' : 'none'; }).observe(status,{childList:true,characterData:true,subtree:true});
+      status.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0';
+      const showAudioError = () => { status.style.cssText = 'font-size:12px;color:var(--muted,#595959);margin:0'; };
       audioSlot.replaceChildren(audio);
       audioSlot.hidden = false;
       const synth = window.speechSynthesis;
       if (!synth || !window.SpeechSynthesisUtterance) {
         play.disabled = rate.disabled = voice.disabled = true;
-        status.textContent = 'Tarayıcınız sesli okumayı desteklemiyor.';
+        showAudioError();status.textContent = 'Tarayıcınız sesli okumayı desteklemiyor.';
       } else {
         let voices = [], index = 0, state = 'idle', generation = 0, current = null;
         const parts = [];
@@ -1590,7 +1586,6 @@ document.addEventListener('click', async event => {
           liquidProgress=percent/100;drawLiquid();
           seekInput.value = String(Math.round(percent));
           seekInput.setAttribute('aria-valuetext',Math.round(percent)+'%');
-          percentLabel.textContent = '%'+Math.round(percent);
           const speed = 150*(Number(rate.value)||1);
           elapsed.textContent = '≈ '+formatTime(words/speed*60);
           duration.textContent = '≈ '+formatTime(total/speed*60);
@@ -1617,6 +1612,7 @@ document.addEventListener('click', async event => {
         const reset = (message='') => {
           generation++; if(state!=='idle')synth.cancel(); state='idle'; index=0; clear();
           setPlayLabel('Sesli dinle');setPlayIcon(false);audio.dataset.playing='false';stopLiquid();updateProgress(message==='Okuma tamamlandı.'?total:0);status.textContent=message;
+          if(message==='Sesli okuma başlatılamadı.')showAudioError();
         };
         const speak = () => {
           if(!panel.open || index>=parts.length){reset('Okuma tamamlandı.');return;}
@@ -1626,7 +1622,8 @@ document.addEventListener('click', async event => {
           const selected=voices.find(v=>v.voiceURI===voice.value)||voices[0];
           if(selected)utterance.voice=selected;
           clear();current=part.node;current.style.outline='2px solid var(--accent,#0b5dd7)';current.style.outlineOffset='3px';
-          status.textContent='Okunuyor… '+Math.round(index/parts.length*100)+'%';
+          status.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0';
+          status.textContent='Okunuyor…';
           audio.dataset.playing='true';updateProgress();startLiquid();
           utterance.onboundary=e=>{if(token===generation&&state==='playing'&&Number.isFinite(e.charIndex)){const prefix=part.text.slice(0,e.charIndex).trim();updateProgress(offsets[index]+(prefix?prefix.split(/\s+/).length:0));}};
           utterance.onend=()=>{if(token===generation&&state==='playing'){index++;speak();}};
