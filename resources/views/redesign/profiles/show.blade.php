@@ -309,12 +309,9 @@
             .profil .buyuk-k .profile-thought::before{width:13px;height:13px;left:35px;bottom:-6px}
             .profil .buyuk-k .profile-thought::after{width:7px;height:7px;left:44px;bottom:-12px}
             html[data-theme=dark] .profil .buyuk-k .profile-thought{background:#252527;color:#f7f7f7}
-            .profile-thought .note-spam-mask{display:block;position:relative;width:110px;height:17px;margin:0 auto;overflow:hidden;isolation:isolate}
-            .profile-thought .note-spam-mask::before,.profile-thought .note-spam-mask::after{content:"";position:absolute;inset:-3px;background-image:radial-gradient(circle,currentColor .65px,transparent 1.05px),radial-gradient(circle,currentColor .4px,transparent .9px),radial-gradient(circle,currentColor .8px,transparent 1.2px);background-size:7px 5px,11px 7px,13px 9px;background-position:0 0,3px 4px,6px 1px;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);animation:note-spam-grain 1.5s steps(7,end) infinite}
-            .profile-thought .note-spam-mask::after{opacity:.25;filter:blur(.55px);animation-direction:reverse;animation-duration:1.1s}
+            .profile-thought .note-spam-mask{display:block;width:110px;height:19px;margin:0 auto;overflow:hidden}
+            .profile-thought .note-spam-mask canvas{display:block;width:100%;height:100%}
             .profile-thought .note-spam-caption{display:block;font-size:10px;line-height:14px;margin-top:3px;opacity:.72}
-            @keyframes note-spam-grain{0%{background-position:0 0,3px 4px,6px 1px}100%{background-position:14px 10px,-19px 18px,19px -17px}}
-            @media(prefers-reduced-motion:reduce){.profile-thought .note-spam-mask::before,.profile-thought .note-spam-mask::after{animation:none}}
             .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
             .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
             .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -636,6 +633,63 @@
             })();
         </script>
     @endif
+    @if ($pendingProfileNote)
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const c = document.querySelector('[data-note-censor-canvas]');
+                if (!c) return;
+                const ctx = c.getContext('2d');
+                if (!ctx) return;
+                // Adapt the supplied canvas particle animation to the compact note bubble.
+                // Neutral particle coordinates avoid exposing the rejected text.
+                const speed = 1.2;
+                const density = 60;
+                const pts = Array.from({length:319}, () => ({
+                    x: 12 + Math.random() * 336,
+                    y: 12 + Math.random() * 38,
+                    r: 1.28 + Math.random() * 1.62,
+                    alpha: .65 + Math.random() * .35,
+                    ph: Math.random() * Math.PI * 2
+                }));
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+                let t = 0, raf = 0, last = 0, visible = true;
+                function frame(now = 0) {
+                    raf = 0;
+                    if (!c.isConnected || document.hidden || !visible) return;
+                    if (!last || now-last >= 32 || reduce.matches) {
+                        last = now;
+                        ctx.clearRect(0,0,c.width,c.height);
+                        ctx.fillStyle = getComputedStyle(c).color;
+                        if (!reduce.matches) t += .08 * speed;
+                        for (const p of pts) {
+                            const jx = reduce.matches ? 0 : Math.sin(t+p.ph)*3.5*speed+(Math.random()-.5)*4*speed;
+                            const jy = reduce.matches ? 0 : Math.cos(t*1.2+p.ph)*3.5*speed+(Math.random()-.5)*4*speed;
+                            ctx.globalAlpha = p.alpha * density / 60;
+                            ctx.beginPath();
+                            ctx.arc(p.x+jx,p.y+jy,p.r,0,Math.PI*2);
+                            ctx.fill();
+                        }
+                        ctx.globalAlpha = 1;
+                    }
+                    if (!reduce.matches) raf = requestAnimationFrame(frame);
+                }
+                function restart() {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = 0; last = 0;
+                    if (!document.hidden && visible) frame();
+                }
+                if ('IntersectionObserver' in window) {
+                    new IntersectionObserver(entries => {
+                        visible = entries[0].isIntersecting;
+                        restart();
+                    }).observe(c);
+                }
+                document.addEventListener('visibilitychange',restart);
+                reduce.addEventListener?.('change',restart);
+                restart();
+            }, {once:true});
+        </script>
+    @endif
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
@@ -651,7 +705,7 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">@if ($pendingProfileNote)<span class="note-spam-mask" aria-hidden="true"></span><span class="note-spam-caption">İncelemede</span>@else{{ $activeProfileNote ?: 'Not bırak…' }}@endif</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">@if ($pendingProfileNote)<span class="note-spam-mask" aria-hidden="true"><canvas data-note-censor-canvas width="360" height="62"></canvas></span><span class="note-spam-caption">İncelemede</span>@else{{ $activeProfileNote ?: 'Not bırak…' }}@endif</button>
                 @elseif ($activeProfileNote)
                     <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{{ $activeProfileNote }}</span>
                 @endif
