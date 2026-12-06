@@ -147,6 +147,46 @@ class CommunityController extends Controller
         return back()->with('status', $message);
     }
 
+    public function reportProfile(Request $request, User $target): RedirectResponse
+    {
+        $viewer = $request->user();
+        abort_if($viewer->is($target), 422);
+        $validated = $request->validate([
+            'reason' => ['required', 'in:spam,harassment,impersonation,inappropriate,other'],
+            'details' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $reasons = [
+            'spam' => 'Spam',
+            'harassment' => 'Taciz veya zorbalık',
+            'impersonation' => 'Sahte hesap veya kimliğe bürünme',
+            'inappropriate' => 'Uygunsuz içerik',
+            'other' => 'Diğer',
+        ];
+        $ticket = SupportTicket::create([
+            'user_id' => $viewer->id,
+            'name' => $viewer->displayName(),
+            'email' => $viewer->email,
+            'subject' => 'Profil bildirimi #'.$target->id,
+            'department' => 'support',
+            'message' => "Bildirilen kullanıcı: ".$target->displayName()." (#".$target->id.")\n"
+                ."Profil: ".route('profiles.show', $target)."\n"
+                ."Neden: ".$reasons[$validated['reason']]."\n"
+                ."Açıklama: ".($validated['details'] ?? 'Belirtilmedi'),
+            'attachments' => [],
+            'status' => SupportTicket::STATUS_NEW,
+        ]);
+        try {
+            AdminNotificationService::sendToAdmins(
+                'Yeni profil bildirimi',
+                $ticket->subject,
+                \App\Filament\Resources\SupportTickets\SupportTicketResource::getUrl(),
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+        return back()->with('status', 'Bildirimin alındı. İnceleme için yönetime iletildi.');
+    }
+
     public function startConversation(Request $request, User $recipient): RedirectResponse
     {
         $viewer = $request->user();

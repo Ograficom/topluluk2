@@ -372,6 +372,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/subscriptions', [CommunityController::class, 'subscriptions'])->name('subscriptions.index');
     Route::get('/favorites', [CommunityController::class, 'favorites'])->name('favorites.index');
     Route::post('/users/{target}/follow', [CommunityController::class, 'toggleFollow'])->middleware('throttle:30,1,users-follow')->name('users.follow');
+    Route::post('/users/{target}/report', [CommunityController::class, 'reportProfile'])->middleware('throttle:5,10,users-report')->name('users.report');
     Route::post('/channels/{channel:slug}/subscribe', [CommunityController::class, 'toggleChannelSubscription'])->middleware('throttle:30,1,channels-subscribe')->name('channels.subscribe');
     Route::post('/users/{recipient}/message', [CommunityController::class, 'startConversation'])->middleware('throttle:20,1,messenger-start')->name('messenger.start');
 

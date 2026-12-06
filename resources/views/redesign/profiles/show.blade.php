@@ -113,6 +113,56 @@
         })();
         </script>
     @endif
+    @auth
+        @unless ($r6Me)
+            <style>
+                .profile-report-dialog{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-sizing:border-box;box-shadow:0 12px 48px #0003}
+                .profile-report-dialog::backdrop{background:#0005;backdrop-filter:blur(3px)}
+                .profile-report-dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+                .profile-report-dialog header h2{margin:0;font-size:18px}
+                .profile-report-dialog header button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:var(--chip);color:var(--ink)}
+                .profile-report-dialog header svg{width:18px;height:18px}
+                .profile-report-dialog label{display:block;margin:12px 0 6px;font-size:14px}
+                .profile-report-dialog select,.profile-report-dialog textarea{display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
+                .profile-report-dialog textarea{resize:vertical;min-height:92px}
+                .profile-report-dialog button[type=submit]{margin-top:14px;width:100%;border:0;border-radius:10px;padding:11px;background:var(--accent);color:white;font:inherit;cursor:pointer}
+            </style>
+            <dialog class="profile-report-dialog" id="profile-report-dialog" aria-labelledby="profile-report-title">
+                <header><h2 id="profile-report-title">Profili bildir</h2><button type="button" data-profile-report-close aria-label="Kapat"><x-redesign.icon name="x" /></button></header>
+                <form method="POST" action="{{ route('users.report', $user) }}">
+                    @csrf
+                    <label for="profile-report-reason">Bildirim nedeni</label>
+                    <select id="profile-report-reason" name="reason" required>
+                        <option value="">Neden seçin</option>
+                        <option value="spam">Spam</option>
+                        <option value="harassment">Taciz veya zorbalık</option>
+                        <option value="impersonation">Sahte hesap veya kimliğe bürünme</option>
+                        <option value="inappropriate">Uygunsuz içerik</option>
+                        <option value="other">Diğer</option>
+                    </select>
+                    <label for="profile-report-details">Açıklama (isteğe bağlı)</label>
+                    <textarea id="profile-report-details" name="details" maxlength="2000" rows="3"></textarea>
+                    <button type="submit">Bildir</button>
+                </form>
+            </dialog>
+            <script>
+                document.addEventListener('click', function (event) {
+                    const dialog = document.getElementById('profile-report-dialog');
+                    if (!dialog) return;
+                    const open = event.target.closest('[data-profile-report-open]');
+                    if (open) {
+                        const menu = open.closest('.menu-k');
+                        if (menu) {
+                            menu.hidden = true;
+                            menu.parentElement.querySelector('[data-r6-ac]')?.setAttribute('aria-expanded', 'false');
+                        }
+                        if (!dialog.open) dialog.showModal();
+                    }
+                    if (event.target.closest('[data-profile-report-close]') || event.target === dialog) dialog.close();
+                });
+            </script>
+        @endunless
+    @endauth
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
@@ -196,7 +246,7 @@
                                 @unless ($isBlocked)
                                     <button type="submit" form="profile-follow-form" class="profile-unsubscribe"><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
                                 @endunless
-                                <button type="button" data-r6-kopyala="{{ route('profiles.show', $user) }}"><x-redesign.icon name="link" /><span>Profil bağlantısını kopyala</span></button>
+                                <button type="button" data-profile-report-open><x-redesign.icon name="flag" /><span>Bildir</span></button>
                                 @unless ($isBlocked)
                                     <form action="{{ route('users.block', $user) }}" method="POST">
                                         @csrf
