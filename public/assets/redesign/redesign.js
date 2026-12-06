@@ -1402,6 +1402,79 @@ document.addEventListener('click', async event => {
       }
       content.replaceChildren(body);
       footer.hidden = false;
+      const audio = document.createElement('div');
+      audio.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px';
+      const play = document.createElement('button');
+      play.type = 'button'; play.className = 'hap';
+      play.style.cssText = 'display:inline-flex;align-items:center;gap:6px;border:0;border-radius:24px;padding:9px 13px;background:#2563eb;color:white;font-size:13px;cursor:pointer';
+      play.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg><span>Sesli dinle</span>';
+      const label = play.querySelector('span');
+      const rate = document.createElement('select');
+      rate.setAttribute('aria-label','Okuma hızı');
+      const voice = document.createElement('select');
+      voice.setAttribute('aria-label','Türkçe ses');
+      for (const control of [rate,voice]) control.style.cssText = 'border:0;border-radius:20px;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:13px;padding:8px 10px;max-width:145px;min-width:0;cursor:pointer';
+      for (const speed of [.75,1,1.25,1.5,2]) rate.add(new Option(speed+'x',String(speed),false,speed===1));
+      const stop = document.createElement('button');
+      stop.type = 'button'; stop.className = 'hap'; stop.textContent = 'Durdur'; stop.hidden = true;
+      stop.style.cssText = 'border-radius:20px;padding:8px 12px;font-size:13px;cursor:pointer';
+      const status = document.createElement('span');
+      status.setAttribute('role','status'); status.style.cssText = 'font-size:12px;opacity:.7;width:100%';
+      audio.append(play,stop,rate,voice,status);
+      content.append(audio);
+      const synth = window.speechSynthesis;
+      if (!synth || !window.SpeechSynthesisUtterance) {
+        play.disabled = rate.disabled = voice.disabled = true;
+        status.textContent = 'Tarayıcınız sesli okumayı desteklemiyor.';
+      } else {
+        let voices = [], index = 0, state = 'idle', generation = 0, current = null;
+        const parts = [];
+        for (const node of body.querySelectorAll('p,li')) {
+          const text = node.textContent.trim();
+          const sentences = typeof Intl.Segmenter === 'function' ? Array.from(new Intl.Segmenter('tr',{granularity:'sentence'}).segment(text),x=>x.segment) : text.match(/[^.!?]+[.!?]*/g)||[text];
+          for (const sentence of sentences) {
+            let chunk = '';
+            for (const word of sentence.trim().split(/\s+/)) {
+              if (chunk && chunk.length+word.length>180) {parts.push({text:chunk,node});chunk='';}
+              chunk += (chunk?' ':'')+word;
+            }
+            if(chunk)parts.push({text:chunk,node});
+          }
+        }
+        const loadVoices = () => {
+          const selected = voice.value;
+          voices = synth.getVoices().filter(v=>/^tr(?:[-_]|$)/i.test(v.lang));
+          voice.replaceChildren(new Option('Varsayılan ses',''));
+          for(const v of voices)voice.add(new Option(v.name,v.voiceURI));
+          if(voices.some(v=>v.voiceURI===selected))voice.value=selected;
+        };
+        loadVoices(); synth.addEventListener('voiceschanged',loadVoices);
+        const clear = () => {if(current){current.style.outline='';current.style.outlineOffset='';current=null;}};
+        const reset = (message='') => {
+          generation++; if(state!=='idle')synth.cancel(); state='idle'; index=0; clear();
+          label.textContent='Sesli dinle';stop.hidden=true;status.textContent=message;
+        };
+        const speak = () => {
+          if(!panel.open || index>=parts.length){reset('Okuma tamamlandı.');return;}
+          const token=++generation, part=parts[index];
+          const utterance=new SpeechSynthesisUtterance(part.text);
+          utterance.lang='tr-TR';utterance.rate=Number(rate.value)||1;
+          const selected=voices.find(v=>v.voiceURI===voice.value)||voices[0];
+          if(selected)utterance.voice=selected;
+          clear();current=part.node;current.style.outline='2px solid #60a5fa';current.style.outlineOffset='3px';
+          status.textContent='Okunuyor… '+Math.round(index/parts.length*100)+'%';
+          utterance.onend=()=>{if(token===generation&&state==='playing'){index++;speak();}};
+          utterance.onerror=()=>{if(token===generation)reset('Sesli okuma başlatılamadı.');};
+          synth.speak(utterance);
+        };
+        play.addEventListener('click',()=>{
+          if(state==='playing'){generation++;synth.cancel();state='paused';label.textContent='Devam et';status.textContent='Duraklatıldı.';}
+          else{state='playing';label.textContent='Duraklat';stop.hidden=false;speak();}
+        });
+        stop.addEventListener('click',()=>reset());
+        for(const control of [rate,voice])control.addEventListener('change',()=>{if(state==='playing'){generation++;synth.cancel();speak();}});
+        panel.addEventListener('close',()=>{reset();synth.removeEventListener('voiceschanged',loadVoices);},{once:true});
+      }
     } catch (error) {
       if (!panel.open) return;
       content.classList.add('is-error');
