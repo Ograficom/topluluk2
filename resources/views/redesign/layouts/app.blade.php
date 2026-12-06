@@ -195,7 +195,7 @@
     @endunless
     @include('r6.ust', ['r6Single' => $r6Single])
 
-    <div @class(['duzen', 'genis' => $r6Wide && ! $r6Single, 'tek' => $r6Single, 'orta' => $r6Layout === 'tek orta'])>
+    <div @if (filled($sidebarAdvertisement?->html_code) && ($sidebarCreativeWidth = $sidebarAdvertisement->creativeDimensions()['width'])) style="--r6-ad-column:{{ max(320, min(1242, $sidebarCreativeWidth + 42)) }}px" @endif @class(['duzen', 'genis' => $r6Wide && ! $r6Single, 'tek' => $r6Single, 'orta' => $r6Layout === 'tek orta'])>
         @unless ($r6Single)
             @include('r6.sol')
         @endunless
