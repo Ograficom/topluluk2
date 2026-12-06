@@ -3,7 +3,7 @@
 @section('r6-duzen', 'genis')
 @section('r6-fab-yok', '1')
 @section('title', 'Ografi PRO')
-@section('description', 'Ografi PRO ile reklamsız okuma, özel profil rozeti, temalar, emoji ve GIF tepkileri ile özel kullanıcı adı ayrıcalıklarını keşfet.')
+@section('description', 'Ografi PRO ile reklamsız okuma, yapay zekâ destekli gönderi özetleme, sesli özet ve günlük mesaj kotası olmadan mesajlaşma ayrıcalıklarını keşfet.')
 @section('canonical', route('pro.index'))
 @php
     $prices = config('redesign.pro.prices', []);
@@ -20,7 +20,8 @@
         ['sparkles', 'Ografi’ye destek', 'Topluluğun gelişimine ve sunucu giderlerine katkıda bulun.'],
         ['users', 'Çoklu hesap desteği', 'İki hesabını aynı tarayıcıda sakla ve yeniden şifre girmeden profiller arasında geçiş yap.'],
         ['volume-2', 'Premium sesler', 'Gönderileri premium ses seçenekleriyle dinle ve okuma deneyimini kişiselleştir.'],
-        ['file-text', 'Gönderi özetleme', 'PRO üyeliğinle uzun gönderilerin özetini oku, önemli noktaları daha hızlı keşfet.'],
+        ['file-text', 'Gönderi özetleme', 'Uzun gönderileri yapay zekâ ile özetle, önemli noktaları hızla keşfet ve dilersen özeti sesli dinle.'],
+        ['unlimited-messages', 'Sınırsız mesajlaşma', 'Günlük 50 mesaj kotasına takılmadan sohbetlerine devam et.'],
         ['app-icon', 'Özel uygulama simgesi', 'Desteklenen cihazlarda Ografi uygulama simgesini tarzına göre kişiselleştir.'],
         ['custom-theme', 'Kendi temanı oluştur', 'Renklerini seç, kendi temanı oluştur ve Ografi’yi zevkine göre kişiselleştir.'],
         ['video-avatar', 'Videolu profil resmi', 'Profiline hareket kat; profil resmin yerine video kullan.'],
@@ -86,6 +87,14 @@
                             @case('file-text')
                                 <div class="ogpro-mini-summary"><i></i><i></i><i></i><span><x-redesign.icon name="sparkles" /> Özet</span></div>
                                 @break
+                            @case('unlimited-messages')
+                                <div class="ogpro-message-preview">
+                                    <span class="ogpro-message-bubble ogpro-message-in"><i></i><i></i></span>
+                                    <span class="ogpro-message-bubble ogpro-message-out"><i></i><i></i></span>
+                                    <span class="ogpro-message-infinity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-3-3.5-5-6-5a5 5 0 0 0 0 10c2.5 0 4-2 6-5s3.5-5 6-5a5 5 0 0 1 0 10c-2.5 0-4-2-6-5Z"/></svg></span>
+                                    <small class="ogpro-mini-pro">PRO</small>
+                                </div>
+                                @break
                             @case('app-icon')
                                 <div class="ogpro-icon-preview"><span style="--app:#0866ef"><b>O</b></span><span style="--app:#8759dc"><b>O</b><small>✓</small></span><span style="--app:#36a990"><b>O</b></span></div>
                                 @break
@@ -147,13 +156,20 @@
             <h2>Farkı keşfet.</h2>
             <table><thead><tr><th>Özellikler</th><th>Ücretsiz</th><th>PRO</th></tr></thead><tbody>
                 <tr><td>İçerik okuma ve paylaşma</td><td>✓</td><td>✓</td></tr>
-                @foreach ($features as [$icon,$title,$desc])<tr><td>{{ $title }}</td><td>{{ $icon === 'users' ? '✓' : '—' }}</td><td>✓</td></tr>@endforeach
+                @foreach ($features as [$icon,$title,$desc])
+                    @if ($icon === 'unlimited-messages')
+                        <tr><td>Günlük mesaj hakkı</td><td>50</td><td>Sınırsız</td></tr>
+                    @else
+                        <tr><td>{{ $title }}</td><td>{{ $icon === 'users' ? '✓' : '—' }}</td><td>✓</td></tr>
+                    @endif
+                @endforeach
             </tbody></table>
         </div>
         <div class="ogpro-faq">
             <div class="ogpro-faq-head"><span class="ogpro-faq-symbol"><x-redesign.icon name="message-circle" /></span><div><h2>Merak edilenler</h2><p>PRO üyeliği hakkında bilmen gerekenler.</p></div></div>
             <details><summary><span>PRO üyeliğim ne zaman başlar?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p>Ödemen yönetici tarafından onaylandığında üyelik süren başlar.</p></details>
             <details><summary><span>Üyeliğimi nereden yönetebilirim?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p><a href="{{ route('settings.section','pro') }}">Abonelik ayarlarından</a> ödeme taleplerini ve üyelik süreni takip edebilirsin.</p></details>
+            <details><summary><span>PRO ile mesaj sınırı kalkıyor mu?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p>Evet. Normal üyelerin günlük 50 mesaj hakkı Türkiye saatiyle gece 00.00'da yenilenir. Aktif PRO üyelerinde günlük kota yoktur. Topluluğu koruyan spam önlemleri tüm üyeler için geçerlidir.</p></details>
             <details><summary><span>Hesap açmam gerekiyor mu?</span><span class="ogpro-faq-plus" aria-hidden="true"></span></summary><p>Planları herkes görebilir. PRO üyeliği başlatmak için hesabına giriş yapman gerekir.</p></details>
         </div>
     </section>
@@ -369,6 +385,17 @@
 .ogpro-video-play svg{width:15px;height:15px}
 .ogpro-video-preview small{position:absolute;right:-12px;top:0}
 @media(max-width:540px){.ogpro-icon-preview{gap:5px}.ogpro-icon-preview>span{width:31px;height:31px}.ogpro-icon-preview>span:nth-child(2){width:37px;height:37px}.ogpro-icon-preview b{font-size:19px}.ogpro-theme-preview{transform:scale(.86)}.ogpro-video-preview{transform:scale(.85)}}
+.ogpro-art-kind-unlimited-messages{background:color-mix(in srgb,#36a990 9%,var(--p-card))}
+.ogpro-message-preview{position:relative;width:128px;height:76px;background:var(--p-card);border-radius:13px;box-shadow:0 5px 16px #142a5010;padding:11px;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.ogpro-message-bubble{display:grid;gap:4px;padding:6px 8px;border-radius:10px;width:66px}
+.ogpro-message-in{align-self:flex-start;background:color-mix(in srgb,#36a990 14%,var(--p-card));color:#36a990;border-bottom-left-radius:3px}
+.ogpro-message-out{align-self:flex-end;background:#36a990;color:#fff;border-bottom-right-radius:3px}
+.ogpro-message-bubble i{height:3px;border-radius:4px;background:currentColor;opacity:.65}
+.ogpro-message-bubble i:last-child{width:65%}
+.ogpro-message-infinity{position:absolute;right:6px;top:8px;width:30px;height:30px;border:2px solid var(--p-card);display:grid;place-items:center;border-radius:50%;background:#36a990;color:#fff;box-shadow:0 3px 10px #36a99030}
+.ogpro-message-infinity svg{width:19px;height:19px}
+.ogpro-message-preview>small{position:absolute;bottom:6px;left:11px}
+@media(max-width:540px){.ogpro-message-preview{transform:scale(.88)}}
 </style>
 
 @endsection
