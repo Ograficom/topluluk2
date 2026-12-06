@@ -1326,7 +1326,19 @@ document.addEventListener('click', async event => {
         method:'POST', credentials:'same-origin',
         headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content || ''}
       });
-      if (!response.ok) throw new Error('Summary unavailable');
+      if (!response.ok) {
+        const failure = await response.json().catch(() => ({}));
+        const reasons = {
+          ollama_config: 'Özetleme bağlantısı yapılandırılmamış.',
+          ollama_unreachable: 'Özetleme sunucusuna bağlanılamadı.',
+          ollama_no_model: 'Özetleme modeli bulunamadı.',
+          ollama_failed: 'Yapay zekâ sunucusu isteği tamamlayamadı.',
+          ollama_empty: 'Yapay zekâ boş bir yanıt verdi.',
+          ollama_timeout: 'Özetleme sunucusu zamanında yanıt vermedi.'
+        };
+        const statuses = {401:'Oturumunuz sona ermiş. Yeniden giriş yapın.',403:'Bu özellik PRO üyelerine özeldir.',419:'Oturum yenilenmeli. Sayfayı yenileyin.',422:'Bu gönderi özetleme için yeterince uzun değil.',429:'Lütfen kısa bir süre sonra yeniden deneyin.'};
+        throw new Error(reasons[failure.code] || statuses[response.status] || 'Özet hazırlanamadı. Tekrar deneyebilirsiniz.');
+      }
       const data = await response.json();
       if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Empty summary');
       const title = document.createElement('strong');
@@ -1339,8 +1351,8 @@ document.addEventListener('click', async event => {
       note.textContent = 'Yapay zekâ ile oluşturuldu. Hatalar içerebilir.';
       panel.replaceChildren(title,body,note);
       panel.dataset.loaded = '1';
-    } catch {
-      panel.textContent = 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
+    } catch (error) {
+      panel.textContent = error instanceof Error && error.message && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message !== 'Empty summary' ? error.message : 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
       button.setAttribute('aria-expanded','false');
     } finally {
       button.disabled = false;

@@ -20,7 +20,20 @@ class PostSummaryController extends Controller
 
         $model = trim((string) config('services.ollama.model'));
         $url = rtrim((string) config('services.ollama.url'), '/');
-        abort_if($model === '' || $url === '', 503);
+        if ($url === '') {
+            return response()->json(['code' => 'ollama_config'], 503);
+        }
+        // Reuse the installed model automatically when no model was configured.
+        if ($model === '') {
+            try {
+                $models = Http::connectTimeout(3)->timeout(5)->get($url.'/api/tags');
+                if (! $models->successful()) return response()->json(['code' => 'ollama_unreachable'], 503);
+                $model = trim((string) $models->json('models.0.name', ''));
+            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                return response()->json(['code' => 'ollama_unreachable'], 503);
+            }
+            if ($model === '') return response()->json(['code' => 'ollama_no_model'], 503);
+        }
 
         $raw = (string) $post->body;
         $text = \App\Support\PostSummaryText::plain($raw);
@@ -42,14 +55,18 @@ class PostSummaryController extends Controller
                         ],
                         'options' => ['temperature' => 0.2, 'num_predict' => 450, 'num_ctx' => 8192],
                     ]);
-                    if (! $response->successful()) abort(503);
+                    if (! $response->successful()) {
+                        \Illuminate\Support\Facades\Log::warning('Ollama summary request failed', ['post_id' => $post->id, 'status' => $response->status()]);
+                        return response()->json(['code' => $response->status() === 404 ? 'ollama_no_model' : 'ollama_failed'], 503);
+                    }
                     $value = $response->json('message.content');
-                    abort_unless(is_string($value) && trim($value) !== '', 503);
+                    if (! is_string($value) || trim($value) === '') return response()->json(['code' => 'ollama_empty'], 503);
                     $summary = mb_substr(trim($value), 0, 4000);
                     Cache::put($key, $summary, now()->addDays(30));
                 }
             } catch (\Illuminate\Http\Client\ConnectionException $e) {
-                abort(503);
+                \Illuminate\Support\Facades\Log::warning('Ollama summary connection failed', ['post_id' => $post->id]);
+                return response()->json(['code' => 'ollama_timeout'], 503);
             } finally {
                 $lock->release();
             }
