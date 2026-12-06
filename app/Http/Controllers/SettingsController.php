@@ -85,7 +85,7 @@ class SettingsController extends Controller
             'telegram' => ['nullable', 'string', 'max:100'],
             'threads' => ['nullable', 'string', 'max:100'],
             'youtube' => ['nullable', 'string', 'max:100'],
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
+            'avatar' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm', 'max:10240'],
             'delete_avatar' => ['sometimes', 'boolean'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'delete_cover' => ['sometimes', 'boolean'],
@@ -95,7 +95,9 @@ class SettingsController extends Controller
             throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'Kullanıcı adı değiştirme PRO üyelerine özeldir.']);
         }
 
-        $newAvatar = $request->file('avatar')?->store('avatars', 'public');
+        $newAvatar = $request->hasFile('avatar')
+            ? \App\Support\AnimatedAvatar::store($request->file('avatar'), $user->isPro())
+            : null;
 
         if ($request->hasFile('avatar') && ! $newAvatar) {
             throw new \RuntimeException('The profile avatar could not be stored.');
