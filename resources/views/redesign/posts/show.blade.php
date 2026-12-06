@@ -92,7 +92,6 @@
         @include('posts._author', ['post' => $post, 'r6Menu' => true])
 
         <h1>{{ $post->title }}</h1>
-        @include('posts._read-aloud', ['post' => $post])
 
         @php
             $editorContent = json_decode($post->body, true);
