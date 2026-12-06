@@ -27,19 +27,20 @@
     @endif
     @if ($r6Me)
         <style>
-            .profil:has(.r6-avatar-options:not([hidden])),.profil .ust3:has(.r6-avatar-options:not([hidden])),.profil .buyuk-k:has(.r6-avatar-options:not([hidden])){overflow:visible}
             .profil .r6-avatar-upload{z-index:5}
-            .profil .r6-avatar-upload .r6-avatar-edit{border:0; padding:0; width:34px;height:34px;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:rgba(35,40,50,.65);color:white;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
-            .profil .r6-avatar-upload .r6-avatar-edit svg{width:18px;height:18px;filter:none}
+            .profil .r6-avatar-upload .r6-avatar-edit{border:0;padding:0;width:30px;height:30px;inset:auto 0 0 auto;transform:none;background:var(--card,#fff);color:var(--ink,#222);box-shadow:0 1px 6px #0003;outline:2px solid var(--card,#fff)}
+            .profil .r6-avatar-upload .r6-avatar-edit:hover{background:var(--chip,#eee)}
+            .profil .r6-avatar-upload .r6-avatar-edit svg{width:16px;height:16px;filter:none}
             .r6-avatar-options[hidden]{display:none!important}
-            .r6-avatar-options{position:absolute;top:calc(100% + 12px);left:0;z-index:100;display:flex;flex-direction:column;width:min(222px,calc(100vw - 40px));padding:6px;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#171717);border:1px solid var(--line,#e4e4e4);border-radius:13px;box-shadow:0 8px 26px #0002;text-align:left}
-            .r6-avatar-options button{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;box-sizing:border-box;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font:400 14px/20px var(--font,inherit);cursor:pointer}
+            .r6-avatar-options{position:fixed;inset:auto;margin:0;z-index:10000;display:flex;flex-direction:column;gap:2px;width:min(210px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#171717);border:1px solid var(--line,#e4e4e4);border-radius:12px;box-shadow:0 5px 20px #0002;text-align:left}
+            .r6-avatar-options button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 10px;box-sizing:border-box;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font:400 13px/18px var(--font,inherit);cursor:pointer}
             .r6-avatar-options button:hover,.r6-avatar-options button:focus-visible{background:var(--chip,#f1f1f1)}
-            .r6-avatar-options button svg{width:18px;height:18px;flex:none}
-            .r6-avatar-options button span{flex:1}
-            .r6-avatar-options button b{font-size:9px;line-height:17px;padding:0 5px;border-radius:4px;color:#fff;background:#0062f5}
+            .r6-avatar-options button svg{width:17px;height:17px;flex:none}
+            .r6-avatar-options button span{flex:1;min-width:0}
+            .r6-avatar-options button b{font-size:9px;line-height:16px;padding:0 5px;border-radius:4px;color:#fff;background:#0062f5}
             .r6-avatar-options button:last-child svg{color:#0062f5}
             html[data-theme=dark] .r6-avatar-options{background:#24262b;color:#f5f5f5}
+            @media(max-width:480px){.r6-avatar-options button{min-height:42px}}
             .r6-avatar-viewer{position:fixed;inset:0;margin:auto;border:0;padding:18px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#171717);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box}
             .r6-avatar-viewer::backdrop{background:#0008;backdrop-filter:blur(4px)}
             .r6-avatar-viewer img{display:block;width:min(320px,75vw);height:auto;max-height:70dvh;object-fit:contain;border-radius:12px}
@@ -60,9 +61,27 @@
                 const viewer = document.querySelector('[data-avatar-viewer]');
                 const still = form.querySelector('[data-avatar-still]');
                 const motion = form.querySelector('[data-avatar-motion]');
+                document.body.append(menu);
                 const close = () => {menu.hidden = true;toggle.setAttribute('aria-expanded','false');};
-                toggle.addEventListener('click',()=>{const opening=menu.hidden;menu.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));});
-                document.addEventListener('click',e=>{if(!form.contains(e.target))close();});
+                const position = () => {
+                    if(menu.hidden)return;
+                    const anchor=form.getBoundingClientRect();
+                    const viewport=window.visualViewport;
+                    const leftEdge=viewport?.offsetLeft || 0, topEdge=viewport?.offsetTop || 0;
+                    const rightEdge=leftEdge+(viewport?.width || window.innerWidth), bottomEdge=topEdge+(viewport?.height || window.innerHeight);
+                    const gap=8;
+                    if(anchor.bottom<topEdge || anchor.top>bottomEdge){close();return;}
+                    const width=menu.offsetWidth, height=menu.offsetHeight;
+                    const left=Math.max(leftEdge+gap,Math.min(anchor.left,rightEdge-width-gap));
+                    const below=anchor.bottom+gap;
+                    const top=below+height<=bottomEdge-gap?below:Math.max(topEdge+gap,Math.min(anchor.top-height-gap,bottomEdge-height-gap));
+                    menu.style.left=left+'px';menu.style.top=top+'px';
+                };
+                toggle.addEventListener('click',()=>{const opening=menu.hidden;menu.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));if(opening)position();});
+                document.addEventListener('click',e=>{if(!form.contains(e.target)&&!menu.contains(e.target))close();});
+                window.addEventListener('resize',position,{passive:true});
+                window.addEventListener('scroll',position,{passive:true,capture:true});
+                window.visualViewport?.addEventListener('resize',position,{passive:true});
                 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();toggle.focus();}});
                 menu.querySelector('[data-avatar-view]').addEventListener('click',()=>{close();if(!viewer.open)viewer.showModal();});
                 viewer.querySelector('[data-avatar-view-close]').addEventListener('click',()=>viewer.close());
