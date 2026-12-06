@@ -422,7 +422,34 @@
             @media(max-height:480px){.profile-note-dialog:has(.note-duration-menu.is-custom:not([hidden])){overflow:auto}.profile-note-dialog .note-duration-menu.is-custom{max-height:calc(100dvh - 100px);overflow:auto}}
             @media(hover:hover){.profile-note-dialog .note-icon:hover,.profile-note-dialog .note-pill:hover{background:#8883}.profile-note-dialog .note-save:hover{background:var(--accent,#0860dd);filter:brightness(.92)}.profile-note-dialog .note-menu button:not(.note-swatch):hover{background:var(--chip,#eee)}}
             html:has(.profile-note-dialog[open]),html:has(.profile-note-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
-            @media(max-width:480px){.profile-note-dialog{padding:18px;border-radius:24px}.profile-note-dialog .note-actions{gap:4px}.profile-note-dialog .note-pill{padding:0 10px;font-size:12px}.profile-note-dialog .note-icon{width:32px;height:36px;min-width:32px}.profile-note-dialog textarea{min-height:124px;font-size:16px}.profile-note-dialog .note-save{padding:0 15px}}
+            @media(max-width:480px){
+                .profile-note-dialog{padding:16px;border-radius:24px}
+                .profile-note-dialog .note-head{gap:9px;margin-bottom:18px}
+                .profile-note-dialog .note-name{font-size:15px}
+                .profile-note-dialog .note-sub,.profile-note-dialog .note-duration{font-size:12px}
+                .profile-note-dialog textarea{min-height:100px;font-size:16px}
+                .profile-note-dialog .note-info{margin:6px 0 12px}
+                .profile-note-dialog .note-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0}
+                .profile-note-dialog .note-actions>.note-control,.profile-note-dialog .note-actions>.note-icon,.profile-note-dialog .note-actions>.note-save{flex:0 0 auto}
+                .profile-note-dialog .note-spacer{flex:1 1 0;min-width:0}
+                .profile-note-dialog .note-actions .note-icon{width:30px;height:36px;min-width:30px}
+                .profile-note-dialog .note-actions .note-icon svg{width:18px;height:18px}
+                .profile-note-dialog .note-pill{min-height:36px;gap:4px;padding:0 8px;font-size:12px}
+                .profile-note-dialog .note-pill svg{width:15px;height:15px}
+                .profile-note-dialog .note-save{padding:0 12px}
+                .profile-note-dialog [data-note-menu-toggle="audience"]{max-width:100%;white-space:nowrap}
+            }
+            @media(max-width:400px){
+                .profile-note-dialog [data-note-menu-toggle="audience"]>span[data-audience-label]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+                .profile-note-dialog [data-note-menu-toggle="audience"]{padding:0 9px;gap:4px}
+                .profile-note-dialog .note-actions .note-spacer{min-width:0}
+            }
+            @media(max-width:330px){
+                .profile-note-dialog{padding:12px}
+                .profile-note-dialog .note-actions{gap:2px}
+                .profile-note-dialog .note-actions .note-icon{width:28px;min-width:28px}
+                .profile-note-dialog .note-save{padding:0 9px}
+            }
             @media(prefers-reduced-motion:reduce){.profile-note-dialog,.profile-note-dialog button{transition:none}.profile-note-dialog button:active{transform:none}}
         </style>
     @endif
