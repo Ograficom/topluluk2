@@ -441,6 +441,9 @@
                 </div>
                 <textarea id="profile-note-text" name="profile_note" maxlength="80" required aria-label="Profil notu" placeholder="Ne düşünüyorsun?">{{ old('profile_note', $activeProfileNote) }}</textarea>
                 <div class="note-info"><span id="profile-note-count">0/80</span></div>
+                @if ($activeProfileNote && $user->profile_note_is_spam)
+                    <p role="status" style="font-size:13px;margin:0 0 12px">Bu not incelemede; yalnızca sen görebilirsin.</p>
+                @endif
                 @error('profile_note')<p role="alert">{{ $message }}</p>@enderror
                 @error('profile_note_days')<p role="alert">{{ $message }}</p>@enderror
                 @error('profile_note_color')<p role="alert">{{ $message }}</p>@enderror

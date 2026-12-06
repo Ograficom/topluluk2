@@ -26,7 +26,10 @@ class ProfileController extends Controller
             'profile_note_audience' => ['required', 'in:public,friends'],
             'profile_note_days' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
+        abort_unless(Schema::hasColumn('users', 'profile_note_is_spam'), 503);
+        $isSpam = app(\App\Services\ProfileNoteSpamFilter::class)->shouldFlag($validated['profile_note']);
         $request->user()->forceFill([
+            'profile_note_is_spam' => $isSpam,
             'profile_note' => $validated['profile_note'],
             'profile_note_color' => $validated['profile_note_color'],
             'profile_note_audience' => $validated['profile_note_audience'],
@@ -34,7 +37,7 @@ class ProfileController extends Controller
             'profile_note_expires_at' => now()->addDays((int) $validated['profile_note_days']),
         ])->save();
 
-        return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun yayınlandı.');
+        return redirect()->route('profiles.show', $request->user())->with('status', $isSpam ? 'Profil notun filtreye takıldı. Yönetici onayına kadar yayınlanmayacak.' : 'Profil notun yayınlandı.');
     }
 
     public function deleteNote(Request $request): \Illuminate\Http\RedirectResponse
@@ -142,8 +145,10 @@ class ProfileController extends Controller
 
         $topPosition = $topPosition === false ? null : $topPosition + 1;
 
-        $profileNoteVisible = $user->profile_note_audience !== 'friends'
-            || ($viewer && ($viewer->is($user) || ($isFollowing && $user->following()->whereKey($viewer->id)->exists())));
+        $profileNoteVisible = ($viewer && $viewer->is($user)) || (
+            ! $user->profile_note_is_spam && ($user->profile_note_audience !== 'friends'
+                || ($viewer && $isFollowing && $user->following()->whereKey($viewer->id)->exists()))
+        );
         return view('profiles.show', compact('profileNoteVisible',
             'user', 'posts', 'comments', 'isBlocked', 'isFollowing',
             'followersCount', 'followingCount', 'profileFollowers', 'allProfileFollowers', 'topPosition', 'reputationScore', 'reputationBadge', 'earnedRewardBadges',
