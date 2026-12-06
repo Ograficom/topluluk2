@@ -694,6 +694,8 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 /* Compact mobile subscription actions: bell, minus and ellipsis. */
 .r6-mobile-unsubscribe{display:none}
 .yazar .r6-card-subscription .abone.oldu{width:30px;min-width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;gap:0}
+/* Keep the follow form available for menu unsubscribe, but hide the standalone control when followed. */
+.yazar .r6-card-subscription>form[data-r6-durum="1"]{display:none!important}
 .yazar .r6-card-subscription .abone.oldu .yazi-t{display:none!important}
 .yazar .r6-card-subscription .abone.oldu .r6-mobile-unsubscribe{display:grid;place-items:center}
 @media(max-width:700px){
