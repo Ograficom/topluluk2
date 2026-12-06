@@ -281,9 +281,10 @@
     @endauth
     @php
         $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days', 'profile_note_is_spam']);
-        $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && !$user->profile_note_is_spam && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
-        $pendingProfileNote = $profileNotesReady && $r6Me && $user->profile_note_is_spam && filled($user->profile_note);
-        $editableProfileNote = $pendingProfileNote ? $user->profile_note : $activeProfileNote;
+        $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+        $editableProfileNote = $activeProfileNote;
+        $noteSegments = $activeProfileNote ? app(\App\Services\ProfileNoteSpamFilter::class)->segments($activeProfileNote) : [];
+        $hasMaskedNote = collect($noteSegments)->contains('masked', true);
         $noteEmojiGroups = collect([['name' => 'Sık kullanılanlar', 'items' => ['😀', '😂', '🥰', '😍', '😉', '😊', '🤔', '👍', '❤️', '🔥', '🎉', '🙏', '👏', '🥳', '😎', '😭', '🤣', '💙', '✨', '🙌']]])
             ->concat(collect(config('redesign.reactions.groups', []))->except('Popüler')->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values())
             ->filter(fn ($group) => !empty($group['items']))->values();
@@ -309,9 +310,8 @@
             .profil .buyuk-k .profile-thought::before{width:13px;height:13px;left:35px;bottom:-6px}
             .profil .buyuk-k .profile-thought::after{width:7px;height:7px;left:44px;bottom:-12px}
             html[data-theme=dark] .profil .buyuk-k .profile-thought{background:#252527;color:#f7f7f7}
-            .profile-thought .note-spam-mask{display:block;width:110px;height:19px;margin:0 auto;overflow:hidden}
+            .profile-thought .note-spam-mask{display:inline-block;height:15px;max-width:100%;vertical-align:middle;overflow:hidden;line-height:0}
             .profile-thought .note-spam-mask canvas{display:block;width:100%;height:100%}
-            .profile-thought .note-spam-caption{display:block;font-size:10px;line-height:14px;margin-top:3px;opacity:.72}
             .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
             .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
             .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -446,9 +446,7 @@
                 </div>
                 <textarea id="profile-note-text" name="profile_note" maxlength="80" required aria-label="Profil notu" placeholder="Ne düşünüyorsun?">{{ old('profile_note', $editableProfileNote) }}</textarea>
                 <div class="note-info"><span id="profile-note-count">0/80</span></div>
-                @if ($pendingProfileNote)
-                    <p role="status" style="font-size:13px;margin:0 0 12px">Bu not yasaklı kelime içerdiği için yayınlanmadı. Düzenleyebilir veya silebilirsin.</p>
-                @endif
+
                 @error('profile_note')<p role="alert">{{ $message }}</p>@enderror
                 @error('profile_note_days')<p role="alert">{{ $message }}</p>@enderror
                 @error('profile_note_color')<p role="alert">{{ $message }}</p>@enderror
@@ -633,60 +631,49 @@
             })();
         </script>
     @endif
-    @if ($pendingProfileNote)
+    @if ($hasMaskedNote)
         <script>
             document.addEventListener('DOMContentLoaded', () => {
-                const c = document.querySelector('[data-note-censor-canvas]');
-                if (!c) return;
-                const ctx = c.getContext('2d');
-                if (!ctx) return;
-                // Adapt the supplied canvas particle animation to the compact note bubble.
-                // Neutral particle coordinates avoid exposing the rejected text.
-                const speed = 1.2;
-                const density = 60;
-                const pts = Array.from({length:319}, () => ({
-                    x: 12 + Math.random() * 336,
-                    y: 12 + Math.random() * 38,
-                    r: 1.28 + Math.random() * 1.62,
-                    alpha: .65 + Math.random() * .35,
-                    ph: Math.random() * Math.PI * 2
-                }));
                 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-                let t = 0, raf = 0, last = 0, visible = true;
-                function frame(now = 0) {
-                    raf = 0;
-                    if (!c.isConnected || document.hidden || !visible) return;
-                    if (!last || now-last >= 32 || reduce.matches) {
-                        last = now;
-                        ctx.clearRect(0,0,c.width,c.height);
-                        ctx.fillStyle = getComputedStyle(c).color;
-                        if (!reduce.matches) t += .08 * speed;
-                        for (const p of pts) {
-                            const jx = reduce.matches ? 0 : Math.sin(t+p.ph)*3.5*speed+(Math.random()-.5)*4*speed;
-                            const jy = reduce.matches ? 0 : Math.cos(t*1.2+p.ph)*3.5*speed+(Math.random()-.5)*4*speed;
-                            ctx.globalAlpha = p.alpha * density / 60;
-                            ctx.beginPath();
-                            ctx.arc(p.x+jx,p.y+jy,p.r,0,Math.PI*2);
-                            ctx.fill();
+                document.querySelectorAll('[data-note-censor-canvas]').forEach(c => {
+                    const ctx = c.getContext('2d');
+                    if (!ctx) return;
+                    const speed = 1.2;
+                    const width = c.width, height = c.height;
+                    const count = Math.max(30, Math.min(319, Math.round(width * height / 13)));
+                    const pts = Array.from({length:count}, () => ({
+                        x: 3+Math.random()*(width-6), y: 3+Math.random()*(height-6),
+                        r: .65+Math.random()*.8, alpha:.65+Math.random()*.35, ph:Math.random()*Math.PI*2
+                    }));
+                    let t=0, raf=0, last=0, visible=true;
+                    function frame(now=0) {
+                        raf=0;
+                        if (!c.isConnected || document.hidden || !visible) return;
+                        if (!last || now-last>=32 || reduce.matches) {
+                            last=now;
+                            ctx.clearRect(0,0,width,height);
+                            ctx.fillStyle=getComputedStyle(c).color;
+                            if (!reduce.matches) t+=.08*speed;
+                            for (const p of pts) {
+                                const jx=reduce.matches?0:Math.sin(t+p.ph)*1.75*speed+(Math.random()-.5)*2*speed;
+                                const jy=reduce.matches?0:Math.cos(t*1.2+p.ph)*1.75*speed+(Math.random()-.5)*2*speed;
+                                ctx.globalAlpha=p.alpha;
+                                ctx.beginPath();ctx.arc(p.x+jx,p.y+jy,p.r,0,Math.PI*2);ctx.fill();
+                            }
+                            ctx.globalAlpha=1;
                         }
-                        ctx.globalAlpha = 1;
+                        if (!reduce.matches) raf=requestAnimationFrame(frame);
                     }
-                    if (!reduce.matches) raf = requestAnimationFrame(frame);
-                }
-                function restart() {
-                    if (raf) cancelAnimationFrame(raf);
-                    raf = 0; last = 0;
-                    if (!document.hidden && visible) frame();
-                }
-                if ('IntersectionObserver' in window) {
-                    new IntersectionObserver(entries => {
-                        visible = entries[0].isIntersecting;
-                        restart();
-                    }).observe(c);
-                }
-                document.addEventListener('visibilitychange',restart);
-                reduce.addEventListener?.('change',restart);
-                restart();
+                    function restart() {
+                        if(raf) cancelAnimationFrame(raf);
+                        raf=0;last=0;
+                        if (!document.hidden && visible) frame();
+                    }
+                    if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;restart();}).observe(c);
+                    document.addEventListener('visibilitychange',restart);
+                    reduce.addEventListener?.('change',restart);
+                    restart();
+                });
             }, {once:true});
         </script>
     @endif
@@ -705,9 +692,9 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">@if ($pendingProfileNote)<span class="note-spam-mask" aria-hidden="true"><canvas data-note-censor-canvas width="360" height="62"></canvas></span><span class="note-spam-caption">İncelemede</span>@else{{ $activeProfileNote ?: 'Not bırak…' }}@endif</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">@if ($activeProfileNote)@foreach ($noteSegments as $segment)@if ($segment['masked'])<span class="note-spam-mask" role="img" aria-label="Sansürlü kelime" style="width:{{ min(120, max(18, $segment['length'] * 7)) }}px"><canvas data-note-censor-canvas width="{{ min(240, max(36, $segment['length'] * 14)) }}" height="30" aria-hidden="true"></canvas></span>@else{{ $segment['text'] }}@endif@endforeach@else Not bırak…@endif</button>
                 @elseif ($activeProfileNote)
-                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{{ $activeProfileNote }}</span>
+                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">@foreach ($noteSegments as $segment)@if ($segment['masked'])<span class="note-spam-mask" role="img" aria-label="Sansürlü kelime" style="width:{{ min(120, max(18, $segment['length'] * 7)) }}px"><canvas data-note-censor-canvas width="{{ min(240, max(36, $segment['length'] * 14)) }}" height="30" aria-hidden="true"></canvas></span>@else{{ $segment['text'] }}@endif@endforeach</span>
                 @endif
                 @if ($r6Me)
                     <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">

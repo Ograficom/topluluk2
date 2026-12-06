@@ -39,12 +39,6 @@ class ProfileNoteResource extends Resource
             TextColumn::make('profile_note')->label('Profil notu')->wrap(),
             TextColumn::make('profile_note_expires_at')->label('Bitiş tarihi')->dateTime()->sortable(),
         ])->recordActions([
-            Action::make('approve')->label('Onayla')->color('success')->requiresConfirmation()
-                ->action(function (User $record): void {
-                    abort_unless(static::canAccess(), 403);
-                    $record->forceFill(['profile_note_is_spam' => false])->save();
-                    Notification::make()->title('Profil notu onaylandı.')->success()->send();
-                }),
             Action::make('remove')->label('Sil')->color('danger')->requiresConfirmation()
                 ->action(function (User $record): void {
                     abort_unless(static::canAccess(), 403);

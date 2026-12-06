@@ -37,12 +37,7 @@ class ProfileController extends Controller
             'profile_note_expires_at' => now()->addDays((int) $validated['profile_note_days']),
         ])->save();
 
-        if ($isSpam) {
-            return redirect()->route('profiles.show', $request->user())
-                ->withErrors(['profile_note' => 'Notunuz yasaklı kelime içeriyor. Yayınlanmadı ve incelemeye alındı.']);
-        }
-
-        return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun yayınlandı.');
+        return redirect()->route('profiles.show', $request->user())->with('status', $isSpam ? 'Profil notun yayınlandı. Yasaklı kelimeler sansürlendi.' : 'Profil notun yayınlandı.');
     }
 
     public function deleteNote(Request $request): \Illuminate\Http\RedirectResponse
@@ -152,9 +147,8 @@ class ProfileController extends Controller
 
         $topPosition = $topPosition === false ? null : $topPosition + 1;
 
-        // Pending notes are never published, including on the owner's profile.
+        // Display notes immediately; the view renders only server-redacted segments.
         $profileNoteVisible = Schema::hasColumn('users', 'profile_note_is_spam')
-            && ! $user->profile_note_is_spam
             && ($user->profile_note_audience !== 'friends'
                 || ($viewer && ($viewer->is($user) || ($isFollowing && $user->following()->whereKey($viewer->id)->exists()))));
         return view('profiles.show', compact('profileNoteVisible',

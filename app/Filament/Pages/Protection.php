@@ -105,11 +105,11 @@ class Protection extends Page
                                         ->label('Postlar')
                                         ->content(new HtmlString('<a class="fi-link fi-size-md" href="'.url('/admin/posts?tableFilters[is_spam][value]=1').'">Spam post listesini aç →</a>')),
                                     Placeholder::make('profile_note_spam_list_link')
-                                        ->label('Profil notları (düşünce balonları)')
-                                        ->content(new HtmlString('<a class="fi-link fi-size-md" href="'.\App\Filament\Resources\ProfileNotes\ProfileNoteResource::getUrl().'">Spam profil notu listesini aç →</a>')),
+                                        ->label('Sansürlenen profil notları (düşünce balonları)')
+                                        ->content(new HtmlString('<a class="fi-link fi-size-md" href="'.\App\Filament\Resources\ProfileNotes\ProfileNoteResource::getUrl().'">Sansürlenen profil notlarını aç →</a>')),
                                     Placeholder::make('profile_note_spam_info')
                                         ->label('Profil notu koruması')
-                                        ->content('Yorum ve post korumasında etkin olan yasaklı kelime listeleri profil notlarına da uygulanır.'),
+                                        ->content('Etkin yorum ve post listelerindeki yasaklı ifadeler profil notlarında otomatik sansürlenir. Yönetici onayı gerekmez.'),
                                 ]),
                         ]),
                 ])
