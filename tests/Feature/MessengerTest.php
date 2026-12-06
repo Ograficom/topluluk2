@@ -114,6 +114,43 @@ class MessengerTest extends TestCase
             ->assertDontSee('Sohbet mesajı 001');
     }
 
+    public function test_free_member_cannot_send_more_than_fifty_messages_per_day(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-06 12:00:00', 'Europe/Istanbul'));
+        [$sender, , $conversation] = $this->conversation();
+        \Illuminate\Support\Facades\DB::table('daily_message_usage')->insert([
+            'user_id' => $sender->id, 'usage_day' => '2026-12-06', 'sent_count' => 49,
+        ]);
+        $this->actingAs($sender)->post(route('messenger.messages.store', $conversation), ['body' => '50. mesaj'])
+            ->assertRedirect(route('messenger.show', $conversation));
+        $this->assertDatabaseHas('daily_message_usage', ['user_id' => $sender->id, 'usage_day' => '2026-12-06', 'sent_count' => 50]);
+        Message::query()->where('user_id', $sender->id)->delete();
+        $this->postJson(route('messenger.messages.store', $conversation), ['body' => '51. mesaj'])
+            ->assertUnprocessable()->assertJsonValidationErrors('body');
+        $this->assertDatabaseCount('messages', 0);
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-07 00:01:00', 'Europe/Istanbul'));
+        $this->post(route('messenger.messages.store', $conversation), ['body' => 'Yeni gün'])
+            ->assertRedirect(route('messenger.show', $conversation));
+        $this->assertDatabaseHas('daily_message_usage', ['user_id' => $sender->id, 'usage_day' => '2026-12-07', 'sent_count' => 1]);
+    }
+
+    public function test_active_pro_member_is_exempt_from_daily_message_quota(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-06 12:00:00', 'Europe/Istanbul'));
+        [$sender, , $conversation] = $this->conversation();
+        $sender->forceFill(['pro_until' => now()->addDay()])->save();
+        \Illuminate\Support\Facades\DB::table('daily_message_usage')->insert([
+            'user_id' => $sender->id, 'usage_day' => '2026-12-06', 'sent_count' => 50,
+        ]);
+        $this->actingAs($sender)->post(route('messenger.messages.store', $conversation), ['body' => 'Pro mesajı'])
+            ->assertRedirect(route('messenger.show', $conversation));
+        $this->assertDatabaseHas('daily_message_usage', ['user_id' => $sender->id, 'usage_day' => '2026-12-06', 'sent_count' => 51]);
+        $sender->forceFill(['pro_until' => now()->subMinute()])->save();
+        $this->postJson(route('messenger.messages.store', $conversation), ['body' => 'Pro süresi doldu'])
+            ->assertUnprocessable()->assertJsonValidationErrors('body');
+        $this->assertDatabaseCount('messages', 1);
+    }
+
     private function conversation(): array
     {
         $sender = User::factory()->create();
