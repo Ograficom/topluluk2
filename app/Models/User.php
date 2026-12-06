@@ -32,6 +32,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     protected $hidden = [
         'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
+        'profile_note', 'profile_note_audience', 'profile_note_color', 'profile_note_days', 'profile_note_expires_at',
     ];
 
     protected function casts(): array

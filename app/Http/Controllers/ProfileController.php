@@ -18,11 +18,20 @@ class ProfileController extends Controller
 {
     public function updateNote(Request $request): \Illuminate\Http\RedirectResponse
     {
-        abort_unless(Schema::hasColumn('users', 'profile_note'), 503);
-        $validated = $request->validate(['profile_note' => ['required', 'string', 'max:80']]);
+        abort_unless(Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days']), 503);
+        $request->merge(['profile_note' => trim((string) $request->input('profile_note', ''))]);
+        $validated = $request->validate([
+            'profile_note' => ['required', 'string', 'max:80'],
+            'profile_note_color' => ['required', 'in:theme,white,yellow,pink,purple,blue,green,peach,dark'],
+            'profile_note_audience' => ['required', 'in:public,friends'],
+            'profile_note_days' => ['required', 'integer', 'min:1', 'max:10'],
+        ]);
         $request->user()->forceFill([
-            'profile_note' => trim($validated['profile_note']),
-            'profile_note_expires_at' => now()->addHours(24),
+            'profile_note' => $validated['profile_note'],
+            'profile_note_color' => $validated['profile_note_color'],
+            'profile_note_audience' => $validated['profile_note_audience'],
+            'profile_note_days' => (int) $validated['profile_note_days'],
+            'profile_note_expires_at' => now()->addDays((int) $validated['profile_note_days']),
         ])->save();
 
         return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun yayınlandı.');
@@ -133,7 +142,9 @@ class ProfileController extends Controller
 
         $topPosition = $topPosition === false ? null : $topPosition + 1;
 
-        return view('profiles.show', compact(
+        $profileNoteVisible = $user->profile_note_audience !== 'friends'
+            || ($viewer && ($viewer->is($user) || ($isFollowing && $user->following()->whereKey($viewer->id)->exists())));
+        return view('profiles.show', compact('profileNoteVisible',
             'user', 'posts', 'comments', 'isBlocked', 'isFollowing',
             'followersCount', 'followingCount', 'profileFollowers', 'allProfileFollowers', 'topPosition', 'reputationScore', 'reputationBadge', 'earnedRewardBadges',
         ));

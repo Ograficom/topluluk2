@@ -280,8 +280,14 @@
         </script>
     @endauth
     @php
-        $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumn('users', 'profile_note');
-        $activeProfileNote = $profileNotesReady && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+        $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days']);
+        $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+        $noteColors = ['theme' => 'Tema', 'white' => 'Beyaz', 'yellow' => 'Sarı', 'pink' => 'Pembe', 'purple' => 'Mor', 'blue' => 'Mavi', 'green' => 'Yeşil', 'peach' => 'Turuncu', 'dark' => 'Koyu'];
+        $savedNoteColor = $activeProfileNote && array_key_exists($user->profile_note_color ?? '', $noteColors) ? $user->profile_note_color : 'theme';
+        $noteColor = old('profile_note_color', $savedNoteColor);
+        if (!is_string($noteColor) || !array_key_exists($noteColor, $noteColors)) $noteColor = 'theme';
+        $noteAudience = old('profile_note_audience', $activeProfileNote ? $user->profile_note_audience : 'public') === 'friends' ? 'friends' : 'public';
+        $noteDays = max(1, min(10, (int) old('profile_note_days', $activeProfileNote ? $user->profile_note_days : 1)));
     @endphp
     @if ($profileNotesReady && ($activeProfileNote || $r6Me))
         <style>
@@ -293,51 +299,204 @@
             .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
             .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
             .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-            .profile-note-dialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:24px;padding:22px;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111)}
+            [data-note-color="white"]{--note-bg:#fff;--note-ink:#191919}
+            [data-note-color="yellow"]{--note-bg:#f9df83;--note-ink:#28210f}
+            [data-note-color="pink"]{--note-bg:#ffc8ce;--note-ink:#352024}
+            [data-note-color="purple"]{--note-bg:#d6c5fa;--note-ink:#292039}
+            [data-note-color="blue"]{--note-bg:#c4e3ff;--note-ink:#182c40}
+            [data-note-color="green"]{--note-bg:#ccebd4;--note-ink:#193324}
+            [data-note-color="peach"]{--note-bg:#ffd8b8;--note-ink:#3b261a}
+            [data-note-color="dark"]{--note-bg:#27272a;--note-ink:#fafafa}
+            [data-note-color="theme"]{--note-bg:var(--card,#fff);--note-ink:var(--ink,#111)}
+            .profil .buyuk-k .profile-thought[data-note-color],html[data-theme=dark] .profil .buyuk-k .profile-thought[data-note-color]{background:var(--note-bg);color:var(--note-ink)}
+            .profile-note-dialog{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 28px));max-width:calc(100vw - 28px);height:fit-content;max-height:calc(100dvh - 28px);overflow:auto;border:0;border-radius:30px;padding:24px;box-sizing:border-box;background:var(--note-bg,var(--card,#fff));color:var(--note-ink,var(--ink,#111));transition:background-color .18s,color .18s}
             .profile-note-dialog::backdrop{background:#0008;backdrop-filter:blur(8px)}
-            .profile-note-dialog .note-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-            .profile-note-dialog h2{font-size:18px;margin:0}
-            .profile-note-dialog .note-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
-            .profile-note-dialog .note-close svg{width:18px;height:18px}
-            .profile-note-dialog textarea{display:block;box-sizing:border-box;width:100%;min-height:92px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;resize:vertical}
-            .profile-note-dialog .note-info{display:flex;justify-content:space-between;gap:8px;margin:10px 0 18px;color:var(--muted);font-size:12px}
-            .profile-note-dialog .note-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
-            .profile-note-dialog .note-actions button{border:0;border-radius:999px;padding:10px 18px;font:600 14px/1.3 var(--font,inherit);cursor:pointer;background:var(--chip);color:var(--ink)}
-            .profile-note-dialog .note-actions .note-save{background:var(--accent);color:#fff}
-            .profile-note-dialog button:active{transform:scale(.95)}
-            html:has(.profile-note-dialog[open]),html:has(.profile-note-dialog[open]) body{overflow:hidden!important}
+            .profile-note-dialog [hidden]{display:none!important}
+            .profile-note-dialog .note-head{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+            .profile-note-dialog .note-head .note-identity{flex:1;min-width:0}
+            .profile-note-dialog .note-name{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .profile-note-dialog .note-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;line-height:20px}
+            .profile-note-dialog .note-sub>span{opacity:.7}
+            .profile-note-dialog button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;transition:background-color .15s,transform .15s}
+            .profile-note-dialog button:active{transform:scale(.96)}
+            .profile-note-dialog button:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:2px}
+            .profile-note-dialog .note-icon{display:inline-grid;place-items:center;width:36px;height:36px;min-width:36px;padding:0;margin:0;border:0;border-radius:50%;background:transparent}
+            .profile-note-dialog .note-close{background:#8882}
+            .profile-note-dialog svg{width:19px;height:19px;flex:none}
+            .profile-note-dialog textarea{display:block;box-sizing:border-box;width:100%;min-height:140px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font:400 18px/1.5 var(--font,inherit);resize:none;box-shadow:none;outline:none}
+            .profile-note-dialog textarea::placeholder{color:inherit;opacity:.52}
+            .profile-note-dialog .note-info{display:flex;justify-content:flex-end;margin:8px 0 16px;font-size:12px;opacity:.7}
+            .profile-note-dialog .note-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+            .profile-note-dialog .note-spacer{flex:1}
+            .profile-note-dialog .note-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 13px;border:0;border-radius:999px;background:#8882;font-size:13px;font-weight:600;white-space:nowrap}
+            .profile-note-dialog .note-save{background:var(--accent,#0860dd);color:#fff;padding:0 20px}
+            .profile-note-dialog .note-duration{display:inline-flex;align-items:center;gap:4px;background:transparent;border:0;padding:0;font-size:13px}
+            .profile-note-dialog .note-duration svg{width:13px;height:13px}
+            .profile-note-dialog .note-control{position:relative;display:inline-flex}
+            .profile-note-dialog .note-menu{position:absolute;z-index:2;bottom:calc(100% + 8px);left:0;min-width:155px;padding:6px;box-sizing:border-box;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff);color:var(--ink,#111);box-shadow:0 6px 24px #0002;text-align:left}
+            .profile-note-dialog .note-duration-menu{top:calc(100% + 8px);bottom:auto}
+            .profile-note-dialog .note-audience-menu{left:auto;right:0}
+            .profile-note-dialog .note-menu button:not(.note-swatch):not(.note-emoji){display:flex;align-items:center;gap:8px;width:100%;padding:9px;border:0;border-radius:8px;background:transparent;text-align:left;font-size:13px}
+            .profile-note-dialog .note-menu button[aria-pressed="true"]{color:var(--accent,#0860dd)}
+            .profile-note-dialog .note-menu button svg{width:16px;height:16px}
+            .profile-note-dialog .note-grid{display:grid;grid-template-columns:repeat(3,34px);gap:7px;padding:5px}
+            .profile-note-dialog .note-swatch{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8885;border-radius:50%;background:var(--note-bg);color:var(--note-ink);padding:0}
+            .profile-note-dialog .note-swatch[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;color:var(--note-ink)}
+            .profile-note-dialog .note-emoji{font-size:21px;width:34px;height:34px;padding:0;border:0;background:transparent;border-radius:8px}
+            .profile-note-dialog .note-custom{padding:8px;font-size:13px}
+            .profile-note-dialog .note-custom input{display:block;width:100%;margin:9px 0;padding:8px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
+            .profile-note-dialog .note-custom label{display:block}
+            @media(hover:hover){.profile-note-dialog .note-icon:hover,.profile-note-dialog .note-pill:hover{background:#8883}.profile-note-dialog .note-save:hover{background:var(--accent,#0860dd);filter:brightness(.92)}.profile-note-dialog .note-menu button:not(.note-swatch):hover{background:var(--chip,#eee)}}
+            html:has(.profile-note-dialog[open]),html:has(.profile-note-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
+            @media(max-width:480px){.profile-note-dialog{padding:18px;border-radius:24px}.profile-note-dialog .note-actions{gap:4px}.profile-note-dialog .note-pill{padding:0 10px;font-size:12px}.profile-note-dialog .note-icon{width:32px;height:36px;min-width:32px}.profile-note-dialog textarea{min-height:124px;font-size:16px}.profile-note-dialog .note-save{padding:0 15px}}
+            @media(prefers-reduced-motion:reduce){.profile-note-dialog,.profile-note-dialog button{transition:none}.profile-note-dialog button:active{transform:none}}
         </style>
     @endif
     @if ($profileNotesReady && $r6Me)
-        <dialog class="profile-note-dialog" id="profile-note-dialog" aria-labelledby="profile-note-title">
-            <div class="note-head"><h2 id="profile-note-title">Profil notu</h2><button class="note-close" type="button" data-note-close aria-label="Kapat"><x-redesign.icon name="x" /></button></div>
+        <dialog class="profile-note-dialog" id="profile-note-dialog" aria-label="Profil notu" data-note-color="{{ $noteColor }}">
             <form id="profile-note-form" method="POST" action="{{ route('profiles.note.update') }}">
                 @csrf
+                <input type="hidden" name="profile_note_color" value="{{ $noteColor }}">
+                <input type="hidden" name="profile_note_audience" value="{{ $noteAudience }}">
+                <input type="hidden" name="profile_note_days" value="{{ $noteDays }}">
+                <div class="note-head">
+                    <x-redesign.avatar :user="$user" :size="42" />
+                    <div class="note-identity">
+                        <div class="note-name">{{ $user->displayName() }}</div>
+                        <div class="note-sub"><span>Profil notu</span>
+                            <div class="note-control">
+                                <button class="note-duration" type="button" data-note-menu-toggle="duration" aria-expanded="false" aria-controls="note-duration-menu"><x-redesign.icon name="clock" /><span data-duration-label>{{ $noteDays === 1 ? '24 saatlik' : $noteDays.' günlük' }}</span><x-redesign.icon name="chevron-down" /></button>
+                                <div id="note-duration-menu" class="note-menu note-duration-menu" data-note-menu="duration" hidden>
+                                    <button type="button" data-note-days="1">24 saat</button>
+                                    <button type="button" data-note-days="2">2 gün</button>
+                                    <button type="button" data-note-days="3">3 gün</button>
+                                    <button type="button" data-note-custom>Özel süre</button>
+                                    <div class="note-custom" data-note-custom-box hidden>
+                                        <label for="note-custom-days">En fazla 10 gün</label>
+                                        <input id="note-custom-days" type="number" min="1" max="10" step="1" value="{{ $noteDays }}">
+                                        <button type="button" data-note-custom-apply>Uygula</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="note-icon note-close" type="button" data-note-close aria-label="Kapat"><x-redesign.icon name="x" /></button>
+                </div>
                 <textarea id="profile-note-text" name="profile_note" maxlength="80" required aria-label="Profil notu" placeholder="Ne düşünüyorsun?">{{ old('profile_note', $activeProfileNote) }}</textarea>
-                <div class="note-info"><span>24 saat boyunca profilinde görünür.</span><span id="profile-note-count">0/80</span></div>
+                <div class="note-info"><span id="profile-note-count">0/80</span></div>
                 @error('profile_note')<p role="alert">{{ $message }}</p>@enderror
+                @error('profile_note_days')<p role="alert">{{ $message }}</p>@enderror
+                @error('profile_note_color')<p role="alert">{{ $message }}</p>@enderror
+                @error('profile_note_audience')<p role="alert">{{ $message }}</p>@enderror
+                <div class="note-actions">
+                    <div class="note-control">
+                        <button class="note-icon" type="button" data-note-menu-toggle="emoji" aria-label="Emoji ekle" aria-expanded="false" aria-controls="note-emoji-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></svg></button>
+                        <div id="note-emoji-menu" class="note-menu" data-note-menu="emoji" hidden><div class="note-grid">
+                            @foreach (['😀','❤️','😂','😎','🔥','✨','😍','🤔','👋','💙','🥳','👍'] as $emoji)
+                                <button type="button" class="note-emoji" data-note-emoji="{{ $emoji }}">{{ $emoji }}</button>
+                            @endforeach
+                        </div></div>
+                    </div>
+                    <div class="note-control">
+                        <button class="note-icon" type="button" data-note-menu-toggle="palette" aria-label="Not rengi" aria-expanded="false" aria-controls="note-palette-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/></svg></button>
+                        <div id="note-palette-menu" class="note-menu" data-note-menu="palette" hidden><div class="note-grid">
+                            @foreach ($noteColors as $key => $label)
+                                <button type="button" class="note-swatch" data-note-color="{{ $key }}" data-note-pick-color="{{ $key }}" aria-label="{{ $label }}" title="{{ $label }}" aria-pressed="{{ $noteColor === $key ? 'true' : 'false' }}"><span data-swatch-check @if ($noteColor !== $key) hidden @endif>✓</span></button>
+                            @endforeach
+                        </div></div>
+                    </div>
+                    <span class="note-spacer"></span>
+                    @if ($activeProfileNote)<button type="submit" class="note-icon" form="profile-note-delete" aria-label="Notu sil" title="Notu sil"><x-redesign.icon name="trash-2" /></button>@endif
+                    <div class="note-control">
+                        <button class="note-pill" type="button" data-note-menu-toggle="audience" aria-expanded="false" aria-controls="note-audience-menu"><span data-audience-public @if ($noteAudience === 'friends') hidden @endif><x-redesign.icon name="globe" /></span><span data-audience-friends @if ($noteAudience !== 'friends') hidden @endif><x-redesign.icon name="users" /></span><span data-audience-label>{{ $noteAudience === 'friends' ? 'Arkadaşlar' : 'Herkese açık' }}</span><x-redesign.icon name="chevron-down" /></button>
+                        <div id="note-audience-menu" class="note-menu note-audience-menu" data-note-menu="audience" hidden>
+                            <button type="button" data-note-audience="public"><x-redesign.icon name="globe" />Herkese açık</button>
+                            <button type="button" data-note-audience="friends"><x-redesign.icon name="users" />Arkadaşlar</button>
+                        </div>
+                    </div>
+                    <button class="note-pill note-save" type="submit">Paylaş</button>
+                </div>
             </form>
             @if ($activeProfileNote)
                 <form id="profile-note-delete" method="POST" action="{{ route('profiles.note.delete') }}">@csrf @method('DELETE')</form>
             @endif
-            <div class="note-actions">
-                @if ($activeProfileNote)<button type="submit" form="profile-note-delete">Sil</button>@endif
-                <button class="note-save" type="submit" form="profile-note-form">Paylaş</button>
-            </div>
         </dialog>
         <script>
             (() => {
                 const dialog = document.getElementById('profile-note-dialog');
+                if (!dialog) return;
+                const form = document.getElementById('profile-note-form');
                 const field = document.getElementById('profile-note-text');
                 const count = document.getElementById('profile-note-count');
-                if (!dialog || !field || !count) return;
+                const color = form.elements.namedItem('profile_note_color');
+                const audience = form.elements.namedItem('profile_note_audience');
+                const days = form.elements.namedItem('profile_note_days');
+                const custom = dialog.querySelector('[data-note-custom-box]');
+                const customDays = document.getElementById('note-custom-days');
                 const update = () => { count.textContent = field.value.length + '/80'; };
-                update();
-                field.addEventListener('input', update);
-                document.addEventListener('click', event => {
+                const closeMenus = () => {
+                    dialog.querySelectorAll('[data-note-menu]').forEach(m => m.hidden = true);
+                    dialog.querySelectorAll('[data-note-menu-toggle]').forEach(t => t.setAttribute('aria-expanded','false'));
+                    custom.hidden = true;
+                };
+                const setDays = value => {
+                    const n = Math.max(1, Math.min(10, Math.round(Number(value) || 1)));
+                    days.value = String(n);
+                    dialog.querySelector('[data-duration-label]').textContent = n === 1 ? '24 saatlik' : n + ' günlük';
+                    dialog.querySelectorAll('[data-note-days]').forEach(b => b.setAttribute('aria-pressed',String(Number(b.dataset.noteDays) === n)));
+                };
+                const setAudience = value => {
+                    audience.value = value === 'friends' ? 'friends' : 'public';
+                    const friends = audience.value === 'friends';
+                    dialog.querySelector('[data-audience-label]').textContent = friends ? 'Arkadaşlar' : 'Herkese açık';
+                    dialog.querySelector('[data-audience-public]').hidden = friends;
+                    dialog.querySelector('[data-audience-friends]').hidden = !friends;
+                    dialog.querySelectorAll('[data-note-audience]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.noteAudience === audience.value)));
+                };
+                const setColor = value => {
+                    color.value = value;
+                    dialog.dataset.noteColor = value;
+                    dialog.querySelectorAll('[data-note-pick-color]').forEach(b => {
+                        const selected = b.dataset.notePickColor === value;
+                        b.setAttribute('aria-pressed',String(selected));
+                        b.querySelector('[data-swatch-check]').hidden = !selected;
+                    });
+                };
+                update();setDays(days.value);setAudience(audience.value);
+                field.addEventListener('input',update);
+                dialog.addEventListener('close',closeMenus);
+                document.addEventListener('click',event => {
                     if (event.target.closest('[data-note-open]') && !dialog.open) dialog.showModal();
-                    if (event.target.closest('[data-note-close]') || event.target === dialog) dialog.close();
+                    if (event.target.closest('[data-note-close]') || event.target === dialog) {dialog.close();return;}
+                    if (!dialog.contains(event.target)) return;
+                    const toggle = event.target.closest('[data-note-menu-toggle]');
+                    if (toggle) {
+                        const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+                        const wasOpen = !menu.hidden;
+                        closeMenus();
+                        if (!wasOpen) {menu.hidden = false;toggle.setAttribute('aria-expanded','true');}
+                        return;
+                    }
+                    const emoji = event.target.closest('[data-note-emoji]');
+                    const swatch = event.target.closest('[data-note-pick-color]');
+                    const choice = event.target.closest('[data-note-audience]');
+                    const preset = event.target.closest('[data-note-days]');
+                    if (emoji) {
+                        const start = field.selectionStart, end = field.selectionEnd;
+                        const value = emoji.dataset.noteEmoji;
+                        if (field.value.length - (end-start) + value.length <= 80) field.setRangeText(value,start,end,'end');
+                        update();closeMenus();field.focus();return;
+                    }
+                    if (swatch) {setColor(swatch.dataset.notePickColor);closeMenus();return;}
+                    if (choice) {setAudience(choice.dataset.noteAudience);closeMenus();return;}
+                    if (preset) {setDays(preset.dataset.noteDays);closeMenus();return;}
+                    if (event.target.closest('[data-note-custom]')) {custom.hidden = false;customDays.value = days.value;customDays.focus();return;}
+                    if (event.target.closest('[data-note-custom-apply]')) {setDays(customDays.value);closeMenus();return;}
+                    if (!event.target.closest('[data-note-menu]')) closeMenus();
                 });
+                @if ($errors->hasAny(['profile_note','profile_note_days','profile_note_color','profile_note_audience']))
+                    dialog.showModal();
+                @endif
             })();
         </script>
     @endif
@@ -356,9 +515,9 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: 'Not bırak…' }}</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: 'Not bırak…' }}</button>
                 @elseif ($activeProfileNote)
-                    <span class="profile-thought">{{ $activeProfileNote }}</span>
+                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}">{{ $activeProfileNote }}</span>
                 @endif
                 @if ($r6Me)
                     <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
