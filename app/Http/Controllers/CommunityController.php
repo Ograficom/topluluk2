@@ -151,17 +151,21 @@ class CommunityController extends Controller
     {
         $viewer = $request->user();
         abort_if($viewer->is($target), 422);
-        $validated = $request->validate([
-            'reason' => ['required', 'in:spam,harassment,impersonation,inappropriate,other'],
-            'details' => ['nullable', 'string', 'max:2000'],
-        ]);
         $reasons = [
-            'spam' => 'Spam',
-            'harassment' => 'Taciz veya zorbalık',
-            'impersonation' => 'Sahte hesap veya kimliğe bürünme',
-            'inappropriate' => 'Uygunsuz içerik',
+            'unsolicited_email' => 'İstenmeyen e-posta',
+            'insult' => 'Hakaret',
+            'legal_violation' => 'Kanun ihlali',
+            'pornographic_content' => 'Pornografik içerik',
+            'violence' => 'Şiddet',
+            'copyright' => 'Telif hakkı',
+            'misrepresentation' => 'Yanlış beyan',
+            'politics' => 'Politika',
+            'neuro_content' => 'Nöro içerik',
             'other' => 'Diğer',
         ];
+        $validated = $request->validate([
+            'reason' => ['required', \Illuminate\Validation\Rule::in(array_keys($reasons))],
+        ]);
         $ticket = SupportTicket::create([
             'user_id' => $viewer->id,
             'name' => $viewer->displayName(),
@@ -170,8 +174,7 @@ class CommunityController extends Controller
             'department' => 'support',
             'message' => "Bildirilen kullanıcı: ".$target->displayName()." (#".$target->id.")\n"
                 ."Profil: ".route('profiles.show', $target)."\n"
-                ."Neden: ".$reasons[$validated['reason']]."\n"
-                ."Açıklama: ".($validated['details'] ?? 'Belirtilmedi'),
+                ."Neden: ".$reasons[$validated['reason']],
             'attachments' => [],
             'status' => SupportTicket::STATUS_NEW,
         ]);

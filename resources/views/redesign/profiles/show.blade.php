@@ -116,33 +116,41 @@
     @auth
         @unless ($r6Me)
             <style>
-                .profile-report-dialog{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-sizing:border-box;box-shadow:0 12px 48px #0003}
-                .profile-report-dialog::backdrop{background:#0005;backdrop-filter:blur(3px)}
-                .profile-report-dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-                .profile-report-dialog header h2{margin:0;font-size:18px}
-                .profile-report-dialog header button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:var(--chip);color:var(--ink)}
+                .profile-report-dialog{position:fixed;inset:0;width:min(546px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px 21px 32px;border:0;border-radius:28px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box;box-shadow:none}
+                .profile-report-dialog::backdrop{background:#0008;backdrop-filter:blur(9px)}
+                .profile-report-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+                .profile-report-dialog header h2{margin:0;font-size:18px;font-weight:600;line-height:24px}
+                .profile-report-dialog header button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;padding:0;background:var(--chip,#f1f1f1);color:var(--ink,#111);cursor:pointer}
                 .profile-report-dialog header svg{width:18px;height:18px}
-                .profile-report-dialog label{display:block;margin:12px 0 6px;font-size:14px}
-                .profile-report-dialog select,.profile-report-dialog textarea{display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
-                .profile-report-dialog textarea{resize:vertical;min-height:92px}
-                .profile-report-dialog button[type=submit]{margin-top:14px;width:100%;border:0;border-radius:10px;padding:11px;background:var(--accent);color:white;font:inherit;cursor:pointer}
+                .profile-report-dialog fieldset{border:0;padding:0;margin:0;min-width:0}
+                .profile-report-dialog legend{font-size:18px;margin:0 0 14px;padding:0}
+                .profile-report-dialog .profile-report-option{display:flex;align-items:center;gap:9px;min-height:42px;font-size:16px;line-height:22px;cursor:pointer}
+                .profile-report-option input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;margin:0;border:1px solid var(--line,#e3e3e3);border-radius:50%;background:var(--chip,#f1f1f1);cursor:pointer}
+                .profile-report-option input:checked{border:5px solid var(--accent,#0860dd);background:var(--card,#fff)}
+                .profile-report-option input:focus-visible,.profile-report-dialog button:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:3px}
+                .profile-report-actions{display:flex;justify-content:flex-end;margin-top:18px}
+                .profile-report-dialog button[type=submit]{width:auto;min-width:126px;min-height:44px;padding:0 17px;border:0;border-radius:999px;background:var(--accent,#0860dd);color:#fff;font:600 16px/1 var(--font,inherit);cursor:pointer}
+                html:has(.profile-report-dialog[open]),html:has(.profile-report-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
+                @media(max-width:600px){.profile-report-dialog{padding:18px 18px 22px;border-radius:22px}.profile-report-dialog header{margin-bottom:20px}.profile-report-dialog .profile-report-option{min-height:38px;font-size:15px}}
             </style>
             <dialog class="profile-report-dialog" id="profile-report-dialog" aria-labelledby="profile-report-title">
-                <header><h2 id="profile-report-title">Profili bildir</h2><button type="button" data-profile-report-close aria-label="Kapat"><x-redesign.icon name="x" /></button></header>
+                <header><h2 id="profile-report-title">Şikayet etmek</h2><button type="button" data-profile-report-close aria-label="Kapat"><x-redesign.icon name="x" /></button></header>
                 <form method="POST" action="{{ route('users.report', $user) }}">
                     @csrf
-                    <label for="profile-report-reason">Bildirim nedeni</label>
-                    <select id="profile-report-reason" name="reason" required>
-                        <option value="">Neden seçin</option>
-                        <option value="spam">Spam</option>
-                        <option value="harassment">Taciz veya zorbalık</option>
-                        <option value="impersonation">Sahte hesap veya kimliğe bürünme</option>
-                        <option value="inappropriate">Uygunsuz içerik</option>
-                        <option value="other">Diğer</option>
-                    </select>
-                    <label for="profile-report-details">Açıklama (isteğe bağlı)</label>
-                    <textarea id="profile-report-details" name="details" maxlength="2000" rows="3"></textarea>
-                    <button type="submit">Bildir</button>
+                    <fieldset>
+                        <legend>Bir neden seçin</legend>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="unsolicited_email" checked required><span>İstenmeyen e-posta</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="insult" ><span>Hakaret</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="legal_violation" ><span>Kanun ihlali</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="pornographic_content" ><span>Pornografik içerik</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="violence" ><span>Şiddet</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="copyright" ><span>Telif hakkı</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="misrepresentation" ><span>Yanlış beyan</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="politics" ><span>Politika</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="neuro_content" ><span>Nöro içerik</span></label>
+                        <label class="profile-report-option"><input type="radio" name="reason" value="other" ><span>Diğer</span></label>
+                    </fieldset>
+                    <div class="profile-report-actions"><button type="submit">Gönder</button></div>
                 </form>
             </dialog>
             <script>
