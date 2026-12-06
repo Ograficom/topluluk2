@@ -343,9 +343,19 @@
             .profile-note-dialog .note-swatch{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8885;border-radius:50%;background:var(--note-bg);color:var(--note-ink);padding:0}
             .profile-note-dialog .note-swatch[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;color:var(--note-ink)}
             .profile-note-dialog .note-emoji{font-size:21px;width:34px;height:34px;padding:0;border:0;background:transparent;border-radius:8px}
-            .profile-note-dialog .note-custom{padding:8px;font-size:13px}
-            .profile-note-dialog .note-custom input{display:block;width:100%;margin:9px 0;padding:8px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
-            .profile-note-dialog .note-custom label{display:block}
+            .profile-note-dialog .note-duration-menu.is-custom{width:208px;max-width:calc(100vw - 56px);padding:10px;border-radius:18px}
+            .profile-note-dialog .note-duration-menu.is-custom>button{display:none}
+            .profile-note-dialog .note-custom{padding:0;font-size:13px}
+            .profile-note-dialog .note-custom-title{font-size:15px;font-weight:600;margin:0 0 8px}
+            .profile-note-dialog .note-custom label{display:block;color:var(--muted,#777);font-size:13px}
+            .profile-note-dialog .note-custom-value{display:block;text-align:center;font-size:30px;font-weight:600;line-height:1.25;margin:10px 0}
+            .profile-note-dialog .note-custom input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:26px;box-sizing:border-box;margin:0;padding:3px;border:0;border-radius:999px;background:var(--chip,#f1f1f1);cursor:pointer;accent-color:var(--accent)}
+            .profile-note-dialog .note-custom input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0003}
+            .profile-note-dialog .note-custom input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0003}
+            .profile-note-dialog .note-custom input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+            .profile-note-dialog .note-custom-scale{display:flex;justify-content:space-between;padding:5px 4px 9px;font-size:11px;color:var(--ink)}
+            .profile-note-dialog .note-custom button[data-note-custom-apply]{display:flex;justify-content:center;align-items:center;width:100%;height:38px;padding:0 12px;border-radius:999px;background:var(--ink,#111);color:var(--card,#fff);font-weight:600;transition:filter .15s,transform .15s}
+            .profile-note-dialog .note-custom button[data-note-custom-apply]:hover{background:var(--ink,#111);filter:brightness(.85)}
             @media(hover:hover){.profile-note-dialog .note-icon:hover,.profile-note-dialog .note-pill:hover{background:#8883}.profile-note-dialog .note-save:hover{background:var(--accent,#0860dd);filter:brightness(.92)}.profile-note-dialog .note-menu button:not(.note-swatch):hover{background:var(--chip,#eee)}}
             html:has(.profile-note-dialog[open]),html:has(.profile-note-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
             @media(max-width:480px){.profile-note-dialog{padding:18px;border-radius:24px}.profile-note-dialog .note-actions{gap:4px}.profile-note-dialog .note-pill{padding:0 10px;font-size:12px}.profile-note-dialog .note-icon{width:32px;height:36px;min-width:32px}.profile-note-dialog textarea{min-height:124px;font-size:16px}.profile-note-dialog .note-save{padding:0 15px}}
@@ -372,8 +382,11 @@
                                     <button type="button" data-note-days="3">3 gün</button>
                                     <button type="button" data-note-custom>Özel süre</button>
                                     <div class="note-custom" data-note-custom-box hidden>
+                                        <div class="note-custom-title">Özel süre</div>
                                         <label for="note-custom-days">En fazla 10 gün</label>
-                                        <input id="note-custom-days" type="number" min="1" max="10" step="1" value="{{ $noteDays }}">
+                                        <output class="note-custom-value" for="note-custom-days" data-note-custom-value>{{ $noteDays }} gün</output>
+                                        <input id="note-custom-days" type="range" min="1" max="10" step="1" value="{{ $noteDays }}">
+                                        <div class="note-custom-scale" aria-hidden="true"><span>1</span><span>5</span><span>10</span></div>
                                         <button type="button" data-note-custom-apply>Uygula</button>
                                     </div>
                                 </div>
@@ -433,11 +446,19 @@
                 const days = form.elements.namedItem('profile_note_days');
                 const custom = dialog.querySelector('[data-note-custom-box]');
                 const customDays = document.getElementById('note-custom-days');
+                const durationMenu = document.getElementById('note-duration-menu');
+                const customValue = dialog.querySelector('[data-note-custom-value]');
+                const updateCustomValue = () => {
+                    customValue.textContent = customDays.value + ' gün';
+                    customDays.setAttribute('aria-valuetext', customDays.value + ' gün');
+                };
+                customDays.addEventListener('input', updateCustomValue);
                 const update = () => { count.textContent = field.value.length + '/80'; };
                 const closeMenus = () => {
                     dialog.querySelectorAll('[data-note-menu]').forEach(m => m.hidden = true);
                     dialog.querySelectorAll('[data-note-menu-toggle]').forEach(t => t.setAttribute('aria-expanded','false'));
                     custom.hidden = true;
+                    durationMenu.classList.remove('is-custom');
                 };
                 const setDays = value => {
                     const n = Math.max(1, Math.min(10, Math.round(Number(value) || 1)));
@@ -490,7 +511,14 @@
                     if (swatch) {setColor(swatch.dataset.notePickColor);closeMenus();return;}
                     if (choice) {setAudience(choice.dataset.noteAudience);closeMenus();return;}
                     if (preset) {setDays(preset.dataset.noteDays);closeMenus();return;}
-                    if (event.target.closest('[data-note-custom]')) {custom.hidden = false;customDays.value = days.value;customDays.focus();return;}
+                    if (event.target.closest('[data-note-custom]')) {
+                        custom.hidden = false;
+                        durationMenu.classList.add('is-custom');
+                        customDays.value = Number(days.value) > 3 ? days.value : '4';
+                        updateCustomValue();
+                        customDays.focus({preventScroll:true});
+                        return;
+                    }
                     if (event.target.closest('[data-note-custom-apply]')) {setDays(customDays.value);closeMenus();return;}
                     if (!event.target.closest('[data-note-menu]')) closeMenus();
                 });
