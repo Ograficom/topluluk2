@@ -47,33 +47,6 @@
                 <a class="mavi tam" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
             @endif
             </div>
-            <div data-sidebar-ad-fallback hidden>
-                <b>Markanı {{ $brandName }} topluluğuna tanıt</b>
-                <p>Reklamını yayınla, daha fazla kişiye ulaş.</p>
-                <a class="mavi tam" href="{{ route('advertisements.create') }}">Reklam ver</a>
-            </div>
-        </section>
-    @else
-        <section class="kutu reklam" data-r6-reklam-bos>
-            <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
-                <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
-                    <span style="color:var(--muted)">Reklam</span>
-                    <span style="color:var(--accent)">Kampanya</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px">
-                    <span class="acilir sag-ac" style="display:inline-flex">
-                        <button type="button" data-r6-ac="r6AdOptions" aria-expanded="false" aria-haspopup="menu" aria-label="Reklam seçenekleri" style="display:grid;place-items:center;width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer"><x-redesign.icon name="ellipsis" style="width:16px;height:16px" /></button>
-                        <span class="menu-k" id="r6AdOptions" role="menu" hidden>
-                            <button type="button" data-ad-pro-open>Reklamları kaldır</button>
-                            <button type="button" onclick="this.closest('.menu-k').hidden = true; this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false'); document.getElementById('r6AdvertiserDialog').showModal()">Reklamveren hakkında</button>
-                        </span>
-                    </span>
-                    <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
-                </div>
-            </div>
-            <b>Markanı {{ $brandName }} topluluğuna tanıt</b>
-            <p>Reklamını yayınla, daha fazla kişiye ulaş.</p>
-            <a class="mavi tam" href="{{ route('advertisements.create') }}">Reklam ver</a>
         </section>
     @endif
 
@@ -166,8 +139,7 @@
     const init = () => {
         document.querySelectorAll('[data-sidebar-campaign]').forEach(card => {
             const creative = card.querySelector('[data-sidebar-ad-creative]');
-            const fallback = card.querySelector('[data-sidebar-ad-fallback]');
-            if (!creative || !fallback) return;
+            if (!creative) return;
             const units = [...creative.querySelectorAll('ins[data-ografi-adsense]')];
             const check = () => {
                 const hasText = Boolean(creative.textContent.replace(/\s+/g,'').length && [...creative.querySelectorAll('b,p,a')].some(el=>el.textContent.trim()));
@@ -175,8 +147,7 @@
                 const unfilled = units.length > 0 && units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
                 const empty = units.length === 0 && !hasText && !hasMedia;
                 if ((unfilled || empty) && !hasText && !hasMedia) {
-                    creative.hidden = true;
-                    fallback.hidden = false;
+                    card.hidden = true;
                     card.removeAttribute('data-ad-impression');
                 }
             };
