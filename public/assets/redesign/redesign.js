@@ -1203,7 +1203,7 @@
 /* Channel notification controls in feed cards. */
 document.addEventListener('click', async event => {
   const bell = event.target.closest?.('[data-card-sub-bell]');
-  if (!bell || bell.disabled) return;
+  if (!bell || bell.disabled || bell.classList.contains('profile-sub-bell')) return;
   const form = bell.closest('[data-card-subscription]')?.querySelector('form');
   if (!form || form.dataset.r6Durum !== '1' || form.dataset.r6Mesgul) return;
   const enabled = bell.getAttribute('aria-pressed') !== 'true';

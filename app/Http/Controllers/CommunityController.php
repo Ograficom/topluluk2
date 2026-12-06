@@ -119,7 +119,10 @@ class CommunityController extends Controller
                 ? array_diff($muted, [$target->id])
                 : array_merge($muted, [$target->id])));
             $viewer->forceFill(['notification_preferences' => $preferences])->save();
-            return response()->json(['notifications' => $enabled]);
+            if ($request->expectsJson()) {
+                return response()->json(['notifications' => $enabled]);
+            }
+            return back()->with('status', $enabled ? 'Bildirimler açıldı.' : 'Bildirimler kapatıldı.');
         }
         if ($viewer->following()->whereKey($target->id)->exists()) {
             $viewer->following()->detach($target->id);

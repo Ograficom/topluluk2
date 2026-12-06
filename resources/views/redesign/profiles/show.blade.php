@@ -248,10 +248,70 @@
                             @csrf
                             <button type="submit" @class(['mavi', 'abone', 'oldu' => $isFollowing]) aria-pressed="{{ $isFollowing ? 'true' : 'false' }}"><x-redesign.icon name="plus" class="kapali-i" /><x-redesign.icon name="check" class="acik-i" /><span class="yazi-t">{{ $isFollowing ? 'Abonesin' : 'Abone ol' }}</span></button>
                         </form>
-                        <button type="button" class="yuv profile-sub-bell" data-card-sub-bell aria-pressed="{{ $profileNotify ? 'true' : 'false' }}" aria-label="{{ $profileNotify ? 'Bildirimleri kapat' : 'Bildirimleri aç' }}">
+                        <button type="submit" form="profile-notification-form" class="yuv profile-sub-bell" data-card-sub-bell aria-pressed="{{ $profileNotify ? 'true' : 'false' }}" aria-label="{{ $profileNotify ? 'Bildirimleri kapat' : 'Bildirimleri aç' }}">
                             <x-redesign.icon name="bell" class="profile-bell-on" /><x-redesign.icon name="bell-off" class="profile-bell-off" />
                         </button>
                         </div>
+                        <form id="profile-notification-form" method="POST" action="{{ route('users.follow', $user) }}" hidden style="display:none">
+                            @csrf
+                            <input type="hidden" name="notifications" value="{{ $profileNotify ? '0' : '1' }}">
+                        </form>
+                        <script>
+                        (() => {
+                            const form = document.getElementById('profile-notification-form');
+                            const follow = document.getElementById('profile-follow-form');
+                            const bell = document.querySelector('.profile-sub-bell');
+                            if (!form || !follow || !bell) return;
+                            const input = form.elements.namedItem('notifications');
+                            const updateInput = () => { input.value = bell.getAttribute('aria-pressed') === 'true' ? '0' : '1'; };
+                            new MutationObserver(updateInput).observe(bell, {attributes:true,attributeFilter:['aria-pressed']});
+                            bell.addEventListener('click', event => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                if (!bell.disabled) { updateInput(); form.requestSubmit(); }
+                            });
+                            form.addEventListener('submit', async event => {
+                                event.preventDefault();
+                                if (bell.disabled || follow.dataset.r6Durum !== '1' || follow.dataset.r6Mesgul) return;
+                                updateInput();
+                                const enabled = input.value === '1';
+                                bell.disabled = true;
+                                bell.setAttribute('aria-busy','true');
+                                try {
+                                    const response = await fetch(form.action, {
+                                        method:'POST', credentials:'same-origin',
+                                        headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+                                        body:new FormData(form)
+                                    });
+                                    if (!response.ok || response.redirected) throw new Error(String(response.status));
+                                    const data = await response.json();
+                                    if (typeof data.notifications !== 'boolean') throw new Error('Invalid response');
+                                    document.querySelectorAll('[data-card-subscription]').forEach(group => {
+                                        if (group.querySelector('form')?.action !== form.action) return;
+                                        const peer = group.querySelector('[data-card-sub-bell]');
+                                        if (!peer) return;
+                                        peer.setAttribute('aria-pressed', String(data.notifications));
+                                        peer.setAttribute('aria-label', data.notifications ? 'Bildirimleri kapat' : 'Bildirimleri aç');
+                                    });
+                                    bell.removeAttribute('title');
+                                    bell.classList.remove('is-ringing');
+                                    if (enabled && data.notifications) {
+                                        void bell.getBoundingClientRect();
+                                        bell.classList.add('is-ringing');
+                                    }
+                                    updateInput();
+                                } catch (error) {
+                                    console.error('Profile notification preference:', error);
+                                    const message = error.message === '403' ? 'Bildirim tercihi için hesabınızı doğrulayın ve aboneliğinizi kontrol edin.' : error.message === '429' ? 'Çok fazla işlem yapıldı. Biraz sonra tekrar deneyin.' : 'Bildirim tercihi kaydedilemedi. Tekrar deneyin.';
+                                    bell.setAttribute('title',message);
+                                    window.alert(message);
+                                } finally {
+                                    bell.disabled = false;
+                                    bell.removeAttribute('aria-busy');
+                                }
+                            });
+                        })();
+                        </script>
                         <form action="{{ route('messenger.start', $user) }}" method="POST">
                             @csrf
                             <button class="yuv" type="submit" aria-label="{{ $user->displayName() }} kullanıcısına mesaj gönder" title="Mesaj gönder"><x-redesign.icon name="message-circle" /></button>
