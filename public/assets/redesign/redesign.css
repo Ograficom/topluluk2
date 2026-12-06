@@ -1642,3 +1642,6 @@ body.r6:not(.eski-sayfa) .modal .modal-title{padding-right:48px;font:500 20px/26
 @keyframes r6SummaryIn{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.r6-summary-card{width:calc(100% - 28px);border-radius:20px;max-height:80vh;max-height:80dvh}.r6-summary-head{padding:16px 16px 12px}.r6-summary-content{padding:0 16px 16px;font-size:14px}.r6-summary-note{margin:0 16px}.r6-summary-title{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.r6-summary-card[open],.r6-summary-loading::before{animation:none}}
+
+/* Compact summary trigger on mobile; keep the accessible name and modal title. */
+@media(max-width:700px){.r6-summary-trigger{width:28px;min-width:28px;height:28px;padding:0;justify-content:center}.r6-summary-trigger-label{display:none}.r6-summary-trigger svg{width:16px;height:16px;flex:none}}
