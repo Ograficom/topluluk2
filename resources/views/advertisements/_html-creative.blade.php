@@ -1,6 +1,7 @@
 @php
     $adSenseHtml = (string) $creativeAd->html_code;
-    $isAdSense = str_contains($adSenseHtml, 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
+    $isAdSense = str_contains($adSenseHtml, 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
+        || (str_contains($adSenseHtml, 'adsbygoogle') && str_contains($adSenseHtml, 'data-ad-slot'));
     $adSenseSlots = [];
     if ($isAdSense && class_exists(\DOMDocument::class)) {
         $document = new \DOMDocument();
@@ -19,7 +20,7 @@
     {{-- Only fixed first-party publisher and validated numeric slots are rendered; never execute stored HTML outside the sandbox. --}}
     @if ($creativeAd->status === 'approved' && !auth()->user()?->isPro() && !request()->is('admin/*') && !($preview ?? false))
         @foreach (array_unique($adSenseSlots) as $adSenseSlot)
-            <ins class="adsbygoogle" style="display:block;width:100%;min-width:0" data-ografi-adsense data-ad-client="ca-pub-2757890964104827" data-ad-slot="{{ $adSenseSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+            <ins class="adsbygoogle" style="display:block;width:100%;min-width:0;min-height:100px" data-ografi-adsense data-ad-client="ca-pub-2757890964104827" data-ad-slot="{{ $adSenseSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
         @endforeach
         @if ($adSenseSlots !== [])
             @once
@@ -33,7 +34,8 @@
                             if (!entry.isIntersecting || unit.clientWidth === 0 || seen.has(unit)) continue;
                             seen.add(unit);
                             observer.unobserve(unit);
-                            (window.adsbygoogle = window.adsbygoogle || []).push({});
+                            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+                            catch (error) { console.warn('Ografi AdSense initialization:', error); }
                         }
                     }, {rootMargin:'0px'});
                     const scan = () => document.querySelectorAll('ins[data-ografi-adsense]').forEach(unit => {
