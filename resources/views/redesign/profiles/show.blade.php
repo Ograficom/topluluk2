@@ -187,18 +187,20 @@
                     @endif
                     <span class="acilir sag-ac">
                         <button class="yuv" type="button" data-r6-ac="r6ProfilMenu" aria-expanded="false" aria-haspopup="menu" aria-label="Profil menüsü"><x-redesign.icon name="ellipsis" /></button>
-                        <span class="menu-k" id="r6ProfilMenu" role="menu" hidden>
+                        <span class="menu-k" id="r6ProfilMenu" role="menu" hidden @unless ($r6Me) style="min-width:190px;border-radius:14px;padding:4px" @endunless>
                             @if ($r6Me)
                                 <a href="{{ route('settings.edit') }}"><x-redesign.icon name="settings" />Ayarlar</a>
                                 <a href="{{ route('posts.create') }}" data-post-composer-trigger><x-redesign.icon name="square-pen" />Yeni yazı</a>
                                 <a href="{{ route('members.index') }}"><x-redesign.icon name="trophy" />Üye sıralaması</a>
                             @else
+                                @unless ($isBlocked)
+                                    <button type="submit" form="profile-follow-form" class="profile-unsubscribe"><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
+                                @endunless
                                 <button type="button" data-r6-kopyala="{{ route('profiles.show', $user) }}"><x-redesign.icon name="link" /><span>Profil bağlantısını kopyala</span></button>
                                 @unless ($isBlocked)
-                                    <button type="submit" form="profile-follow-form" class="profile-unsubscribe"><x-redesign.icon name="user-minus" />Abonelikten çık</button>
                                     <form action="{{ route('users.block', $user) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="kirmizi"><x-redesign.icon name="ban" />Kullanıcıyı engelle</button>
+                                        <button type="submit"><x-redesign.icon name="eye-off" /><span>Engellemek</span></button>
                                     </form>
                                 @endunless
                             @endif
