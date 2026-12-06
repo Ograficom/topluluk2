@@ -15,8 +15,8 @@
     @else
     @if (! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
-    @elseif ($sidebarAdvertisement && (filled($sidebarAdvertisement->html_code) || $sidebarAdvertisement->imageUrl() || filled($sidebarAdvertisement->title) || filled($sidebarAdvertisement->description) || filled($sidebarAdvertisement->button_text)))
-        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}">
+    @else
+        <section class="kutu reklam sidebar-ad-widget" @if ($sidebarAdvertisement) data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}" @endif>
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
@@ -33,6 +33,7 @@
                     <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
                 </div>
             </div>
+            @if ($sidebarAdvertisement)
             <div data-sidebar-ad-creative>
             @if (filled($sidebarAdvertisement->html_code))
             @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 110])
@@ -47,6 +48,7 @@
                 <a class="mavi tam" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
             @endif
             </div>
+            @endif
         </section>
     @endif
 
@@ -147,7 +149,7 @@
                 const unfilled = units.length > 0 && units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
                 const empty = units.length === 0 && !hasText && !hasMedia;
                 if ((unfilled || empty) && !hasText && !hasMedia) {
-                    card.hidden = true;
+                    creative.hidden = true;
                     card.removeAttribute('data-ad-impression');
                 }
             };
