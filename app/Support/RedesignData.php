@@ -90,6 +90,43 @@ final class RedesignData
         });
     }
 
+    public static function profileQrSvg(string $url): ?string
+    {
+        if (! class_exists(\chillerlan\QRCode\QRCode::class)) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Cache::remember('r6.profile-qr.v1.'.md5($url), now()->addDay(), function () use ($url): ?string {
+            try {
+                $options = new \chillerlan\QRCode\QROptions([
+                    'outputType' => \chillerlan\QRCode\Output\QROutputInterface::MARKUP_SVG,
+                    'outputBase64' => false,
+                    'eccLevel' => \chillerlan\QRCode\Common\EccLevel::H,
+                    'addQuietzone' => true,
+                    'quietzoneSize' => 4,
+                    'svgAddXmlHeader' => false,
+                    'drawLightModules' => true,
+                    'drawCircularModules' => true,
+                    'circleRadius' => 0.48,
+                    'keepAsSquare' => [
+                        \chillerlan\QRCode\Data\QRMatrix::M_FINDER,
+                        \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DARK,
+                        \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT,
+                        \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT_LIGHT,
+                        \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT,
+                        \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT_DARK,
+                        \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE,
+                    ],
+                    'connectPaths' => false,
+                ]);
+
+                return (new \chillerlan\QRCode\QRCode($options))->render($url);
+            } catch (\Throwable) {
+                return self::qrSvg($url);
+            }
+        });
+    }
+
     private static function remember(string $key, callable $resolve): mixed
     {
         $request = request();

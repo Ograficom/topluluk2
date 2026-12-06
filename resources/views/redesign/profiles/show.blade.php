@@ -187,41 +187,96 @@
     @endauth
     @auth
         <style>
-            .profile-qr-dialog{position:fixed;inset:0;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:20px;border:0;border-radius:24px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box;text-align:center;overflow:auto}
-            .profile-qr-dialog::backdrop{background:#0007;backdrop-filter:blur(6px)}
-            .profile-qr-dialog .qr-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-            .profile-qr-dialog h2{font-size:17px;margin:0}
-            .profile-qr-dialog .qr-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--chip,#eee);color:var(--ink,#111);cursor:pointer}
-            .profile-qr-dialog .qr-close svg{width:18px;height:18px}
-            .profile-qr-dialog .qr-image{display:grid;place-items:center;width:min(228px,100%);aspect-ratio:1;margin:0 auto 14px;padding:18px;box-sizing:border-box;background:white;border-radius:14px}
+            .profile-qr-dialog{position:fixed;inset:0;width:min(546px,calc(100vw - 32px));max-width:calc(100vw - 32px);height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:21px 21px 82px;border:0;border-radius:26px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box;text-align:center;overflow:auto;box-shadow:none}
+            .profile-qr-dialog::backdrop{background:#0008;backdrop-filter:blur(9px)}
+            .profile-qr-dialog .qr-heading{display:flex;justify-content:flex-end;align-items:center;margin:0 0 21px;padding:0}
+            .profile-qr-dialog .qr-close{display:grid;place-items:center;width:34px;height:34px;min-width:34px;margin:0;padding:0;border:0;border-radius:50%;background:var(--chip,#f1f1f1);color:var(--ink,#111);cursor:pointer}
+            .profile-qr-dialog .qr-close svg{width:19px;height:19px}
+            .profile-qr-dialog .qr-card{display:flex;flex-direction:column;align-items:center;width:min(290px,100%);padding:10px 10px 20px;margin:0 auto;box-sizing:border-box;border-radius:26px;background:#fff;color:#111;box-shadow:0 5px 34px #00000012}
+            .profile-qr-dialog .qr-image{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#fff;color:#000}
             .profile-qr-dialog .qr-image svg{width:100%;height:100%;display:block;color:#000}
-            .profile-qr-dialog .qr-name{font-size:16px;font-weight:600;overflow-wrap:anywhere}
-            .profile-qr-dialog .qr-caption{font-size:13px;color:var(--muted);margin-top:6px}
-            html:has(.profile-qr-dialog[open]),html:has(.profile-qr-dialog[open]) body{overflow:hidden!important}
-            .profile-qr-dialog button:active{transform:scale(.94)}
-            @media(hover:hover){.profile-qr-dialog .qr-close:hover{background:var(--line,#ddd)}}
+            .profile-qr-dialog .qr-name{max-width:100%;font-size:19px;font-weight:600;line-height:24px;overflow-wrap:anywhere;margin:-5px 0 0}
+            .profile-qr-dialog .qr-actions{display:flex;align-items:center;justify-content:center;gap:16px;margin:32px 0 0;flex-wrap:wrap}
+            .profile-qr-dialog .qr-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:51px;padding:0 20px;margin:0;border:0;border-radius:999px;background:var(--chip,#f1f1f1);color:var(--ink,#111);font:600 16px/1 var(--font,inherit);text-decoration:none;cursor:pointer;box-sizing:border-box}
+            .profile-qr-dialog .qr-action svg{width:21px;height:21px;flex:none}
+            .profile-qr-dialog button,.profile-qr-dialog .qr-action{transition:background-color .16s,transform .14s,color .16s;touch-action:manipulation}
+            .profile-qr-dialog button:active,.profile-qr-dialog .qr-action:active{transform:scale(.95)}
+            .profile-qr-dialog .qr-action.is-copied{color:var(--accent,#0860dd)}
+            .profile-qr-dialog button:focus-visible,.profile-qr-dialog .qr-action:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:3px}
+            .profile-qr-dialog .qr-action:disabled{opacity:.5;cursor:not-allowed}
+            @media(hover:hover){.profile-qr-dialog .qr-close:hover,.profile-qr-dialog .qr-action:hover{background:var(--line,#e5e5e5)}}
+            html:has(.profile-qr-dialog[open]),html:has(.profile-qr-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
+            @media(max-width:600px){.profile-qr-dialog{padding:16px 16px 38px;border-radius:22px}.profile-qr-dialog .qr-card{width:min(270px,100%)}.profile-qr-dialog .qr-actions{gap:10px;margin-top:24px}.profile-qr-dialog .qr-action{height:46px;padding:0 16px;font-size:14px}}
+            @media(prefers-reduced-motion:reduce){.profile-qr-dialog button,.profile-qr-dialog .qr-action{transition:none}.profile-qr-dialog button:active,.profile-qr-dialog .qr-action:active{transform:none}}
         </style>
-        <dialog class="profile-qr-dialog" id="profile-qr-dialog" aria-labelledby="profile-qr-title">
-            <div class="qr-heading"><h2 id="profile-qr-title">Profil QR kodu</h2><button type="button" class="qr-close" data-profile-qr-close aria-label="Kapat"><x-redesign.icon name="x" /></button></div>
-            @php
-                $profileQrSvg = \App\Support\RedesignData::qrSvg(route('profiles.show', $user));
-            @endphp
-            @if ($profileQrSvg)
-                <div class="qr-image" role="img" aria-label="Profil bağlantısının QR kodu">{!! $profileQrSvg !!}</div>
-            @else
-                <p>QR kodu oluşturulamadı.</p>
-            @endif
-            <div class="qr-name">{{ $user->displayName() }}</div>
-            <p class="qr-caption">Profili açmak için QR kodunu tara.</p>
-            <a href="{{ route('profiles.show', $user) }}">Profil bağlantısı</a>
+        @php
+            $profileQrUrl = route('profiles.show', $user);
+            $profileQrSvg = \App\Support\RedesignData::profileQrSvg($profileQrUrl);
+            $profileQrLabel = preg_replace('#^https?://#i', '', $profileQrUrl);
+        @endphp
+        <dialog class="profile-qr-dialog" id="profile-qr-dialog" aria-label="Profil QR kodu" data-profile-url="{{ $profileQrUrl }}">
+            <div class="qr-heading"><button type="button" class="qr-close" data-profile-qr-close aria-label="Kapat"><x-redesign.icon name="x" /></button></div>
+            <div class="qr-card">
+                @if ($profileQrSvg)
+                    <div class="qr-image" role="img" aria-label="Profil bağlantısının QR kodu">{!! $profileQrSvg !!}</div>
+                @else
+                    <p>QR kodu oluşturulamadı.</p>
+                @endif
+                <div class="qr-name">{{ $profileQrLabel }}</div>
+            </div>
+            <div class="qr-actions">
+                <button class="qr-action" type="button" data-profile-qr-copy><x-redesign.icon name="link" /><span>Bağlantı</span></button>
+                <button class="qr-action" type="button" data-profile-qr-download @disabled(! $profileQrSvg)><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg><span>QR kodu</span></button>
+            </div>
         </dialog>
         <script>
-            document.addEventListener('click', function(event) {
+            (() => {
                 const dialog = document.getElementById('profile-qr-dialog');
                 if (!dialog) return;
-                if (event.target.closest('[data-profile-qr-open]') && !dialog.open) dialog.showModal();
-                if (event.target.closest('[data-profile-qr-close]') || event.target === dialog) dialog.close();
-            });
+                const copy = dialog.querySelector('[data-profile-qr-copy]');
+                const download = dialog.querySelector('[data-profile-qr-download]');
+                let copiedTimer;
+                document.addEventListener('click', function(event) {
+                    if (event.target.closest('[data-profile-qr-open]') && !dialog.open) dialog.showModal();
+                    if (event.target.closest('[data-profile-qr-close]') || event.target === dialog) dialog.close();
+                });
+                copy.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(dialog.dataset.profileUrl);
+                        copy.classList.add('is-copied');
+                        copy.querySelector('span').textContent = 'Kopyalandı';
+                        clearTimeout(copiedTimer);
+                        copiedTimer = setTimeout(() => {
+                            copy.classList.remove('is-copied');
+                            copy.querySelector('span').textContent = 'Bağlantı';
+                        }, 1600);
+                    } catch {
+                        const input = document.createElement('input');
+                        input.value = dialog.dataset.profileUrl;
+                        input.readOnly = true;
+                        input.style.cssText = 'position:absolute;left:12px;bottom:12px;width:calc(100% - 24px)';
+                        dialog.append(input);
+                        input.focus();
+                        input.select();
+                        input.addEventListener('blur', () => input.remove(), {once:true});
+                    }
+                });
+                download.addEventListener('click', () => {
+                    const source = dialog.querySelector('.qr-image svg');
+                    if (!source) return;
+                    const svg = source.cloneNode(true);
+                    svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+                    const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml;charset=utf-8'});
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'ografi-profil-qr.svg';
+                    dialog.append(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                });
+            })();
         </script>
     @endauth
     <section class="kart profil">
