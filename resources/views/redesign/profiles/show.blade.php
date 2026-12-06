@@ -701,7 +701,7 @@
                 @if ($profileNotesReady && $r6Me)
                     <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">
                         @if (filled($activeProfileNote))
-                            {!! $noteBubbleHtml !!}<span class="profile-thought-prompt"> Not bırak…</span>
+                            {!! $noteBubbleHtml !!}<span class="profile-thought-prompt"> Düzenle</span>
                         @else
                             <span class="profile-thought-placeholder">Not bırak…</span>
                         @endif
