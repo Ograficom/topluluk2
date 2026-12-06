@@ -341,6 +341,9 @@
             .profile-note-dialog .note-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
             .profile-note-dialog .note-spacer{flex:1}
             .profile-note-dialog .note-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 13px;border:0;border-radius:999px;background:#8882;font-size:13px;font-weight:600;white-space:nowrap}
+            .profile-note-dialog .note-pill>span[data-audience-public],.profile-note-dialog .note-pill>span[data-audience-friends]{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0;margin:0;padding:0}
+            .profile-note-dialog .note-pill>span[data-audience-public] svg,.profile-note-dialog .note-pill>span[data-audience-friends] svg,.profile-note-dialog .note-pill>svg{display:block;margin:0;vertical-align:middle}
+            .profile-note-dialog .note-pill>span[data-audience-label]{display:block;line-height:20px;margin:0}
             .profile-note-dialog .note-save{background:var(--accent,#0860dd);color:#fff;padding:0 20px}
             .profile-note-dialog .note-duration{display:inline-flex;align-items:center;gap:4px;background:transparent;border:0;padding:0;font-size:13px}
             .profile-note-dialog .note-duration svg{width:13px;height:13px}
