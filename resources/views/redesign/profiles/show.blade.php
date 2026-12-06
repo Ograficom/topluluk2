@@ -39,7 +39,7 @@
             .r6-avatar-options button span{flex:1;min-width:0}
             .r6-avatar-options button b{font-size:9px;line-height:16px;padding:0 5px;border-radius:4px;color:#fff;background:#0062f5}
             .r6-avatar-options button:last-child svg{color:#0062f5}
-            .r6-avatar-options .r6-avatar-motion-icon{display:block;width:24px;height:24px;object-fit:contain;flex:0 0 24px;margin-inline:-3.5px}
+            .r6-avatar-options .r6-avatar-motion-icon{display:block;width:24px;height:24px;object-fit:cover;flex:0 0 24px;margin-inline:-3.5px;border-radius:50%;clip-path:circle(50%);overflow:hidden}
             html[data-theme=dark] .r6-avatar-options{background:#24262b;color:#f5f5f5}
             @media(max-width:480px){.r6-avatar-options button{min-height:42px}}
             .r6-avatar-viewer{position:fixed;inset:0;margin:auto;border:0;padding:18px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#171717);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box}
@@ -130,7 +130,7 @@
                         <div id="r6AvatarOptions" class="r6-avatar-options" hidden>
                             <button type="button" data-avatar-view><x-redesign.icon name="image" /><span>Görüntüle</span></button>
                             <button type="button" data-avatar-pick="still"><x-redesign.icon name="pencil" /><span>Değiştir</span></button>
-                            <button type="button" @if ($user->isPro()) data-avatar-pick="motion" @else data-ad-pro-open @endif><img class="r6-avatar-motion-icon" src="https://thewingless.com/tnf/wp-content/uploads/2023/10/Student_avatar.gif" alt="" width="24" height="24" referrerpolicy="no-referrer"><span>Video avatar</span><b>PRO</b></button>
+                            <button type="button" @if ($user->isPro()) data-avatar-pick="motion" @else data-ad-pro-open @endif><img class="r6-avatar-motion-icon" src="https://media.baamboozle.com/uploads/images/253430/1639164636_244468_gif-url.gif" alt="" width="24" height="24" referrerpolicy="no-referrer"><span>Video avatar</span><b>PRO</b></button>
                         </div>
                     </form>
                 @endif
