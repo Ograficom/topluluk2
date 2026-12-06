@@ -1296,58 +1296,61 @@ document.addEventListener('click', async event => {
 })();
 
 
-/* PRO article summaries. Delegated for dynamically loaded feed cards. */
+/* PRO article summaries. Native modal, including dynamically loaded cards. */
 (() => {
+  const sessions = new WeakMap();
   document.addEventListener('click', async event => {
     const button = event.target.closest?.('[data-post-summary]');
-    if (!button || button.disabled) return;
-    const header = button.closest('.yazar');
-    if (!header) return;
-    let panel = header.nextElementSibling;
-    if (!panel?.matches('[data-summary-panel]')) {
-      panel = document.createElement('section');
-      panel.dataset.summaryPanel = '';
-      panel.setAttribute('aria-live', 'polite');
-      panel.className = 'r6-summary-card';
-      const heading = document.createElement('div');
-      heading.className = 'r6-summary-head';
-      const title = document.createElement('span');
-      title.className = 'cip-d mavi-c r6-summary-title';
-      title.textContent = 'Kısaca';
-      const close = document.createElement('button');
-      close.type = 'button';
-      close.className = 'hap r6-summary-close';
-      close.setAttribute('aria-label', 'Özeti kapat');
-      close.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
-      close.addEventListener('click', () => {
-        panel.hidden = true;
-        button.setAttribute('aria-expanded', 'false');
-        button.focus({preventScroll:true});
-      });
-      heading.append(title, close);
-      const content = document.createElement('div');
-      content.className = 'r6-summary-content';
-      content.setAttribute('role', 'status');
-      panel.append(heading, content);
-      header.after(panel);
-    }
-    if (button.getAttribute('aria-expanded') === 'true') {
-      panel.hidden = true;
+    if (!button || document.querySelector('.r6-summary-card[open]')) return;
+    const panel = document.createElement('dialog');
+    panel.className = 'r6-summary-card';
+    panel.setAttribute('aria-label', 'Gönderi özeti');
+    const heading = document.createElement('header');
+    heading.className = 'r6-summary-head';
+    const title = document.createElement('h2');
+    title.className = 'r6-summary-title';
+    title.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M11 5h9M11 12h9M11 19h9M4 3v6M1 6h6M4 14v6M1 17h6"/></svg><span>Kısaca</span>';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'hap r6-summary-close';
+    close.setAttribute('aria-label', 'Özeti kapat');
+    close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+    close.addEventListener('click', () => panel.close());
+    heading.append(title, close);
+    const content = document.createElement('div');
+    content.className = 'r6-summary-content';
+    content.setAttribute('aria-live', 'polite');
+    const footer = document.createElement('footer');
+    footer.className = 'r6-summary-note';
+    footer.textContent = 'Yapay zekâ ile oluşturuldu. Hatalar içerebilir.';
+    footer.hidden = true;
+    panel.append(heading, content, footer);
+    document.body.append(panel);
+    const scrollY = window.scrollY;
+    const previous = {position:document.body.style.position, top:document.body.style.top, width:document.body.style.width, overflow:document.body.style.overflow};
+    panel.addEventListener('close', () => {
+      Object.assign(document.body.style, previous);
+      window.scrollTo({top:scrollY,behavior:'instant'});
       button.setAttribute('aria-expanded','false');
-      return;
-    }
-    panel.hidden = false;
+      panel.remove();
+      button.focus({preventScroll:true});
+    }, {once:true});
+    panel.addEventListener('click', event => {
+      if (event.target !== panel) return;
+      const r = panel.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) panel.close();
+    });
+    panel.showModal();
+    Object.assign(document.body.style,{position:'fixed',top:'-'+scrollY+'px',width:'100%',overflow:'hidden'});
     button.setAttribute('aria-expanded','true');
-    if (panel.dataset.loaded) return;
-    button.disabled = true;
-    const content = panel.querySelector('.r6-summary-content');
-    content.classList.remove('is-error');
     const loading = document.createElement('div');
     loading.className = 'r6-summary-loading';
     loading.textContent = 'Özet hazırlanıyor…';
     content.replaceChildren(loading);
     panel.setAttribute('aria-busy','true');
-    try {
+    let session = sessions.get(button);
+    if (!session) {
+      session = (async () => {
       const response = await fetch(button.dataset.postSummary, {
         method:'POST', credentials:'same-origin',
         headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content || ''}
@@ -1369,6 +1372,14 @@ document.addEventListener('click', async event => {
       }
       const data = await response.json();
       if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Empty summary');
+        return data;
+      })();
+      sessions.set(button,session);
+      session.catch(() => { if (sessions.get(button) === session) sessions.delete(button); });
+    }
+    try {
+      const data = await session;
+      if (!panel.open) return;
       const body = document.createElement('div');
       body.className = 'r6-summary-body';
       const lines = data.summary.split(/\n+/).map(line => line.trim()).filter(Boolean);
@@ -1389,18 +1400,24 @@ document.addEventListener('click', async event => {
           body.append(paragraph);
         }
       }
-      const note = document.createElement('small');
-      note.className = 'r6-summary-note';
-      note.textContent = 'Yapay zekâ ile oluşturuldu. Hatalar içerebilir.';
-      content.replaceChildren(body,note);
-      panel.dataset.loaded = '1';
+      content.replaceChildren(body);
+      footer.hidden = false;
     } catch (error) {
+      if (!panel.open) return;
       content.classList.add('is-error');
-      content.textContent = error instanceof Error && error.message && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message !== 'Empty summary' ? error.message : 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
-      button.setAttribute('aria-expanded','false');
+      const message = document.createElement('p');
+      message.textContent = error instanceof Error && error.message && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message !== 'Empty summary' ? error.message : 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'hap r6-summary-retry';
+      retry.textContent = 'Tekrar dene';
+      retry.addEventListener('click', () => {
+        panel.addEventListener('close', () => button.click(), {once:true});
+        panel.close();
+      });
+      content.replaceChildren(message,retry);
     } finally {
       panel.removeAttribute('aria-busy');
-      button.disabled = false;
     }
   });
 })();
