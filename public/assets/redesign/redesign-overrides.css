@@ -709,3 +709,14 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .profil .rozet > .r6-badge-trigger[data-r6-badge-count]{text-decoration:none;background:#41434e;color:#fff;font:600 14px/1 var(--font);z-index:2}
 .profil .rozet > .r6-badge-trigger:hover,.profil .rozet > .r6-badge-trigger:focus-visible{z-index:3}
 .profil .rozet > .r6-koleksiyon-l{margin-inline-start:8px}
+
+/* Keep mobile post header actions compact without changing desktop spacing. */
+@media(max-width:700px){
+  .yazar{gap:4px}
+  .yazar>.yavk{margin-inline-end:4px;flex-shrink:0}
+  .yazar>.ad{min-width:0;flex:1}
+  .yazar .r6-card-subscription{gap:4px}
+  .yazar>.r6-summary-trigger{margin:0;gap:0!important;width:28px;min-width:28px;height:28px;padding:0;justify-content:center;flex:none}
+  .yazar .r6-card-subscription>form{margin:0}
+  .yazar .r6-card-subscription .abone,.yazar .r6-card-subscription .r6-sub-more,.yazar .r6-card-subscription .r6-sub-bell{width:28px;min-width:28px;height:28px;padding:0;justify-content:center}
+}
