@@ -39,6 +39,7 @@
             .r6-avatar-options button span{flex:1;min-width:0}
             .r6-avatar-options button b{font-size:9px;line-height:16px;padding:0 5px;border-radius:4px;color:#fff;background:#0062f5}
             .r6-avatar-options button:last-child svg{color:#0062f5}
+            .r6-avatar-options .r6-avatar-motion-icon{display:block;width:24px;height:24px;object-fit:contain;flex:0 0 24px;margin-inline:-3.5px}
             html[data-theme=dark] .r6-avatar-options{background:#24262b;color:#f5f5f5}
             @media(max-width:480px){.r6-avatar-options button{min-height:42px}}
             .r6-avatar-viewer{position:fixed;inset:0;margin:auto;border:0;padding:18px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#171717);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box}
@@ -129,7 +130,7 @@
                         <div id="r6AvatarOptions" class="r6-avatar-options" hidden>
                             <button type="button" data-avatar-view><x-redesign.icon name="image" /><span>Görüntüle</span></button>
                             <button type="button" data-avatar-pick="still"><x-redesign.icon name="pencil" /><span>Değiştir</span></button>
-                            <button type="button" @if ($user->isPro()) data-avatar-pick="motion" @else data-ad-pro-open @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>GIF / video avatar</span><b>PRO</b></button>
+                            <button type="button" @if ($user->isPro()) data-avatar-pick="motion" @else data-ad-pro-open @endif><img class="r6-avatar-motion-icon" src="https://thewingless.com/tnf/wp-content/uploads/2023/10/Student_avatar.gif" alt="" width="24" height="24" referrerpolicy="no-referrer"><span>Video avatar</span><b>PRO</b></button>
                         </div>
                     </form>
                 @endif
