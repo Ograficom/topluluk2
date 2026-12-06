@@ -720,3 +720,9 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
   .yazar .r6-card-subscription>form{margin:0}
   .yazar .r6-card-subscription .abone,.yazar .r6-card-subscription .r6-sub-more,.yazar .r6-card-subscription .r6-sub-bell{width:28px;min-width:28px;height:28px;padding:0;justify-content:center}
 }
+
+/* Mobile: subscribed authors use the bell and overflow menu; unsubscribe stays in the menu. */
+@media(max-width:700px){
+  .yazar .r6-card-subscription>form[data-r6-durum="1"]{display:none}
+  .yazar .r6-card-subscription>form[data-r6-durum="1"]~.r6-card-sub-menu{display:block}
+}
