@@ -319,6 +319,14 @@
             .profile-thought .note-spam-mask canvas{display:block;width:100%;height:100%}
             .profil .buyuk-k .profile-thought-placeholder{display:inline;color:inherit;font:inherit}
             .profil .buyuk-k .profile-thought-prompt{display:inline;color:inherit;font:inherit;opacity:.65;white-space:nowrap}
+            .profil .buyuk-k .profile-thought[hidden]{display:none!important}
+            .profil .buyuk-k .profile-thought.has-note-hide{padding-right:31px}
+            .profil .buyuk-k .profile-thought-edit{display:inline;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:center;white-space:normal;overflow-wrap:anywhere}
+            .profil .buyuk-k .profile-thought-hide{position:absolute;top:3px;right:4px;display:grid;place-items:center;width:23px;height:23px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.65;cursor:pointer;touch-action:manipulation;transition:opacity .15s,background-color .15s,transform .15s}
+            .profil .buyuk-k .profile-thought-hide svg{display:block;width:14px;height:14px}
+            .profil .buyuk-k .profile-thought-hide:hover{opacity:1;background:#8882}
+            .profil .buyuk-k .profile-thought-hide:active{transform:scale(.9)}
+            .profil .buyuk-k .profile-thought-hide:focus-visible,.profil .buyuk-k .profile-thought-edit:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:2px}
             .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
             .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
             .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -684,6 +692,17 @@
             }, {once:true});
         </script>
     @endif
+    @auth
+        <script>
+            document.addEventListener('click', event => {
+                const control = event.target.closest?.('[data-note-hide]');
+                if (!control) return;
+                event.preventDefault();
+                const bubble = control.closest('.profile-thought');
+                if (bubble) bubble.hidden = true;
+            });
+        </script>
+    @endauth
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
@@ -699,15 +718,22 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">
-                        @if (filled($activeProfileNote))
-                            {!! $noteBubbleHtml !!}<span class="profile-thought-prompt"> Düzenle</span>
-                        @else
-                            <span class="profile-thought-placeholder">Not bırak…</span>
-                        @endif
-                    </button>
+                    <span class="profile-thought has-note-hide" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">
+                        <button type="button" class="profile-thought-edit" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">
+                            @if (filled($activeProfileNote))
+                                {!! $noteBubbleHtml !!}<span class="profile-thought-prompt"> Düzenle</span>
+                            @else
+                                <span class="profile-thought-placeholder">Not bırak…</span>
+                            @endif
+                        </button>
+                        <button type="button" class="profile-thought-hide" data-note-hide aria-label="Notu geçici olarak gizle" title="Notu gizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </span>
                 @elseif ($activeProfileNote)
-                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{!! $noteBubbleHtml !!}</span>
+                    <span @class(['profile-thought', 'has-note-hide' => auth()->check()]) data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{!! $noteBubbleHtml !!}
+                        @auth
+                            <button type="button" class="profile-thought-hide" data-note-hide aria-label="Notu geçici olarak gizle" title="Notu gizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        @endauth
+                    </span>
                 @endif
                 @if ($r6Me)
                     <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
