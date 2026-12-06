@@ -1308,7 +1308,27 @@ document.addEventListener('click', async event => {
       panel = document.createElement('section');
       panel.dataset.summaryPanel = '';
       panel.setAttribute('aria-live', 'polite');
-      panel.style.cssText = 'margin:12px 0;padding:14px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 4%,transparent);font-size:14px;line-height:1.55;overflow-wrap:anywhere';
+      panel.className = 'r6-summary-card';
+      const heading = document.createElement('div');
+      heading.className = 'r6-summary-head';
+      const title = document.createElement('span');
+      title.className = 'cip-d mavi-c r6-summary-title';
+      title.textContent = 'Kısaca';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'hap r6-summary-close';
+      close.setAttribute('aria-label', 'Özeti kapat');
+      close.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+      close.addEventListener('click', () => {
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.focus({preventScroll:true});
+      });
+      heading.append(title, close);
+      const content = document.createElement('div');
+      content.className = 'r6-summary-content';
+      content.setAttribute('role', 'status');
+      panel.append(heading, content);
       header.after(panel);
     }
     if (button.getAttribute('aria-expanded') === 'true') {
@@ -1320,7 +1340,13 @@ document.addEventListener('click', async event => {
     button.setAttribute('aria-expanded','true');
     if (panel.dataset.loaded) return;
     button.disabled = true;
-    panel.textContent = 'Özet hazırlanıyor…';
+    const content = panel.querySelector('.r6-summary-content');
+    content.classList.remove('is-error');
+    const loading = document.createElement('div');
+    loading.className = 'r6-summary-loading';
+    loading.textContent = 'Özet hazırlanıyor…';
+    content.replaceChildren(loading);
+    panel.setAttribute('aria-busy','true');
     try {
       const response = await fetch(button.dataset.postSummary, {
         method:'POST', credentials:'same-origin',
@@ -1343,20 +1369,37 @@ document.addEventListener('click', async event => {
       }
       const data = await response.json();
       if (typeof data.summary !== 'string' || !data.summary.trim()) throw new Error('Empty summary');
-      const title = document.createElement('strong');
-      title.textContent = 'Kısaca';
       const body = document.createElement('div');
-      body.style.cssText = 'white-space:pre-wrap;margin:8px 0';
-      body.textContent = data.summary;
+      body.className = 'r6-summary-body';
+      const lines = data.summary.split(/\n+/).map(line => line.trim()).filter(Boolean);
+      let list = null;
+      for (const line of lines) {
+        if (/^(?:[-•*]\s+|\d+[.)]\s+)/u.test(line)) {
+          if (!list) {
+            list = document.createElement('ul');
+            body.append(list);
+          }
+          const item = document.createElement('li');
+          item.textContent = line.replace(/^(?:[-•*]\s+|\d+[.)]\s+)/u, '');
+          list.append(item);
+        } else {
+          list = null;
+          const paragraph = document.createElement('p');
+          paragraph.textContent = line;
+          body.append(paragraph);
+        }
+      }
       const note = document.createElement('small');
-      note.style.opacity = '.7';
+      note.className = 'r6-summary-note';
       note.textContent = 'Yapay zekâ ile oluşturuldu. Hatalar içerebilir.';
-      panel.replaceChildren(title,body,note);
+      content.replaceChildren(body,note);
       panel.dataset.loaded = '1';
     } catch (error) {
-      panel.textContent = error instanceof Error && error.message && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message !== 'Empty summary' ? error.message : 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
+      content.classList.add('is-error');
+      content.textContent = error instanceof Error && error.message && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message !== 'Empty summary' ? error.message : 'Özet şu anda hazırlanamadı. Tekrar deneyebilirsiniz.';
       button.setAttribute('aria-expanded','false');
     } finally {
+      panel.removeAttribute('aria-busy');
       button.disabled = false;
     }
   });

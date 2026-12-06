@@ -1617,3 +1617,23 @@ body.r6:not(.eski-sayfa) .modal .modal-title{padding-right:48px;font:500 20px/26
   .r6f-form .girdi .on-ek{max-width:55%}
 }
 
+
+/* PRO article summary, shared with the feed and article detail. */
+.r6-summary-card{margin:12px 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow-wrap:anywhere;animation:r6SummaryIn .18s ease-out}
+.r6-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.r6-summary-title{font-weight:600}
+.r6-summary-close{width:28px;height:28px;padding:0;justify-content:center;border:0;cursor:pointer}
+.r6-summary-close:hover{color:var(--accent)}
+.r6-summary-content{font:400 15px/1.6 var(--font)}
+.r6-summary-body{display:grid;gap:8px}
+.r6-summary-body p{margin:0}
+.r6-summary-body ul{margin:0;padding-inline-start:20px}
+.r6-summary-body li+li{margin-top:5px}
+.r6-summary-note{display:block;margin-top:12px;padding-top:9px;border-top:1px solid var(--line);color:var(--muted);font:400 12px/1.5 var(--font)}
+.r6-summary-loading,.r6-summary-content.is-error{color:var(--muted);font-size:14px}
+.r6-summary-loading{display:flex;align-items:center;gap:8px}
+.r6-summary-loading::before{content:"";width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:r6SummarySpin .8s linear infinite;flex:none}
+@keyframes r6SummarySpin{to{transform:rotate(360deg)}}
+@keyframes r6SummaryIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.r6-summary-card{padding:12px;border-radius:14px}.r6-summary-content{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.r6-summary-card,.r6-summary-loading::before{animation:none}}
