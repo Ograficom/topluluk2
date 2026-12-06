@@ -21,11 +21,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
 
 class CommunityController extends Controller
 {
@@ -156,6 +158,25 @@ class CommunityController extends Controller
         return redirect()->route('messenger.show', $conversation);
     }
 
+    public const DAILY_MESSAGE_LIMIT = 50;
+
+    private function messageUsageDay(): string
+    {
+        return now('Europe/Istanbul')->toDateString();
+    }
+
+    private function dailyMessageUsage(User $user, string $day): int
+    {
+        $stored = DB::table('daily_message_usage')->where('user_id', $user->id)->where('usage_day', $day)->value('sent_count');
+        if ($stored !== null) {
+            return (int) $stored;
+        }
+        $start = \Illuminate\Support\Carbon::parse($day, 'Europe/Istanbul')->startOfDay();
+        return Message::query()->where('user_id', $user->id)
+            ->where('created_at', '>=', $start->copy()->utc())
+            ->where('created_at', '<', $start->copy()->addDay()->utc())->count();
+    }
+
     public function messenger(Request $request): View
     {
         $viewer = $request->user();
@@ -169,8 +190,8 @@ class CommunityController extends Controller
             ])
             ->orderByDesc('conversations.updated_at')
             ->paginate(20);
-        $messageUsageCount = Message::query()->where('user_id', $viewer->id)->count();
-        $messageUsagePercent = min(100, (int) round(($messageUsageCount / 50) * 100));
+        $messageUsageCount = $this->dailyMessageUsage($viewer, $this->messageUsageDay());
+        $messageUsagePercent = min(100, (int) round(($messageUsageCount / self::DAILY_MESSAGE_LIMIT) * 100));
         return view('messenger.index', compact('conversations', 'messageUsageCount', 'messageUsagePercent'));
     }
 
@@ -211,8 +232,8 @@ class CommunityController extends Controller
         $messageCount = $conversation->messages()->count();
         $newestPage = max(1, (int) ceil($messageCount / 50));
         $messages = $conversation->messages()->with('user')->paginate(50, ['*'], 'page', $request->has('page') ? null : $newestPage, $messageCount);
-        $messageUsageCount = Message::query()->where('user_id', $viewer->id)->count();
-        $messageUsagePercent = min(100, (int) round(($messageUsageCount / 50) * 100));
+        $messageUsageCount = $this->dailyMessageUsage($viewer, $this->messageUsageDay());
+        $messageUsagePercent = min(100, (int) round(($messageUsageCount / self::DAILY_MESSAGE_LIMIT) * 100));
         return view('messenger.show', compact('conversation', 'other', 'messages', 'messageUsageCount', 'messageUsagePercent'));
     }
 
@@ -227,10 +248,31 @@ class CommunityController extends Controller
         $body = trim((string) ($data['body'] ?? ''));
         $attrs = ['user_id' => $viewer->id, 'body' => $body === '' ? null : $body];
         if(filled($data['gif_url']??null)){$host=parse_url($data['gif_url'],PHP_URL_HOST);abort_unless($host&&(str_ends_with($host,'.giphy.com')||$host==='giphy.com'),422,'Geçersiz GIF adresi.');$attrs['gif_url']=$data['gif_url'];}
-        // The file is stored last, after every check, and removed again if the message cannot be saved.
-        if($request->hasFile('attachment')){$file=$request->file('attachment');$attrs['attachment_path']=$file->store('messages','local');$attrs['attachment_name']=$file->getClientOriginalName();$attrs['attachment_mime']=$file->getMimeType();$attrs['attachment_size']=$file->getSize();}
+        // Serialize sends per user so concurrent requests cannot exceed the daily quota.
         try {
-            $message = $conversation->messages()->create($attrs);
+            $message = DB::transaction(function () use ($viewer, $conversation, $request, &$attrs) {
+                $sender = User::query()->whereKey($viewer->id)->lockForUpdate()->firstOrFail();
+                $day = $this->messageUsageDay();
+                $used = $this->dailyMessageUsage($sender, $day);
+                if (! $sender->isPro() && $used >= self::DAILY_MESSAGE_LIMIT) {
+                    throw ValidationException::withMessages(['body' => 'Günlük 50 mesaj hakkınız doldu. Yarın tekrar mesaj gönderebilir veya Pro ile sınırsız mesaj hakkı kullanabilirsiniz.']);
+                }
+                // Store attachments only after quota and content validation.
+                if ($request->hasFile('attachment')) {
+                    $file = $request->file('attachment');
+                    $attrs['attachment_path'] = $file->store('messages', 'local');
+                    $attrs['attachment_name'] = $file->getClientOriginalName();
+                    $attrs['attachment_mime'] = $file->getMimeType();
+                    $attrs['attachment_size'] = $file->getSize();
+                }
+                $message = $conversation->messages()->create($attrs);
+                DB::table('daily_message_usage')->updateOrInsert(
+                    ['user_id' => $sender->id, 'usage_day' => $day],
+                    ['sent_count' => $used + 1]
+                );
+
+                return $message;
+            });
         } catch (Throwable $exception) {
             if (filled($attrs['attachment_path'] ?? null)) {
                 Storage::disk('local')->delete($attrs['attachment_path']);

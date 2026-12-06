@@ -144,11 +144,15 @@
             </div>
         @endif
 
-        <div class="kullanim">
-            <span>Mesaj kullanımı</span>
+        @if (auth()->user()->isPro())
+                <div class="kullanim"><span>Mesaj kullanımı</span><b>Sınırsız · Pro</b></div>
+            @else
+                <div class="kullanim">
+            <span>Günlük mesaj kullanımı</span>
             <span class="cubuk" role="progressbar" aria-label="Mesaj kullanım oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $messageUsagePercent }}"><i style="width:{{ $messageUsagePercent }}%"></i></span>
-            <b>%{{ $messageUsagePercent }} / (50 mesaj)</b>
+            <b>{{ $messageUsageCount }} / 50 mesaj</b>
         </div>
+            @endif
     </section>
     @include('layouts._pagination', ['paginator' => $conversations])
 @endsection
