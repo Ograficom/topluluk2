@@ -366,19 +366,21 @@
             .profile-note-dialog .note-custom-color input[type=color]::-moz-color-swatch{border:1px solid #8885;border-radius:50%}
             .profile-note-dialog .note-custom-color label{font-size:13px;cursor:pointer;flex:1}
             .profile-note-dialog .note-custom-color output{display:block;font-size:10px;color:var(--muted,#777);text-transform:uppercase}
-            .profile-note-dialog .note-emoji-picker{position:absolute;z-index:3;left:0;bottom:calc(100% + 10px);top:auto;display:flex;flex-direction:column;width:min(334px,calc(100vw - 68px));height:334px;max-height:min(334px,50dvh);box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#e5e5e5);border-radius:13px;box-shadow:var(--pop-golge,0 6px 24px #0002);overflow:hidden;transform-origin:bottom left}
-            .profile-note-dialog .note-emoji-picker .ts-bas{display:flex;align-items:center;height:54px;padding:0 10px;box-sizing:border-box;flex:none}
-            .profile-note-dialog .note-emoji-picker .ts-kay{display:flex;gap:8px;width:100%;padding:0;overflow-x:auto;scrollbar-width:none}
-            .profile-note-dialog .note-emoji-picker .ts-sekme{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:10px;padding:0;margin:0;background:transparent;color:var(--muted);cursor:pointer}
+            .profile-note-dialog .note-emoji-picker{position:absolute;z-index:3;left:0;bottom:calc(100% + 10px);top:auto;display:flex;flex-direction:column;width:min(272px,calc(100vw - 68px));height:224px;max-height:min(224px,42dvh);box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#e5e5e5);border-radius:13px;box-shadow:var(--pop-golge,0 6px 24px #0002);overflow:hidden;transform-origin:bottom left}
+            .profile-note-dialog .note-emoji-picker .ts-bas{display:flex;align-items:center;height:38px;padding:0 8px;box-sizing:border-box;flex:none}
+            .profile-note-dialog .note-emoji-picker .ts-kay{display:flex;gap:5px;width:100%;padding:0;overflow-x:auto;scrollbar-width:none}
+            .profile-note-dialog .note-emoji-picker .ts-sekme{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border:0;border-radius:8px;padding:0;margin:0;background:transparent;color:var(--muted);cursor:pointer}
             .profile-note-dialog .note-emoji-picker .ts-sekme.aktif{background:var(--cip-ust,var(--chip));color:var(--ink)}
             .profile-note-dialog .note-emoji-picker .ts-sekme svg{width:20px;height:20px}
-            .profile-note-dialog .note-emoji-picker .ts-liste{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 6px 8px 10px;scrollbar-width:thin;overscroll-behavior:contain}
-            .profile-note-dialog .note-emoji-picker .ts-baslik{height:auto;padding:8px 0 4px;margin:0;font-size:13px;line-height:18px;color:var(--muted)}
-            .profile-note-dialog .note-emoji-picker .ts-izgara{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-            .profile-note-dialog .note-emoji-picker .note-emoji{display:grid;place-items:center;width:100%;min-width:0;height:40px;padding:0;margin:0;border:0;border-radius:12px;background:transparent;cursor:pointer}
-            .profile-note-dialog .note-emoji-picker .ts-izgara .emo{width:32px;max-width:100%;height:32px;font-size:27px;line-height:32px}
+            .profile-note-dialog .note-emoji-picker .ts-liste{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 5px 5px 7px;scrollbar-width:thin;overscroll-behavior:contain}
+            .profile-note-dialog .note-emoji-picker .ts-baslik{height:auto;padding:4px 0 3px;margin:0;font-size:12px;line-height:16px;color:var(--muted)}
+            .profile-note-dialog .note-emoji-picker .ts-izgara{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+            .profile-note-dialog .note-emoji-picker .note-emoji{display:grid;place-items:center;width:100%;min-width:0;height:30px;padding:0;margin:0;border:0;border-radius:12px;background:transparent;cursor:pointer}
+            .profile-note-dialog .note-emoji-picker .ts-izgara .emo{width:25px;max-width:100%;height:25px;font-size:22px;line-height:25px}
             @media(hover:hover){.profile-note-dialog .note-emoji-picker .note-emoji:hover,.profile-note-dialog .note-emoji-picker .ts-sekme:hover{background:var(--chip,#eee)}}
-            @media(max-width:380px){.profile-note-dialog .note-emoji-picker .ts-izgara{gap:2px}.profile-note-dialog .note-emoji-picker .ts-izgara .emo{font-size:23px}.profile-note-dialog .note-emoji-picker .note-emoji{height:34px}}
+            @media(max-width:380px){.profile-note-dialog .note-emoji-picker .ts-izgara{gap:1px}.profile-note-dialog .note-emoji-picker .ts-izgara .emo{font-size:20px}.profile-note-dialog .note-emoji-picker .note-emoji{height:28px}}
+            .profile-note-dialog:has(.note-emoji-picker:not([hidden])){overflow:visible}
+            @media(max-height:480px){.profile-note-dialog:has(.note-emoji-picker:not([hidden])){overflow:auto}.profile-note-dialog .note-emoji-picker{height:160px;max-height:160px}}
             .profile-note-dialog .note-duration-menu.is-custom{width:208px;max-width:calc(100vw - 56px);padding:10px;border-radius:18px}
             .profile-note-dialog .note-duration-menu.is-custom>button{display:none}
             .profile-note-dialog .note-custom{padding:0;font-size:13px}
