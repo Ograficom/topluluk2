@@ -132,6 +132,18 @@
                 .profile-report-option input:focus-visible,.profile-report-dialog button:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:3px}
                 .profile-report-dialog .profile-report-actions{display:flex;align-items:center;justify-content:flex-end;width:100%;margin:18px 0 0;padding:0}
                 .profile-report-dialog button[type=submit]{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:126px;min-width:126px;height:44px;min-height:44px;box-sizing:border-box;margin:0;padding:0 17px;border:0;border-radius:999px;background:var(--accent,#0860dd);color:#fff;font:600 16px/1 var(--font,inherit);cursor:pointer}
+                .profile-report-dialog button,.profile-report-dialog .profile-report-option,.profile-report-dialog .profile-report-option input{transition:background-color .16s ease,border-color .16s ease,transform .14s ease,filter .16s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+                .profile-report-dialog .profile-report-option{border-radius:9px}
+                @media(hover:hover) and (pointer:fine){
+                    .profile-report-dialog header button:hover{background:var(--line,#e5e5e5)}
+                    .profile-report-dialog button[type=submit]:hover{filter:brightness(.92)}
+                    .profile-report-dialog .profile-report-option:hover{background:var(--chip,#f1f1f1)}
+                    .profile-report-dialog .profile-report-option:hover input:not(:checked){border-color:var(--accent,#0860dd)}
+                }
+                .profile-report-dialog header button:active,.profile-report-dialog button[type=submit]:active{transform:scale(.95);filter:brightness(.88)}
+                .profile-report-dialog .profile-report-option:active{background:var(--chip,#f1f1f1)}
+                .profile-report-dialog .profile-report-option:active input{transform:scale(.85)}
+                @media(prefers-reduced-motion:reduce){.profile-report-dialog button,.profile-report-dialog .profile-report-option,.profile-report-dialog .profile-report-option input{transition:none}.profile-report-dialog button:active,.profile-report-dialog .profile-report-option:active input{transform:none}}
                 html:has(.profile-report-dialog[open]),html:has(.profile-report-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
                 @media(max-width:600px){.profile-report-dialog{padding:18px 18px 22px;border-radius:22px}.profile-report-dialog header{margin-bottom:20px}.profile-report-dialog .profile-report-option{height:38px;min-height:38px;font-size:15px}}
             </style>
