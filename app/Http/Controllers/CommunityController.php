@@ -125,6 +125,11 @@ class CommunityController extends Controller
             $viewer->following()->detach($target->id);
             $message = 'Takip bırakıldı.';
         } else {
+            $preferences = $viewer->notification_preferences ?? [];
+            $preferences['muted_authors'] = array_values(array_unique(array_merge(
+                array_map('intval', (array) ($preferences['muted_authors'] ?? [])), [(int) $target->id]
+            )));
+            $viewer->forceFill(['notification_preferences' => $preferences])->save();
             $viewer->following()->syncWithoutDetaching([$target->id]);
             UserNotificationService::send(
                 $target,
@@ -136,7 +141,8 @@ class CommunityController extends Controller
             $message = 'Kullanıcı takip ediliyor.';
         }
         if ($request->expectsJson()) {
-            return response()->json(['following' => $viewer->following()->whereKey($target->id)->exists(), 'message' => $message]);
+            $following = $viewer->following()->whereKey($target->id)->exists();
+            return response()->json(['following' => $following, 'notifications' => false, 'message' => $message]);
         }
         return back()->with('status', $message);
     }

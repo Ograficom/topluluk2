@@ -203,7 +203,7 @@ class SettingsController extends Controller
             'notification_preferences.*.security' => ['required', 'boolean'],
         ]);
 
-        $preferences = $validated['notification_preferences'];
+        $preferences = array_replace($request->user()->notification_preferences ?? [], $validated['notification_preferences']);
 
         $request->user()->update([
             'timezone' => $validated['timezone'],

@@ -148,10 +148,25 @@
             <div class="dug">
                 @auth
                     @if (! $r6Me && ! $isBlocked)
-                        <form action="{{ route('users.follow', $user) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="{{ $isFollowing ? '1' : '0' }}" data-r6-acik="Abonesin" data-r6-kapali="Abone ol">
+                        @php($profileNotify = $isFollowing && ! in_array((int) $user->id, array_map('intval', (array) data_get(auth()->user()->notification_preferences, 'muted_authors', [])), true))
+                        <style>
+                            .profil .profile-subscription{display:flex;align-items:center;flex:none}
+                            .profil .profile-subscription form[data-r6-durum="1"]{display:none}
+                            .profil .profile-subscription form[data-r6-durum="0"]~.profile-sub-bell{display:none}
+                            .profil .profile-sub-bell[aria-pressed="true"]{color:var(--accent)}
+                            .profil .profile-sub-bell[aria-pressed="true"] .profile-bell-off,
+                            .profil .profile-sub-bell[aria-pressed="false"] .profile-bell-on{display:none}
+                            .profil:not(:has(.profile-subscription form[data-r6-durum="1"])) .profile-unsubscribe{display:none}
+                        </style>
+                        <div class="profile-subscription" data-card-subscription>
+                        <form id="profile-follow-form" action="{{ route('users.follow', $user) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="{{ $isFollowing ? '1' : '0' }}" data-r6-acik="Abonesin" data-r6-kapali="Abone ol">
                             @csrf
                             <button type="submit" @class(['mavi', 'abone', 'oldu' => $isFollowing]) aria-pressed="{{ $isFollowing ? 'true' : 'false' }}"><x-redesign.icon name="plus" class="kapali-i" /><x-redesign.icon name="check" class="acik-i" /><span class="yazi-t">{{ $isFollowing ? 'Abonesin' : 'Abone ol' }}</span></button>
                         </form>
+                        <button type="button" class="yuv profile-sub-bell" data-card-sub-bell aria-pressed="{{ $profileNotify ? 'true' : 'false' }}" aria-label="{{ $profileNotify ? 'Bildirimleri kapat' : 'Bildirimleri aç' }}">
+                            <x-redesign.icon name="bell" class="profile-bell-on" /><x-redesign.icon name="bell-off" class="profile-bell-off" />
+                        </button>
+                        </div>
                         <form action="{{ route('messenger.start', $user) }}" method="POST">
                             @csrf
                             <button class="yuv" type="submit" aria-label="{{ $user->displayName() }} kullanıcısına mesaj gönder" title="Mesaj gönder"><x-redesign.icon name="message-circle" /></button>
@@ -167,6 +182,7 @@
                             @else
                                 <button type="button" data-r6-kopyala="{{ route('profiles.show', $user) }}"><x-redesign.icon name="link" /><span>Profil bağlantısını kopyala</span></button>
                                 @unless ($isBlocked)
+                                    <button type="submit" form="profile-follow-form" class="profile-unsubscribe"><x-redesign.icon name="user-minus" />Abonelikten çık</button>
                                     <form action="{{ route('users.block', $user) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="kirmizi"><x-redesign.icon name="ban" />Kullanıcıyı engelle</button>

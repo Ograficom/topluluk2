@@ -638,7 +638,7 @@
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches('[data-r6-gecis]') || event.defaultPrevented) return;
     event.preventDefault();
-    if (form.dataset.r6Mesgul) return;
+    if (form.dataset.r6Mesgul || form.closest('[data-card-subscription]')?.querySelector('[data-card-sub-bell]:disabled')) return;
     const wasOn = form.dataset.r6Durum === '1';
     const apply = on => {
       const targets = ['subscribed', 'following'].includes(form.dataset.r6Alan)
@@ -672,6 +672,15 @@
       const data = await send(form);
       const field = form.dataset.r6Alan;
       if (field && typeof data[field] === 'boolean') apply(data[field]);
+      if (field === 'following' && typeof data.notifications === 'boolean') {
+        document.querySelectorAll('[data-card-subscription]').forEach(group => {
+          if (group.querySelector('form')?.action !== form.action) return;
+          const bell = group.querySelector('[data-card-sub-bell]');
+          if (!bell) return;
+          bell.setAttribute('aria-pressed', String(data.notifications));
+          bell.setAttribute('aria-label', data.notifications ? 'Bildirimleri kapat' : 'Bildirimleri aç');
+        });
+      }
     } catch (error) {
       if (error.message !== 'oturum') apply(wasOn);
     } finally {
@@ -1196,7 +1205,7 @@ document.addEventListener('click', async event => {
   const bell = event.target.closest?.('[data-card-sub-bell]');
   if (!bell || bell.disabled) return;
   const form = bell.closest('[data-card-subscription]')?.querySelector('form');
-  if (!form || form.dataset.r6Durum !== '1') return;
+  if (!form || form.dataset.r6Durum !== '1' || form.dataset.r6Mesgul) return;
   const enabled = bell.getAttribute('aria-pressed') !== 'true';
   bell.disabled = true;
   try {
