@@ -616,8 +616,10 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .yazi .medya-k{--r6-feed-media-height:300px}
 .yazi .medya-k > .medya{display:flex;align-items:center;justify-content:center;min-width:0;background:transparent}
 .yazi .medya-k > .medya > img{display:block;width:auto;max-width:100%;height:auto;max-height:var(--r6-feed-media-height);aspect-ratio:auto;object-fit:contain;border-radius:var(--r-img)}
-.yazi .galeri{align-items:center}
-.yazi .galeri > .medya{flex:0 0 auto;max-width:86%;align-self:center}
+.yazi .galeri{align-items:stretch;container-type:inline-size}
+.yazi .galeri > .medya{flex:0 0 auto;max-width:86%;align-self:stretch;height:min(var(--r6-feed-media-height),48cqw)}
+.yazi .galeri > .medya > img.post__media-image{height:100%;width:auto;max-height:none;max-width:100%;object-fit:contain;aspect-ratio:auto}
+.yazi .galeri > .medya:has(> img.post__media-image){background:var(--chip)}
 @media(max-width:700px){.yazi .medya-k{--r6-feed-media-height:min(300px,65vw)}}
 
 /* Koleksiyon (dtf.ru/collectibles gibi): /koleksiyon ve /@kullanici/koleksiyon; rozete basınca profildeki 3D pencere */
