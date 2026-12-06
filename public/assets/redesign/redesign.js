@@ -1304,6 +1304,7 @@ document.addEventListener('click', async event => {
     if (!button || document.querySelector('.r6-summary-card[open]')) return;
     const panel = document.createElement('dialog');
     panel.className = 'r6-summary-card';
+    panel.dataset.audioLayout = 'top-v2';
     panel.setAttribute('aria-label', 'Gönderi özeti');
     const heading = document.createElement('header');
     heading.className = 'r6-summary-head';
@@ -1324,7 +1325,13 @@ document.addEventListener('click', async event => {
     footer.className = 'r6-summary-note';
     footer.textContent = 'Yapay zekâ ile oluşturuldu. Hatalar içerebilir.';
     footer.hidden = true;
-    panel.append(heading, content, footer);
+    const audioSlot = document.createElement('div');
+    audioSlot.className = 'r6-summary-audio-slot';
+    audioSlot.hidden = true;
+    audioSlot.style.flex = '0 0 auto';
+    content.style.flex = '1 1 auto';
+    content.style.minHeight = '0';
+    panel.append(heading, audioSlot, content, footer);
     document.body.append(panel);
     const scrollY = window.scrollY;
     const previous = {position:document.body.style.position, top:document.body.style.top, width:document.body.style.width, overflow:document.body.style.overflow};
@@ -1437,7 +1444,8 @@ document.addEventListener('click', async event => {
       status.style.margin = '0';
       status.style.display = 'none';
       new MutationObserver(() => { status.style.display = status.textContent ? '' : 'none'; }).observe(status,{childList:true,characterData:true,subtree:true});
-      panel.insertBefore(audio,content);
+      audioSlot.replaceChildren(audio);
+      audioSlot.hidden = false;
       const synth = window.speechSynthesis;
       if (!synth || !window.SpeechSynthesisUtterance) {
         play.disabled = rate.disabled = voice.disabled = true;
