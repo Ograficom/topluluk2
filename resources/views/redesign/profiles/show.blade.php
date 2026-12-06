@@ -282,6 +282,9 @@
     @php
         $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days']);
         $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+        $noteEmojiGroups = collect([['name' => 'Sık kullanılanlar', 'items' => ['😀', '😂', '🥰', '😍', '😉', '😊', '🤔', '👍', '❤️', '🔥', '🎉', '🙏', '👏', '🥳', '😎', '😭', '🤣', '💙', '✨', '🙌']]])
+            ->concat(collect(config('redesign.reactions.groups', []))->except('Popüler')->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values())
+            ->filter(fn ($group) => !empty($group['items']))->values();
         $noteColors = ['theme' => 'Tema', 'white' => 'Beyaz', 'yellow' => 'Sarı', 'pink' => 'Pembe', 'purple' => 'Mor', 'blue' => 'Mavi', 'green' => 'Yeşil', 'peach' => 'Turuncu', 'dark' => 'Koyu'];
         $validNoteColor = fn ($value) => is_string($value) && (array_key_exists($value, $noteColors) || preg_match('/^#[0-9a-fA-F]{6}$/D', $value));
         $savedNoteColor = $activeProfileNote && $validNoteColor($user->profile_note_color) ? $user->profile_note_color : 'theme';
@@ -362,7 +365,19 @@
             .profile-note-dialog .note-custom-color input[type=color]::-moz-color-swatch{border:1px solid #8885;border-radius:50%}
             .profile-note-dialog .note-custom-color label{font-size:13px;cursor:pointer;flex:1}
             .profile-note-dialog .note-custom-color output{display:block;font-size:10px;color:var(--muted,#777);text-transform:uppercase}
-            .profile-note-dialog .note-emoji{font-size:21px;width:34px;height:34px;padding:0;border:0;background:transparent;border-radius:8px}
+            .profile-note-dialog .note-emoji-picker{position:absolute;z-index:3;left:0;bottom:calc(100% + 10px);top:auto;display:flex;flex-direction:column;width:min(334px,calc(100vw - 68px));height:334px;max-height:min(334px,50dvh);box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#e5e5e5);border-radius:13px;box-shadow:var(--pop-golge,0 6px 24px #0002);overflow:hidden;transform-origin:bottom left}
+            .profile-note-dialog .note-emoji-picker .ts-bas{display:flex;align-items:center;height:54px;padding:0 10px;box-sizing:border-box;flex:none}
+            .profile-note-dialog .note-emoji-picker .ts-kay{display:flex;gap:8px;width:100%;padding:0;overflow-x:auto;scrollbar-width:none}
+            .profile-note-dialog .note-emoji-picker .ts-sekme{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:10px;padding:0;margin:0;background:transparent;color:var(--muted);cursor:pointer}
+            .profile-note-dialog .note-emoji-picker .ts-sekme.aktif{background:var(--cip-ust,var(--chip));color:var(--ink)}
+            .profile-note-dialog .note-emoji-picker .ts-sekme svg{width:20px;height:20px}
+            .profile-note-dialog .note-emoji-picker .ts-liste{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 6px 8px 10px;scrollbar-width:thin;overscroll-behavior:contain}
+            .profile-note-dialog .note-emoji-picker .ts-baslik{height:auto;padding:8px 0 4px;margin:0;font-size:13px;line-height:18px;color:var(--muted)}
+            .profile-note-dialog .note-emoji-picker .ts-izgara{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+            .profile-note-dialog .note-emoji-picker .note-emoji{display:grid;place-items:center;width:100%;min-width:0;height:40px;padding:0;margin:0;border:0;border-radius:12px;background:transparent;cursor:pointer}
+            .profile-note-dialog .note-emoji-picker .ts-izgara .emo{width:32px;max-width:100%;height:32px;font-size:27px;line-height:32px}
+            @media(hover:hover){.profile-note-dialog .note-emoji-picker .note-emoji:hover,.profile-note-dialog .note-emoji-picker .ts-sekme:hover{background:var(--chip,#eee)}}
+            @media(max-width:380px){.profile-note-dialog .note-emoji-picker .ts-izgara{gap:2px}.profile-note-dialog .note-emoji-picker .ts-izgara .emo{font-size:23px}.profile-note-dialog .note-emoji-picker .note-emoji{height:34px}}
             .profile-note-dialog .note-duration-menu.is-custom{width:208px;max-width:calc(100vw - 56px);padding:10px;border-radius:18px}
             .profile-note-dialog .note-duration-menu.is-custom>button{display:none}
             .profile-note-dialog .note-custom{padding:0;font-size:13px}
@@ -424,11 +439,22 @@
                 <div class="note-actions">
                     <div class="note-control">
                         <button class="note-icon" type="button" data-note-menu-toggle="emoji" aria-label="Emoji ekle" aria-expanded="false" aria-controls="note-emoji-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></svg></button>
-                        <div id="note-emoji-menu" class="note-menu" data-note-menu="emoji" hidden><div class="note-grid">
-                            @foreach (['😀','❤️','😂','😎','🔥','✨','😍','🤔','👋','💙','🥳','👍'] as $emoji)
-                                <button type="button" class="note-emoji" data-note-emoji="{{ $emoji }}">{{ $emoji }}</button>
-                            @endforeach
-                        </div></div>
+                        <div id="note-emoji-menu" class="tepki-sec yazici-sec note-emoji-picker" data-note-menu="emoji" role="group" aria-label="Emoji seç" hidden>
+                            <div class="ts-bas"><div class="ts-kay">
+                                @foreach ($noteEmojiGroups as $i => $group)
+                                    <button type="button" @class(['ts-sekme', 'aktif' => $i === 0]) data-note-emoji-tab="{{ $i }}" title="{{ $group['name'] }}" aria-label="{{ $group['name'] }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}">@if ($i === 0)<x-redesign.icon name="clock" />@else<i class="emo">{{ $group['items'][0] }}</i>@endif</button>
+                                @endforeach
+                            </div></div>
+                            <div class="ts-liste" data-note-emoji-list>
+                                @foreach ($noteEmojiGroups as $i => $group)
+                                    <div class="ts-grup" data-note-emoji-group="{{ $i }}"><div class="ts-baslik">{{ $group['name'] }}</div><div class="ts-izgara">
+                                        @foreach ($group['items'] as $emoji)
+                                            <button type="button" class="note-emoji" data-note-emoji="{{ $emoji }}" aria-label="{{ $emoji }}"><i class="emo">{{ $emoji }}</i></button>
+                                        @endforeach
+                                    </div></div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
                     <div class="note-control">
                         <button class="note-icon" type="button" data-note-menu-toggle="palette" aria-label="Not rengi" aria-expanded="false" aria-controls="note-palette-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/></svg></button>
@@ -479,6 +505,19 @@
                 };
                 customDays.addEventListener('input', updateCustomValue);
                 const update = () => { count.textContent = field.value.length + '/80'; };
+                const emojiList = dialog.querySelector('[data-note-emoji-list]');
+                const emojiTabs = [...dialog.querySelectorAll('[data-note-emoji-tab]')];
+                const emojiGroups = [...dialog.querySelectorAll('[data-note-emoji-group]')];
+                const markEmojiTab = index => emojiTabs.forEach((tab,i) => {
+                    tab.classList.toggle('aktif',i===index);
+                    tab.setAttribute('aria-pressed',String(i===index));
+                });
+                emojiList.addEventListener('scroll', () => {
+                    const top = emojiList.getBoundingClientRect().top;
+                    let active = 0;
+                    emojiGroups.forEach((group,i) => {if(group.getBoundingClientRect().top <= top+18) active=i;});
+                    markEmojiTab(active);
+                }, {passive:true});
                 const closeMenus = () => {
                     dialog.querySelectorAll('[data-note-menu]').forEach(m => m.hidden = true);
                     dialog.querySelectorAll('[data-note-menu-toggle]').forEach(t => t.setAttribute('aria-expanded','false'));
@@ -535,6 +574,16 @@
                         const wasOpen = !menu.hidden;
                         closeMenus();
                         if (!wasOpen) {menu.hidden = false;toggle.setAttribute('aria-expanded','true');}
+                        return;
+                    }
+                    const emojiTab = event.target.closest('[data-note-emoji-tab]');
+                    if (emojiTab) {
+                        const i = Number(emojiTab.dataset.noteEmojiTab);
+                        const group = emojiGroups[i];
+                        if (group) {
+                            emojiList.scrollTop += group.getBoundingClientRect().top - emojiList.getBoundingClientRect().top;
+                            markEmojiTab(i);
+                        }
                         return;
                     }
                     const emoji = event.target.closest('[data-note-emoji]');
