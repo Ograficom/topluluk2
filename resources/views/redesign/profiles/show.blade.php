@@ -280,8 +280,10 @@
         </script>
     @endauth
     @php
-        $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days']);
-        $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+        $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days', 'profile_note_is_spam']);
+        $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && !$user->profile_note_is_spam && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+        $pendingProfileNote = $profileNotesReady && $r6Me && $user->profile_note_is_spam && filled($user->profile_note);
+        $editableProfileNote = $pendingProfileNote ? $user->profile_note : $activeProfileNote;
         $noteEmojiGroups = collect([['name' => 'Sık kullanılanlar', 'items' => ['😀', '😂', '🥰', '😍', '😉', '😊', '🤔', '👍', '❤️', '🔥', '🎉', '🙏', '👏', '🥳', '😎', '😭', '🤣', '💙', '✨', '🙌']]])
             ->concat(collect(config('redesign.reactions.groups', []))->except('Popüler')->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values())
             ->filter(fn ($group) => !empty($group['items']))->values();
@@ -439,10 +441,10 @@
                     </div>
                     <button class="note-icon note-close" type="button" data-note-close aria-label="Kapat"><x-redesign.icon name="x" /></button>
                 </div>
-                <textarea id="profile-note-text" name="profile_note" maxlength="80" required aria-label="Profil notu" placeholder="Ne düşünüyorsun?">{{ old('profile_note', $activeProfileNote) }}</textarea>
+                <textarea id="profile-note-text" name="profile_note" maxlength="80" required aria-label="Profil notu" placeholder="Ne düşünüyorsun?">{{ old('profile_note', $editableProfileNote) }}</textarea>
                 <div class="note-info"><span id="profile-note-count">0/80</span></div>
-                @if ($activeProfileNote && $user->profile_note_is_spam)
-                    <p role="status" style="font-size:13px;margin:0 0 12px">Bu not incelemede; yalnızca sen görebilirsin.</p>
+                @if ($pendingProfileNote)
+                    <p role="status" style="font-size:13px;margin:0 0 12px">Bu not yasaklı kelime içerdiği için yayınlanmadı. Düzenleyebilir veya silebilirsin.</p>
                 @endif
                 @error('profile_note')<p role="alert">{{ $message }}</p>@enderror
                 @error('profile_note_days')<p role="alert">{{ $message }}</p>@enderror
@@ -482,7 +484,7 @@
                         </div>
                     </div>
                     <span class="note-spacer"></span>
-                    @if ($activeProfileNote)<button type="submit" class="note-icon note-delete" form="profile-note-delete" aria-label="Notu sil" title="Notu sil"><x-redesign.icon name="trash-2" /></button>@endif
+                    @if ($editableProfileNote)<button type="submit" class="note-icon note-delete" form="profile-note-delete" aria-label="Notu sil" title="Notu sil"><x-redesign.icon name="trash-2" /></button>@endif
                     <div class="note-control">
                         <button class="note-pill" type="button" data-note-menu-toggle="audience" aria-expanded="false" aria-controls="note-audience-menu"><span data-audience-public @if ($noteAudience === 'friends') hidden @endif><x-redesign.icon name="globe" /></span><span data-audience-friends @if ($noteAudience !== 'friends') hidden @endif><x-redesign.icon name="users" /></span><span data-audience-label>{{ $noteAudience === 'friends' ? 'Arkadaşlar' : 'Herkese açık' }}</span><x-redesign.icon name="chevron-down" /></button>
                         <div id="note-audience-menu" class="note-menu note-audience-menu" data-note-menu="audience" hidden>
@@ -493,7 +495,7 @@
                     <button class="note-pill note-save" type="submit">Paylaş</button>
                 </div>
             </form>
-            @if ($activeProfileNote)
+            @if ($editableProfileNote)
                 <form id="profile-note-delete" method="POST" action="{{ route('profiles.note.delete') }}">@csrf @method('DELETE')</form>
             @endif
         </dialog>
@@ -643,7 +645,7 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: 'Not bırak…' }}</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: ($pendingProfileNote ? 'Not incelemede' : 'Not bırak…') }}</button>
                 @elseif ($activeProfileNote)
                     <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{{ $activeProfileNote }}</span>
                 @endif

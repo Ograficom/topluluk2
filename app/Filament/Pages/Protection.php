@@ -136,6 +136,18 @@ class Protection extends Page
         ]);
         $settings->save();
 
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'profile_note_is_spam')) {
+            $filter = app(\App\Services\ProfileNoteSpamFilter::class);
+            \App\Models\User::query()->whereNotNull('profile_note')
+                ->where('profile_note_is_spam', false)
+                ->where('profile_note_expires_at', '>', now())
+                ->eachById(function ($user) use ($filter): void {
+                    if ($filter->shouldFlag($user->profile_note)) {
+                        $user->forceFill(['profile_note_is_spam' => true])->saveQuietly();
+                    }
+                });
+        }
+
         Notification::make()->title('Koruma ayarları kaydedildi.')->success()->send();
     }
 }

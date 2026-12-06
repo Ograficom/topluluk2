@@ -37,13 +37,20 @@ class ProfileController extends Controller
             'profile_note_expires_at' => now()->addDays((int) $validated['profile_note_days']),
         ])->save();
 
-        return redirect()->route('profiles.show', $request->user())->with('status', $isSpam ? 'Profil notun filtreye takıldı. Yönetici onayına kadar yayınlanmayacak.' : 'Profil notun yayınlandı.');
+        if ($isSpam) {
+            return redirect()->route('profiles.show', $request->user())
+                ->withErrors(['profile_note' => 'Notunuz yasaklı kelime içeriyor. Yayınlanmadı ve incelemeye alındı.']);
+        }
+
+        return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun yayınlandı.');
     }
 
     public function deleteNote(Request $request): \Illuminate\Http\RedirectResponse
     {
         abort_unless(Schema::hasColumn('users', 'profile_note'), 503);
-        $request->user()->forceFill(['profile_note' => null, 'profile_note_expires_at' => null])->save();
+        $attributes = ['profile_note' => null, 'profile_note_expires_at' => null];
+        if (Schema::hasColumn('users', 'profile_note_is_spam')) $attributes['profile_note_is_spam'] = false;
+        $request->user()->forceFill($attributes)->save();
 
         return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun kaldırıldı.');
     }
@@ -145,10 +152,11 @@ class ProfileController extends Controller
 
         $topPosition = $topPosition === false ? null : $topPosition + 1;
 
-        $profileNoteVisible = ($viewer && $viewer->is($user)) || (
-            ! $user->profile_note_is_spam && ($user->profile_note_audience !== 'friends'
-                || ($viewer && $isFollowing && $user->following()->whereKey($viewer->id)->exists()))
-        );
+        // Pending notes are never published, including on the owner's profile.
+        $profileNoteVisible = Schema::hasColumn('users', 'profile_note_is_spam')
+            && ! $user->profile_note_is_spam
+            && ($user->profile_note_audience !== 'friends'
+                || ($viewer && ($viewer->is($user) || ($isFollowing && $user->following()->whereKey($viewer->id)->exists()))));
         return view('profiles.show', compact('profileNoteVisible',
             'user', 'posts', 'comments', 'isBlocked', 'isFollowing',
             'followersCount', 'followingCount', 'profileFollowers', 'allProfileFollowers', 'topPosition', 'reputationScore', 'reputationBadge', 'earnedRewardBadges',
