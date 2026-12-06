@@ -1309,7 +1309,7 @@ document.addEventListener('click', async event => {
     heading.className = 'r6-summary-head';
     const title = document.createElement('h2');
     title.className = 'r6-summary-title';
-    title.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M11 5h9M11 12h9M11 19h9M4 3v6M1 6h6M4 14v6M1 17h6"/></svg><span>Kısaca</span>';
+    title.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L7.5 7.5L12 9L7.5 10.5L6 15L4.5 10.5L0 9L4.5 7.5Z"/><path d="M13 4H23V6H13ZM13 10H23V12H13ZM7 17H23V19H7Z"/><path d="M1 17H4V19H1Z"/></svg><span>Kısaca</span>';
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'hap r6-summary-close';
