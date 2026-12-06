@@ -1,15 +1,36 @@
 {{-- Akıştaki yazı kartı (dtf.ru'nun kartı): yazar satırı, başlık, özet, görsel, tepkiler, alt satır, son yorum. --}}
 @php
     $r6HasMedia = $post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url) || filled($post->video_path);
-    $r6Long = mb_strlen(strip_tags((string) $post->body)) > mb_strlen((string) $post->excerpt) + 280;
+    $cardExcerpt = trim((string) $post->excerpt);
+    $cardPreview = $cardExcerpt;
+    $words = preg_split('/\s+/u', $cardExcerpt, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    // Ignore abbreviation, Roman numeral and decimal periods when finding sentence endings.
+    $sentences = preg_split('/(?<=[.!?…])\s+/u', $cardExcerpt, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $preview = '';
+    foreach ($sentences as $sentence) {
+        $preview = trim($preview.' '.$sentence);
+        if (preg_match('/(?:\b(?:Dr|Prof|Doç|Arş|Gör|Av|Sn|Hz|vb|vs|bkz|örn|yy|MÖ|MS)|\b[IVXLCDM]+|\b\p{L}|\b\d+)\.$/iu', $preview)) {
+            continue;
+        }
+        $previewWords = preg_split('/\s+/u', $preview, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (count($previewWords) >= 12 && preg_match('/[.!?…]$/u', $preview)) {
+            break;
+        }
+    }
+    if ($preview !== '' && count(preg_split('/\s+/u', $preview, -1, PREG_SPLIT_NO_EMPTY) ?: []) <= 50) {
+        $cardPreview = $preview;
+    } elseif (count($words) > 50) {
+        $cardPreview = implode(' ', array_slice($words, 0, 50)).'…';
+    }
+    $r6Long = $cardPreview !== $cardExcerpt || mb_strlen(strip_tags((string) $post->body)) > mb_strlen($cardExcerpt) + 280;
     // 18+ yazı, 18+ içeriği açmamış okura: görseli bulanık (posts._media), devamı kartın içinde açılmaz, yazı sayfasına gider.
     $r6Censored = $post->is_adult && ! auth()->user()?->show_adult_content;
 @endphp
 <article class="kart yazi" data-post-id="{{ $post->id }}">
     @include('posts._author', ['post' => $post])
     <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
-    @if (filled($post->excerpt))
-        <p class="ozet">{{ $post->excerpt }}</p>
+    @if (filled($cardPreview))
+        <p class="ozet">{{ $cardPreview }}</p>
     @endif
     @if ($post->quoted_post_id)
         @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
