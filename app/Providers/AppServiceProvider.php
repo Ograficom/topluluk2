@@ -77,10 +77,9 @@ class AppServiceProvider extends ServiceProvider
             $viewer = auth()->user();
             $siteSettings = SiteSetting::current();
 
-            // Keep sidebar advertising off utility, account and other non-editorial screens.
+            // Use the same current campaign on every public page with a sidebar.
             $allowSidebarAds = ! $viewer?->isPro()
-                && request()->routeIs('posts.index', 'legacy.home', 'posts.show', 'channels.show', 'tags.show')
-                && ! request()->filled('q');
+                && ! request()->is('admin', 'admin/*');
 
             $view->with([
                 'brandName' => $siteSettings?->brand_name ?? SiteSetting::DEFAULT_BRAND_NAME,
@@ -93,7 +92,8 @@ class AppServiceProvider extends ServiceProvider
                     ->deliverable()
                     ->where('show_in_sidebar_widget', true)
                     ->with('user')
-                    ->inRandomOrder()
+                    ->latest('starts_at')
+                    ->orderByDesc('id')
                     ->first(),
                 'sidebarAdvertisementNextStartAt' => ! $allowSidebarAds ? null : Advertisement::query()
                     ->where('status', 'approved')
