@@ -22,7 +22,11 @@
                         <li class="dropdown-menu-item dropdown-menu-item-sm"><button type="button" data-open-user-info>Kullanıcı bilgisi</button></li>
                         <li class="dropdown-menu-item dropdown-menu-item-sm"><a href="#dialog-message">Bir mesaj yazın</a></li>
                         <li class="dropdown-menu-item dropdown-menu-item-sm"><a href="{{ route('messenger.index') }}">Mesaj listesi</a></li>
-                        <li class="pm__dropdown-limit"><div class="pm__limit-label">{{ $messageUsagePercent }}% / (50 mesaj)</div><div class="pm_progress_bar" role="progressbar" aria-label="Mesaj kullanım oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $messageUsagePercent }}"><span style="width: {{ $messageUsagePercent }}%"></span></div></li>
+                        @if (auth()->user()->isPro())
+                        <li class="pm__dropdown-limit"><div class="pm__limit-label">Sınırsız mesaj · Pro</div></li>
+                    @else
+                        <li class="pm__dropdown-limit"><div class="pm__limit-label">Günlük {{ $messageUsageCount }} / 50 mesaj</div><div class="pm_progress_bar" role="progressbar" aria-label="Mesaj kullanım oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $messageUsagePercent }}"><span style="width: {{ $messageUsagePercent }}%"></span></div></li>
+                    @endif
                     </ul>
                 </div>
             </header>
