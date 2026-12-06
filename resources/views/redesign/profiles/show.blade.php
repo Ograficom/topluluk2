@@ -285,6 +285,11 @@
         $editableProfileNote = $activeProfileNote;
         $noteSegments = $activeProfileNote ? app(\App\Services\ProfileNoteSpamFilter::class)->segments($activeProfileNote) : [];
         $hasMaskedNote = collect($noteSegments)->contains('masked', true);
+        $noteBubbleHtml = implode('', array_map(static function (array $segment): string {
+            if (!$segment['masked']) return e($segment['text']);
+            $width = min(120, max(18, (int) $segment['length'] * 7));
+            return '<span class="note-spam-mask" role="img" aria-label="Sansürlü kelime" style="width:'.$width.'px"><canvas data-note-censor-canvas width="'.($width * 2).'" height="30" aria-hidden="true"></canvas></span>';
+        }, $noteSegments));
         $noteEmojiGroups = collect([['name' => 'Sık kullanılanlar', 'items' => ['😀', '😂', '🥰', '😍', '😉', '😊', '🤔', '👍', '❤️', '🔥', '🎉', '🙏', '👏', '🥳', '😎', '😭', '🤣', '💙', '✨', '🙌']]])
             ->concat(collect(config('redesign.reactions.groups', []))->except('Popüler')->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values())
             ->filter(fn ($group) => !empty($group['items']))->values();
@@ -640,10 +645,10 @@
                     if (!ctx) return;
                     const speed = 1.2;
                     const width = c.width, height = c.height;
-                    const count = Math.max(30, Math.min(319, Math.round(width * height / 13)));
+                    const count = Math.max(30, Math.min(366, Math.round(width * height / 11)));
                     const pts = Array.from({length:count}, () => ({
                         x: 3+Math.random()*(width-6), y: 3+Math.random()*(height-6),
-                        r: .65+Math.random()*.8, alpha:.65+Math.random()*.35, ph:Math.random()*Math.PI*2
+                        r: .7+Math.random()*.83, alpha:.65+Math.random()*.35, ph:Math.random()*Math.PI*2
                     }));
                     let t=0, raf=0, last=0, visible=true;
                     function frame(now=0) {
@@ -692,9 +697,9 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">@if ($activeProfileNote)@foreach ($noteSegments as $segment)@if ($segment['masked'])<span class="note-spam-mask" role="img" aria-label="Sansürlü kelime" style="width:{{ min(120, max(18, $segment['length'] * 7)) }}px"><canvas data-note-censor-canvas width="{{ min(240, max(36, $segment['length'] * 14)) }}" height="30" aria-hidden="true"></canvas></span>@else{{ $segment['text'] }}@endif@endforeach@else Not bırak…@endif</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{!! $activeProfileNote ? $noteBubbleHtml : e('Not bırak…') !!}</button>
                 @elseif ($activeProfileNote)
-                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">@foreach ($noteSegments as $segment)@if ($segment['masked'])<span class="note-spam-mask" role="img" aria-label="Sansürlü kelime" style="width:{{ min(120, max(18, $segment['length'] * 7)) }}px"><canvas data-note-censor-canvas width="{{ min(240, max(36, $segment['length'] * 14)) }}" height="30" aria-hidden="true"></canvas></span>@else{{ $segment['text'] }}@endif@endforeach</span>
+                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{!! $noteBubbleHtml !!}</span>
                 @endif
                 @if ($r6Me)
                     <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
