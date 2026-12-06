@@ -145,11 +145,15 @@
                                 <button type="submit" role="menuitem" class="kirmizi"><x-redesign.icon name="trash-2" />Konuşmayı sil</button>
                             </form>
                             <hr>
-                            <span class="kullanim">
-                                <span>Mesaj kullanımı</span>
-                                <b>%{{ $messageUsagePercent }} / (50 mesaj)</b>
+                            @if (auth()->user()->isPro())
+                <span class="kullanim"><span>Mesaj kullanımı</span><b>Sınırsız · Pro</b></span>
+            @else
+                <span class="kullanim">
+                                <span>Günlük mesaj kullanımı</span>
+                                <b>{{ $messageUsageCount }} / 50 mesaj</b>
                                 <span class="cubuk" role="progressbar" aria-label="Mesaj kullanım oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $messageUsagePercent }}"><i style="width:{{ $messageUsagePercent }}%"></i></span>
                             </span>
+            @endif
                         </span>
                     </span>
                 </div>
