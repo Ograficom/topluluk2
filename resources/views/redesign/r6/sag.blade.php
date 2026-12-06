@@ -16,7 +16,7 @@
     @if (! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @elseif ($sidebarAdvertisement && (filled($sidebarAdvertisement->html_code) || $sidebarAdvertisement->imageUrl() || filled($sidebarAdvertisement->title) || filled($sidebarAdvertisement->description) || filled($sidebarAdvertisement->button_text)))
-        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}" data-ad-refresh-at="{{ min($sidebarAdvertisement->ends_at->timestamp, $sidebarAdvertisementNextStartAt ? \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp : PHP_INT_MAX) * 1000 }}">
+        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}" data-sidebar-ad-state="active" data-ad-refresh-at="{{ min($sidebarAdvertisement->ends_at->timestamp, $sidebarAdvertisementNextStartAt ? \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp : PHP_INT_MAX) * 1000 }}">
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
@@ -54,7 +54,7 @@
             </div>
         </section>
     @else
-        <section class="kutu reklam" data-r6-reklam-bos @if ($sidebarAdvertisementNextStartAt) data-ad-refresh-at="{{ \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp * 1000 }}" @endif>
+        <section class="kutu reklam" data-r6-reklam-bos data-sidebar-ad-state="no-eligible-campaign" @if ($sidebarAdvertisementNextStartAt) data-ad-refresh-at="{{ \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp * 1000 }}" @endif>
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
@@ -181,27 +181,17 @@
             const fallback = card.querySelector('[data-sidebar-ad-fallback]');
             if (!creative || !fallback) return;
             const units = [...creative.querySelectorAll('ins[data-ografi-adsense]')];
-            const hasOwnContent = () => [...creative.querySelectorAll('b,p,a')].some(el=>el.textContent.trim()) || Boolean(creative.querySelector('img,iframe[data-ografi-creative]'));
+            const hasOwnContent = () => [...creative.querySelectorAll('b,p,a')].some(el=>el.textContent.trim()) || Boolean(creative.querySelector('img,iframe[data-ografi-creative],video'));
             const check = () => {
-                const filled = units.some(unit => unit.getAttribute('data-ad-status') === 'filled');
-                const pending = units.some(unit => !unit.getAttribute('data-ad-status'));
-                const showCreative = hasOwnContent() || filled || (pending && fallback.hidden);
-                creative.hidden = !showCreative;
-                fallback.hidden = showCreative;
+                if (!card.hasAttribute('data-ad-impression')) return;
+                // Do not replace a current campaign merely because its network request is slow.
+                const unavailable = !hasOwnContent() && (units.length === 0 || units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled'));
+                creative.hidden = unavailable;
+                fallback.hidden = !unavailable;
             };
             const observer = new MutationObserver(check);
             units.forEach(unit => observer.observe(unit,{attributes:true,attributeFilter:['data-ad-status']}));
             check();
-            // A blocked or unanswered third-party request must not leave a header-only card.
-            if (units.length && !hasOwnContent()) {
-                window.setTimeout(() => {
-                    if (!units.some(unit => unit.getAttribute('data-ad-status') === 'filled') && !hasOwnContent()) {
-                        // Keep pending units in the DOM; do not re-request or refresh the ad.
-                        fallback.hidden = false;
-                        creative.hidden = units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
-                    }
-                }, 5000);
-            }
         });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
