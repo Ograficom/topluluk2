@@ -285,7 +285,7 @@
     @endphp
     @if ($profileNotesReady && ($activeProfileNote || $r6Me))
         <style>
-            .profil .buyuk-k .profile-thought{position:absolute;z-index:4;left:0;bottom:calc(100% + 13px);width:max-content;max-width:min(240px,calc(100vw - 48px));min-width:90px;box-sizing:border-box;padding:12px 15px;border:0;border-radius:19px;background:var(--card,#fff);color:var(--ink,#111);box-shadow:0 2px 12px #00000018;font:500 13px/1.4 var(--font,inherit);text-align:center;overflow:visible;overflow-wrap:anywhere;white-space:normal}
+            .profil .buyuk-k .profile-thought{position:absolute;z-index:4;left:0;bottom:calc(100% + 46px);width:max-content;max-width:min(240px,calc(100vw - 48px));min-width:90px;box-sizing:border-box;padding:12px 15px;border:0;border-radius:19px;background:var(--card,#fff);color:var(--ink,#111);box-shadow:0 2px 12px #00000018;font:500 13px/1.4 var(--font,inherit);text-align:center;overflow:visible;overflow-wrap:anywhere;white-space:normal}
             .profil .buyuk-k .profile-thought::before,.profil .buyuk-k .profile-thought::after{content:"";position:absolute;border-radius:50%;background:inherit;pointer-events:none}
             .profil .buyuk-k .profile-thought::before{width:19px;height:19px;left:33px;bottom:-10px}
             .profil .buyuk-k .profile-thought::after{width:11px;height:11px;left:44px;bottom:-23px}
