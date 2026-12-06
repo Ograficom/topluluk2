@@ -1420,14 +1420,14 @@ document.addEventListener('click', async event => {
           .r6-reader-picker-trigger{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:0;border-radius:50%;background:var(--chip,#f2f2f2);color:var(--ink,#171717);cursor:pointer}
           .r6-reader-picker-trigger[aria-expanded="true"]{background:color-mix(in srgb,var(--accent,#0b5dd7) 13%,var(--card,#fff));color:var(--accent,#0b5dd7)}
           .r6-reader-picker-trigger:focus-visible,.r6-reader-picker-item:focus-visible{outline:2px solid var(--accent,#0b5dd7);outline-offset:2px}
-          .r6-reader-picker{position:absolute;top:50px;z-index:8;width:min(260px,calc(100% - 16px));max-height:230px;overflow:auto;box-sizing:border-box;padding:6px;background:var(--card,#fff);color:var(--ink,#171717);border:1px solid var(--line,#e5e5e5);border-radius:14px;box-shadow:0 8px 28px #0002;line-height:1.4}
+          .r6-reader-picker{position:absolute;top:50px;z-index:8;width:min(224px,calc(100% - 16px));max-height:220px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:5px;background:var(--card,#fff);color:var(--ink,#171717);border:1px solid var(--line,#e5e5e5);border-radius:12px;box-shadow:0 5px 18px #00000017,0 1px 4px #0000000a;line-height:1.25}
           .r6-reader-picker[hidden]{display:none!important}
-          .r6-reader-picker-heading{padding:7px 9px;font-size:11px;font-weight:650;color:var(--muted,#595959)}
-          .r6-reader-picker-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+          .r6-reader-picker-heading{padding:6px 9px 7px;font-size:11px;font-weight:600;color:var(--muted,#595959);border-bottom:1px solid var(--line,#e5e5e5);margin:0 2px 4px}
+          .r6-reader-picker .r6-reader-picker-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:7px 9px;margin:0;border:0;border-radius:7px;background:transparent;color:var(--ink,#171717);font:inherit;font-size:12px;font-weight:500;text-align:left;cursor:pointer;box-shadow:none}
           .r6-reader-picker-item span:first-child{min-width:0;overflow-wrap:anywhere}
-          .r6-reader-picker-item:hover{background:var(--chip,#f2f2f2)}
-          .r6-reader-picker-item[aria-pressed="true"]{background:color-mix(in srgb,var(--accent,#0b5dd7) 10%,var(--card,#fff));color:var(--accent,#0b5dd7);font-weight:600}
-          .r6-reader-picker-check{flex:0 0 15px;text-align:center}
+          .r6-reader-picker .r6-reader-picker-item:hover{background:var(--chip,#f2f2f2)}
+          .r6-reader-picker .r6-reader-picker-item[aria-pressed="true"]{background:color-mix(in srgb,var(--accent,#0b5dd7) 8%,var(--card,#fff));color:var(--accent,#0b5dd7);font-weight:600}
+          .r6-reader-picker-check{flex:0 0 15px;display:grid;place-items:center}.r6-reader-picker-check svg{width:14px;height:14px}
           .r6-reader-controls{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0}
           .r6-reader-controls > button,.r6-reader-controls > .r6-reader-option{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;box-sizing:border-box;padding:0;line-height:1}
           .r6-reader-controls > button[hidden]{display:none!important}
@@ -1579,7 +1579,7 @@ document.addEventListener('click', async event => {
             const item=document.createElement('button');item.type='button';item.className='r6-reader-picker-item';
             item.setAttribute('aria-pressed',String(option.selected));item.disabled=option.disabled;
             const name=document.createElement('span');name.textContent=option.textContent;
-            const check=document.createElement('span');check.className='r6-reader-picker-check';check.textContent=option.selected?'✓':'';
+            const check=document.createElement('span');check.className='r6-reader-picker-check';if(option.selected)check.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
             check.setAttribute('aria-hidden','true');item.append(name,check);
             item.addEventListener('click',()=>{control.value=option.value;control.dispatchEvent(new Event('change',{bubbles:true}));closeReaderMenus();trigger.focus();});
             menu.append(item);
@@ -1664,7 +1664,10 @@ document.addEventListener('click', async event => {
           const selected = voice.value;
           voices = synth.getVoices().filter(v=>/^tr(?:[-_]|$)/i.test(v.lang));
           voice.replaceChildren(new Option('Varsayılan ses',''));
-          for(const v of voices)voice.add(new Option(v.name,v.voiceURI));
+          for(const v of voices){
+            const name=v.name.replace(/\s*[-–—]\s*Turkish(?:\s*\(Turkey\))?\s*$/i,'').trim();
+            voice.add(new Option(name||v.name,v.voiceURI));
+          }
           if(voices.some(v=>v.voiceURI===selected))voice.value=selected;
         };
         loadVoices(); synth.addEventListener('voiceschanged',loadVoices);
