@@ -23,24 +23,8 @@ class PostSummaryController extends Controller
         abort_if($model === '' || $url === '', 503);
 
         $raw = (string) $post->body;
-        $decoded = json_decode($raw, true);
-        $parts = [];
-        if (is_array($decoded['blocks'] ?? null)) {
-            foreach ($decoded['blocks'] as $block) {
-                if (! in_array($block['type'] ?? '', ['paragraph', 'header', 'quote', 'list', 'table', 'checklist'], true)) continue;
-                $walk = function ($value) use (&$walk, &$parts) {
-                    if (is_string($value)) $parts[] = $value;
-                    elseif (is_array($value)) foreach ($value as $key => $item) {
-                        if (is_int($key) || in_array($key, ['text', 'content', 'items'], true)) $walk($item);
-                    }
-                };
-                $walk($block['data'] ?? []);
-            }
-        } else {
-            $parts[] = $raw;
-        }
-        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(implode("\n", $parts)), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
-        abort_if(mb_strlen($text) < 200, 422);
+        $text = \App\Support\PostSummaryText::plain($raw);
+        abort_unless(\App\Support\PostSummaryText::isLong($text), 422);
         $key = 'post-summary:v1:'.$post->id.':'.hash('sha256', $model."\n".$post->title."\n".$raw);
         $summary = Cache::get($key);
         if (! is_string($summary)) {
