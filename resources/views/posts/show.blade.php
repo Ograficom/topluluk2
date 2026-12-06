@@ -137,7 +137,6 @@
         </header>
 
         <h1 class="post__title-full">{{ $post->title }}</h1>
-        @include('posts._read-aloud', ['post' => $post])
 
         @php
             $editorContent = json_decode($post->body, true);
