@@ -1222,6 +1222,16 @@ document.addEventListener('click', async event => {
       if (!b) return;
       b.setAttribute('aria-pressed', String(data.notifications));
       b.setAttribute('aria-label', (form.dataset.r6Alan === 'following' ? 'Yazar' : 'Kanal') + (data.notifications ? ' bildirimlerini kapat' : ' bildirimlerini aç'));
+      if (b.classList.contains('profile-sub-bell')) {
+        b.classList.remove('is-ringing');
+        if (b === bell && enabled && data.notifications) {
+          const icon = b.querySelector('.profile-bell-on');
+          if (icon) {
+            void icon.getBoundingClientRect();
+            b.classList.add('is-ringing');
+          }
+        }
+      }
     });
   } catch {
     bell.setAttribute('title','Bildirim tercihi kaydedilemedi. Tekrar deneyin.');
