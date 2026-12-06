@@ -116,22 +116,24 @@
     @auth
         @unless ($r6Me)
             <style>
-                .profile-report-dialog{position:fixed;inset:0;width:min(546px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px 21px 32px;border:0;border-radius:28px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box;box-shadow:none}
+                .profile-report-dialog{position:fixed;inset:0;width:min(546px,calc(100vw - 32px));max-width:calc(100vw - 32px);height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px 21px 32px;border:0;border-radius:28px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box;box-shadow:none;text-align:left}
                 .profile-report-dialog::backdrop{background:#0008;backdrop-filter:blur(9px)}
-                .profile-report-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
-                .profile-report-dialog header h2{margin:0;font-size:18px;font-weight:600;line-height:24px}
-                .profile-report-dialog header button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;padding:0;background:var(--chip,#f1f1f1);color:var(--ink,#111);cursor:pointer}
+                .profile-report-dialog header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:34px;margin:0 0 30px;padding:0;background:transparent;box-shadow:none;box-sizing:border-box}
+                .profile-report-dialog header h2{margin:0;padding:0;font-size:18px;font-weight:600;line-height:24px}
+                .profile-report-dialog header button{display:grid;place-items:center;width:34px;height:34px;min-width:34px;border:0;border-radius:50%;padding:0;margin:0;background:var(--chip,#f1f1f1);color:var(--ink,#111);cursor:pointer}
                 .profile-report-dialog header svg{width:18px;height:18px}
-                .profile-report-dialog fieldset{border:0;padding:0;margin:0;min-width:0}
-                .profile-report-dialog legend{font-size:18px;margin:0 0 14px;padding:0}
-                .profile-report-dialog .profile-report-option{display:flex;align-items:center;gap:9px;min-height:42px;font-size:16px;line-height:22px;cursor:pointer}
-                .profile-report-option input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;margin:0;border:1px solid var(--line,#e3e3e3);border-radius:50%;background:var(--chip,#f1f1f1);cursor:pointer}
-                .profile-report-option input:checked{border:5px solid var(--accent,#0860dd);background:var(--card,#fff)}
+                .profile-report-dialog form{display:block;width:100%;margin:0;padding:0}
+                .profile-report-dialog fieldset{display:block;width:100%;border:0;padding:0;margin:0;min-width:0;box-sizing:border-box}
+                .profile-report-dialog legend{display:block;width:100%;font-size:18px;line-height:24px;margin:0 0 14px;padding:0}
+                .profile-report-dialog .profile-report-option{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;height:42px;min-height:42px;margin:0;padding:0;box-sizing:border-box;font-size:16px;line-height:22px;cursor:pointer}
+                .profile-report-dialog .profile-report-option span{display:block;margin:0;padding:0;line-height:22px}
+                .profile-report-dialog .profile-report-option input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:0 0 19px;box-sizing:border-box;margin:0;padding:0;border:1px solid var(--line,#e3e3e3);border-radius:50%;background:var(--chip,#f1f1f1);cursor:pointer}
+                .profile-report-dialog .profile-report-option input:checked{border:5px solid var(--accent,#0860dd);background:var(--card,#fff)}
                 .profile-report-option input:focus-visible,.profile-report-dialog button:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:3px}
-                .profile-report-actions{display:flex;justify-content:flex-end;margin-top:18px}
-                .profile-report-dialog button[type=submit]{width:auto;min-width:126px;min-height:44px;padding:0 17px;border:0;border-radius:999px;background:var(--accent,#0860dd);color:#fff;font:600 16px/1 var(--font,inherit);cursor:pointer}
+                .profile-report-dialog .profile-report-actions{display:flex;align-items:center;justify-content:flex-end;width:100%;margin:18px 0 0;padding:0}
+                .profile-report-dialog button[type=submit]{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:126px;min-width:126px;height:44px;min-height:44px;box-sizing:border-box;margin:0;padding:0 17px;border:0;border-radius:999px;background:var(--accent,#0860dd);color:#fff;font:600 16px/1 var(--font,inherit);cursor:pointer}
                 html:has(.profile-report-dialog[open]),html:has(.profile-report-dialog[open]) body{overflow:hidden!important;overscroll-behavior:none}
-                @media(max-width:600px){.profile-report-dialog{padding:18px 18px 22px;border-radius:22px}.profile-report-dialog header{margin-bottom:20px}.profile-report-dialog .profile-report-option{min-height:38px;font-size:15px}}
+                @media(max-width:600px){.profile-report-dialog{padding:18px 18px 22px;border-radius:22px}.profile-report-dialog header{margin-bottom:20px}.profile-report-dialog .profile-report-option{height:38px;min-height:38px;font-size:15px}}
             </style>
             <dialog class="profile-report-dialog" id="profile-report-dialog" aria-labelledby="profile-report-title">
                 <header><h2 id="profile-report-title">Şikayet etmek</h2><button type="button" data-profile-report-close aria-label="Kapat"><x-redesign.icon name="x" /></button></header>
