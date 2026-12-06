@@ -12,6 +12,7 @@
     $saving = $monthly > 0 ? max(0, (int) round(100 * (1 - $yearly / ($monthly * 12)))) : 0;
     $money = fn ($n) => number_format($n, floor($n) == $n ? 0 : 2, ',', '.').' TL';
     $features = [
+        ['image-plus', 'Hareketli profil fotoğrafı', 'Profil fotoğrafına en fazla 5 saniyelik video veya GIF yükle.'],
         ['eye-off', 'Reklamsız deneyim', 'Ana akışta ve sağ sütunda reklam olmadan içerikleri keşfet.'],
         ['badge-check', 'PRO profil rozeti', 'Profilinde ve gönderilerinde PRO üyeliğini göster.'],
         ['palette', 'Özel temalar', 'Ografi’nin vurgu rengini kendi zevkine göre değiştir.'],
