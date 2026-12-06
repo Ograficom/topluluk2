@@ -42,13 +42,19 @@
             .r6-avatar-options .r6-avatar-motion-icon{display:block;width:24px;height:24px;object-fit:cover;flex:0 0 24px;margin-inline:-3.5px;border-radius:50%;clip-path:circle(50%);overflow:hidden}
             html[data-theme=dark] .r6-avatar-options{background:#24262b;color:#f5f5f5}
             @media(max-width:480px){.r6-avatar-options button{min-height:42px}}
-            .r6-avatar-viewer{position:fixed;inset:0;margin:auto;border:0;padding:18px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#171717);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box}
-            .r6-avatar-viewer::backdrop{background:#0008;backdrop-filter:blur(4px)}
-            .r6-avatar-viewer img{display:block;width:min(320px,75vw);height:auto;max-height:70dvh;object-fit:contain;border-radius:12px}
-            .r6-avatar-viewer button{display:block;margin:0 0 12px auto;border:0;border-radius:50%;width:32px;height:32px;background:var(--chip,#eee);color:inherit;cursor:pointer;font-size:21px}
+            .r6-avatar-viewer{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;border:0;border-radius:0;padding:clamp(48px,8vh,72px) 16px;background:#000;color:#fff;overflow:hidden}
+            .r6-avatar-viewer[open]{display:grid;place-items:center}
+            .r6-avatar-viewer::backdrop{background:#000}
+            .r6-avatar-viewer img{display:block;width:auto;height:auto;max-width:min(100%,1100px);max-height:100%;object-fit:contain;border-radius:0;min-width:0;min-height:0;grid-area:1/1}
+            .r6-avatar-viewer button{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:grid;place-items:center;margin:0;padding:0;border:1px solid #ffffff18;border-radius:50%;width:42px;height:42px;background:#242424;color:#fff;cursor:pointer}
+            .r6-avatar-viewer button:hover{background:#383838}
+            .r6-avatar-viewer button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+            .r6-avatar-viewer button svg{width:22px;height:22px}
+            html:has(.r6-avatar-viewer[open]),html:has(.r6-avatar-viewer[open]) body{overflow:hidden!important;overscroll-behavior:none}
+            @media(max-width:600px){.r6-avatar-viewer{padding:60px 10px}.r6-avatar-viewer button{width:38px;height:38px}}
         </style>
         <dialog class="r6-avatar-viewer" aria-label="Profil fotoğrafı" data-avatar-viewer>
-            <button type="button" data-avatar-view-close aria-label="Kapat">×</button>
+            <button type="button" data-avatar-view-close aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             <img src="{{ $user->avatarUrl() }}" alt="{{ $user->displayName() }} profil fotoğrafı">
         </dialog>
         <script>
@@ -87,6 +93,7 @@
                 menu.querySelector('[data-avatar-view]').addEventListener('click',()=>{close();if(!viewer.open)viewer.showModal();});
                 viewer.querySelector('[data-avatar-view-close]').addEventListener('click',()=>viewer.close());
                 viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close();});
+                viewer.addEventListener('close',()=>toggle.focus({preventScroll:true}));
                 menu.querySelectorAll('[data-avatar-pick]').forEach(button=>button.addEventListener('click',()=>{
                     const input=button.dataset.avatarPick==='motion'?motion:still;
                     if(!input)return;
