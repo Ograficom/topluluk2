@@ -23,10 +23,18 @@ class PostSummaryController extends Controller
         if ($url === '') {
             return response()->json(['code' => 'ollama_config'], 503);
         }
+        $apiKey = trim((string) config('services.ollama.api_key'));
+        $url = preg_replace('~/api$~', '', $url);
+        if (parse_url($url, PHP_URL_HOST) === 'ollama.com' && $apiKey === '') {
+            return response()->json(['code' => 'ollama_auth'], 503);
+        }
+        $client = Http::acceptJson()->connectTimeout(4)->withOptions(['allow_redirects' => false]);
+        if ($apiKey !== '') $client->withToken($apiKey);
         // Reuse the installed model automatically when no model was configured.
         if ($model === '') {
             try {
-                $models = Http::connectTimeout(3)->timeout(5)->get($url.'/api/tags');
+                $models = $client->timeout(5)->get($url.'/api/tags');
+                if (in_array($models->status(), [401, 403], true)) return response()->json(['code' => 'ollama_auth'], 503);
                 if (! $models->successful()) return response()->json(['code' => 'ollama_unreachable'], 503);
                 $model = trim((string) $models->json('models.0.name', ''));
             } catch (\Illuminate\Http\Client\ConnectionException $e) {
@@ -46,7 +54,7 @@ class PostSummaryController extends Controller
             try {
                 $summary = Cache::get($key);
                 if (! is_string($summary)) {
-                    $response = Http::connectTimeout(4)->timeout(80)->post($url.'/api/chat', [
+                    $response = $client->timeout(80)->post($url.'/api/chat', [
                         'model' => $model,
                         'stream' => false,
                         'messages' => [
@@ -57,7 +65,7 @@ class PostSummaryController extends Controller
                     ]);
                     if (! $response->successful()) {
                         \Illuminate\Support\Facades\Log::warning('Ollama summary request failed', ['post_id' => $post->id, 'status' => $response->status()]);
-                        return response()->json(['code' => $response->status() === 404 ? 'ollama_no_model' : 'ollama_failed'], 503);
+                        return response()->json(['code' => match ($response->status()) { 401, 403 => 'ollama_auth', 404 => 'ollama_no_model', 429 => 'ollama_rate_limit', default => 'ollama_failed' }], 503);
                     }
                     $value = $response->json('message.content');
                     if (! is_string($value) || trim($value) === '') return response()->json(['code' => 'ollama_empty'], 503);

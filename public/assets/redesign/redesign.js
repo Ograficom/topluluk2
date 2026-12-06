@@ -1329,6 +1329,8 @@ document.addEventListener('click', async event => {
       if (!response.ok) {
         const failure = await response.json().catch(() => ({}));
         const reasons = {
+          ollama_auth: 'Özetleme servisi yetkilendirilemedi. Lütfen site yönetimine bildirin.',
+          ollama_rate_limit: 'Özetleme servisi kullanım sınırına ulaştı. Daha sonra tekrar deneyin.',
           ollama_config: 'Özetleme bağlantısı yapılandırılmamış.',
           ollama_unreachable: 'Özetleme sunucusuna bağlanılamadı.',
           ollama_no_model: 'Özetleme modeli bulunamadı.',
