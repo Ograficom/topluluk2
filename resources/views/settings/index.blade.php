@@ -77,11 +77,11 @@
                             <section class="avatar-upload-field">
                                 <div class="avatar__upload">
                                     <img class="avatar__upload-image" src="{{ $user->avatarUrl() }}" alt="" width="90" height="90">
-                                    <input type="file" id="image" name="avatar" accept="image/jpeg,image/png,image/gif" aria-label="Profil fotoğrafı yükle">
+                                    <input type="file" id="image" name="avatar" accept="{{ $user->isPro() ? 'image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png' }}" aria-label="Profil fotoğrafı yükle">
                                 </div>
                                 <div class="avatar-upload-field__content">
                                     <div class="avatar-upload-field__title">Profil fotoğrafı yükle</div>
-                                    <p class="avatar-upload-field__description">JPG, PNG veya GIF. En fazla 2 MB.</p>
+                                    <p class="avatar-upload-field__description">{{ $user->isPro() ? 'JPG, PNG (2 MB); GIF veya video (en fazla 5 saniye, 10 MB).' : 'JPG, PNG (2 MB). Hareketli profil PRO üyelerine özeldir.' }}</p>
                                     <div class="checkbox setting__avatar-upload">
                                         <label class="form-check-label">
                                             <input class="form-check-input" type="checkbox" name="delete_avatar" value="1">
