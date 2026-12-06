@@ -56,6 +56,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'muted_words' => 'array',
             'muted_channels' => 'array',
             'pro_until' => 'datetime',
+            'profile_note_expires_at' => 'datetime',
         ];
     }
 

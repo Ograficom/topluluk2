@@ -411,6 +411,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/settings/two-factor', fn () => redirect()->route('settings.edit', ['tab' => 'security']))->name('settings.two-factor');
     Route::get('/setting.html', [SettingsController::class, 'edit'])->name('settings.legacy');
     Route::patch('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile.update');
+    Route::post('/settings/profile/note', [ProfileController::class, 'updateNote'])->middleware('throttle:10,1,profile-note')->name('profiles.note.update');
+    Route::delete('/settings/profile/note', [ProfileController::class, 'deleteNote'])->middleware('throttle:10,1,profile-note')->name('profiles.note.delete');
     Route::patch('/settings/username', [SettingsController::class, 'updateUsername'])->name('settings.username.update');
     Route::patch('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences.update');
     Route::patch('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');

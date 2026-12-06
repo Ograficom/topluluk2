@@ -279,6 +279,68 @@
             })();
         </script>
     @endauth
+    @php
+        $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumn('users', 'profile_note');
+        $activeProfileNote = $profileNotesReady && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
+    @endphp
+    @if ($profileNotesReady && ($activeProfileNote || $r6Me))
+        <style>
+            .profil .buyuk-k .profile-thought{position:absolute;z-index:4;left:0;bottom:calc(100% + 13px);width:max-content;max-width:min(240px,calc(100vw - 48px));min-width:90px;box-sizing:border-box;padding:12px 15px;border:0;border-radius:19px;background:var(--card,#fff);color:var(--ink,#111);box-shadow:0 2px 12px #00000018;font:500 13px/1.4 var(--font,inherit);text-align:center;overflow:visible;overflow-wrap:anywhere;white-space:normal}
+            .profil .buyuk-k .profile-thought::before,.profil .buyuk-k .profile-thought::after{content:"";position:absolute;border-radius:50%;background:inherit;pointer-events:none}
+            .profil .buyuk-k .profile-thought::before{width:19px;height:19px;left:33px;bottom:-10px}
+            .profil .buyuk-k .profile-thought::after{width:11px;height:11px;left:44px;bottom:-23px}
+            html[data-theme=dark] .profil .buyuk-k .profile-thought{background:#252527;color:#f7f7f7}
+            .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
+            .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
+            .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+            .profile-note-dialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:24px;padding:22px;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111)}
+            .profile-note-dialog::backdrop{background:#0008;backdrop-filter:blur(8px)}
+            .profile-note-dialog .note-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+            .profile-note-dialog h2{font-size:18px;margin:0}
+            .profile-note-dialog .note-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
+            .profile-note-dialog .note-close svg{width:18px;height:18px}
+            .profile-note-dialog textarea{display:block;box-sizing:border-box;width:100%;min-height:92px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;resize:vertical}
+            .profile-note-dialog .note-info{display:flex;justify-content:space-between;gap:8px;margin:10px 0 18px;color:var(--muted);font-size:12px}
+            .profile-note-dialog .note-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+            .profile-note-dialog .note-actions button{border:0;border-radius:999px;padding:10px 18px;font:600 14px/1.3 var(--font,inherit);cursor:pointer;background:var(--chip);color:var(--ink)}
+            .profile-note-dialog .note-actions .note-save{background:var(--accent);color:#fff}
+            .profile-note-dialog button:active{transform:scale(.95)}
+            html:has(.profile-note-dialog[open]),html:has(.profile-note-dialog[open]) body{overflow:hidden!important}
+        </style>
+    @endif
+    @if ($profileNotesReady && $r6Me)
+        <dialog class="profile-note-dialog" id="profile-note-dialog" aria-labelledby="profile-note-title">
+            <div class="note-head"><h2 id="profile-note-title">Profil notu</h2><button class="note-close" type="button" data-note-close aria-label="Kapat"><x-redesign.icon name="x" /></button></div>
+            <form id="profile-note-form" method="POST" action="{{ route('profiles.note.update') }}">
+                @csrf
+                <textarea id="profile-note-text" name="profile_note" maxlength="80" required aria-label="Profil notu" placeholder="Ne düşünüyorsun?">{{ old('profile_note', $activeProfileNote) }}</textarea>
+                <div class="note-info"><span>24 saat boyunca profilinde görünür.</span><span id="profile-note-count">0/80</span></div>
+                @error('profile_note')<p role="alert">{{ $message }}</p>@enderror
+            </form>
+            @if ($activeProfileNote)
+                <form id="profile-note-delete" method="POST" action="{{ route('profiles.note.delete') }}">@csrf @method('DELETE')</form>
+            @endif
+            <div class="note-actions">
+                @if ($activeProfileNote)<button type="submit" form="profile-note-delete">Sil</button>@endif
+                <button class="note-save" type="submit" form="profile-note-form">Paylaş</button>
+            </div>
+        </dialog>
+        <script>
+            (() => {
+                const dialog = document.getElementById('profile-note-dialog');
+                const field = document.getElementById('profile-note-text');
+                const count = document.getElementById('profile-note-count');
+                if (!dialog || !field || !count) return;
+                const update = () => { count.textContent = field.value.length + '/80'; };
+                update();
+                field.addEventListener('input', update);
+                document.addEventListener('click', event => {
+                    if (event.target.closest('[data-note-open]') && !dialog.open) dialog.showModal();
+                    if (event.target.closest('[data-note-close]') || event.target === dialog) dialog.close();
+                });
+            })();
+        </script>
+    @endif
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
@@ -293,6 +355,11 @@
         </div>
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
+                @if ($profileNotesReady && $r6Me)
+                    <button type="button" class="profile-thought" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: 'Not bırak…' }}</button>
+                @elseif ($activeProfileNote)
+                    <span class="profile-thought">{{ $activeProfileNote }}</span>
+                @endif
                 @if ($r6Me)
                     <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
                         @csrf

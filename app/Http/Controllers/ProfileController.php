@@ -16,6 +16,26 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function updateNote(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(Schema::hasColumn('users', 'profile_note'), 503);
+        $validated = $request->validate(['profile_note' => ['required', 'string', 'max:80']]);
+        $request->user()->forceFill([
+            'profile_note' => trim($validated['profile_note']),
+            'profile_note_expires_at' => now()->addHours(24),
+        ])->save();
+
+        return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun yayınlandı.');
+    }
+
+    public function deleteNote(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(Schema::hasColumn('users', 'profile_note'), 503);
+        $request->user()->forceFill(['profile_note' => null, 'profile_note_expires_at' => null])->save();
+
+        return redirect()->route('profiles.show', $request->user())->with('status', 'Profil notun kaldırıldı.');
+    }
+
     public function show(Request $request, string $identifier): View
     {
         $user = User::query()->where('username', $identifier)->first();
