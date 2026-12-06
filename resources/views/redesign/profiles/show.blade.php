@@ -333,6 +333,7 @@
             .profile-note-dialog button:focus-visible{outline:2px solid var(--accent,#0860dd);outline-offset:2px}
             .profile-note-dialog .note-icon{display:inline-grid;place-items:center;width:36px;height:36px;min-width:36px;padding:0;margin:0;border:0;border-radius:50%;background:transparent}
             .profile-note-dialog .note-close{background:#8882}
+            .profile-note-dialog .note-delete{background:#8882}
             .profile-note-dialog svg{width:19px;height:19px;flex:none}
             .profile-note-dialog textarea{display:block;box-sizing:border-box;width:100%;min-height:140px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font:400 18px/1.5 var(--font,inherit);resize:none;box-shadow:none;outline:none}
             .profile-note-dialog textarea::placeholder{color:inherit;opacity:.52}
@@ -470,7 +471,7 @@
                         </div>
                     </div>
                     <span class="note-spacer"></span>
-                    @if ($activeProfileNote)<button type="submit" class="note-icon" form="profile-note-delete" aria-label="Notu sil" title="Notu sil"><x-redesign.icon name="trash-2" /></button>@endif
+                    @if ($activeProfileNote)<button type="submit" class="note-icon note-delete" form="profile-note-delete" aria-label="Notu sil" title="Notu sil"><x-redesign.icon name="trash-2" /></button>@endif
                     <div class="note-control">
                         <button class="note-pill" type="button" data-note-menu-toggle="audience" aria-expanded="false" aria-controls="note-audience-menu"><span data-audience-public @if ($noteAudience === 'friends') hidden @endif><x-redesign.icon name="globe" /></span><span data-audience-friends @if ($noteAudience !== 'friends') hidden @endif><x-redesign.icon name="users" /></span><span data-audience-label>{{ $noteAudience === 'friends' ? 'Arkadaşlar' : 'Herkese açık' }}</span><x-redesign.icon name="chevron-down" /></button>
                         <div id="note-audience-menu" class="note-menu note-audience-menu" data-note-menu="audience" hidden>
