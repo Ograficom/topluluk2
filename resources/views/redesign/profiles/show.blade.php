@@ -157,6 +157,16 @@
                             .profil .profile-subscription form[data-r6-durum="1"]{display:none}
                             .profil .profile-subscription form[data-r6-durum="0"]~.profile-sub-bell{display:none}
                             .profil .profile-sub-bell[aria-pressed="true"]{color:var(--accent)}
+                            .profil .profile-sub-bell[aria-pressed="true"] .profile-bell-on{transform-origin:50% 18%;animation:profile-bell-ring .65s ease-in-out both}
+                            @keyframes profile-bell-ring{
+                                0%,100%{transform:rotate(0)}
+                                15%{transform:rotate(24deg)}
+                                32%{transform:rotate(-22deg)}
+                                49%{transform:rotate(16deg)}
+                                66%{transform:rotate(-11deg)}
+                                83%{transform:rotate(5deg)}
+                            }
+                            @media(prefers-reduced-motion:reduce){.profil .profile-sub-bell[aria-pressed="true"] .profile-bell-on{animation:none}}
                             .profil .profile-sub-bell[aria-pressed="true"] .profile-bell-off,
                             .profil .profile-sub-bell[aria-pressed="false"] .profile-bell-on{display:none}
                             .profil:not(:has(.profile-subscription form[data-r6-durum="1"])) .profile-unsubscribe{display:none}
