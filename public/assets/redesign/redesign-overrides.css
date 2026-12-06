@@ -693,6 +693,9 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 
 /* Compact mobile subscription actions: bell, minus and ellipsis. */
 .r6-mobile-unsubscribe{display:none}
+.yazar .r6-card-subscription .abone.oldu{width:30px;min-width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;gap:0}
+.yazar .r6-card-subscription .abone.oldu .yazi-t{display:none!important}
+.yazar .r6-card-subscription .abone.oldu .r6-mobile-unsubscribe{display:grid;place-items:center}
 @media(max-width:700px){
   .yazar .r6-card-subscription{gap:6px;flex-shrink:0}
   .yazar .r6-card-subscription .abone.oldu{width:28px;min-width:28px;height:28px;padding:0;border-radius:50%;display:grid;place-items:center;gap:0;color:var(--ink);background:var(--chip)}
