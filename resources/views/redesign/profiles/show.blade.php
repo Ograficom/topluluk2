@@ -385,19 +385,19 @@
             .profile-note-dialog:has(.note-emoji-picker:not([hidden])){overflow:visible}
             @media(max-height:480px){.profile-note-dialog:has(.note-emoji-picker:not([hidden])){overflow:auto}.profile-note-dialog .note-emoji-picker{height:160px;max-height:160px}}
             .profile-note-dialog:has(.note-duration-menu.is-custom:not([hidden])){overflow:visible}
-            .profile-note-dialog .note-duration-menu.is-custom{width:200px;min-width:0;max-width:calc(100vw - 40px);padding:12px;box-sizing:border-box;border-radius:16px;z-index:20;box-shadow:0 6px 24px #0002}
-            .profile-note-dialog .note-duration-menu.is-custom>button{display:none}
-            .profile-note-dialog .note-custom{padding:0;margin:0;font-size:13px;box-sizing:border-box}
-            .profile-note-dialog .note-custom-title{font-size:14px;line-height:18px;font-weight:600;margin:0 0 5px}
-            .profile-note-dialog .note-custom label{display:block;color:var(--muted,#777);font-size:12px;line-height:16px;margin:0}
-            .profile-note-dialog .note-custom-value{display:block;text-align:center;font-size:26px;font-weight:600;line-height:32px;margin:6px 0 7px}
-            .profile-note-dialog .note-custom input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:24px;box-sizing:border-box;margin:0;padding:3px;border:0;border-radius:999px;background:var(--chip,#f1f1f1);cursor:pointer;accent-color:var(--accent)}
-            .profile-note-dialog .note-custom input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:0;border-radius:50%;background:var(--card,#fff);box-shadow:0 1px 5px #0004}
-            .profile-note-dialog .note-custom input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--card,#fff);box-shadow:0 1px 5px #0004}
+            .profile-note-dialog #note-duration-menu.is-custom{display:block;width:176px;min-width:0;height:auto;min-height:0;max-width:calc(100vw - 40px);padding:9px;box-sizing:border-box;border-radius:13px;z-index:20;box-shadow:0 6px 24px #0002}
+            .profile-note-dialog #note-duration-menu.is-custom>button{display:none}
+            .profile-note-dialog #note-duration-menu .note-custom:not([hidden]){display:flex;flex-direction:column;gap:0;padding:0;margin:0;font-size:12px;line-height:normal;box-sizing:border-box;height:auto;min-height:0}
+            .profile-note-dialog .note-custom-title{font-size:13px;line-height:16px;font-weight:600;margin:0 0 3px}
+            .profile-note-dialog .note-custom label{display:block;color:var(--muted,#777);font-size:11px;line-height:14px;margin:0}
+            .profile-note-dialog .note-custom-value{display:block;text-align:center;font-size:23px;font-weight:600;line-height:27px;margin:4px 0 5px}
+            .profile-note-dialog .note-custom input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:20px;min-height:20px;box-sizing:border-box;margin:0;padding:2px;border:0;border-radius:999px;background:var(--chip,#f1f1f1);cursor:pointer;accent-color:var(--accent)}
+            .profile-note-dialog .note-custom input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:0;border-radius:50%;background:var(--card,#fff);box-shadow:0 1px 5px #0004}
+            .profile-note-dialog .note-custom input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--card,#fff);box-shadow:0 1px 5px #0004}
             .profile-note-dialog .note-custom input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-            .profile-note-dialog .note-custom-scale{display:flex;justify-content:space-between;align-items:center;margin:0;padding:4px 3px 9px;font-size:11px;line-height:14px;color:var(--ink)}
-            .profile-note-dialog .note-custom button[data-note-custom-apply]{display:flex;justify-content:center;align-items:center;width:100%;height:34px;min-height:34px;box-sizing:border-box;margin:0;padding:0 12px;border:0;border-radius:999px;background:var(--ink,#111);color:var(--card,#fff);font-size:13px;line-height:18px;font-weight:600;transition:filter .15s,transform .15s}
-            .profile-note-dialog .note-custom button[data-note-custom-apply]:hover{background:var(--ink,#111);filter:brightness(.85)}
+            .profile-note-dialog .note-custom-scale{display:flex;justify-content:space-between;align-items:center;margin:0;padding:3px 2px 6px;font-size:10px;line-height:12px;color:var(--ink)}
+            .profile-note-dialog #note-duration-menu .note-custom button[data-note-custom-apply]{display:flex!important;visibility:visible!important;opacity:1!important;position:static;flex:none;justify-content:center;align-items:center;width:100%;height:30px;min-height:30px;box-sizing:border-box;margin:0;padding:0 10px;border:0;border-radius:999px;background:var(--accent,#0860dd)!important;color:#fff!important;font-size:12px;line-height:16px;font-weight:600;cursor:pointer;transition:filter .15s,transform .15s}
+            .profile-note-dialog #note-duration-menu .note-custom button[data-note-custom-apply]:hover{filter:brightness(.9)}
             @media(max-width:480px){.profile-note-dialog .note-duration-menu.is-custom{left:auto;right:-20px}}
             @media(max-height:480px){.profile-note-dialog:has(.note-duration-menu.is-custom:not([hidden])){overflow:auto}.profile-note-dialog .note-duration-menu.is-custom{max-height:calc(100dvh - 100px);overflow:auto}}
             @media(hover:hover){.profile-note-dialog .note-icon:hover,.profile-note-dialog .note-pill:hover{background:#8883}.profile-note-dialog .note-save:hover{background:var(--accent,#0860dd);filter:brightness(.92)}.profile-note-dialog .note-menu button:not(.note-swatch):hover{background:var(--chip,#eee)}}
