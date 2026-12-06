@@ -1410,10 +1410,45 @@ document.addEventListener('click', async event => {
       content.replaceChildren(body);
       footer.hidden = false;
       const audio = document.createElement('div');
-      audio.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 23px 12px;flex-shrink:0;min-width:0';
+      audio.className = 'r6-premium-reader';
+      audio.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 23px 12px;padding:12px;box-sizing:border-box;flex-shrink:0;min-width:0;border:1px solid var(--line,#e5e5e5);border-radius:16px;background:var(--card,#fff);color:var(--ink,#171717)';
+      if (!document.getElementById('r6-premium-reader-style')) {
+        const style = document.createElement('style');
+        style.id = 'r6-premium-reader-style';
+        style.textContent = `
+          .r6-reader-seek{position:relative;flex:1 0 100%;min-width:0;height:30px;isolation:isolate;color:var(--accent,#0b5dd7)}
+          .r6-reader-track{position:absolute;left:8px;right:8px;top:50%;height:2px;background:color-mix(in srgb,var(--ink,#171717) 18%,transparent);border-radius:5px;pointer-events:none}
+          .r6-reader-fill{position:absolute;left:0;top:0;width:var(--read-progress,0%);height:2px;background:currentColor;box-shadow:0 0 7px currentColor;overflow:visible}
+          .r6-reader-wave{position:absolute;left:0;bottom:0;width:100%;height:19px;overflow:hidden;filter:drop-shadow(0 0 4px currentColor);opacity:.85}
+          .r6-reader-wave svg{width:200%;height:100%;display:block;animation:r6-reader-flow 2.6s linear infinite;animation-play-state:paused}
+          .r6-premium-reader[data-playing="true"] .r6-reader-wave svg{animation-play-state:running}
+          .r6-reader-seek input{position:absolute;inset:0;width:100%;height:30px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;z-index:2}
+          .r6-reader-seek input::-webkit-slider-runnable-track{height:2px;background:transparent}
+          .r6-reader-seek input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:2px solid white;border-radius:50%;background:var(--accent,#0b5dd7);box-shadow:0 0 8px var(--accent,#0b5dd7);margin-top:-7px}
+          .r6-reader-seek input::-moz-range-track{height:2px;background:transparent}
+          .r6-reader-seek input::-moz-range-thumb{width:12px;height:12px;border:2px solid white;border-radius:50%;background:var(--accent,#0b5dd7);box-shadow:0 0 8px var(--accent,#0b5dd7)}
+          .r6-reader-seek input:focus-visible{outline:2px solid var(--accent,#0b5dd7);outline-offset:2px;border-radius:6px}
+          @keyframes r6-reader-flow{to{transform:translateX(-50%)}}
+          @media(prefers-reduced-motion:reduce){.r6-reader-wave svg{animation:none}}
+          @media(max-width:480px){.r6-premium-reader{margin-left:12px!important;margin-right:12px!important;padding:10px!important;gap:6px!important}}
+        `;
+        document.head.append(style);
+      }
+      const seek = document.createElement('div');
+      seek.className = 'r6-reader-seek';
+      seek.innerHTML = '<div class="r6-reader-track" aria-hidden="true"><div class="r6-reader-fill"><div class="r6-reader-wave"><svg viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 24 Q25 24 50 10 T100 20 T150 5 T200 24 Q225 24 250 10 T300 20 T350 5 T400 24Z" fill="currentColor" opacity=".45"/><path d="M0 24 Q25 14 50 21 T100 10 T150 21 T200 24 Q225 14 250 21 T300 10 T350 21 T400 24Z" fill="currentColor" opacity=".65"/></svg></div></div></div><input type="range" min="0" max="100" step="1" value="0" aria-label="Okuma konumu" disabled>';
+      const seekInput = seek.querySelector('input');
+      const timeRow = document.createElement('div');
+      timeRow.style.cssText = 'display:flex;justify-content:space-between;flex:1 0 100%;font-size:11px;color:var(--muted,#595959);font-variant-numeric:tabular-nums';
+      const elapsed = document.createElement('span'), duration = document.createElement('span');
+      elapsed.textContent = '0:00'; duration.textContent = '≈ 0:00';
+      timeRow.append(elapsed,duration);
+      const readerTitle = document.createElement('div');
+      readerTitle.style.cssText = 'flex:1;min-width:65px;font-size:13px;font-weight:600';
+      readerTitle.textContent = 'Sesli dinle';
       const play = document.createElement('button');
       play.type = 'button'; play.className = 'hap';
-      play.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;box-sizing:border-box;border:0;border-radius:50%;padding:0;background:#2563eb;color:white;font-size:20px;cursor:pointer';
+      play.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;box-sizing:border-box;border:0;border-radius:50%;padding:0;background:var(--accent,#0b5dd7);color:white;font-size:20px;cursor:pointer';
       const playIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.266 13.516a1.917 1.917 0 0 0 0-3.032A35.8 35.8 0 0 0 9.35 5.068l-.653-.232c-1.248-.443-2.567.401-2.736 1.69a42.5 42.5 0 0 0 0 10.948c.17 1.289 1.488 2.133 2.736 1.69l.653-.232a35.8 35.8 0 0 0 9.916-5.416"/></svg>';
       const pauseIcon = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
       play.innerHTML = playIcon;
@@ -1442,13 +1477,15 @@ document.addEventListener('click', async event => {
         wrap.title = control.getAttribute('aria-label');
         const syncTitle = () => { wrap.title = control.getAttribute('aria-label') + ': ' + (control.selectedOptions[0]?.textContent || ''); };
         control.addEventListener('change',syncTitle);
-        control.addEventListener('focus',()=>{wrap.style.outline='2px solid #2563eb';wrap.style.outlineOffset='2px';});
+        control.addEventListener('focus',()=>{wrap.style.outline='2px solid var(--accent,#0b5dd7)';wrap.style.outlineOffset='2px';});
         control.addEventListener('blur',()=>{wrap.style.outline='';wrap.style.outlineOffset='';});
         syncTitle();
         wrap.append(graphic,control);
         return wrap;
       };
-      audio.append(play,stop,wrapSelect(rate,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.46 10a1 1 0 0 0-.07 1a7.6 7.6 0 0 1 .52 1.81a8 8 0 0 1-.69 4.73a1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.7 7.7 0 0 1 2.11.56a1 1 0 0 0 1-.07a1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1a10 10 0 0 0 .55-8.89a1 1 0 0 0-1.75-.11"/><path fill="currentColor" d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></svg>'),wrapSelect(voice,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z" fill="none"/><path fill="currentColor" d="m10.878.282l.348 1.071a2.2 2.2 0 0 0 1.398 1.397l1.072.348l.021.006a.423.423 0 0 1 0 .798l-1.071.348a2.2 2.2 0 0 0-1.399 1.397l-.348 1.07a.423.423 0 0 1-.798 0l-.348-1.07a2.2 2.2 0 0 0-1.399-1.403l-1.072-.348a.423.423 0 0 1 0-.798l1.072-.348a2.2 2.2 0 0 0 1.377-1.397l.348-1.07a.423.423 0 0 1 .799 0m4.905 7.931l-.765-.248a1.58 1.58 0 0 1-1-.999l-.248-.764a.302.302 0 0 0-.57 0l-.25.764a1.58 1.58 0 0 1-.983.999l-.765.248a.303.303 0 0 0 0 .57l.765.249a1.58 1.58 0 0 1 1 1.002l.248.764a.302.302 0 0 0 .57 0l.249-.764a1.58 1.58 0 0 1 .999-.999l.765-.248a.303.303 0 0 0 0-.57zm-3.027 3.557c.219.149.477.229.746.23q.13 0 .256-.018a7 7 0 1 1-4.976-10.94c-.06.18-.16.34-.29.47s-.29.24-.45.29l-1.091.35c-.28.101-.52.281-.69.522c-.17.24-.261.52-.261.821s.09.581.26.821s.41.431.71.531l1.062.35c.15.051.29.131.47.291c.11.11.2.24.29.471l.179.54A.5.5 0 0 0 8.5 7v2a.5.5 0 0 0 1 0V7.59q.078.079.173.153q.21.15.45.21c-.08.17-.12.361-.12.551c0 .27.08.531.24.752c.161.22.381.38.651.48l.761.25c.08.03.16.08.22.14c.07.061.11.141.14.221l.26.802c.1.25.26.46.481.62M7 6a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0zM4 9a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-1 0v1A.5.5 0 0 0 4 9"/></svg>'),status);
+      audio.append(play,readerTitle,stop,wrapSelect(rate,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M19.46 10a1 1 0 0 0-.07 1a7.6 7.6 0 0 1 .52 1.81a8 8 0 0 1-.69 4.73a1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.7 7.7 0 0 1 2.11.56a1 1 0 0 0 1-.07a1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1a10 10 0 0 0 .55-8.89a1 1 0 0 0-1.75-.11"/><path fill="currentColor" d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></svg>'),wrapSelect(voice,'<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z" fill="none"/><path fill="currentColor" d="m10.878.282l.348 1.071a2.2 2.2 0 0 0 1.398 1.397l1.072.348l.021.006a.423.423 0 0 1 0 .798l-1.071.348a2.2 2.2 0 0 0-1.399 1.397l-.348 1.07a.423.423 0 0 1-.798 0l-.348-1.07a2.2 2.2 0 0 0-1.399-1.403l-1.072-.348a.423.423 0 0 1 0-.798l1.072-.348a2.2 2.2 0 0 0 1.377-1.397l.348-1.07a.423.423 0 0 1 .799 0m4.905 7.931l-.765-.248a1.58 1.58 0 0 1-1-.999l-.248-.764a.302.302 0 0 0-.57 0l-.25.764a1.58 1.58 0 0 1-.983.999l-.765.248a.303.303 0 0 0 0 .57l.765.249a1.58 1.58 0 0 1 1 1.002l.248.764a.302.302 0 0 0 .57 0l.249-.764a1.58 1.58 0 0 1 .999-.999l.765-.248a.303.303 0 0 0 0-.57zm-3.027 3.557c.219.149.477.229.746.23q.13 0 .256-.018a7 7 0 1 1-4.976-10.94c-.06.18-.16.34-.29.47s-.29.24-.45.29l-1.091.35c-.28.101-.52.281-.69.522c-.17.24-.261.52-.261.821s.09.581.26.821s.41.431.71.531l1.062.35c.15.051.29.131.47.291c.11.11.2.24.29.471l.179.54A.5.5 0 0 0 8.5 7v2a.5.5 0 0 0 1 0V7.59q.078.079.173.153q.21.15.45.21c-.08.17-.12.361-.12.551c0 .27.08.531.24.752c.161.22.381.38.651.48l.761.25c.08.03.16.08.22.14c.07.061.11.141.14.221l.26.802c.1.25.26.46.481.62M7 6a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0zM4 9a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-1 0v1A.5.5 0 0 0 4 9"/></svg>'),status);
+      audio.insertBefore(seek,status);
+      audio.insertBefore(timeRow,status);
       status.style.margin = '0';
       status.style.display = 'none';
       new MutationObserver(() => { status.style.display = status.textContent ? '' : 'none'; }).observe(status,{childList:true,characterData:true,subtree:true});
@@ -1473,6 +1510,29 @@ document.addEventListener('click', async event => {
             if(chunk)parts.push({text:chunk,node});
           }
         }
+        const offsets = [0];
+        for (const part of parts) offsets.push(offsets[offsets.length-1] + part.text.trim().split(/\s+/).length);
+        const total = offsets[offsets.length-1] || 1;
+        const formatTime = seconds => { const n = Math.max(0,Math.round(seconds)); return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); };
+        const updateProgress = (words = offsets[index] || 0) => {
+          const percent = Math.max(0,Math.min(100,words/total*100));
+          seek.style.setProperty('--read-progress',percent+'%');
+          seekInput.value = String(Math.round(percent));
+          seekInput.setAttribute('aria-valuetext',Math.round(percent)+'%');
+          const speed = 150*(Number(rate.value)||1);
+          elapsed.textContent = '≈ '+formatTime(words/speed*60);
+          duration.textContent = '≈ '+formatTime(total/speed*60);
+        };
+        seekInput.disabled = !parts.length;
+        updateProgress();
+        seekInput.addEventListener('input',()=>{
+          const target = Number(seekInput.value)*total/100;
+          let next = 0;
+          while(next+1<parts.length && offsets[next+1]<=target) next++;
+          if(state==='playing'){generation++;synth.cancel();}
+          index=next;updateProgress();
+          if(state==='playing')speak();
+        });
         const loadVoices = () => {
           const selected = voice.value;
           voices = synth.getVoices().filter(v=>/^tr(?:[-_]|$)/i.test(v.lang));
@@ -1484,7 +1544,7 @@ document.addEventListener('click', async event => {
         const clear = () => {if(current){current.style.outline='';current.style.outlineOffset='';current=null;}};
         const reset = (message='') => {
           generation++; if(state!=='idle')synth.cancel(); state='idle'; index=0; clear();
-          setPlayLabel('Sesli dinle');setPlayIcon(false);stop.hidden=true;status.textContent=message;
+          setPlayLabel('Sesli dinle');setPlayIcon(false);stop.hidden=true;audio.dataset.playing='false';updateProgress(message==='Okuma tamamlandı.'?total:0);status.textContent=message;
         };
         const speak = () => {
           if(!panel.open || index>=parts.length){reset('Okuma tamamlandı.');return;}
@@ -1493,18 +1553,20 @@ document.addEventListener('click', async event => {
           utterance.lang='tr-TR';utterance.rate=Number(rate.value)||1;
           const selected=voices.find(v=>v.voiceURI===voice.value)||voices[0];
           if(selected)utterance.voice=selected;
-          clear();current=part.node;current.style.outline='2px solid #60a5fa';current.style.outlineOffset='3px';
+          clear();current=part.node;current.style.outline='2px solid var(--accent,#0b5dd7)';current.style.outlineOffset='3px';
           status.textContent='Okunuyor… '+Math.round(index/parts.length*100)+'%';
+          audio.dataset.playing='true';updateProgress();
+          utterance.onboundary=e=>{if(token===generation&&state==='playing'&&Number.isFinite(e.charIndex)){const prefix=part.text.slice(0,e.charIndex).trim();updateProgress(offsets[index]+(prefix?prefix.split(/\s+/).length:0));}};
           utterance.onend=()=>{if(token===generation&&state==='playing'){index++;speak();}};
           utterance.onerror=()=>{if(token===generation)reset('Sesli okuma başlatılamadı.');};
           synth.speak(utterance);
         };
         play.addEventListener('click',()=>{
-          if(state==='playing'){generation++;synth.cancel();state='paused';setPlayLabel('Devam et');setPlayIcon(false);status.textContent='Duraklatıldı.';}
+          if(state==='playing'){generation++;synth.cancel();state='paused';audio.dataset.playing='false';setPlayLabel('Devam et');setPlayIcon(false);status.textContent='Duraklatıldı.';}
           else{state='playing';setPlayLabel('Duraklat');setPlayIcon(true);stop.hidden=false;speak();}
         });
         stop.addEventListener('click',()=>reset());
-        for(const control of [rate,voice])control.addEventListener('change',()=>{if(state==='playing'){generation++;synth.cancel();speak();}});
+        for(const control of [rate,voice])control.addEventListener('change',()=>{updateProgress();if(state==='playing'){generation++;synth.cancel();speak();}});
         panel.addEventListener('close',()=>{reset();synth.removeEventListener('voiceschanged',loadVoices);},{once:true});
       }
     } catch (error) {
