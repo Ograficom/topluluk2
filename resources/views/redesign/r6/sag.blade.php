@@ -16,7 +16,7 @@
     @if (! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @elseif ($sidebarAdvertisement && (filled($sidebarAdvertisement->html_code) || $sidebarAdvertisement->imageUrl() || filled($sidebarAdvertisement->title) || filled($sidebarAdvertisement->description) || filled($sidebarAdvertisement->button_text)))
-        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}">
+        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}" data-ad-refresh-at="{{ min($sidebarAdvertisement->ends_at->timestamp, $sidebarAdvertisementNextStartAt ? \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp : PHP_INT_MAX) * 1000 }}">
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
@@ -54,7 +54,7 @@
             </div>
         </section>
     @else
-        <section class="kutu reklam" data-r6-reklam-bos>
+        <section class="kutu reklam" data-r6-reklam-bos @if ($sidebarAdvertisementNextStartAt) data-ad-refresh-at="{{ \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp * 1000 }}" @endif>
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
@@ -164,25 +164,44 @@
 <script>
 (() => {
     const init = () => {
+        document.querySelectorAll('.sag [data-ad-refresh-at]').forEach(card => {
+            const at = Number(card.dataset.adRefreshAt);
+            if (!Number.isFinite(at) || at <= Date.now()) return;
+            const expire = () => {
+                if (Date.now() < at) return;
+                const creative = card.querySelector('[data-sidebar-ad-creative]');
+                const fallback = card.querySelector('[data-sidebar-ad-fallback]');
+                if (creative && fallback) { creative.hidden = true; fallback.hidden = false; card.removeAttribute('data-ad-impression'); }
+            };
+            window.setTimeout(expire, Math.min(at-Date.now()+100,2147483647));
+            document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire();});
+        });
         document.querySelectorAll('[data-sidebar-campaign]').forEach(card => {
             const creative = card.querySelector('[data-sidebar-ad-creative]');
             const fallback = card.querySelector('[data-sidebar-ad-fallback]');
             if (!creative || !fallback) return;
             const units = [...creative.querySelectorAll('ins[data-ografi-adsense]')];
+            const hasOwnContent = () => [...creative.querySelectorAll('b,p,a')].some(el=>el.textContent.trim()) || Boolean(creative.querySelector('img,iframe[data-ografi-creative]'));
             const check = () => {
-                const hasText = Boolean(creative.textContent.replace(/\s+/g,'').length && [...creative.querySelectorAll('b,p,a')].some(el=>el.textContent.trim()));
-                const hasMedia = Boolean(creative.querySelector('img,iframe[data-ografi-creative]'));
-                const unfilled = units.length > 0 && units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
-                const empty = units.length === 0 && !hasText && !hasMedia;
-                if ((unfilled || empty) && !hasText && !hasMedia) {
-                    creative.hidden = true;
-                    fallback.hidden = false;
-                    card.removeAttribute('data-ad-impression');
-                }
+                const filled = units.some(unit => unit.getAttribute('data-ad-status') === 'filled');
+                const pending = units.some(unit => !unit.getAttribute('data-ad-status'));
+                const showCreative = hasOwnContent() || filled || (pending && fallback.hidden);
+                creative.hidden = !showCreative;
+                fallback.hidden = showCreative;
             };
             const observer = new MutationObserver(check);
             units.forEach(unit => observer.observe(unit,{attributes:true,attributeFilter:['data-ad-status']}));
             check();
+            // A blocked or unanswered third-party request must not leave a header-only card.
+            if (units.length && !hasOwnContent()) {
+                window.setTimeout(() => {
+                    if (!units.some(unit => unit.getAttribute('data-ad-status') === 'filled') && !hasOwnContent()) {
+                        // Keep pending units in the DOM; do not re-request or refresh the ad.
+                        fallback.hidden = false;
+                        creative.hidden = units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
+                    }
+                }, 5000);
+            }
         });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
