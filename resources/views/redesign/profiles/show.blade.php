@@ -283,9 +283,17 @@
         $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days']);
         $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
         $noteColors = ['theme' => 'Tema', 'white' => 'Beyaz', 'yellow' => 'Sarı', 'pink' => 'Pembe', 'purple' => 'Mor', 'blue' => 'Mavi', 'green' => 'Yeşil', 'peach' => 'Turuncu', 'dark' => 'Koyu'];
-        $savedNoteColor = $activeProfileNote && array_key_exists($user->profile_note_color ?? '', $noteColors) ? $user->profile_note_color : 'theme';
+        $validNoteColor = fn ($value) => is_string($value) && (array_key_exists($value, $noteColors) || preg_match('/^#[0-9a-fA-F]{6}$/D', $value));
+        $savedNoteColor = $activeProfileNote && $validNoteColor($user->profile_note_color) ? $user->profile_note_color : 'theme';
         $noteColor = old('profile_note_color', $savedNoteColor);
-        if (!is_string($noteColor) || !array_key_exists($noteColor, $noteColors)) $noteColor = 'theme';
+        if (!$validNoteColor($noteColor)) $noteColor = 'theme';
+        $customNoteStyle = function (string $value): string {
+            if (!preg_match('/^#[0-9a-fA-F]{6}$/D', $value)) return '';
+            $rgb = array_map('hexdec', str_split(substr($value, 1), 2));
+            $linear = array_map(fn ($n) => ($n /= 255) <= 0.04045 ? $n / 12.92 : (($n + 0.055) / 1.055) ** 2.4, $rgb);
+            $light = .2126 * $linear[0] + .7152 * $linear[1] + .0722 * $linear[2];
+            return '--note-bg:'.$value.';--note-ink:'.($light > .179 ? '#111111' : '#ffffff');
+        };
         $noteAudience = old('profile_note_audience', $activeProfileNote ? $user->profile_note_audience : 'public') === 'friends' ? 'friends' : 'public';
         $noteDays = max(1, min(10, (int) old('profile_note_days', $activeProfileNote ? $user->profile_note_days : 1)));
     @endphp
@@ -342,6 +350,18 @@
             .profile-note-dialog .note-grid{display:grid;grid-template-columns:repeat(3,34px);gap:7px;padding:5px}
             .profile-note-dialog .note-swatch{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8885;border-radius:50%;background:var(--note-bg);color:var(--note-ink);padding:0}
             .profile-note-dialog .note-swatch[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;color:var(--note-ink)}
+            .profile-note-dialog #note-palette-menu{width:190px;min-width:0;max-width:calc(100vw - 52px);padding:12px;border-radius:17px}
+            .profile-note-dialog #note-palette-menu .note-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:2px;justify-items:center}
+            .profile-note-dialog #note-palette-menu .note-swatch{width:32px;height:32px;box-sizing:border-box;transition:transform .15s}
+            .profile-note-dialog #note-palette-menu .note-swatch:hover{transform:scale(1.07)}
+            .profile-note-dialog .note-palette-title{font-size:13px;font-weight:600;margin:0 0 10px}
+            .profile-note-dialog .note-custom-color{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#ddd)}
+            .profile-note-dialog .note-custom-color input[type=color]{appearance:none;-webkit-appearance:none;width:32px;height:32px;flex:none;border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;overflow:hidden}
+            .profile-note-dialog .note-custom-color input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+            .profile-note-dialog .note-custom-color input[type=color]::-webkit-color-swatch{border:1px solid #8885;border-radius:50%}
+            .profile-note-dialog .note-custom-color input[type=color]::-moz-color-swatch{border:1px solid #8885;border-radius:50%}
+            .profile-note-dialog .note-custom-color label{font-size:13px;cursor:pointer;flex:1}
+            .profile-note-dialog .note-custom-color output{display:block;font-size:10px;color:var(--muted,#777);text-transform:uppercase}
             .profile-note-dialog .note-emoji{font-size:21px;width:34px;height:34px;padding:0;border:0;background:transparent;border-radius:8px}
             .profile-note-dialog .note-duration-menu.is-custom{width:208px;max-width:calc(100vw - 56px);padding:10px;border-radius:18px}
             .profile-note-dialog .note-duration-menu.is-custom>button{display:none}
@@ -363,7 +383,7 @@
         </style>
     @endif
     @if ($profileNotesReady && $r6Me)
-        <dialog class="profile-note-dialog" id="profile-note-dialog" aria-label="Profil notu" data-note-color="{{ $noteColor }}">
+        <dialog class="profile-note-dialog" id="profile-note-dialog" aria-label="Profil notu" data-note-color="{{ $noteColor }}" style="{{ $customNoteStyle($noteColor) }}">
             <form id="profile-note-form" method="POST" action="{{ route('profiles.note.update') }}">
                 @csrf
                 <input type="hidden" name="profile_note_color" value="{{ $noteColor }}">
@@ -412,11 +432,16 @@
                     </div>
                     <div class="note-control">
                         <button class="note-icon" type="button" data-note-menu-toggle="palette" aria-label="Not rengi" aria-expanded="false" aria-controls="note-palette-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/></svg></button>
-                        <div id="note-palette-menu" class="note-menu" data-note-menu="palette" hidden><div class="note-grid">
+                        <div id="note-palette-menu" class="note-menu" data-note-menu="palette" hidden><div class="note-palette-title">Not rengi</div><div class="note-grid">
                             @foreach ($noteColors as $key => $label)
                                 <button type="button" class="note-swatch" data-note-color="{{ $key }}" data-note-pick-color="{{ $key }}" aria-label="{{ $label }}" title="{{ $label }}" aria-pressed="{{ $noteColor === $key ? 'true' : 'false' }}"><span data-swatch-check @if ($noteColor !== $key) hidden @endif>✓</span></button>
                             @endforeach
-                        </div></div>
+                        </div>
+                        <div class="note-custom-color">
+                            <input type="color" id="note-custom-color" value="{{ str_starts_with($noteColor, '#') ? $noteColor : '#f9df83' }}" aria-label="Özel renk seç">
+                            <label for="note-custom-color">Özel renk<output data-note-hex>{{ str_starts_with($noteColor, '#') ? $noteColor : '#f9df83' }}</output></label>
+                        </div>
+                        </div>
                     </div>
                     <span class="note-spacer"></span>
                     @if ($activeProfileNote)<button type="submit" class="note-icon" form="profile-note-delete" aria-label="Notu sil" title="Notu sil"><x-redesign.icon name="trash-2" /></button>@endif
@@ -474,16 +499,30 @@
                     dialog.querySelector('[data-audience-friends]').hidden = !friends;
                     dialog.querySelectorAll('[data-note-audience]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.noteAudience === audience.value)));
                 };
+                const customColor = document.getElementById('note-custom-color');
+                const hexLabel = dialog.querySelector('[data-note-hex]');
                 const setColor = value => {
                     color.value = value;
                     dialog.dataset.noteColor = value;
+                    dialog.style.removeProperty('--note-bg');
+                    dialog.style.removeProperty('--note-ink');
+                    if (/^#[0-9a-f]{6}$/i.test(value)) {
+                        const rgb = value.slice(1).match(/../g).map(x => parseInt(x,16)/255).map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
+                        const light = .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+                        dialog.style.setProperty('--note-bg',value);
+                        dialog.style.setProperty('--note-ink',light > .179 ? '#111111' : '#ffffff');
+                        customColor.value = value;
+                        hexLabel.textContent = value;
+                    }
                     dialog.querySelectorAll('[data-note-pick-color]').forEach(b => {
                         const selected = b.dataset.notePickColor === value;
                         b.setAttribute('aria-pressed',String(selected));
                         b.querySelector('[data-swatch-check]').hidden = !selected;
                     });
                 };
-                update();setDays(days.value);setAudience(audience.value);
+                customColor.addEventListener('input', () => setColor(customColor.value));
+                customColor.addEventListener('change', () => setColor(customColor.value));
+                update();setDays(days.value);setAudience(audience.value);setColor(color.value);
                 field.addEventListener('input',update);
                 dialog.addEventListener('close',closeMenus);
                 document.addEventListener('click',event => {
@@ -543,9 +582,9 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: 'Not bırak…' }}</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{{ $activeProfileNote ?: 'Not bırak…' }}</button>
                 @elseif ($activeProfileNote)
-                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}">{{ $activeProfileNote }}</span>
+                    <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{{ $activeProfileNote }}</span>
                 @endif
                 @if ($r6Me)
                     <form class="r6-avatar-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">

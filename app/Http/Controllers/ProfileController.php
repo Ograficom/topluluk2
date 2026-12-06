@@ -22,7 +22,7 @@ class ProfileController extends Controller
         $request->merge(['profile_note' => trim((string) $request->input('profile_note', ''))]);
         $validated = $request->validate([
             'profile_note' => ['required', 'string', 'max:80'],
-            'profile_note_color' => ['required', 'in:theme,white,yellow,pink,purple,blue,green,peach,dark'],
+            'profile_note_color' => ['required', 'string', 'regex:/^(?:theme|white|yellow|pink|purple|blue|green|peach|dark|#[0-9a-fA-F]{6})$/D'],
             'profile_note_audience' => ['required', 'in:public,friends'],
             'profile_note_days' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
