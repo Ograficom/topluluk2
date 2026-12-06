@@ -15,8 +15,8 @@
     @else
     @if (! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
-    @elseif ($sidebarAdvertisement)
-        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}">
+    @elseif ($sidebarAdvertisement && (filled($sidebarAdvertisement->html_code) || $sidebarAdvertisement->imageUrl() || filled($sidebarAdvertisement->title) || filled($sidebarAdvertisement->description) || filled($sidebarAdvertisement->button_text)))
+        <section class="kutu reklam sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}">
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
@@ -33,6 +33,7 @@
                     <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
                 </div>
             </div>
+            <div data-sidebar-ad-creative>
             @if (filled($sidebarAdvertisement->html_code))
             @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 110])
         @elseif ($sidebarAdvertisement->imageUrl())
@@ -45,6 +46,12 @@
             @if (filled($sidebarAdvertisement->button_text))
                 <a class="mavi tam" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
             @endif
+            </div>
+            <div data-sidebar-ad-fallback hidden>
+                <b>Markanı {{ $brandName }} topluluğuna tanıt</b>
+                <p>Reklamını yayınla, daha fazla kişiye ulaş.</p>
+                <a class="mavi tam" href="{{ route('advertisements.create') }}">Reklam ver</a>
+            </div>
         </section>
     @else
         <section class="kutu reklam" data-r6-reklam-bos>
@@ -153,3 +160,31 @@
         <p>{{ $sidebarAdvertisement ? ($sidebarAdvertisement->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.') : $brandName }}</p>
     </dialog>
 @endunless
+
+<script>
+(() => {
+    const init = () => {
+        document.querySelectorAll('[data-sidebar-campaign]').forEach(card => {
+            const creative = card.querySelector('[data-sidebar-ad-creative]');
+            const fallback = card.querySelector('[data-sidebar-ad-fallback]');
+            if (!creative || !fallback) return;
+            const units = [...creative.querySelectorAll('ins[data-ografi-adsense]')];
+            const check = () => {
+                const hasText = Boolean(creative.textContent.replace(/\s+/g,'').length && [...creative.querySelectorAll('b,p,a')].some(el=>el.textContent.trim()));
+                const hasMedia = Boolean(creative.querySelector('img,iframe[data-ografi-creative]'));
+                const unfilled = units.length > 0 && units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
+                const empty = units.length === 0 && !hasText && !hasMedia;
+                if ((unfilled || empty) && !hasText && !hasMedia) {
+                    creative.hidden = true;
+                    fallback.hidden = false;
+                    card.removeAttribute('data-ad-impression');
+                }
+            };
+            const observer = new MutationObserver(check);
+            units.forEach(unit => observer.observe(unit,{attributes:true,attributeFilter:['data-ad-status']}));
+            check();
+        });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
