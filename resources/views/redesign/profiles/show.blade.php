@@ -185,6 +185,45 @@
             </script>
         @endunless
     @endauth
+    @auth
+        <style>
+            .profile-qr-dialog{position:fixed;inset:0;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:20px;border:0;border-radius:24px;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box;text-align:center;overflow:auto}
+            .profile-qr-dialog::backdrop{background:#0007;backdrop-filter:blur(6px)}
+            .profile-qr-dialog .qr-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+            .profile-qr-dialog h2{font-size:17px;margin:0}
+            .profile-qr-dialog .qr-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--chip,#eee);color:var(--ink,#111);cursor:pointer}
+            .profile-qr-dialog .qr-close svg{width:18px;height:18px}
+            .profile-qr-dialog .qr-image{display:grid;place-items:center;width:min(228px,100%);aspect-ratio:1;margin:0 auto 14px;padding:18px;box-sizing:border-box;background:white;border-radius:14px}
+            .profile-qr-dialog .qr-image svg{width:100%;height:100%;display:block;color:#000}
+            .profile-qr-dialog .qr-name{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+            .profile-qr-dialog .qr-caption{font-size:13px;color:var(--muted);margin-top:6px}
+            html:has(.profile-qr-dialog[open]),html:has(.profile-qr-dialog[open]) body{overflow:hidden!important}
+            .profile-qr-dialog button:active{transform:scale(.94)}
+            @media(hover:hover){.profile-qr-dialog .qr-close:hover{background:var(--line,#ddd)}}
+        </style>
+        <dialog class="profile-qr-dialog" id="profile-qr-dialog" aria-labelledby="profile-qr-title">
+            <div class="qr-heading"><h2 id="profile-qr-title">Profil QR kodu</h2><button type="button" class="qr-close" data-profile-qr-close aria-label="Kapat"><x-redesign.icon name="x" /></button></div>
+            @php
+                $profileQrSvg = \App\Support\RedesignData::qrSvg(route('profiles.show', $user));
+            @endphp
+            @if ($profileQrSvg)
+                <div class="qr-image" role="img" aria-label="Profil bağlantısının QR kodu">{!! $profileQrSvg !!}</div>
+            @else
+                <p>QR kodu oluşturulamadı.</p>
+            @endif
+            <div class="qr-name">{{ $user->displayName() }}</div>
+            <p class="qr-caption">Profili açmak için QR kodunu tara.</p>
+            <a href="{{ route('profiles.show', $user) }}">Profil bağlantısı</a>
+        </dialog>
+        <script>
+            document.addEventListener('click', function(event) {
+                const dialog = document.getElementById('profile-qr-dialog');
+                if (!dialog) return;
+                if (event.target.closest('[data-profile-qr-open]') && !dialog.open) dialog.showModal();
+                if (event.target.closest('[data-profile-qr-close]') || event.target === dialog) dialog.close();
+            });
+        </script>
+    @endauth
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
@@ -317,6 +356,7 @@
                             <button class="yuv" type="submit" aria-label="{{ $user->displayName() }} kullanıcısına mesaj gönder" title="Mesaj gönder"><x-redesign.icon name="message-circle" /></button>
                         </form>
                     @endif
+                    <button type="button" class="yuv" data-profile-qr-open aria-label="Profil QR kodu" title="Profil QR kodu"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h4m-7 4h3m4 0v-1m0-6h-1"/></svg></button>
                     <span class="acilir sag-ac">
                         <button class="yuv" type="button" data-r6-ac="r6ProfilMenu" aria-expanded="false" aria-haspopup="menu" aria-label="Profil menüsü"><x-redesign.icon name="ellipsis" /></button>
                         <span class="menu-k" id="r6ProfilMenu" role="menu" hidden @unless ($r6Me) style="min-width:190px;border-radius:14px;padding:4px" @endunless>

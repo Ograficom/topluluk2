@@ -61,7 +61,14 @@ final class RedesignData
             return null;
         }
 
-        $url = route('redesign.app');
+        return self::qrSvg(route('redesign.app'));
+    }
+
+    public static function qrSvg(string $url): ?string
+    {
+        if (! class_exists(\chillerlan\QRCode\QRCode::class)) {
+            return null;
+        }
 
         return \Illuminate\Support\Facades\Cache::rememberForever('r6.app-qr.'.md5($url), function () use ($url): ?string {
             try {
