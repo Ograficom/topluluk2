@@ -30,8 +30,8 @@
             .profil .r6-avatar-upload{z-index:5}
             .profil .r6-avatar-upload .r6-avatar-edit{position:absolute;display:grid;place-items:center;box-sizing:border-box;border:2px solid var(--card,#fff);padding:0;width:30px;height:30px;min-width:30px;min-height:30px;inset:auto -3px 2px auto;transform:none;border-radius:50%;background:var(--chip,#f1f1f1);color:var(--ink,#222);box-shadow:0 2px 5px #00000014;outline:none;transition:background .15s,transform .15s;touch-action:manipulation}
             .profil .r6-avatar-upload .r6-avatar-edit:active{transform:scale(.94)}
-            .profil .r6-avatar-upload .r6-avatar-edit:focus-visible{outline:2px solid #0062f5;outline-offset:2px}
-            .profil .r6-avatar-upload .r6-avatar-edit[aria-expanded="true"]{background:#0062f5;color:#fff}
+            .profil .r6-avatar-upload .r6-avatar-edit:focus-visible{outline:2px solid var(--accent,#0062f5);outline-offset:2px}
+            .profil .r6-avatar-upload .r6-avatar-edit[aria-expanded="true"]{background:var(--accent,#0062f5);color:#fff}
             .profil .r6-avatar-upload .r6-avatar-edit:hover:not([aria-expanded="true"]){background:var(--line,#e5e5e5)}
             .profil .r6-avatar-upload .r6-avatar-edit svg{display:block;width:15px;height:15px;filter:none;flex:none}
             .r6-avatar-options[hidden]{display:none!important}
