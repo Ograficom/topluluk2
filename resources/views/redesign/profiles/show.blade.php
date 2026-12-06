@@ -28,9 +28,12 @@
     @if ($r6Me)
         <style>
             .profil .r6-avatar-upload{z-index:5}
-            .profil .r6-avatar-upload .r6-avatar-edit{border:0;padding:0;width:30px;height:30px;inset:auto 0 0 auto;transform:none;background:var(--card,#fff);color:var(--ink,#222);box-shadow:0 1px 6px #0003;outline:2px solid var(--card,#fff)}
-            .profil .r6-avatar-upload .r6-avatar-edit:hover{background:var(--chip,#eee)}
-            .profil .r6-avatar-upload .r6-avatar-edit svg{width:16px;height:16px;filter:none}
+            .profil .r6-avatar-upload .r6-avatar-edit{position:absolute;display:grid;place-items:center;box-sizing:border-box;border:2px solid var(--card,#fff);padding:0;width:30px;height:30px;min-width:30px;min-height:30px;inset:auto -3px 2px auto;transform:none;border-radius:50%;background:var(--chip,#f1f1f1);color:var(--ink,#222);box-shadow:0 2px 5px #00000014;outline:none;transition:background .15s,transform .15s;touch-action:manipulation}
+            .profil .r6-avatar-upload .r6-avatar-edit:active{transform:scale(.94)}
+            .profil .r6-avatar-upload .r6-avatar-edit:focus-visible{outline:2px solid #0062f5;outline-offset:2px}
+            .profil .r6-avatar-upload .r6-avatar-edit[aria-expanded="true"]{background:#0062f5;color:#fff}
+            .profil .r6-avatar-upload .r6-avatar-edit:hover:not([aria-expanded="true"]){background:var(--line,#e5e5e5)}
+            .profil .r6-avatar-upload .r6-avatar-edit svg{display:block;width:15px;height:15px;filter:none;flex:none}
             .r6-avatar-options[hidden]{display:none!important}
             .r6-avatar-options{position:fixed;inset:auto;margin:0;z-index:10000;display:flex;flex-direction:column;gap:2px;width:min(210px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#171717);border:1px solid var(--line,#e4e4e4);border-radius:12px;box-shadow:0 5px 20px #0002;text-align:left}
             .r6-avatar-options button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 10px;box-sizing:border-box;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font:400 13px/18px var(--font,inherit);cursor:pointer}
