@@ -317,6 +317,8 @@
             html[data-theme=dark] .profil .buyuk-k .profile-thought{background:#252527;color:#f7f7f7}
             .profile-thought .note-spam-mask{display:inline-block;height:15px;max-width:100%;vertical-align:middle;overflow:hidden;line-height:0}
             .profile-thought .note-spam-mask canvas{display:block;width:100%;height:100%}
+            .profil .buyuk-k .profile-thought-placeholder{display:inline;color:inherit;font:inherit}
+            .profil .buyuk-k .profile-thought-prompt{display:inline;color:inherit;font:inherit;opacity:.65;white-space:nowrap}
             .profil .buyuk-k button.profile-thought{cursor:pointer;transition:transform .15s}
             .profil .buyuk-k button.profile-thought:active{transform:scale(.96)}
             .profil .buyuk-k button.profile-thought:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -697,7 +699,13 @@
         <div class="ust3">
             <span @class(['buyuk-k', 'cevrimici' => $user->isOnline()])><x-redesign.avatar :user="$user" :size="90" class="buyuk" />
                 @if ($profileNotesReady && $r6Me)
-                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">{!! $activeProfileNote ? $noteBubbleHtml : e('Not bırak…') !!}</button>
+                    <button type="button" class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}" data-note-open aria-label="{{ $activeProfileNote ? 'Profil notunu düzenle' : 'Profil notu ekle' }}">
+                        @if (filled($activeProfileNote))
+                            {!! $noteBubbleHtml !!}<span class="profile-thought-prompt"> Not bırak…</span>
+                        @else
+                            <span class="profile-thought-placeholder">Not bırak…</span>
+                        @endif
+                    </button>
                 @elseif ($activeProfileNote)
                     <span class="profile-thought" data-note-color="{{ $savedNoteColor }}" style="{{ $customNoteStyle($savedNoteColor) }}">{!! $noteBubbleHtml !!}</span>
                 @endif
