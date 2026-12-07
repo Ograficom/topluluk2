@@ -1,0 +1,157 @@
+@extends('layouts.app')
+
+@section('r6', '1')
+@section('r6-fab-yok', '1')
+@section('title', 'Shop')
+@section('description', 'OgraFi Shop: mağaza ve ürün koleksiyonları.')
+@section('canonical', route('shop'))
+@section('robots', 'noindex,follow')
+
+@php
+    $shopCategories = [
+        'teknoloji' => ['Teknoloji', 'headphones'],
+        'giyim' => ['Giyim', 'shopping-bag'],
+        'aksesuar' => ['Aksesuar', 'gift'],
+        'kitap' => ['Kitap ve kırtasiye', 'book-open'],
+    ];
+    $shopExamples = [
+        ['name' => 'Kablosuz kulaklık', 'category' => 'teknoloji', 'icon' => 'headphones'],
+        ['name' => 'Günlük giyim', 'category' => 'giyim', 'icon' => 'shopping-bag'],
+        ['name' => 'Hediye koleksiyonu', 'category' => 'aksesuar', 'icon' => 'gift'],
+        ['name' => 'Masaüstü aksesuarları', 'category' => 'teknoloji', 'icon' => 'monitor'],
+        ['name' => 'Defter ve kırtasiye', 'category' => 'kitap', 'icon' => 'notebook-pen'],
+        ['name' => 'Kitap koleksiyonu', 'category' => 'kitap', 'icon' => 'book-open'],
+    ];
+    $shopCategory = request()->query('kategori');
+    if (! is_string($shopCategory) || ! isset($shopCategories[$shopCategory])) {
+        $shopCategory = '';
+    }
+    $shopVisible = collect($shopExamples)->filter(fn ($item) => $shopCategory === '' || $item['category'] === $shopCategory);
+@endphp
+
+@push('head')
+<style>
+    .og-shop { --shop-card:var(--card,#fff); --shop-ink:var(--ink,#17191c); --shop-muted:var(--muted,#61666c); --shop-chip:var(--chip,#f2f3f5); --shop-line:var(--line,#e5e7eb); --shop-accent:var(--accent,#0b5dd7); display:grid; gap:12px; min-width:0; color:var(--shop-ink); font-size:15px; line-height:1.45 }
+    .og-shop * { box-sizing:border-box }
+    .og-shop [hidden] { display:none!important }
+    .og-shop a { color:inherit; text-decoration:none }
+    .og-shop button { font:inherit; cursor:pointer }
+    .og-shop a:focus-visible,.og-shop button:focus-visible { outline:2px solid var(--shop-accent); outline-offset:3px }
+    .og-shop .os-panel { background:var(--shop-card); border-radius:var(--r-card,24px); padding:18px; min-width:0 }
+    .og-shop .os-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .og-shop h1,.og-shop h2,.og-shop h3,.og-shop p { margin:0 }
+    .og-shop h1 { font-size:24px; line-height:1.2; font-weight:700; letter-spacing:-.5px }
+    .og-shop h2 { font-size:18px; font-weight:650; line-height:1.3 }
+    .og-shop .os-caption { color:var(--shop-muted); font-size:13px }
+    .og-shop .os-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(86px,32%); align-items:center; min-height:164px; padding:20px; gap:8px; border-radius:18px; background:var(--shop-chip); margin-top:16px; overflow:hidden }
+    .og-shop .os-hero h2 { font-size:clamp(21px,3vw,29px); letter-spacing:-.6px; max-width:19ch; margin:5px 0 7px }
+    .og-shop .os-hero p { color:var(--shop-muted); font-size:14px; max-width:32ch }
+    .og-shop .os-hero-art { color:var(--shop-accent); display:grid; place-items:center; }
+    .og-shop .os-hero-art svg { width:100%; max-width:104px; height:auto; stroke-width:1.2 }
+    .og-shop .os-slider-controls { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:10px }
+    .og-shop .os-slider-controls button { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:var(--shop-ink); background:var(--shop-chip) }
+    .og-shop .os-slider-controls svg { width:17px; height:17px }
+    .og-shop .os-tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:3px 1px; margin-top:12px }
+    .og-shop .os-tabs::-webkit-scrollbar { display:none }
+    .og-shop .os-tab { display:inline-flex; align-items:center; gap:5px; flex:none; padding:8px 11px; border-radius:10px; background:var(--shop-chip); font-size:13px; white-space:nowrap }
+    .og-shop .os-tab[aria-current] { color:var(--shop-card); background:var(--shop-ink); font-weight:600 }
+    .og-shop .os-tab svg { width:15px; height:15px }
+    .og-shop .os-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px }
+    .og-shop .os-item { min-width:0; border:1px solid var(--shop-line); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:8px }
+    .og-shop .os-image { aspect-ratio:1/1; background:var(--shop-chip); border-radius:9px; color:var(--shop-muted); display:grid; place-items:center }
+    .og-shop .os-image svg { width:40%; height:auto; max-width:62px; stroke-width:1.25 }
+    .og-shop .os-item h3 { font-size:14px; font-weight:600; line-height:1.35; overflow-wrap:anywhere }
+    .og-shop .os-item .os-caption { font-size:12px }
+    .og-shop .os-item .os-soon { margin-top:auto; color:var(--shop-muted); font-size:12px; border-top:1px solid var(--shop-line); padding-top:8px }
+    .og-shop .os-help { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; text-align:center }
+    .og-shop .os-help a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px 2px; border-radius:12px; font-size:12px; background:var(--shop-chip) }
+    .og-shop .os-help svg { color:var(--shop-muted); width:22px; height:22px }
+    .og-shop .os-note { margin-top:7px; font-size:13px; color:var(--shop-muted) }
+    @media (max-width:700px) {
+        .og-shop { gap:8px; padding-inline:8px }
+        .og-shop .os-panel { padding:13px; border-radius:18px }
+        .og-shop .os-hero { min-height:142px; padding:15px }
+        .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+        .og-shop .os-item h3 { font-size:13px }
+    }
+    @media (max-width:340px) { .og-shop .os-help { gap:4px } .og-shop .os-help a { font-size:11px } }
+</style>
+@endpush
+
+@section('content')
+<div class="og-shop">
+    <section class="os-panel" aria-labelledby="shop-title">
+        <div class="os-heading">
+            <h1 id="shop-title">Shop</h1>
+            <span class="os-caption">Yakında</span>
+        </div>
+        <div data-shop-slides>
+            <div class="os-hero" data-shop-slide>
+                <div><span class="os-caption">OgraFi Shop</span><h2>Yeni bir keşif alanı.</h2><p>Mağaza koleksiyonlarımız hazırlanıyor.</p></div>
+                <div class="os-hero-art" aria-hidden="true"><x-redesign.icon name="shopping-bag" /></div>
+            </div>
+            <div class="os-hero" data-shop-slide hidden>
+                <div><span class="os-caption">Teknoloji</span><h2>Günlük hayatınıza eşlik eden ürünler.</h2><p>Yeni koleksiyonlar için mağazamızı takip edin.</p></div>
+                <div class="os-hero-art" aria-hidden="true"><x-redesign.icon name="headphones" /></div>
+            </div>
+            <div class="os-hero" data-shop-slide hidden>
+                <div><span class="os-caption">Koleksiyonlar</span><h2>Kendiniz ve sevdikleriniz için.</h2><p>Farklı kategorilerde ürünler yakında.</p></div>
+                <div class="os-hero-art" aria-hidden="true"><x-redesign.icon name="gift" /></div>
+            </div>
+            <div class="os-slider-controls" hidden>
+                <span class="os-caption" data-shop-count aria-live="polite">1 / 3</span>
+                <button type="button" data-shop-prev aria-label="Önceki slayt"><x-redesign.icon name="chevron-left" /></button>
+                <button type="button" data-shop-next aria-label="Sonraki slayt"><x-redesign.icon name="chevron-right" /></button>
+            </div>
+        </div>
+    </section>
+
+    <section class="os-panel" aria-labelledby="shop-products">
+        <div class="os-heading"><h2 id="shop-products">Ürünler</h2><span class="os-caption">Ön izleme</span></div>
+        <nav class="os-tabs" aria-label="Ürün kategorileri">
+            <a class="os-tab" href="{{ route('shop') }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
+            @foreach ($shopCategories as $key => $category)
+                <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif><x-redesign.icon :name="$category[1]" />{{ $category[0] }}</a>
+            @endforeach
+        </nav>
+        <p class="os-note">Bu kartlar örnek ürünlerdir. Satış henüz başlamadı.</p>
+        <div class="os-grid">
+            @foreach ($shopVisible as $item)
+                <article class="os-item">
+                    <div class="os-image" aria-hidden="true"><x-redesign.icon :name="$item['icon']" /></div>
+                    <span class="os-caption">{{ $shopCategories[$item['category']][0] }}</span>
+                    <h3>{{ $item['name'] }}</h3>
+                    <span class="os-soon">Yakında</span>
+                </article>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="os-panel" aria-label="Mağaza desteği">
+        <div class="os-help">
+            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}"><x-redesign.icon name="inbox" />Kargo bilgileri</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}"><x-redesign.icon name="refresh-cw" />İade bilgileri</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}"><x-redesign.icon name="headphones" />İletişim</a>
+        </div>
+    </section>
+</div>
+<script>
+(() => {
+    const root = document.querySelector('[data-shop-slides]');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll('[data-shop-slide]'));
+    const controls = root.querySelector('.os-slider-controls');
+    if (slides.length < 2 || !controls) return;
+    let current = 0;
+    const show = index => {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => { slide.hidden = i !== current; });
+        root.querySelector('[data-shop-count]').textContent = (current + 1) + ' / ' + slides.length;
+    };
+    controls.hidden = false;
+    root.querySelector('[data-shop-prev]').addEventListener('click', () => show(current - 1));
+    root.querySelector('[data-shop-next]').addEventListener('click', () => show(current + 1));
+    show(0);
+})();
+</script>
+@endsection
