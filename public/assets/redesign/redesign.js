@@ -413,6 +413,17 @@
       body.replaceChildren();
       const note = document.createElement('p'); note.textContent = 'Tepki verenler listesi PRO üyelerine özeldir.';
       const link = document.createElement('a'); link.className='r6-viewers-upgrade'; link.href=customReactions.upgrade || '/pro'; link.textContent='PRO’yu incele';
+      const proDialog = document.getElementById('r6AdProDialog');
+      if (proDialog && typeof proDialog.showModal === 'function') {
+        link.setAttribute('data-ad-pro-open', '');
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.setAttribute('aria-controls', 'r6AdProDialog');
+        link.addEventListener('click', () => {
+          clearTimeout(viewerCloseTimer);
+          // Let the existing delegated PRO opener run before removing its trigger.
+          queueMicrotask(() => { if (proDialog.open && viewerPopup === popup) closeViewers(); });
+        });
+      }
       body.append(note,link); position();
     };
     popup.addEventListener('pointerenter',()=>clearTimeout(viewerCloseTimer));
