@@ -65,6 +65,8 @@
     .og-shop .os-tool-empty { text-align:center; padding:16px 6px 10px; display:grid; gap:8px; justify-items:center }
     .og-shop .os-tool-empty > svg { width:36px; height:36px; color:var(--shop-muted); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tool-link { color:var(--shop-accent); font-weight:600; padding:6px }
+    .og-shop .os-checkout-link { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:42px; padding:8px 12px; border-radius:10px; background:var(--shop-accent); color:#fff; font-size:14px; font-weight:600; text-decoration:none; box-sizing:border-box }
+    .og-shop .os-checkout-link svg { width:17px; height:17px }
     @media(max-width:480px) { .og-shop .os-tools { gap:2px } .og-shop .os-tool { width:34px; height:34px } .og-shop .os-tool svg { width:20px; height:20px } }
     .og-shop h1,.og-shop h2,.og-shop h3,.og-shop p { margin:0 }
     .og-shop h1 { font-size:24px; line-height:1.2; font-weight:700; letter-spacing:-.5px }
@@ -327,6 +329,7 @@
                     </li>
                 @endforeach
             </ul>
+            <a class="os-checkout-link" data-shop-checkout href="{{ route('shop.checkout') }}" hidden>Ödemeye geç <x-redesign.icon name="chevron-right" /></a>
             <p class="os-caption">Sepetin bu tarayıcıda saklanır. Satış henüz başlamadı.</p>
         </div>
         <div class="os-tool-empty" data-shop-panel="favorites" hidden>
@@ -486,6 +489,7 @@
         cartRows.forEach(row => { row.hidden = !cart.has(row.dataset.shopCartRow); });
         shop.querySelector('[data-shop-cart-list]').hidden = cart.size === 0;
         shop.querySelector('[data-shop-cart-empty]').hidden = cart.size !== 0;
+        shop.querySelector('[data-shop-checkout]').hidden = cart.size === 0;
         const count = shop.querySelector('[data-shop-cart-count]');
         count.textContent = cart.size > 99 ? '99+' : String(cart.size);
         count.hidden = cart.size === 0;
@@ -510,6 +514,16 @@
         cart.delete(button.dataset.shopRemoveCart);
         saveCart();
     }));
+    const refreshCart = () => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            cart.clear();
+            if (Array.isArray(saved)) saved.forEach(slug => { if (cartAllowed.has(slug)) cart.add(slug); });
+        } catch (_) {}
+        renderCart();
+    };
+    window.addEventListener('pageshow', refreshCart);
+    window.addEventListener('storage', event => { if (event.key === cartKey || event.key === null) refreshCart(); });
     renderCart();
 })();
 (() => {
