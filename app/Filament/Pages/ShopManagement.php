@@ -88,6 +88,8 @@ class ShopManagement extends Page
                             Select::make('icon')->label('Görsel yoksa simge')->options($this->icons())->default('shopping-bag')->required(),
                             TextInput::make('price')->label('Fiyat (TL)')->numeric()->minValue(0)->maxValue(99999999)->step(0.01)
                                 ->helperText('Boş bırakılırsa fiyat gösterilmez. Satış sistemi henüz aktif değil.'),
+                            TextInput::make('stock')->label('Stok miktarı')->numeric()->minValue(0)->maxValue(99999999)->rules(['integer'])
+                                ->helperText('Boş bırakılırsa stok belirtilmedi olarak gösterilir.'),
                             Toggle::make('enabled')->label('Mağazada göster')->default(true),
                             FileUpload::make('images')
                                 ->label('Ürün fotoğrafları')
@@ -96,6 +98,8 @@ class ShopManagement extends Page
                                 ->multiple()->reorderable()->maxFiles(ShopSetting::MAX_PRODUCT_IMAGES)->maxSize(5120)
                                 ->helperText('En fazla 10 fotoğraf, her biri 5 MB. İlk fotoğraf kapak olarak kullanılır. Sürükleyerek sıralayabilirsiniz.')
                                 ->columnSpanFull(),
+                            Textarea::make('short_description')->label('Kısa açıklama')->maxLength(220)->rows(2)->columnSpanFull()
+                                ->helperText('Ürün adının altında gösterilir. Boş bırakılırsa ürün açıklamasından kısa bir özet kullanılır.'),
                             Textarea::make('description')->label('Ürün açıklaması')->required()->maxLength(10000)->rows(4)->columnSpanFull(),
                         ])->columns(2)->defaultItems(0)->maxItems(200)->reorderable()->collapsible()->collapsed()->columnSpanFull(),
                 ]),
