@@ -106,6 +106,14 @@
         </div>
     </section>
 
+    <section class="os-panel" aria-label="Mağaza desteği">
+        <div class="os-help">
+            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}"><x-redesign.icon name="inbox" />Kargo bilgileri</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}"><x-redesign.icon name="refresh-cw" />İade bilgileri</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}"><x-redesign.icon name="headphones" />İletişim</a>
+        </div>
+    </section>
+
     <section class="os-panel" aria-labelledby="shop-products">
         <div class="os-heading"><h2 id="shop-products">Ürünler</h2><span class="os-caption">Ön izleme</span></div>
         <nav class="os-tabs" aria-label="Ürün kategorileri">
@@ -127,13 +135,6 @@
         </div>
     </section>
 
-    <section class="os-panel" aria-label="Mağaza desteği">
-        <div class="os-help">
-            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}"><x-redesign.icon name="inbox" />Kargo bilgileri</a>
-            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}"><x-redesign.icon name="refresh-cw" />İade bilgileri</a>
-            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}"><x-redesign.icon name="headphones" />İletişim</a>
-        </div>
-    </section>
 </div>
 <script>
 (() => {
