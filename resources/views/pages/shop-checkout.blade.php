@@ -13,7 +13,7 @@
     .og-checkout h1,.og-checkout h2,.og-checkout p{margin:0}
     .og-checkout a{text-decoration:none}
     .og-checkout :is(a,button):focus-visible{outline:2px solid var(--co-accent);outline-offset:3px}
-    .og-checkout .co-head{padding:18px 20px;background:var(--co-card);border-radius:16px;margin-bottom:10px}
+    .og-checkout .co-cart-card{background:var(--co-card);border-radius:16px;min-width:0;overflow:hidden}.og-checkout .co-head{padding:18px 20px 16px}
     .og-checkout .co-back{display:inline-flex;align-items:center;gap:5px;color:var(--co-muted);margin-bottom:12px;font-size:12px}
     .og-checkout .co-back:hover{color:var(--co-accent)}
     .og-checkout .co-back svg{width:15px;height:15px}
@@ -24,8 +24,8 @@
     .og-checkout h2{font-size:15px;line-height:1.4;font-weight:600}
     .og-checkout .co-muted{color:var(--co-muted);font-size:12px;line-height:1.5}
     .og-checkout .co-heading .co-muted{margin-top:3px}
-    .og-checkout .co-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:start}
-    .og-checkout .co-products,.og-checkout .co-summary{background:var(--co-card);border-radius:16px;padding:16px;min-width:0}
+    .og-checkout .co-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+    .og-checkout .co-products{padding:0 20px 18px;min-width:0}.og-checkout .co-summary{background:var(--co-card);border-radius:16px;padding:16px;min-width:0;width:min(100%,320px);justify-self:end}.og-checkout .co-products .co-section-head{padding-top:14px;border-top:1px solid var(--co-line)}
     .og-checkout .co-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--co-line)}
     .og-checkout .co-count{font-size:11px;color:var(--co-muted);background:var(--co-chip);border-radius:7px;padding:3px 7px;white-space:nowrap}
     .og-checkout .co-list{display:grid;gap:0}
@@ -70,9 +70,8 @@
     .og-checkout .co-continue svg{width:15px;height:15px}
     @media(max-width:700px){
         .og-checkout{margin:8px}
-        .og-checkout .co-head,.og-checkout .co-products,.og-checkout .co-summary{padding:13px;border-radius:13px}
+        .og-checkout .co-cart-card,.og-checkout .co-summary{border-radius:13px}.og-checkout .co-head{padding:13px}.og-checkout .co-products{padding:0 13px 13px}.og-checkout .co-summary{padding:13px;width:100%}
         .og-checkout .co-grid{grid-template-columns:minmax(0,1fr);gap:8px}
-        .og-checkout .co-head{margin-bottom:8px}
         .og-checkout h1{font-size:21px}
         .og-checkout .co-thumb{flex-basis:64px;width:64px;height:64px}
         .og-checkout .co-remove{flex-basis:36px;width:36px;height:36px}
@@ -83,6 +82,8 @@
 
 @section('content')
 <div class="og-checkout" data-checkout data-google-pay-test="{{ request()->query('google-pay') === 'test' ? '1' : '0' }}">
+    <div class="co-grid" data-checkout-review>
+        <div class="co-cart-card">
     <header class="co-head">
         <a class="co-back" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" /> Mağazaya dön</a>
         <div class="co-heading">
@@ -93,7 +94,6 @@
             </div>
         </div>
     </header>
-    <div class="co-grid" data-checkout-review>
         <section class="co-products" aria-labelledby="co-products">
             <div class="co-section-head">
                 <h2 id="co-products">Sepetindeki ürünler</h2>
@@ -125,6 +125,7 @@
             </div>
             <noscript><p class="co-muted">Sepetini görmek için JavaScript'i etkinleştir.</p></noscript>
         </section>
+        </div>
         <section class="co-summary" aria-labelledby="co-summary-title">
             <h2 id="co-summary-title">Sipariş özeti</h2>
             <div class="co-line"><span class="co-muted">Ürün sayısı</span><strong data-checkout-count>–</strong></div>
