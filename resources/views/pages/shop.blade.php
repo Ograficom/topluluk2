@@ -33,7 +33,7 @@
     .og-shop .os-shop-header { position:relative; padding:9px 18px; background:var(--shop-card); border-radius:var(--r-card,24px) var(--r-card,24px) 0 0; min-width:0 }
     .og-shop .os-intro { padding-top:0 }
     @media(min-width:701px) {
-        .og-shop .os-shop-header { position:sticky; top:60px; z-index:19; border-radius:0; box-shadow:0 1px 0 var(--shop-line) }
+        .og-shop .os-shop-header { position:relative; top:auto; z-index:auto }
     }
     @media(max-width:700px) {
         body.r6-shop-scroll-down > header.ust { visibility:hidden; pointer-events:none }
