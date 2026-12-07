@@ -53,9 +53,16 @@
     .og-shop .os-item h3 { font-size:14px; font-weight:600; line-height:1.35; overflow-wrap:anywhere }
     .og-shop .os-item .os-caption { font-size:12px }
     .og-shop .os-item .os-soon { margin-top:auto; color:var(--shop-muted); font-size:12px; border-top:1px solid var(--shop-line); padding-top:8px }
-    .og-shop .os-help { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; text-align:center }
-    .og-shop .os-help a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px 2px; border-radius:12px; font-size:12px; background:var(--shop-chip) }
-    .og-shop .os-help svg { color:var(--shop-muted); width:22px; height:22px }
+    .og-shop .os-help { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+    .og-shop .os-help a { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:12px; border:1px solid var(--shop-line); border-radius:14px; background:var(--shop-card); transition:background .18s,border-color .18s }
+    .og-shop .os-help .os-help-icon { width:38px; height:38px; display:grid; place-items:center; background:var(--unread,#eaf3ff); color:var(--shop-accent); border-radius:11px; margin-bottom:5px }
+    .og-shop .os-help .os-help-icon svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+    .og-shop .os-help .os-help-arrow { position:absolute; top:13px; right:12px; color:var(--shop-muted) }
+    .og-shop .os-help .os-help-arrow svg { width:16px; height:16px }
+    .og-shop .os-help strong { font-size:14px; font-weight:600; line-height:1.35 }
+    .og-shop .os-help .os-help-description { font-size:12px; line-height:1.4; color:var(--shop-muted) }
+    @media (hover:hover) { .og-shop .os-help a:hover { border-color:var(--shop-accent); background:var(--shop-chip) } .og-shop .os-help a:hover .os-help-arrow { color:var(--shop-accent) } }
+    .og-shop .os-help a:active { background:var(--shop-chip) }
     .og-shop .os-note { margin-top:7px; font-size:13px; color:var(--shop-muted) }
     @media (max-width:700px) {
         .og-shop { margin-inline:8px; border-radius:18px }
@@ -65,7 +72,16 @@
         .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
         .og-shop .os-item h3 { font-size:13px }
     }
-    @media (max-width:340px) { .og-shop .os-help { gap:4px } .og-shop .os-help a { font-size:11px } }
+    @media (max-width:700px) {
+        .og-shop .os-help { gap:6px }
+        .og-shop .os-help a { padding:9px 7px; border-radius:11px }
+        .og-shop .os-help .os-help-icon { width:32px; height:32px; border-radius:9px }
+        .og-shop .os-help .os-help-icon svg { width:19px; height:19px }
+        .og-shop .os-help .os-help-arrow { top:10px; right:7px }
+        .og-shop .os-help .os-help-arrow svg { width:13px; height:13px }
+        .og-shop .os-help strong { font-size:12px }
+        .og-shop .os-help .os-help-description { font-size:11px; overflow-wrap:anywhere }
+    }
 </style>
 @endpush
 
@@ -99,9 +115,24 @@
 
     <section class="os-panel" aria-label="Mağaza desteği">
         <div class="os-help">
-            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}"><x-redesign.icon name="inbox" />Kargo bilgileri</a>
-            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}"><x-redesign.icon name="refresh-cw" />İade bilgileri</a>
-            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}"><x-redesign.icon name="headphones" />İletişim</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}">
+                <span class="os-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h12v12H3zM15 9h4l3 4v4h-7"/><path d="M19 9v4h3"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+                <span class="os-help-arrow"><x-redesign.icon name="arrow-up-right" /></span>
+                <strong>Kargo bilgileri</strong>
+                <span class="os-help-description">Teslimat ve gönderim</span>
+            </a>
+            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}">
+                <span class="os-help-icon"><x-redesign.icon name="refresh-cw" /></span>
+                <span class="os-help-arrow"><x-redesign.icon name="arrow-up-right" /></span>
+                <strong>İade bilgileri</strong>
+                <span class="os-help-description">İade ve değişim</span>
+            </a>
+            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}">
+                <span class="os-help-icon"><x-redesign.icon name="headphones" /></span>
+                <span class="os-help-arrow"><x-redesign.icon name="arrow-up-right" /></span>
+                <strong>İletişim</strong>
+                <span class="os-help-description">Yardım ve destek</span>
+            </a>
         </div>
     </section>
 
