@@ -270,14 +270,19 @@ Route::get('/about', fn () => redirect()->route('pages.show', 'about'));
 Route::get('/rules', fn () => redirect()->route('pages.show', 'rules'));
 Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy'));
 Route::get('/contacts', [CommunityController::class, 'contacts'])->name('contacts');
-Route::view('/shop', 'pages.shop')->name('shop');
+Route::get('/shop', function () {
+    abort_unless(config('shop.enabled'), 404);
+    return view('pages.shop');
+})->name('shop');
 Route::get('/shop/sepet/odeme', function () {
+    abort_unless(config('shop.enabled'), 404);
     $products = \App\Models\ShopSetting::productsForDisplay();
 
     return response()->view('pages.shop-checkout', compact('products'))
         ->header('Cache-Control', 'private, no-store');
 })->name('shop.checkout');
 Route::get('/shop/{slug}', function (string $slug) {
+    abort_unless(config('shop.enabled'), 404);
     $products = collect(\App\Models\ShopSetting::productsForDisplay());
     $product = $products->get($slug);
     abort_unless(is_array($product), 404);

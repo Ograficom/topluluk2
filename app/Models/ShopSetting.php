@@ -58,6 +58,10 @@ class ShopSetting extends Model
 
     public static function featuredProductsForDisplay(): array
     {
+        if (! config('shop.enabled')) {
+            return [];
+        }
+
         return array_filter(static::productsForDisplay(), fn (array $product): bool => (bool) ($product['featured'] ?? false));
     }
 

@@ -10,6 +10,23 @@ class ShopManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['shop.enabled' => true]);
+    }
+
+    public function test_paused_shop_is_not_accessible_but_catalog_and_pro_checkout_remain(): void
+    {
+        config(['shop.enabled' => false, 'redesign.pro.prices.monthly' => 75]);
+        $this->get(route('shop'))->assertNotFound();
+        $this->get(route('shop.checkout'))->assertNotFound();
+        $this->get(route('shop.product', ['slug' => 'kablosuz-kulaklik']))->assertNotFound();
+        $this->assertSame([], ShopSetting::featuredProductsForDisplay());
+        $this->assertArrayHasKey('kablosuz-kulaklik', ShopSetting::productsForDisplay());
+        $this->actingAs(\App\Models\User::factory()->create())->get(route('pro.checkout.test', ['plan' => 'monthly']))->assertOk();
+    }
+
     public function test_shop_preserves_preview_catalog_until_first_save(): void
     {
         $this->assertArrayHasKey('kablosuz-kulaklik', ShopSetting::productsForDisplay());
