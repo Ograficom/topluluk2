@@ -24,7 +24,7 @@ final class PostCollaborationController extends Controller
             ->whereNotIn('id', $viewer->blockedByUsers()->select('users.id'))
             ->when($term !== '', fn ($q) => $q->where(function ($q) use ($pattern) {
                 foreach (['username', 'full_name', 'name'] as $column) {
-                    $q->orWhereRaw("$column LIKE ? ESCAPE '!'", [$pattern]);
+                    $q->orWhere(fn ($field) => $field->where($column, 'not like', '%@%')->whereRaw("$column LIKE ? ESCAPE '!'", [$pattern]));
                 }
             }))
             ->orderByDesc('id')->limit(8)->get(['id', 'username', 'name', 'full_name', 'avatar_path']);

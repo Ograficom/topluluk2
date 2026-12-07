@@ -70,7 +70,7 @@
       const name=document.createElement('strong'); name.textContent=user.name;
       const handle=document.createElement('small'); handle.textContent='@'+user.username;
       person.append(name,handle); btn.append(img,person);
-      btn.addEventListener('click',()=>choose(user.username));
+      btn.addEventListener('click',event=>{event.stopPropagation();choose(user.username);});
       list.append(btn);
     });
     position();
