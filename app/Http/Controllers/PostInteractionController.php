@@ -325,11 +325,23 @@ class PostInteractionController extends Controller
             ] + ($emoji !== null ? ['emoji' => $emoji] : []));
         });
 
-        if (! $changed && $comment->user && ! $comment->user->is($request->user())) {
-            $reputation = app(\App\Services\ReputationService::class);
-            $eventKey = 'comment-like:'.$comment->id.':'.$request->user()->id;
-            if ($removed) $reputation->revoke($comment->user, \App\Services\ReputationService::COMMENT_LIKED, $eventKey, 'Yorum beğenisi geri alındı', Comment::class, $comment->id);
-            else $reputation->award($comment->user, \App\Services\ReputationService::COMMENT_LIKED, $eventKey, 'Yorumu beğenildi', Comment::class, $comment->id);
+        // The reaction is already committed. A reputation failure must not
+        // make the client believe the reaction failed and toggle it again.
+        if (! $changed) {
+            try {
+                if ($comment->user && ! $comment->user->is($request->user())) {
+                    $reputation = app(\App\Services\ReputationService::class);
+                    $eventKey = 'comment-like:'.$comment->id.':'.$request->user()->id;
+
+                    if ($removed) {
+                        $reputation->revoke($comment->user, \App\Services\ReputationService::COMMENT_LIKED, $eventKey, 'Yorum beğenisi geri alındı', Comment::class, $comment->id);
+                    } else {
+                        $reputation->award($comment->user, \App\Services\ReputationService::COMMENT_LIKED, $eventKey, 'Yorumu beğenildi', Comment::class, $comment->id);
+                    }
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
         }
 
         if ($request->expectsJson()) {
