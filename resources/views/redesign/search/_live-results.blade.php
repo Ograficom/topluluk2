@@ -1,4 +1,4 @@
-<a class="ara-live-all" href="{{ route('posts.index', ['q' => $term]) }}"><x-redesign.icon name="arrow-left" /><span>Tüm sonuçları göster</span><x-redesign.icon name="chevron-right" /></a>
+<a class="ara-live-all" href="{{ route('posts.index', ['q' => $term]) }}"><x-redesign.icon name="search" /><span>Tüm sonuçları göster</span><x-redesign.icon name="chevron-right" /></a>
 @if ($members->isNotEmpty())
     <section class="ara-live-group" aria-label="Kullanıcılar">
         <h3>Kullanıcılar</h3>
