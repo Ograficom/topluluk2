@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,7 +13,7 @@ class ShopSetting extends Model
 
     protected function casts(): array
     {
-        return ['products' => 'array', 'slides' => 'array'];
+        return ['products' => 'array', 'slides' => 'array', 'public_enabled' => 'boolean'];
     }
 
     public static function defaults(): array
@@ -43,6 +44,33 @@ class ShopSetting extends Model
         return $record ? $record->only(['products', 'slides']) : static::defaults();
     }
 
+    public static function isPublicEnabled(): bool
+    {
+        if (! Schema::hasColumn('shop_settings', 'public_enabled')) {
+            return (bool) config('shop.enabled');
+        }
+
+        $enabled = static::query()->whereKey(1)->value('public_enabled');
+
+        return $enabled === null ? (bool) config('shop.enabled') : (bool) $enabled;
+    }
+
+    public static function setPublicEnabled(bool $enabled): void
+    {
+        $defaults = static::defaults();
+        $now = now();
+
+        // Only change visibility on existing records; never replace their catalog.
+        DB::table('shop_settings')->upsert([[
+            'id' => 1,
+            'products' => json_encode($defaults['products'], JSON_THROW_ON_ERROR),
+            'slides' => json_encode($defaults['slides'], JSON_THROW_ON_ERROR),
+            'public_enabled' => $enabled,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]], ['id'], ['public_enabled', 'updated_at']);
+    }
+
     public static function productsForDisplay(): array
     {
         return collect(static::settings()['products'])
@@ -58,7 +86,7 @@ class ShopSetting extends Model
 
     public static function featuredProductsForDisplay(): array
     {
-        if (! config('shop.enabled')) {
+        if (! static::isPublicEnabled()) {
             return [];
         }
 
