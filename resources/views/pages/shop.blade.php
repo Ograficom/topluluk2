@@ -70,6 +70,22 @@
     .og-shop .os-item .os-caption { font-size:12px }
     .og-shop .os-item .os-price { font-weight:600; font-size:14px }
     .og-shop .os-item .os-soon { margin-top:auto; color:var(--shop-muted); font-size:12px; border-top:1px solid var(--shop-line); padding-top:8px }
+    .og-shop .os-item-link { display:flex; flex-direction:column; gap:8px; min-width:0; flex:1 }
+    .og-shop .os-item .os-price { margin-top:auto; border-top:1px solid var(--shop-line); padding-top:8px; line-height:1.35; overflow-wrap:anywhere }
+    .og-shop .os-item .os-price.os-no-price { font-weight:400; font-size:12px; color:var(--shop-muted) }
+    .og-shop .os-item-actions { display:grid; grid-template-columns:34px minmax(0,1fr); gap:6px; align-items:stretch; transition:opacity .18s }
+    .og-shop .os-item-actions button,.og-shop .os-item-actions a { display:flex; align-items:center; justify-content:center; gap:4px; min-height:34px; padding:5px; border:0; border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); font-size:12px; font-weight:600; line-height:1.2; text-align:center }
+    .og-shop .os-item-actions svg { width:18px; height:18px }
+    .og-shop .os-item-actions .os-detail { background:var(--shop-accent); color:#fff }
+    .og-shop .os-like[aria-pressed="true"] { color:#e34b62 }
+    .og-shop .os-like[aria-pressed="true"] svg { fill:currentColor }
+    @media (hover:hover) and (pointer:fine) { .og-shop .os-item-actions { opacity:0; pointer-events:none } .og-shop .os-item:hover .os-item-actions,.og-shop .os-item:focus-within .os-item-actions { opacity:1; pointer-events:auto } .og-shop .os-like:hover { color:#e34b62 } }
+    .og-shop .os-favorite-list { display:grid; gap:8px; width:100%; text-align:left }
+    .og-shop .os-favorite-list li { list-style:none; margin:0; display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--shop-line) }
+    .og-shop .os-favorite-list { padding:0; margin:0 }
+    .og-shop .os-favorite-list a { flex:1; min-width:0; overflow-wrap:anywhere; font-weight:500 }
+    .og-shop .os-favorite-list .os-like { flex:none }
+    @media (prefers-reduced-motion:reduce) { .og-shop .os-item-actions { transition:none } }
     .og-shop .os-help { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:12px 0 15px; border-bottom:1px solid var(--shop-line) }
     .og-shop .os-help a { display:flex; align-items:center; gap:9px; min-width:0 }
     .og-shop .os-help .os-help-icon { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; background:var(--shop-chip); color:var(--shop-ink); border-radius:11px; transition:background .18s,color .18s }
@@ -102,6 +118,11 @@
         .og-shop .os-item { gap:5px; padding:6px; border-radius:11px }
         .og-shop .os-image { border-radius:7px }
         .og-shop .os-item h3 { font-size:13px; line-height:1.35 }
+        .og-shop .os-item-link { gap:5px }
+        .og-shop .os-item .os-price { padding-top:6px; font-size:13px }
+        .og-shop .os-item .os-price.os-no-price { font-size:11px }
+        .og-shop .os-item-actions { grid-template-columns:36px minmax(0,1fr); gap:4px; opacity:1; pointer-events:auto }
+        .og-shop .os-item-actions button,.og-shop .os-item-actions a { min-height:40px; padding:4px; font-size:11px }
         .og-shop .os-item .os-caption,.og-shop .os-item .os-soon { font-size:11px }
         .og-shop .os-item .os-soon { padding-top:6px }
         .og-shop .os-help { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:4px 0 12px }
@@ -188,19 +209,28 @@
         <p class="os-note">Satış henüz başlamadı.</p>
         <div class="os-grid">
             @forelse ($shopVisible as $slug => $item)
-                <a class="os-item" href="{{ route('shop.product', ['slug' => $slug]) }}">
-                    <div class="os-image" aria-hidden="true">
-                        @if ($image = \App\Models\ShopSetting::imageUrl($item['image'] ?? null, 'products'))
-                            <img src="{{ $image }}" alt="" loading="lazy">
+                <article class="os-item">
+                    <a class="os-item-link" href="{{ route('shop.product', ['slug' => $slug]) }}">
+                        <div class="os-image" aria-hidden="true">
+                            @if ($image = \App\Models\ShopSetting::imageUrl($item['image'] ?? null, 'products'))
+                                <img src="{{ $image }}" alt="" loading="lazy">
+                            @else
+                                <x-redesign.icon :name="$item['icon']" />
+                            @endif
+                        </div>
+                        <span class="os-caption">{{ $shopCategories[$item['category']][0] }}</span>
+                        <h3>{{ $item['name'] }}</h3>
+                        @if (isset($item['price']))
+                            <span class="os-price">{{ number_format((float) $item['price'], 2, ',', '.') }} ₺</span>
                         @else
-                            <x-redesign.icon :name="$item['icon']" />
+                            <span class="os-price os-no-price">Fiyat belirlenmedi</span>
                         @endif
+                    </a>
+                    <div class="os-item-actions">
+                        <button type="button" class="os-like" data-shop-like="{{ $slug }}" aria-label="{{ $item['name'] }} – favori" aria-pressed="false"><x-redesign.icon name="heart" /></button>
+                        <a class="os-detail" href="{{ route('shop.product', ['slug' => $slug]) }}">Ayrıntılı gör</a>
                     </div>
-                    <span class="os-caption">{{ $shopCategories[$item['category']][0] }}</span>
-                    <h3>{{ $item['name'] }}</h3>
-                    @if (isset($item['price']))<span class="os-price">{{ number_format((float) $item['price'], 2, ',', '.') }} ₺</span>@endif
-                    <span class="os-soon">Yakında</span>
-                </a>
+                </article>
             @empty
                 <p class="os-note" style="grid-column:1/-1">Bu kategoride henüz ürün bulunmuyor.</p>
             @endforelse
@@ -219,8 +249,17 @@
         </div>
         <div class="os-tool-empty" data-shop-panel="favorites" hidden>
             <x-redesign.icon name="heart" />
-            <strong>Favori ürününüz yok</strong>
-            <p class="os-caption">Mağazanın favori ürün özelliği yakında açılacak.</p>
+            <strong data-shop-favorite-empty>Favori ürününüz yok</strong>
+            <p class="os-caption" data-shop-favorite-empty>Beğendiğiniz ürünleri kalp simgesine tıklayarak ekleyebilirsiniz.</p>
+            <ul class="os-favorite-list" data-shop-favorite-list hidden>
+                @foreach ($shopExamples as $favoriteSlug => $favoriteItem)
+                    <li data-shop-favorite-row="{{ $favoriteSlug }}" hidden>
+                        <a href="{{ route('shop.product', ['slug' => $favoriteSlug]) }}">{{ $favoriteItem['name'] }}</a>
+                        <button type="button" class="os-tool os-like" data-shop-like="{{ $favoriteSlug }}" aria-label="{{ $favoriteItem['name'] }} – favori" aria-pressed="true"><x-redesign.icon name="heart" /></button>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="os-caption">Favoriler bu tarayıcıda saklanır.</p>
         </div>
         <div class="os-tool-empty" data-shop-panel="profile" hidden>
             <x-redesign.icon name="user-round" />
@@ -237,6 +276,34 @@
 
 </div>
 <script>
+(() => {
+    const shop = document.querySelector('.og-shop');
+    if (!shop) return;
+    const key = 'ografi-shop-favorites-v1-{{ auth()->id() ?? "guest" }}';
+    const rows = Array.from(shop.querySelectorAll('[data-shop-favorite-row]'));
+    const allowed = new Set(rows.map(row => row.dataset.shopFavoriteRow));
+    const buttons = Array.from(shop.querySelectorAll('[data-shop-like]'));
+    let favorites = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        if (Array.isArray(saved)) favorites = new Set(saved.filter(slug => allowed.has(slug)));
+    } catch (_) {}
+    const render = () => {
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(favorites.has(button.dataset.shopLike))));
+        rows.forEach(row => { row.hidden = !favorites.has(row.dataset.shopFavoriteRow); });
+        const list = shop.querySelector('[data-shop-favorite-list]');
+        if (list) list.hidden = favorites.size === 0;
+        shop.querySelectorAll('[data-shop-favorite-empty]').forEach(el => { el.hidden = favorites.size !== 0; });
+    };
+    buttons.forEach(button => button.addEventListener('click', () => {
+        const slug = button.dataset.shopLike;
+        if (!allowed.has(slug)) return;
+        if (favorites.has(slug)) favorites.delete(slug); else favorites.add(slug);
+        try { localStorage.setItem(key, JSON.stringify(Array.from(favorites))); } catch (_) {}
+        render();
+    }));
+    render();
+})();
 (() => {
     const dialog = document.querySelector('[data-shop-dialog]');
     if (!dialog || typeof dialog.showModal !== 'function') return;
