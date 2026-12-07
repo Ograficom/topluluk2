@@ -9,12 +9,13 @@
 
 @push('head')
 <style>
-    .og-product { --op-card:var(--card,#fff); --op-ink:var(--ink,#17191c); --op-muted:var(--muted,#61666c); --op-chip:var(--chip,#f2f3f5); --op-line:var(--line,#e5e7eb); --op-accent:var(--accent,#0b5dd7); color:var(--op-ink); display:grid; gap:12px; min-width:0; font-size:15px; line-height:1.5 }
+    .og-product { --op-card:var(--card,#fff); --op-ink:var(--ink,#17191c); --op-muted:var(--muted,#61666c); --op-chip:var(--chip,#f2f3f5); --op-line:var(--line,#e5e7eb); --op-accent:var(--accent,#0b5dd7); color:var(--op-ink); display:grid; gap:0; min-width:0; background:var(--op-card); border-radius:var(--r-card,24px); font-size:15px; line-height:1.5 }
     .og-product * { box-sizing:border-box }
     .og-product a { color:inherit; text-decoration:none }
     .og-product a:focus-visible { outline:2px solid var(--op-accent); outline-offset:3px }
     .og-product h1,.og-product h2,.og-product h3,.og-product p { margin:0 }
-    .og-product .op-panel { background:var(--op-card); border-radius:var(--r-card,24px); padding:18px; min-width:0 }
+    .og-product .op-panel { background:transparent; border-radius:0; padding:18px; min-width:0 }
+    .og-product .op-panel + .op-panel { padding-top:0 }
     .og-product .op-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; color:var(--op-muted); margin-bottom:16px }
     .og-product .op-breadcrumb svg { width:14px; height:14px }
     .og-product .op-breadcrumb a:hover { color:var(--op-accent) }
@@ -39,15 +40,32 @@
     .og-product .op-data div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--op-line) }
     .og-product .op-data dt { color:var(--op-muted) }
     .og-product .op-data dd { margin:0; text-align:right }
-    .og-product .op-support { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
-    .og-product .op-support a { display:grid; justify-items:center; text-align:center; gap:6px; padding:10px 4px; border-radius:12px; background:var(--op-chip); font-size:12px }
-    .og-product .op-support svg { width:22px; height:22px; color:var(--op-muted) }
+    .og-product .op-support { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:12px 0 15px; border-bottom:1px solid var(--op-line) }
+    .og-product .op-support a { display:flex; align-items:center; gap:9px; min-width:0 }
+    .og-product .op-support .op-support-icon { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; background:var(--op-chip); color:var(--op-ink); border-radius:11px; transition:background .18s,color .18s }
+    .og-product .op-support .op-support-icon svg { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+    .og-product .op-support .op-support-text { min-width:0; display:grid; gap:2px }
+    .og-product .op-support strong { font-size:13px; font-weight:600; line-height:1.3 }
+    .og-product .op-support .op-support-description { font-size:11px; line-height:1.4; color:var(--op-muted); overflow-wrap:anywhere }
+    @media (hover:hover) { .og-product .op-support a:hover strong { color:var(--op-accent) } .og-product .op-support a:hover .op-support-icon { color:var(--op-accent) } }
     .og-product .op-related { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px }
     .og-product .op-related a { display:grid; gap:8px; min-width:0; border:1px solid var(--op-line); border-radius:14px; padding:8px }
     .og-product .op-related a:hover { border-color:var(--op-accent) }
     .og-product .op-related .op-image { border-radius:9px }
     .og-product .op-related h3 { font-size:14px; font-weight:600; overflow-wrap:anywhere }
-    @media(max-width:700px) { .og-product { padding-inline:8px; gap:8px } .og-product .op-panel { padding:13px; border-radius:18px } .og-product .op-main { gap:14px; grid-template-columns:1fr } .og-product .op-image { aspect-ratio:4/3 } .og-product .op-related { grid-template-columns:repeat(2,minmax(0,1fr)) } .og-product .op-related .op-image { aspect-ratio:1/1 } }
+    @media(max-width:700px) { .og-product { margin-inline:8px; border-radius:18px } .og-product .op-panel { padding:13px } .og-product .op-panel + .op-panel { padding-top:0 } .og-product .op-main { gap:14px; grid-template-columns:1fr } .og-product .op-image { aspect-ratio:4/3 } .og-product .op-related { grid-template-columns:repeat(2,minmax(0,1fr)) } .og-product .op-related .op-image { aspect-ratio:1/1 } }
+    @media (max-width:700px) {
+        .og-product .op-support { gap:10px; padding:8px 0 12px }
+        .og-product .op-support a { gap:6px }
+        .og-product .op-support .op-support-icon { flex-basis:30px; width:30px; height:30px; border-radius:9px }
+        .og-product .op-support .op-support-icon svg { width:16px; height:16px }
+        .og-product .op-support strong { font-size:12px }
+        .og-product .op-support .op-support-description { font-size:11px }
+    }
+    @media (max-width:480px) {
+        .og-product .op-support { grid-template-columns:1fr; gap:12px }
+        .og-product .op-support a { gap:10px }
+    }
 </style>
 @endpush
 
@@ -90,9 +108,18 @@
 
     <section class="op-panel" aria-label="Mağaza desteği">
         <div class="op-support">
-            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}"><x-redesign.icon name="inbox" />Kargo bilgileri</a>
-            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}"><x-redesign.icon name="refresh-cw" />İade bilgileri</a>
-            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}"><x-redesign.icon name="headphones" />İletişim</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}">
+                <span class="op-support-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h12v12H3zM15 9h4l3 4v4h-7"/><path d="M19 9v4h3"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+                <span class="op-support-text"><strong>Kargo bilgileri</strong><span class="op-support-description">Teslimat ve gönderim</span></span>
+            </a>
+            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}">
+                <span class="op-support-icon"><x-redesign.icon name="refresh-cw" /></span>
+                <span class="op-support-text"><strong>İade bilgileri</strong><span class="op-support-description">İade ve değişim</span></span>
+            </a>
+            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}">
+                <span class="op-support-icon"><x-redesign.icon name="headphones" /></span>
+                <span class="op-support-text"><strong>İletişim</strong><span class="op-support-description">Yardım ve destek</span></span>
+            </a>
         </div>
     </section>
 
