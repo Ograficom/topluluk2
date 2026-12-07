@@ -34,4 +34,20 @@ class ShopCustomerProfileTest extends TestCase
         $this->deleteJson(route('shop.customer.destroy'))->assertOk()->assertJsonPath('saved', false);
         $this->assertNull($user->fresh()->shop_customer_profile);
     }
+
+    public function test_general_and_delivery_tabs_save_independently(): void
+    {
+        config(['shop.enabled' => true]);
+        $user = User::factory()->create();
+        $this->actingAs($user)->patchJson(route('shop.customer.update'), [
+            'section' => 'general', 'first_name' => 'Ada', 'last_name' => 'Deneme', 'phone' => '05001234567',
+        ])->assertOk()->assertJsonPath('profile.first_name', 'Ada');
+        $this->patchJson(route('shop.customer.update'), [
+            'section' => 'delivery', 'province' => 'Ankara', 'district' => 'Çankaya', 'address' => 'Örnek adres',
+        ])->assertOk()->assertJsonPath('profile.first_name', 'Ada')->assertJsonPath('profile.province', 'Ankara');
+        $this->patchJson(route('shop.customer.update'), [
+            'section' => 'general', 'first_name' => 'Yeni', 'last_name' => 'Deneme', 'phone' => '05001234567',
+        ])->assertOk()->assertJsonPath('profile.province', 'Ankara');
+        $this->patchJson(route('shop.customer.update'), ['section' => 'invalid'])->assertUnprocessable();
+    }
 }

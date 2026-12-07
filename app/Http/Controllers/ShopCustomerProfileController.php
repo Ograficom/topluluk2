@@ -34,7 +34,8 @@ class ShopCustomerProfileController extends Controller
     public function update(Request $request): JsonResponse
     {
         $this->ready();
-        $data = $request->validate([
+        $section = $request->validate(['section' => ['sometimes', 'required', 'in:general,delivery']])['section'] ?? null;
+        $rules = [
             'first_name' => ['required', 'string', 'max:80'],
             'last_name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9 ()-]{7,25}$/', function ($attribute, $value, $fail): void {
@@ -45,7 +46,13 @@ class ShopCustomerProfileController extends Controller
             'district' => ['required', 'string', 'max:80'],
             'address' => ['required', 'string', 'max:500'],
             'postal_code' => ['nullable', 'string', 'regex:/^[0-9]{5}$/D'],
-        ], [
+        ];
+        $fields = match ($section) {
+            'general' => ['first_name', 'last_name', 'phone'],
+            'delivery' => ['province', 'district', 'address', 'postal_code'],
+            default => array_keys($rules),
+        };
+        $data = $request->validate(array_intersect_key($rules, array_flip($fields)), [
             'required' => ':attribute alanı zorunludur.',
             'phone.regex' => 'Geçerli bir telefon numarası girin.',
             'postal_code.regex' => 'Posta kodu 5 rakamdan oluşmalıdır.',
@@ -54,7 +61,12 @@ class ShopCustomerProfileController extends Controller
             'province' => 'İl', 'district' => 'İlçe', 'address' => 'Açık adres',
             'postal_code' => 'Posta kodu',
         ]);
-        $request->user()->forceFill(['shop_customer_profile' => $data])->save();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $data): void {
+            $user = \App\Models\User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            $stored = $user->shop_customer_profile ?? [];
+            $user->forceFill(['shop_customer_profile' => array_replace($stored, $data)])->save();
+        });
+        $request->user()->refresh();
         return $this->profile($request);
     }
 
