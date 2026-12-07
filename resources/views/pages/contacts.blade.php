@@ -81,8 +81,8 @@
                 @error('message')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
             </li>
             <li class="form-group">
-                <label class="small color-gray" for="contact-attachments">Dosya ekleri (en fazla 5 dosya, her biri 2 MB)</label>
-                <input id="contact-attachments" class="form-attachments" name="attachments[]" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,.txt,.doc,.docx">
+                <label class="small color-gray" for="contact-attachments">Görsel ekleri (JPG, JPEG, PNG; en fazla 5 dosya, her biri 2 MB)</label>
+                <input id="contact-attachments" class="form-attachments" name="attachments[]" type="file" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png">
                 @error('attachments')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
                 @error('attachments.*')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
             </li>
@@ -119,6 +119,18 @@
             const submit = document.getElementById('contact-submit');
             const status = document.getElementById('contact-code-status');
             if (!form || !code || !codeField || !send || !submit || !status) return;
+            const attachmentInput = document.getElementById('contact-attachments');
+            attachmentInput?.addEventListener('change', () => {
+                const selected = Array.from(attachmentInput.files || []);
+                const invalid = selected.some(file => !/\.(jpe?g|png)$/i.test(file.name) || (file.type && !['image/jpeg','image/png'].includes(file.type)));
+                if (!invalid) return;
+                attachmentInput.value = '';
+                const names = form.querySelector('[data-contact-files]');
+                if (names) names.textContent = 'Henüz dosya seçilmedi';
+                const message = 'Yalnızca JPG, JPEG ve PNG görselleri yükleyebilirsin.';
+                if (window.ografiToast?.error) window.ografiToast.error(message);
+                else window.alert(message);
+            });
 
             const verify = document.getElementById('contact-verify-code');
             const verifiedMark = document.getElementById('contact-verified-mark');

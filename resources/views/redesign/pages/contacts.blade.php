@@ -102,14 +102,14 @@
         </div>
 
         <div class="alan">
-            <div class="et">Dosya ekleri<small>isteğe bağlı</small></div>
+            <div class="et">Görsel ekleri<small>isteğe bağlı</small></div>
             <div class="dosya">
                 <span class="onizleme"><x-redesign.icon name="image-plus" /></span>
                 <div class="bilgi">
-                    <b>Ekran görüntüsü ya da belge</b>
-                    <span>En fazla 5 dosya, her biri 2 MB · JPG, PNG, PDF, TXT, DOC</span>
+                    <b>Ekran görüntüsü veya fotoğraf</b>
+                    <span>En fazla 5 dosya, her biri 2 MB · JPG, JPEG, PNG</span>
                     <div class="secs">
-                        <label class="gri dosya-sec"><x-redesign.icon name="upload" />Dosya seç<input id="contact-attachments" class="form-attachments" name="attachments[]" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,.txt,.doc,.docx" aria-label="Dosya ekleri (en fazla 5 dosya, her biri 2 MB)"></label>
+                        <label class="gri dosya-sec"><x-redesign.icon name="upload" />Dosya seç<input id="contact-attachments" class="form-attachments" name="attachments[]" type="file" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-label="Görsel ekleri (JPG, JPEG, PNG; en fazla 5 dosya, her biri 2 MB)"></label>
                         <span data-contact-files aria-live="polite">Henüz dosya seçilmedi</span>
                     </div>
                 </div>
@@ -156,6 +156,18 @@
                 });
             }
             if (!form || !code || !codeField || !send || !submit || !status) return;
+            const attachmentInput = document.getElementById('contact-attachments');
+            attachmentInput?.addEventListener('change', () => {
+                const selected = Array.from(attachmentInput.files || []);
+                const invalid = selected.some(file => !/\.(jpe?g|png)$/i.test(file.name) || (file.type && !['image/jpeg','image/png'].includes(file.type)));
+                if (!invalid) return;
+                attachmentInput.value = '';
+                const names = form.querySelector('[data-contact-files]');
+                if (names) names.textContent = 'Henüz dosya seçilmedi';
+                const message = 'Yalnızca JPG, JPEG ve PNG görselleri yükleyebilirsin.';
+                if (window.ografiToast?.error) window.ografiToast.error(message);
+                else window.alert(message);
+            });
 
             const verify = document.getElementById('contact-verify-code');
             const verifiedMark = document.getElementById('contact-verified-mark');
