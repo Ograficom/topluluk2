@@ -52,6 +52,13 @@
     .og-shop .os-hero-art { color:var(--shop-accent); display:grid; place-items:center; }
     .og-shop .os-hero-art img { display:block; width:100%; max-height:150px; object-fit:contain; border-radius:10px }
     .og-shop .os-hero-art svg { width:100%; max-width:104px; height:auto; stroke-width:1.2 }
+    .og-shop .os-slider-viewport { min-width:0; overflow:hidden; border-radius:18px; margin-top:16px; touch-action:pan-y pinch-zoom }
+    .og-shop .os-slider-track { display:flex; gap:0; min-width:0 }
+    .og-shop .os-slider-track > .os-hero { flex:0 0 100%; min-width:0; margin-top:0 }
+    .og-shop .os-slider-viewport.is-swipeable { cursor:grab; user-select:none; -webkit-user-select:none }
+    .og-shop .os-slider-viewport.is-dragging { cursor:grabbing }
+    .og-shop .os-slider-viewport img { -webkit-user-drag:none }
+    @media (max-width:700px) { .og-shop .os-slider-viewport { border-radius:13px; margin-top:8px } .og-shop .os-slider-track > .os-hero { margin-top:0 } }
     .og-shop .os-slider-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0; margin-top:6px }
     .og-shop .os-slider-controls button { width:24px; height:24px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent }
     .og-shop .os-slider-controls button::after { content:""; width:7px; height:7px; border-radius:999px; background:var(--shop-muted); opacity:.35; transition:width .18s,background .18s,opacity .18s }
@@ -179,6 +186,8 @@
         </div>
         @if (count($shopSlides))
             <div data-shop-slides>
+                <div class="os-slider-viewport" data-shop-viewport>
+                    <div class="os-slider-track" data-shop-track>
                 @foreach ($shopSlides as $slide)
                     <div class="os-hero" data-shop-slide @if (! $loop->first) hidden @endif>
                         <div>
@@ -195,6 +204,8 @@
                         </div>
                     </div>
                 @endforeach
+                    </div>
+                </div>
                 <div class="os-slider-controls" role="group" aria-label="Slayt seçimi" hidden>
                     @foreach ($shopSlides as $slide)
                         <button type="button" data-shop-dot="{{ $loop->index }}" aria-label="{{ $loop->iteration }}. slayt: {{ $slide['title'] }}" @if ($loop->first) aria-current="true" @endif></button>
@@ -394,46 +405,108 @@
 (() => {
     const root = document.querySelector('[data-shop-slides]');
     if (!root) return;
+    const viewport = root.querySelector('[data-shop-viewport]');
+    const track = root.querySelector('[data-shop-track]');
     const slides = Array.from(root.querySelectorAll('[data-shop-slide]'));
     const controls = root.querySelector('.os-slider-controls');
-    if (slides.length < 2 || !controls) return;
+    if (!viewport || !track || slides.length < 2 || !controls) return;
     const dots = Array.from(controls.querySelectorAll('[data-shop-dot]'));
-    let current = 0;
-    const show = index => {
-        current = (index + slides.length) % slides.length;
-        slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const count = slides.length;
+    let current = 0, position = 1, timer = null, settleTimer = null, gesture = null;
+    const makeClone = slide => {
+        const clone = slide.cloneNode(true);
+        clone.hidden = false;
+        clone.removeAttribute('data-shop-slide');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.inert = true;
+        clone.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+        return clone;
+    };
+    track.prepend(makeClone(slides[count - 1]));
+    track.append(makeClone(slides[0]));
+    slides.forEach(slide => { slide.hidden = false; });
+    viewport.classList.add('is-swipeable');
+    const render = (animate = false, offset = 0) => {
+        track.style.transition = animate && !reducedMotion.matches ? 'transform .28s cubic-bezier(.22,.75,.25,1)' : 'none';
+        track.style.transform = 'translate3d(calc(' + (-position * 100) + '% + ' + offset + 'px),0,0)';
+    };
+    const updateDots = () => {
+        slides.forEach((slide, i) => { slide.setAttribute('aria-hidden', String(i !== current)); slide.inert = i !== current; });
         dots.forEach((dot, i) => { if (i === current) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
     };
-    let timer = null;
+    const settle = () => {
+        if (settleTimer !== null) window.clearTimeout(settleTimer);
+        settleTimer = null;
+        if (position === 0 || position === count + 1) { position = current + 1; render(); }
+    };
     const stopAutoplay = () => { if (timer !== null) window.clearTimeout(timer); timer = null; };
     const scheduleAutoplay = () => {
         stopAutoplay();
-        if (document.hidden) return;
-        timer = window.setTimeout(() => {
-            show(current + 1);
-            scheduleAutoplay();
-        }, 5000);
+        if (document.hidden || gesture) return;
+        timer = window.setTimeout(() => { move(1); scheduleAutoplay(); }, 5000);
     };
+    const move = step => {
+        settle();
+        position += step;
+        current = (current + step + count) % count;
+        updateDots();
+        render(true);
+        if (position === 0 || position === count + 1) {
+            if (reducedMotion.matches) settle();
+            else settleTimer = window.setTimeout(settle, 320);
+        }
+    };
+    track.addEventListener('transitionend', event => {
+        if (event.target === track && event.propertyName === 'transform') settle();
+    });
     controls.hidden = false;
-    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); scheduleAutoplay(); }));
-    document.addEventListener('visibilitychange', scheduleAutoplay);
-    let startX = null, startY = null;
-    root.addEventListener('touchstart', event => {
-        if (!event.target.closest('[data-shop-slide]') || event.touches.length !== 1) return;
-        stopAutoplay();
-        startX = event.touches[0].clientX;
-        startY = event.touches[0].clientY;
-    }, {passive:true});
-    root.addEventListener('touchend', event => {
-        if (startX === null || !event.changedTouches.length) return;
-        const dx = event.changedTouches[0].clientX - startX;
-        const dy = event.changedTouches[0].clientY - startY;
-        startX = startY = null;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => {
+        settle();
+        position = i + 1;
+        current = i;
+        updateDots();
+        render(true);
         scheduleAutoplay();
-    }, {passive:true});
-    root.addEventListener('touchcancel', () => { startX = startY = null; scheduleAutoplay(); }, {passive:true});
-    show(0);
+    }));
+    viewport.addEventListener('dragstart', event => event.preventDefault());
+    viewport.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || gesture) return;
+        stopAutoplay();
+        settle();
+        render();
+        gesture = {id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, axis:null, started:performance.now()};
+        try { viewport.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+    viewport.addEventListener('pointermove', event => {
+        if (!gesture || event.pointerId !== gesture.id) return;
+        const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+        if (!gesture.axis && Math.max(Math.abs(dx),Math.abs(dy)) > 7) gesture.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (gesture.axis !== 'x') return;
+        gesture.dx = Math.max(-viewport.clientWidth, Math.min(viewport.clientWidth, dx));
+        viewport.classList.add('is-dragging');
+        render(false, gesture.dx);
+    });
+    const finish = (event, cancelled = false) => {
+        if (!gesture || (event && event.pointerId !== gesture.id)) return;
+        const {dx, axis, started} = gesture;
+        const id = gesture.id;
+        gesture = null;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(id)) viewport.releasePointerCapture(id);
+        const threshold = Math.min(65, viewport.clientWidth * .18);
+        const fastSwipe = Math.abs(dx) > 22 && Math.abs(dx) / Math.max(1,performance.now() - started) > .5;
+        if (!cancelled && axis === 'x' && (Math.abs(dx) >= threshold || fastSwipe)) move(dx < 0 ? 1 : -1);
+        else render(true);
+        scheduleAutoplay();
+    };
+    viewport.addEventListener('pointerup', event => finish(event));
+    viewport.addEventListener('pointercancel', event => finish(event, true));
+    viewport.addEventListener('lostpointercapture', event => finish(event, true));
+    window.addEventListener('blur', () => finish(null,true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) finish(null,true); scheduleAutoplay(); });
+    updateDots();
+    render();
     scheduleAutoplay();
 })();
 </script>
