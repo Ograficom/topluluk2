@@ -25,88 +25,45 @@ class SettingsTest extends TestCase
     }
 
 
-    public function test_registration_creates_a_user_with_a_profile_username(): void
+    public function test_registration_creates_a_user_with_an_automatic_profile_username(): void
     {
         $this->get('/signup')
             ->assertOk()
             ->assertSee('action="'.route('register.store').'"', false)
-            ->assertSee('name="username"', false);
+            ->assertDontSee('name="username"', false);
 
         $this->registerWithCode([
-            'username' => 'aylin_yilmaz',
             'email' => 'aylin@example.com',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
         ]);
 
-        $this->assertDatabaseHas('users', [
-            'name' => 'aylin_yilmaz',
-            'username' => 'aylin_yilmaz',
-            'email' => 'aylin@example.com',
-        ]);
-    }
-
-    public function test_registration_accepts_turkish_letters_and_dots_in_username(): void
-    {
-        $this->registerWithCode([
-            'username' => 'doğrulama.alfa_tire',
-            'email' => 'dogrulama@example.com',
-            'password' => 'a-strong-password-123',
-            'password_confirmation' => 'a-strong-password-123',
-            'agree_rules' => '1',
-        ]);
-
-        $this->assertDatabaseHas('users', [
-            'username' => 'doğrulama.alfa_tire',
-            'email' => 'dogrulama@example.com',
-        ]);
+        $user = User::query()->where('email', 'aylin@example.com')->firstOrFail();
+        $this->assertMatchesRegularExpression('/^user[0-9a-f]{12}$/D', $user->username);
+        $this->assertSame($user->username, $user->name);
+        $this->assertTrue($user->hasVerifiedEmail());
 
         $this->post('/logout')->assertRedirect('/');
-
-        // Registration already confirmed the email before creating the account.
         $this->post('/signin', [
-            'login_name' => 'doğrulama.alfa_tire',
+            'login_name' => $user->username,
             'password' => 'a-strong-password-123',
         ])->assertRedirect(route('posts.index'));
-
-        $this->assertAuthenticated();
+        $this->assertAuthenticatedAs($user);
     }
 
-    public function test_registration_accepts_decomposed_turkish_letters_in_username(): void
+    public function test_registration_ignores_client_supplied_username(): void
     {
-        $username = "do\u{0067}\u{0306}rulama.alfa_tire";
-
         $this->registerWithCode([
-            'username' => $username,
-            'email' => 'decomposed@example.com',
+            'username' => 'reserved_name',
+            'email' => 'second@example.com',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
         ]);
-
-        $this->assertDatabaseHas('users', [
-            'username' => $username,
-            'email' => 'decomposed@example.com',
-        ]);
-    }
-
-    public function test_registration_accepts_other_username_characters(): void
-    {
-        $username = 'doğrulama+alfa!@';
-
-        $this->registerWithCode([
-            'username' => $username,
-            'email' => 'special-username@example.com',
-            'password' => 'a-strong-password-123',
-            'password_confirmation' => 'a-strong-password-123',
-            'agree_rules' => '1',
-        ]);
-
-        $this->assertDatabaseHas('users', [
-            'username' => $username,
-            'email' => 'special-username@example.com',
-        ]);
+        $user = User::query()->where('email', 'second@example.com')->firstOrFail();
+        $this->assertMatchesRegularExpression('/^user[0-9a-f]{12}$/D', $user->username);
+        $this->assertNotSame('reserved_name', $user->username);
     }
 
     public function test_login_page_has_a_working_login_form(): void

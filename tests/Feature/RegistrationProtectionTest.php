@@ -21,7 +21,7 @@ class RegistrationProtectionTest extends TestCase
 
     private function data(array $extra = []): array
     {
-        return array_replace(['username' => 'new_member', 'email' => 'new@example.org',
+        return array_replace(['email' => 'new@example.org',
             'password' => 'strong-password-123', 'password_confirmation' => 'strong-password-123', 'agree_rules' => '1'], $extra);
     }
 
