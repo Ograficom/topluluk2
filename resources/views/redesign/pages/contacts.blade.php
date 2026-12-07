@@ -39,7 +39,7 @@
         <h1>Destek ekibiyle iletişim</h1>
         <p class="acik">Sorunu ya da önerini yaz, ekibimiz e-posta ile dönüş yapsın.</p>
         @error('contact_security')
-            <div class="durum-m hata" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</div>
+            <div data-ografi-toast-flash="warning" class="durum-m hata" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</div>
         @enderror
 
         @if ($r6Ben)
@@ -53,12 +53,12 @@
                 <div class="alan">
                     <label class="et" for="contact-name">Adın</label>
                     <span @class(['girdi', 'hata' => $errors->has('name')])><input id="contact-name" name="name" type="text" value="{{ old('name') }}" maxlength="35" autocomplete="name" placeholder="Adın" required></span>
-                    @error('name')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+                    @error('name')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
                 </div>
                 <div class="alan">
                     <label class="et" for="contact-email">E-posta adresin</label>
                     <span @class(['girdi', 'hata' => $errors->has('email')])><input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required></span>
-                    @error('email')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+                    @error('email')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
                 </div>
             </div>
         @endif
@@ -70,14 +70,14 @@
                 <button id="contact-send-code" class="sag-y" type="button" data-url="{{ route('contacts.code') }}" aria-label="E-postayı doğrula" title="E-postayı doğrula">{{ $contactCodePending ? 'Tekrar gönder' : 'Kodu gönder' }}</button>
             </span>
             <p id="contact-code-status" class="ipucu" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
-            @error('verification_code')<p class="hata-m" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('verification_code')<p data-ografi-toast-flash="warning" class="hata-m" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
             <noscript><p class="hata-m">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
         </div>
 
         <div class="alan">
             <label class="et" for="contact-sub">Konu</label>
             <span @class(['girdi', 'hata' => $errors->has('subject')])><input id="contact-sub" name="subject" type="text" value="{{ old('subject', request('subject')) }}" maxlength="45" placeholder="Konu" required></span>
-            @error('subject')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('subject')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
         </div>
 
         <div class="alan">
@@ -91,13 +91,13 @@
                 </select>
                 <x-redesign.icon name="chevron-down" class="ok" />
             </span>
-            @error('recipient')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('recipient')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
         </div>
 
         <div class="alan">
             <label class="et" for="contact-message">Mesajın</label>
             <textarea @class(['girdi', 'hata' => $errors->has('message')]) id="contact-message" name="message" rows="6" maxlength="10000" placeholder="Mesajını yaz..." required>{{ old('message') }}</textarea>
-            @error('message')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('message')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
         </div>
 
         <div class="alan">
@@ -113,8 +113,8 @@
                     </div>
                 </div>
             </div>
-            @error('attachments')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
-            @error('attachments.*')<p class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('attachments')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
+            @error('attachments.*')<p data-ografi-toast-flash="warning" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
         </div>
 
         @if (filled(config('services.turnstile.site_key')))
@@ -171,7 +171,7 @@
             const validateEmail = () => {
                 if (!email) return;
                 const blocked = /@(?:[a-z0-9-]+\.)*ografi\.com\.?$/i.test(email.value.trim());
-                email.setCustomValidity(blocked ? 'Bu e-posta adresi kullanılamaz.' : '');
+                email.setCustomValidity(blocked ? 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz. Başka bir e-posta adresi kullan.' : '');
             };
             const sync = () => {
                 const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
@@ -188,11 +188,21 @@
                 }
             };
             const show = (message, error = false) => {
+                if (error && window.ografiToast?.warning) {
+                    window.ografiToast.warning(message);
+                    return;
+                }
                 status.textContent = message;
                 status.classList.toggle('hata', error);
             };
 
             setCodeRequested(codeRequested);
+            email?.addEventListener('invalid', event => {
+                if (!window.ografiToast?.warning) return;
+                event.preventDefault();
+                window.ografiToast.warning(email.validationMessage);
+                email.focus({preventScroll:true});
+            });
             email?.addEventListener('input', () => {
                 validateEmail();
                 setCodeRequested(false);
