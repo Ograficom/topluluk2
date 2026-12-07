@@ -4,11 +4,7 @@
         <h3>Kullanıcılar</h3>
         @foreach ($members as $member)
             <a class="ara-live-row" href="{{ route('profiles.show', $member) }}">
-                @if ($member->avatar_path)
-                    <img class="ara-live-avatar" src="{{ asset('storage/'.$member->avatar_path) }}" alt="" width="34" height="34" loading="lazy">
-                @else
-                    <span class="ara-live-avatar ara-live-letter" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->displayName(), 0, 1)) }}</span>
-                @endif
+                <x-redesign.avatar :user="$member" :size="34" class="ara-live-avatar" />
                 <span class="ara-live-text"><b>{{ $member->displayName() }}</b>@if ($member->publicUsername())<small>{{ '@'.$member->publicUsername() }}</small>@endif</span>
             </a>
         @endforeach
@@ -19,7 +15,7 @@
         <h3>Kanallar</h3>
         @foreach ($channels as $channel)
             <a class="ara-live-row" href="{{ route('channels.show', $channel) }}">
-                <x-redesign.channel-icon :channel="$channel" :size="34" />
+                <x-redesign.channel-icon :channel="$channel" :size="34" class="ara-live-avatar" />
                 <span class="ara-live-text"><b>{{ $channel->name }}</b><small>{{ $channel->slug }}</small></span>
             </a>
         @endforeach
