@@ -28,9 +28,9 @@
 @endphp
 <article class="kart yazi" data-post-id="{{ $post->id }}">
     @include('posts._author', ['post' => $post])
-    <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
+    <h2><a href="{{ route('posts.show', $post) }}">{!! \App\Support\SpamWordMask::render($post->title) !!}</a></h2>
     @if (filled($cardPreview))
-        <p class="ozet">{{ $cardPreview }}</p>
+        <p class="ozet">{!! \App\Support\SpamWordMask::render($cardPreview) !!}</p>
     @endif
     @if ($post->quoted_post_id)
         @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
@@ -52,7 +52,7 @@
         <a class="yorum-on" href="{{ route('posts.show', $post) }}#comment-{{ $r6Latest->id }}">
             <x-redesign.avatar :user="$r6Latest->user" :size="28" />
             {{-- dtf gibi yalnız fotoğraf ve yorum; ad ekran okuyucuya söylenir --}}
-            <div class="g"><b class="sr">{{ $r6Latest->user?->displayName() ?? 'OgraFi kullanıcısı' }}</b><p>{{ trim(strip_tags($r6Latest->body)) }}</p></div>
+            <div class="g"><b class="sr">{{ $r6Latest->user?->displayName() ?? 'OgraFi kullanıcısı' }}</b><p>{!! \App\Support\SpamWordMask::render(trim(strip_tags($r6Latest->body)), 'comment') !!}</p></div>
         </a>
     @endif
 </article>

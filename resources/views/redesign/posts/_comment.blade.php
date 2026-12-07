@@ -32,7 +32,7 @@
             <a class="zaman" href="#comment-{{ $comment->id }}"><time datetime="{{ $comment->created_at->toAtomString() }}" title="{{ $comment->created_at->format('d.m.Y H:i') }}">{{ $comment->created_at->diffForHumans() }}</time></a>
         </div>
         @if (filled($comment->body))
-            <p>{!! nl2br(preg_replace_callback('/(?<![\\p{L}\\p{N}_.@])@[\\p{L}\\p{N}_][\\p{L}\\p{N}_.-]*/u', static fn ($match) => '<span class="r6-comment-mention">'.e($match[0]).'</span>', e($comment->body)) ?? e($comment->body)) !!}</p>
+            <p>{!! \App\Support\SpamWordMask::comment($comment->body, true) !!}</p>
         @endif
         @if ($imageUrls = $comment->imageUrls())
             <div class="yorum-gorsel comments-image-gallery">
@@ -42,7 +42,7 @@
             </div>
         @endif
         @if (($showPostLink ?? false) && $comment->post)
-            <a class="yorum-yazi" href="{{ route('posts.show', $comment->post) }}"><x-redesign.icon name="file-text" /><span>{{ $comment->post->title }}</span></a>
+            <a class="yorum-yazi" href="{{ route('posts.show', $comment->post) }}"><x-redesign.icon name="file-text" /><span>{!! \App\Support\SpamWordMask::render($comment->post->title) !!}</span></a>
         @endif
         <div class="tepkiler yorum-tepki" data-r6-tepki data-r6-viewers="{{ route('comments.reaction-viewers', ['post'=>$post, 'comment'=>$comment]) }}" data-r6-benim="{{ $r6CommentMine }}" data-r6-ozet='@json($r6CommentSummary)'>
             @auth

@@ -11,7 +11,6 @@ use App\Models\Post;
 use App\Models\PostReaction;
 use App\Models\RssItem;
 use App\Models\Tag;
-use App\Services\PostSpamFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
@@ -246,7 +245,6 @@ class PostController extends Controller
 
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths, $mediaPaths);
         $tags = $this->parseTags($validated['tags'] ?? '');
-        $isSpam = app(PostSpamFilter::class)->shouldFlag($validated['title'], $validated['excerpt'], $validated['body']);
         $post = Post::create([
             'user_id' => $request->user()->id,
             'quoted_post_id' => $quoteSource?->id,
@@ -263,56 +261,52 @@ class PostController extends Controller
             'video_url' => $validated['video_url'] ?? null,
             'video_path' => $videoPath,
             'tags' => $tags,
-            'is_published' => ! $isSpam,
-            'is_spam' => $isSpam,
-            'published_at' => $isSpam ? null : now(),
+            'is_published' => true,
+            'is_spam' => false,
+            'published_at' => now(),
             'is_adult' => $request->boolean('is_adult') || (bool) $quoteSource?->is_adult,
             'show_toc' => $request->boolean('show_toc'),
             'is_panorama' => $request->boolean('is_panorama'),
         ]);
         $this->syncTagRecords($post, $tags);
 
-        if (! $isSpam) {
-            // The Post model already awards publication reputation on creation.
-            $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
+        // The Post model already awards publication reputation on creation.
+        $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
 
-            if ($post->channel_id) {
-                $channel = Channel::query()->find($post->channel_id);
-                if ($channel) {
-                    $recipients = $recipients->merge($channel->subscribers()->get()->reject(fn ($recipient) => in_array((int) $channel->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_channels', [])), true)));
-                }
-            }
-
-            try {
-                if ($quoteSource?->user && ! $quoteSource->user->is($request->user())) {
-                    Bus::dispatch(new DeliverUserNotification(
-                        $quoteSource->user->id, 'posts', 'Yazın yorumla yeniden paylaşıldı',
-                        $request->user()->displayName().' yazını yorumlayarak yeniden paylaştı.',
-                        route('posts.show', $post),
-                    ));
-                    $recipients = $recipients->reject(fn ($recipient) => $recipient->is($quoteSource->user));
-                }
-
-                $recipientIds = $recipients->unique('id')->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
-                if ($recipientIds !== []) {
-                    Bus::dispatch(new QueueNotificationRecipients(
-                        'posts',
-                        'Yeni yazı yayınlandı',
-                        $request->user()->displayName().' yeni bir yazı yayınladı: '.$post->title,
-                        route('posts.show', $post),
-                        recipientIds: $recipientIds,
-                    ));
-                }
-            } catch (\Throwable $exception) {
-                report($exception);
-                // The post has already been saved; a queue error must not invite a duplicate submission.
-                return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı, ancak bildirimler kuyruğa alınamadı.');
+        if ($post->channel_id) {
+            $channel = Channel::query()->find($post->channel_id);
+            if ($channel) {
+                $recipients = $recipients->merge($channel->subscribers()->get()->reject(fn ($recipient) => in_array((int) $channel->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_channels', [])), true)));
             }
         }
 
-        return $isSpam
-            ? redirect()->route('posts.index')->with('status', 'Postunuz spam filtresine takıldı ve yönetici incelemesine alındı.')
-            : redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı.');
+        try {
+            if ($quoteSource?->user && ! $quoteSource->user->is($request->user())) {
+                Bus::dispatch(new DeliverUserNotification(
+                    $quoteSource->user->id, 'posts', 'Yazın yorumla yeniden paylaşıldı',
+                    $request->user()->displayName().' yazını yorumlayarak yeniden paylaştı.',
+                    route('posts.show', $post),
+                ));
+                $recipients = $recipients->reject(fn ($recipient) => $recipient->is($quoteSource->user));
+            }
+
+            $recipientIds = $recipients->unique('id')->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+            if ($recipientIds !== []) {
+                Bus::dispatch(new QueueNotificationRecipients(
+                    'posts',
+                    'Yeni yazı yayınlandı',
+                    $request->user()->displayName().' yeni bir yazı yayınladı: '.$post->title,
+                    route('posts.show', $post),
+                    recipientIds: $recipientIds,
+                ));
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+            // The post has already been saved; a queue error must not invite a duplicate submission.
+            return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı, ancak bildirimler kuyruğa alınamadı.');
+        }
+
+        return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı.');
     }
 
     public function update(Request $request, Post $post): RedirectResponse
@@ -365,7 +359,6 @@ class PostController extends Controller
         if ($request->hasFile('cover_image') && ! $newCover) throw new \RuntimeException('The post cover image could not be stored.');
 
         $tags = $this->parseTags($validated['tags'] ?? '');
-        $isSpam = app(PostSpamFilter::class)->shouldFlag($validated['title'], $validated['excerpt'], $validated['body']);
         $oldCover = $post->cover_image;
         $oldVideo = $post->video_path;
         $existingMedia = collect($post->media ?? []);
@@ -396,9 +389,9 @@ class PostController extends Controller
             'is_adult' => $request->boolean('is_adult'),
             'show_toc' => array_key_exists('show_toc', $validated) ? $request->boolean('show_toc') : (bool) $post->show_toc,
             'is_panorama' => $isPanorama && $hasPanoramaCover,
-            'is_spam' => ($isSpam || $wasSpam),
+            'is_spam' => $wasSpam,
         ]);
-        if ($isSpam || $wasSpam) $post->is_published = false;
+        if ($wasSpam) $post->is_published = false;
         if ($newVideo) $post->video_path = $newVideo;
         if ($newCover) $post->cover_image = $newCover;
         elseif ($request->boolean('remove_cover')) $post->cover_image = null;
@@ -410,7 +403,7 @@ class PostController extends Controller
         foreach ($removedMediaPaths->unique() as $path) $this->deleteUnusedPostImage($path);
         if ($oldVideo && $oldVideo !== $post->video_path) Storage::disk('public')->delete($oldVideo);
 
-        if ($isSpam || $wasSpam) {
+        if ($wasSpam) {
             return redirect()->route('posts.index')->with('status', 'Post spam incelemesinde. Yayına alınması için yönetici onayı bekliyor.');
         }
 

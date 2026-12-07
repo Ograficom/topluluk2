@@ -61,9 +61,9 @@
                     <div class="k">
                         <x-redesign.avatar :user="$comment->user" :size="36" :name="$comment->user ? null : 'OgraFi kullanıcısı'" />
                         <b>{{ $comment->user?->displayName() ?? 'OgraFi kullanıcısı' }}<span>yazıda</span></b>
-                        <em>{{ \Illuminate\Support\Str::limit($comment->post?->title ?? '', 48) }}</em>
+                        <em>{!! \App\Support\SpamWordMask::render(\Illuminate\Support\Str::limit($comment->post?->title ?? '', 48)) !!}</em>
                     </div>
-                    <p>{{ $comment->body }}</p>
+                    <p>{!! \App\Support\SpamWordMask::render($comment->body, 'comment') !!}</p>
                     @if ($summary)
                         <div class="r">@foreach (array_slice($summary, 0, 2) as $item)<i class="emo emo-k">{{ $item['emoji'] }}</i>@endforeach{{ \App\Support\CompactNumber::format(array_sum(array_column($summary, 'count'))) }} tepki</div>
                     @endif
@@ -79,7 +79,7 @@
             <h3>Popüler yazılar<a href="{{ route('posts.index', ['sort' => 'views']) }}">Tümü</a></h3>
             @foreach ($r6SidebarPosts as $post)
                 <a class="pop" href="{{ route('posts.show', $post) }}">
-                    <div><b>{{ $post->title }}</b><span><x-redesign.icon name="eye" />{{ \App\Support\CompactNumber::format($post->views) }}</span></div>
+                    <div><b>{!! \App\Support\SpamWordMask::render($post->title) !!}</b><span><x-redesign.icon name="eye" />{{ \App\Support\CompactNumber::format($post->views) }}</span></div>
                     @if ($post->coverImageUrl())
                         <img src="{{ $post->coverImageUrl() }}" alt="" loading="lazy">
                     @endif

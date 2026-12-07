@@ -43,12 +43,12 @@
         <div class="post__short">
             <h2 class="post__short-title h3">
                 <a href="{{ route('posts.show', $post) }}" class="color-title">
-                    <span class="post__short-title-text">{{ $post->title }}</span>
+                    <span class="post__short-title-text">{!! \App\Support\SpamWordMask::render($post->title) !!}</span>
                 </a>
             </h2>
 
             @if (filled($post->excerpt))
-                <div class="text-clamp-3 color-text">{{ $post->excerpt }}</div>
+                <div class="text-clamp-3 color-text">{!! \App\Support\SpamWordMask::render($post->excerpt) !!}</div>
             @endif
 
             @if ($post->tagRecords->isNotEmpty())
@@ -97,7 +97,7 @@
             <div class="avatar online">
                 <img src="{{ $latestComment->user?->avatarUrl() ?? asset('assets/img/noavatar.png') }}" alt="Comment author" width="40" height="40" loading="lazy">
             </div>
-            <div class="post__bestcomm-text text-clamp-1 color-text">{{ trim(strip_tags($latestComment->body)) }}</div>
+            <div class="post__bestcomm-text text-clamp-1 color-text">{!! \App\Support\SpamWordMask::render(trim(strip_tags($latestComment->body)), 'comment') !!}</div>
         </div>
     @endif
 </article>

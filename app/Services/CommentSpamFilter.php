@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Comment;
 use App\Models\SiteSetting;
-use Illuminate\Support\Str;
 
 class CommentSpamFilter
 {
@@ -16,24 +15,7 @@ class CommentSpamFilter
             return false;
         }
 
-        $normalized = $this->normalize($body);
-        if ($normalized === '') {
-            return false;
-        }
-
-        $words = collect($settings->comment_spam_words ?? [])
-            ->filter(fn ($word): bool => is_string($word) && trim($word) !== '')
-            ->map(fn (string $word): string => $this->normalize($word))
-            ->filter()
-            ->unique()
-            ->values();
-
-        foreach ($words as $word) {
-            if (preg_match('/(?:^| )'.preg_quote($word, '/').'(?:$| )/u', $normalized) === 1) {
-                return true;
-            }
-        }
-
+        // Word matches are masked at display time, not sent for moderation.
         $maxLinks = max(0, (int) ($settings->comment_spam_max_links ?? 2));
         preg_match_all('~(?:https?://|www\.)[^\s<]+~iu', $body, $matches);
         if (count($matches[0] ?? []) > $maxLinks) {
@@ -56,12 +38,4 @@ class CommentSpamFilter
         return false;
     }
 
-    private function normalize(string $value): string
-    {
-        $value = Str::lower(strip_tags($value));
-        $value = strtr($value, ['ı' => 'i', 'İ' => 'i', 'ş' => 's', 'ğ' => 'g', 'ü' => 'u', 'ö' => 'o', 'ç' => 'c']);
-        $value = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $value) ?? '';
-
-        return trim(preg_replace('/\s+/u', ' ', $value) ?? '');
-    }
 }

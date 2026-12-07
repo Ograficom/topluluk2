@@ -50,7 +50,7 @@ class Protection extends Page
                         ->icon(Heroicon::OutlinedChatBubbleLeftRight)
                         ->schema([
                             Section::make('Yorum spam filtresi')
-                                ->description('Yasaklı kelime ve ifadeleri içeren yorumlar otomatik olarak incelemeye alınır.')
+                                ->description('Yasaklı kelime ve ifadeler yorumlarda noktasal sansürle gizlenir. Bağlantı, hız ve tekrar spam koruması devam eder.')
                                 ->schema([
                                     Toggle::make('comment_spam_enabled')
                                         ->label('Yorum spam filtresini etkinleştir')
@@ -78,7 +78,7 @@ class Protection extends Page
                         ->icon(Heroicon::OutlinedDocumentText)
                         ->schema([
                             Section::make('Post spam filtresi')
-                                ->description('Post başlığı, açıklaması ve içeriği yasaklı kelimelere göre kontrol edilir. Eşleşen postlar yönetici onayına kadar yayına çıkmaz.')
+                                ->description('Post başlığı, açıklaması ve içeriğindeki yasaklı kelimeler noktasal sansürle gizlenir; kelime eşleşmesi yayını engellemez.')
                                 ->schema([
                                     Toggle::make('post_spam_enabled')
                                         ->label('Post spam filtresini etkinleştir')
@@ -87,7 +87,7 @@ class Protection extends Page
                                     Textarea::make('post_spam_words')
                                         ->label('Postlarda yasaklı kelimeler')
                                         ->placeholder("Her satıra bir kelime veya ifade yazın")
-                                        ->helperText('Bu liste yalnızca yeni postların başlık, açıklama ve içeriklerinde uygulanır.')
+                                        ->helperText('Bu liste yayınlanan postların başlık, açıklama ve içeriklerinde uygulanır.')
                                         ->rows(9)
                                         ->columnSpanFull(),
                                 ]),

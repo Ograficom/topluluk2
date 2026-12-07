@@ -36,7 +36,7 @@
 
     <div class="comment__content">
         @if (filled($comment->body))
-            <div class="comment__text">{!! nl2br(e($comment->body)) !!}</div>
+            <div class="comment__text">{!! \App\Support\SpamWordMask::comment($comment->body) !!}</div>
         @endif
         @if ($imageUrls = $comment->imageUrls())
             <ul class="comments-image-gallery">
@@ -52,7 +52,7 @@
         @if (($showPostLink ?? false) && $comment->post)
             <div class="comment__news">
                 <span>Yazıda:</span>
-                <a class="link" href="{{ route('posts.show', $comment->post) }}">{{ $comment->post->title }}</a>
+                <a class="link" href="{{ route('posts.show', $comment->post) }}">{!! \App\Support\SpamWordMask::render($comment->post->title) !!}</a>
             </div>
         @endif
         <div class="comment__options">
