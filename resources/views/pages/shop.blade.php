@@ -83,7 +83,17 @@
     .og-shop .os-favorite-list { display:grid; gap:8px; width:100%; text-align:left }
     .og-shop .os-favorite-list li { list-style:none; margin:0; display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--shop-line) }
     .og-shop .os-favorite-list { padding:0; margin:0 }
-    .og-shop .os-favorite-list a { flex:1; min-width:0; overflow-wrap:anywhere; font-weight:500 }
+    .og-shop .os-favorite-list a { flex:1; min-width:0; display:flex; align-items:center; gap:10px; overflow-wrap:anywhere; font-weight:500 }
+    .og-shop .os-favorite-thumb { flex:0 0 58px; width:58px; height:58px; border-radius:9px; background:var(--shop-chip); color:var(--shop-muted); display:grid; place-items:center; overflow:hidden }
+    .og-shop .os-favorite-thumb img { width:100%; height:100%; object-fit:contain }
+    .og-shop [data-shop-favorite-empty] > svg { width:36px; height:36px; color:var(--shop-muted) }
+    .og-shop .os-favorite-thumb svg { width:27px; height:27px }
+    .og-shop .os-favorite-info { min-width:0; display:grid; gap:3px; text-align:left }
+    .og-shop .os-favorite-name { font-size:14px; font-weight:600; line-height:1.35 }
+    .og-shop .os-favorite-price { font-size:12px; color:var(--shop-muted); line-height:1.35 }
+    .og-shop .os-favorite-list a:hover .os-favorite-name { color:var(--shop-accent) }
+    .og-shop .os-favorite-list { max-height: min(50vh,360px); overflow-y:auto }
+    .og-shop .os-tool-dialog:has([data-shop-favorite-list]:not([hidden])) .os-tool-empty[data-shop-panel="favorites"] { padding-top:0 }
     .og-shop .os-favorite-list .os-like { flex:none }
     @media (prefers-reduced-motion:reduce) { .og-shop .os-item-actions { transition:none } }
     .og-shop .os-help { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:12px 0 15px; border-bottom:1px solid var(--shop-line) }
@@ -248,13 +258,26 @@
             <p class="os-caption">Satış başladığında ürünleri sepetinize ekleyebilirsiniz.</p>
         </div>
         <div class="os-tool-empty" data-shop-panel="favorites" hidden>
-            <x-redesign.icon name="heart" />
+            <span data-shop-favorite-empty aria-hidden="true"><x-redesign.icon name="heart" /></span>
             <strong data-shop-favorite-empty>Favori ürününüz yok</strong>
             <p class="os-caption" data-shop-favorite-empty>Beğendiğiniz ürünleri kalp simgesine tıklayarak ekleyebilirsiniz.</p>
             <ul class="os-favorite-list" data-shop-favorite-list hidden>
                 @foreach ($shopExamples as $favoriteSlug => $favoriteItem)
                     <li data-shop-favorite-row="{{ $favoriteSlug }}" hidden>
-                        <a href="{{ route('shop.product', ['slug' => $favoriteSlug]) }}">{{ $favoriteItem['name'] }}</a>
+                        <a href="{{ route('shop.product', ['slug' => $favoriteSlug]) }}">
+                            <span class="os-favorite-thumb" aria-hidden="true">
+                                @if ($favoriteImage = \App\Models\ShopSetting::imageUrl($favoriteItem['image'] ?? null, 'products'))
+                                    <img src="{{ $favoriteImage }}" alt="" loading="lazy">
+                                @else
+                                    <x-redesign.icon :name="$favoriteItem['icon']" />
+                                @endif
+                            </span>
+                            <span class="os-favorite-info">
+                                <span class="os-caption">{{ $shopCategories[$favoriteItem['category']][0] }}</span>
+                                <span class="os-favorite-name">{{ $favoriteItem['name'] }}</span>
+                                <span class="os-favorite-price">@if (isset($favoriteItem['price'])){{ number_format((float) $favoriteItem['price'], 2, ',', '.') }} ₺@else Fiyat belirlenmedi @endif</span>
+                            </span>
+                        </a>
                         <button type="button" class="os-tool os-like" data-shop-like="{{ $favoriteSlug }}" aria-label="{{ $favoriteItem['name'] }} – favori" aria-pressed="true"><x-redesign.icon name="heart" /></button>
                     </li>
                 @endforeach
