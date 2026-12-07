@@ -29,6 +29,8 @@
     .og-shop .os-panel { background:transparent; border-radius:0; padding:18px; min-width:0 }
     .og-shop .os-panel + .os-panel { padding-top:0 }
     .og-shop .os-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .og-shop .os-preview-icon { display:grid; place-items:center; flex:none; width:24px; height:24px; color:var(--shop-muted) }
+    .og-shop .os-preview-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tools { display:flex; align-items:center; gap:5px; flex:none }
     .og-shop .os-tool { width:36px; height:36px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; color:var(--shop-ink); transition:background .18s,color .18s }
     .og-shop [data-shop-tool="favorites"] { position:relative }
@@ -233,7 +235,7 @@
     </section>
 
     <section class="os-panel" aria-labelledby="shop-products">
-        <div class="os-heading"><h2 id="shop-products">Ürünler</h2><span class="os-caption">Ön izleme</span></div>
+        <div class="os-heading"><h2 id="shop-products">Ürünler</h2><span class="os-preview-icon" role="img" aria-label="Ön izleme" title="Ön izleme"><x-redesign.icon name="sliders-horizontal" /></span></div>
         <nav class="os-tabs" aria-label="Ürün kategorileri">
             <a class="os-tab" href="{{ route('shop') }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
             @foreach ($shopCategories as $key => $category)
