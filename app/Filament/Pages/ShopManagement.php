@@ -31,7 +31,11 @@ class ShopManagement extends Page
     public function mount(): void
     {
         abort_unless(auth()->user()?->is_admin, 403);
-        $this->form->fill(ShopSetting::settings());
+        $settings = ShopSetting::settings();
+        $settings['featured_products'] = collect($settings['products'] ?? [])
+            ->filter(fn (array $product): bool => (bool) ($product['featured'] ?? false))
+            ->pluck('slug')->values()->all();
+        $this->form->fill($settings);
     }
 
     private function icons(): array
@@ -71,9 +75,9 @@ class ShopManagement extends Page
                         ->addActionLabel('Ürün ekle')
                         ->itemLabel(fn (array $state): string => $state['name'] ?? 'Yeni ürün')
                         ->schema([
-                            TextInput::make('name')->label('Ürün adı')->required()->maxLength(160),
+                            TextInput::make('name')->label('Ürün adı')->required()->maxLength(160)->live(onBlur: true),
                             TextInput::make('slug')->label('Bağlantı adı')->required()->maxLength(160)
-                                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D')->distinct()
+                                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D')->distinct()->live(onBlur: true)
                                 ->helperText('Örnek: kablosuz-kulaklik. Değiştirirseniz ürün bağlantısı da değişir.'),
                             Select::make('category')->label('Kategori')->options($categories)->required(),
                             Select::make('icon')->label('Görsel yoksa simge')->options($this->icons())->default('shopping-bag')->required(),
@@ -96,8 +100,33 @@ class ShopManagement extends Page
                             $this->imageField('slides'),
                         ])->columns(2)->defaultItems(0)->maxItems(20)->reorderable()->collapsible()->collapsed()->columnSpanFull(),
                 ]),
+                Tab::make('Öne çıkan ürünler')->icon('heroicon-o-star')->schema([
+                    Select::make('featured_products')
+                        ->label('Akışta gösterilecek ürünler')
+                        ->multiple()->searchable()->maxItems(12)
+                        ->options(fn (): array => $this->featuredProductOptions())
+                        ->helperText('En fazla 12 ürün seçin. Yayındaki ürünler her dört yazıdan sonra akışta görünür. Gizlenen veya silinen ürünler gösterilmez. Seçimi boş bırakırsanız kart görünmez.')
+                        ->columnSpanFull(),
+                ]),
             ])->columnSpanFull(),
         ])->statePath('data');
+    }
+
+    private function featuredProductOptions(): array
+    {
+        $options = collect($this->data['products'] ?? [])
+            ->filter(fn (array $product): bool => filled($product['slug'] ?? null) && filled($product['name'] ?? null))
+            ->mapWithKeys(fn (array $product): array => [$product['slug'] => $product['name']])
+            ->all();
+
+        // Allow removing or renaming a previously selected product in the same save.
+        foreach ($this->data['featured_products'] ?? [] as $slug) {
+            if (is_string($slug) && ! isset($options[$slug])) {
+                $options[$slug] = $slug.' (kayıtta kaldırılır)';
+            }
+        }
+
+        return $options;
     }
 
     public function save(): void
@@ -123,6 +152,12 @@ class ShopManagement extends Page
                 }
             }
         }
+
+        $featured = array_values(array_intersect($data['featured_products'] ?? [], $slugs));
+        foreach ($products as &$product) {
+            $product['featured'] = in_array($product['slug'], $featured, true);
+        }
+        unset($product);
 
         $settings = ShopSetting::query()->find(1) ?? new ShopSetting();
         $settings->id = 1;
