@@ -950,37 +950,53 @@
   }
 
   // ---- yazı sayfasında yüzen hap (dtf gibi): yazı okunurken ekranın altında durur, yazının alt satırı görününce gizlenir ----
-  // Kalp yazının tepki toplamını gösterir ve ❤️ verir: tepki satırının kendi isteğiyle (react), sayı satırla birlikte değişir.
+  // Yüzen düğme kullanıcının tepkisini, yoksa en çok verilen tepkiyi ve toplam sayıyı gösterir.
   // Paylaş kutusundaki "Favorilere ekle" alt satırdaki kaydet formunu gönderir; ikisi aynı durumu gösterir.
   const floatBar = document.querySelector('[data-r6-yuzen]');
   if (floatBar) {
     const article = floatBar.closest('article');
     const footer = article?.querySelector(':scope > .alt');
     const reactionBox = article?.querySelector(':scope > .tepkiler[data-r6-tepki]');
-    const heart = floatBar.querySelector('[data-r6-yuzen-kalp]');
-    const LIKE = heart?.dataset.r6YuzenKalp || '❤️'; // ❤️'in tepki kataloğundaki anahtarı (r:<id>)
+    const heart = floatBar.querySelector('.yz-hap > .yz-b');
+    const LIKE = heart?.dataset.r6YuzenKalp || '❤️';
     const shareMenu = floatBar.querySelector('.yz-paylas > .menu-k');
-
-    const totalOf = () => {
+    const icon = heart?.querySelector(':scope > i');
+    const emptyIcon = icon?.innerHTML || '';
+    const reactionList = () => {
       try {
-        return JSON.parse(reactionBox?.dataset.r6Ozet || '[]').reduce((sum, r) => sum + (Number(r.count) || 0), 0);
-      } catch (error) {
-        return 0;
-      }
+        const list = JSON.parse(reactionBox?.dataset.r6Ozet || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
     };
+    const totalOf = () => reactionList().reduce((sum, r) => sum + (Number(r.count) || 0), 0);
+    const topReaction = () => reactionList().reduce((top, r) => Number(r.count) > 0 && (!top || Number(r.count) > Number(top.count)) ? r : top, null)?.emoji || '';
     const writeCount = (el, value) => {
       el.querySelectorAll(':scope > .say-don').forEach(n => n.remove());
       [...el.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
       if (value) el.append(formatCount(value));
     };
-    let shownTotal = totalOf();
+    let shownTotal = totalOf(), shownReaction = null;
     const syncHeart = () => {
-      if (!heart) return;
+      if (!heart || !icon) return;
       const total = totalOf();
-      const liked = (reactionBox?.dataset.r6Benim || '') === LIKE;
-      heart.classList.toggle('secili', liked);
-      heart.setAttribute('aria-pressed', String(liked));
-      heart.setAttribute('aria-label', `${liked ? 'Kalbi geri al' : 'Kalp bırak'}, ${total} tepki`);
+      const mine = reactionBox?.dataset.r6Benim || '';
+      const token = mine || topReaction();
+      if (token !== shownReaction) {
+        icon.innerHTML = token ? reactionHtml(token) : emptyIcon;
+        icon.classList.toggle('emo', Boolean(token));
+        icon.style.fontSize = token ? '20px' : '';
+        const image = icon.querySelector('img');
+        if (image) { image.style.width = '22px'; image.style.height = '22px'; image.style.objectFit = 'contain'; }
+        shownReaction = token;
+      }
+      heart.classList.toggle('secili', Boolean(mine));
+      if (heart.matches('button')) {
+        heart.setAttribute('aria-pressed', String(Boolean(mine)));
+        const target = mine || (token && !lockedReaction(token) ? token : LIKE);
+        heart.setAttribute('aria-label', (mine ? reactionLabel(mine) + ' tepkisini geri al' : reactionLabel(target) + ' tepkisi ver') + ', ' + total + ' tepki');
+      } else {
+        heart.setAttribute('aria-label', total + ' tepki, tepki vermek için giriş yap');
+      }
       if (total === shownTotal) return;
       const rolling = heart.querySelector(':scope > .say-don');
       if (rolling) rolling.replaceWith(document.createTextNode(formatCount(shownTotal)));
@@ -991,12 +1007,14 @@
     if (heart && reactionBox) {
       syncHeart();
       new MutationObserver(syncHeart).observe(reactionBox, { attributes: true, attributeFilter: ['data-r6-ozet', 'data-r6-benim'] });
-      heart.addEventListener('click', event => {
+      if (heart.matches('button')) heart.addEventListener('click', event => {
         event.preventDefault();
         if (!reactionBox.querySelector('form') || reactionBox.dataset.r6Mesgul) return;
         closePicker();
-        const liking = (reactionBox.dataset.r6Benim || '') !== LIKE;
-        react(reactionBox, LIKE, liking ? heart : null);
+        const mine = reactionBox.dataset.r6Benim || '';
+        const top = topReaction();
+        const token = mine || (top && !lockedReaction(top) ? top : LIKE);
+        react(reactionBox, token, mine ? null : heart);
       });
     }
 
