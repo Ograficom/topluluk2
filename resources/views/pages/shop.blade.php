@@ -374,7 +374,7 @@
             <form method="dialog"><button type="submit" class="os-tool" aria-label="Kapat"><x-redesign.icon name="x" /></button></form>
         </div>
         <div class="os-tool-empty" data-shop-panel="cart" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
+            <svg data-shop-cart-empty viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
             <strong data-shop-cart-empty>Sepetiniz boş</strong>
             <ul class="os-favorite-list" data-shop-cart-list hidden>
                 @foreach ($shopExamples as $cartSlug => $cartItem)
@@ -580,7 +580,7 @@
     const renderCart = () => {
         cartRows.forEach(row => { row.hidden = !cart.has(row.dataset.shopCartRow); });
         shop.querySelector('[data-shop-cart-list]').hidden = cart.size === 0;
-        shop.querySelector('[data-shop-cart-empty]').hidden = cart.size !== 0;
+        shop.querySelectorAll('[data-shop-cart-empty]').forEach(el => { el.toggleAttribute('hidden', cart.size !== 0); });
         shop.querySelector('[data-shop-checkout]').hidden = cart.size === 0;
         const count = shop.querySelector('[data-shop-cart-count]');
         count.textContent = cart.size > 99 ? '99+' : String(cart.size);
