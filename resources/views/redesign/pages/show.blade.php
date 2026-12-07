@@ -60,7 +60,7 @@
     </div>
     </div>
     <style>
-        .r6-site-page-tabs-wrap{position:relative;display:flex;align-items:stretch;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-bottom:8px}
+        .r6-site-page-tabs-wrap{position:sticky;top:60px;z-index:19;display:flex;align-items:stretch;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:-4px 0 4px;padding:4px 0;background:var(--page)}
         .r6-site-page-tabs-scroll{position:relative;flex:1;min-width:0;border-radius:11px;overflow:hidden}
         .r6-site-page-tabs{display:flex;align-items:center;gap:2px;width:100%;height:32px;min-width:0;max-width:100%;box-sizing:border-box;padding:2px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:11px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
         .r6-site-page-tabs::-webkit-scrollbar{display:none}
@@ -68,12 +68,12 @@
         .r6-site-page-tabs-scroll::before{left:1px;border-radius:12px 0 0 12px;background:linear-gradient(to right,var(--card),transparent)}
         .r6-site-page-tabs-scroll::after{right:1px;border-radius:0 12px 12px 0;background:linear-gradient(to left,var(--card),transparent)}
         .r6-site-page-tabs-scroll.has-left::before,.r6-site-page-tabs-scroll.has-right::after{opacity:1}
-        .r6-site-page-tabs a{display:flex;align-items:center;justify-content:center;flex:none;height:100%;box-sizing:border-box;padding:0 9px;border-radius:8px;white-space:nowrap;font:600 12px/16px var(--font);color:var(--muted);text-decoration:none;cursor:pointer;-webkit-user-drag:none}
+        .r6-site-page-tabs a{display:flex;align-items:center;justify-content:center;flex:none;height:100%;box-sizing:border-box;padding:0 9px;border-radius:8px;white-space:nowrap;font:400 12px/16px var(--font);color:var(--muted);text-decoration:none;cursor:pointer;-webkit-user-drag:none}
         .r6-site-page-tabs a.aktif{background:var(--chip);color:var(--ink)}
         .r6-site-page-tabs a:hover{background:var(--chip);color:var(--ink)}
         .r6-site-page-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
         .r6-site-page-tabs.is-dragging,.r6-site-page-tabs.is-dragging a{cursor:grabbing}
-        @media(max-width:700px){.r6-site-page-tabs-wrap{gap:6px}.r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{width:18px}}
+        @media(max-width:700px){.r6-site-page-tabs-wrap{top:56px;gap:6px}.r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{width:18px}}
         @media(prefers-reduced-motion:reduce){.r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{transition:none}}
     </style>
     <script>
