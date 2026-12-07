@@ -32,7 +32,7 @@ class PostReportController extends Controller
         return back()->with('status', 'Gizleme tercihin kaydedildi.');
     }
 
-    public function store(Request $request, Post $post): RedirectResponse
+    public function store(Request $request, Post $post): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         abort_unless($post->is_published && (! $post->published_at || $post->published_at->isPast()), 404);
 
@@ -51,12 +51,18 @@ class PostReportController extends Controller
             'status' => 'pending',
         ]);
 
-        AdminNotificationService::sendToAdmins(
-            'Yeni yazı şikayeti',
-            $request->user()->displayName().' bir yazıyı şikayet etti: '.$post->title,
-            \App\Filament\Resources\PostReports\PostReportResource::getUrl(),
-            (int) $request->user()->id,
-        );
+        // The report is already stored and visible in the administration panel.
+        // Failure to deliver an auxiliary notification must not fail submission.
+        try {
+            AdminNotificationService::sendToAdmins(
+                'Yeni yazı şikayeti',
+                $request->user()->displayName().' bir yazıyı şikayet etti: '.$post->title,
+                \App\Filament\Resources\PostReports\PostReportResource::getUrl(panel: 'admin'),
+                (int) $request->user()->id,
+            );
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         $recipient = config('mail.from.address');
         if (filled($recipient)) {
@@ -73,6 +79,12 @@ class PostReportController extends Controller
             }
         }
 
-        return back()->with('status', 'Bildirimin alındı. İnceleme için yönetime iletildi.');
+        $message = 'Bildirimin alındı. İnceleme için yönetime iletildi.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 201);
+        }
+
+        return back()->with('status', $message);
     }
 }
