@@ -369,6 +369,8 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/signup', [AuthController::class, 'showRegister'])->name('register');
     Route::get('/signup.html', [AuthController::class, 'showRegister'])->name('legacy.signup');
     Route::post('/signup', [AuthController::class, 'register'])->middleware('throttle:5,1,signup')->name('register.store');
+    Route::get('/signup/confirm', [AuthController::class, 'showRegistrationConfirmation'])->name('register.confirm');
+    Route::post('/signup/confirm', [AuthController::class, 'confirmRegistration'])->middleware('throttle:10,1,signup-confirm')->name('register.confirm.store');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1,password-email')->name('password.email');

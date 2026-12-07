@@ -56,7 +56,8 @@
                 </div>
             </li>
             <li>
-                <button class="btn btn-primary" type="submit">Hesap oluştur</button>
+                @include('auth._registration-protection')
+                <button class="btn btn-primary" type="submit">Doğrulama kodu gönder</button>
             </li>
         </ul>
     </form>

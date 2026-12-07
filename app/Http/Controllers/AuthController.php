@@ -41,20 +41,29 @@ class AuthController extends Controller
             'agree_rules' => ['accepted'],
         ]);
 
-        $user = User::create([
-            'name' => $validated['username'],
-            'username' => $validated['username'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'verification_status' => 'unverified',
-        ]);
+        app(\App\Services\PendingRegistration::class)->start($request, $validated);
 
+        return redirect()->route('register.confirm');
+    }
+
+    public function showRegistrationConfirmation(Request $request): View|RedirectResponse
+    {
+        $email = app(\App\Services\PendingRegistration::class)->pendingEmail($request);
+        if (!$email) return redirect()->route('register')->withErrors(['email' => 'Yeni bir kayıt kodu iste.']);
+
+        return view('auth.register-confirm', compact('email'));
+    }
+
+    public function confirmRegistration(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['verification_code' => ['required', 'string', 'regex:/^[0-9]{6}$/D']]);
+        $user = app(\App\Services\PendingRegistration::class)->confirm($request, $data['verification_code']);
         event(new Registered($user));
+        event(new \Illuminate\Auth\Events\Verified($user));
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('verification.notice')
-            ->with('status', 'Kayıt tamamlandı. Hesabını etkinleştirmek için e-posta adresine gönderdiğimiz bağlantıya tıkla.');
+        return redirect()->route('posts.index')->with('status', 'E-posta adresin doğrulandı. OgraFi hesabın oluşturuldu.');
     }
 
     public function showLogin(): View { return view('auth.login'); }
