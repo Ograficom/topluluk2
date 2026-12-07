@@ -3,7 +3,7 @@
 {{-- Hizmetler (dtf'nin "Servisler"i): config/redesign.php, "services". Shop yalnız etkinleştirildiğinde görünür; diğer rotasız hizmetler yalnız yöneticiye görünür. --}}
 @php
     $r6Hizmetler = collect(config('redesign.services', []))
-        ->filter(fn (array $s) => ($s['route'] ?? null) !== 'shop' || config('shop.enabled'))
+        ->filter(fn (array $s) => ($s['route'] ?? null) !== 'shop' || \App\Models\ShopSetting::isPublicEnabled())
         ->map(fn (array $s) => $s + ['exists' => \Illuminate\Support\Facades\Route::has($s['route'] ?? '')])
         ->filter(fn (array $s) => $s['exists'] || ($s['route'] ?? null) === 'shop' || auth()->user()?->is_admin);
 @endphp
