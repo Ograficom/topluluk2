@@ -79,7 +79,7 @@
     .og-shop .os-item-actions .os-detail { background:var(--shop-accent); color:#fff }
     .og-shop .os-like[aria-pressed="true"] { color:#e34b62 }
     .og-shop .os-like[aria-pressed="true"] svg { fill:currentColor }
-    @media (hover:hover) and (pointer:fine) { .og-shop .os-item-actions { opacity:0; pointer-events:none } .og-shop .os-item:hover .os-item-actions,.og-shop .os-item:focus-within .os-item-actions { opacity:1; pointer-events:auto } .og-shop .os-like:hover { color:#e34b62 } }
+    @media (min-width:701px) and (hover:hover) and (pointer:fine) { .og-shop .os-grid { align-items:start } .og-shop .os-item-actions { display:none } .og-shop .os-item:hover .os-item-actions,.og-shop .os-item:focus-within .os-item-actions { display:grid } .og-shop .os-like:hover { color:#e34b62 } }
     .og-shop .os-favorite-list { display:grid; gap:8px; width:100%; text-align:left }
     .og-shop .os-favorite-list li { list-style:none; margin:0; display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--shop-line) }
     .og-shop .os-favorite-list { padding:0; margin:0 }
