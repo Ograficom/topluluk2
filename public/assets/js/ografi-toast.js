@@ -51,17 +51,46 @@
     progress.className = 'ografi-toast-progress';
     progress.setAttribute('aria-hidden', 'true');
     let removed = false;
+    let timer = null;
+    let remaining = duration;
+    let started = 0;
+    let hovered = false;
+    let focused = false;
     function dismiss() {
       if (removed) return;
       removed = true;
+      window.clearTimeout(timer);
       toast.classList.add('is-leaving');
       window.setTimeout(() => toast.remove(), 180);
     }
+    function resume() {
+      if (removed || hovered || focused || timer !== null) return;
+      started = performance.now();
+      timer = window.setTimeout(dismiss, remaining);
+    }
+    function pause() {
+      if (timer === null || removed) return;
+      window.clearTimeout(timer);
+      timer = null;
+      remaining = Math.max(0, remaining - (performance.now() - started));
+    }
     close.addEventListener('click', dismiss);
-    progress.addEventListener('animationend', dismiss, { once: true });
+    toast.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = true;
+      pause();
+    });
+    toast.addEventListener('pointerleave', () => { hovered = false; resume(); });
+    toast.addEventListener('focusin', () => { focused = true; pause(); });
+    toast.addEventListener('focusout', event => {
+      if (toast.contains(event.relatedTarget)) return;
+      focused = false;
+      resume();
+    });
     toast.append(icon, label, close, progress);
     root.append(toast);
     label.textContent = text;
+    resume();
     return dismiss;
   }
   window.ografiToast = Object.assign(show, {
