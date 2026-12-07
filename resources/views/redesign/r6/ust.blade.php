@@ -1,6 +1,6 @@
 {{-- Üst çubuk: 60 px, logo · (tanıtım ya da geri) · ara, Yaz, bildirimler, hesap. Telefonda ortada logo, sağda "Aç". --}}
 @php
-    $r6Home = request()->routeIs('posts.index', 'legacy.home');
+    $r6Home = request()->routeIs('posts.index', 'legacy.home') && ! request()->filled('q');
     $r6ReviewOn = \Illuminate\Support\Facades\Route::has('year-review.2026') && (\App\Support\NewYearMode::settings(\App\Models\SiteSetting::current())['review_enabled'] ?? false);
     $r6Logo = $brandLogoUrl ?? asset('assets/img/meta/logo.svg');
 @endphp
@@ -13,11 +13,8 @@
             @if ($r6Home)
                 <span></span>
             @else
-                <a class="geri-d" href="{{ url()->previous() !== url()->current() ? url()->previous() : route('posts.index') }}" aria-label="Geri" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M0 0h24v24H0z" fill="none" />
-                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 4l-8 8l8 8" />
-                    </svg>
+                <a class="geri-d r6-header-back" href="{{ url()->previous() !== url()->current() ? url()->previous() : route('posts.index') }}" aria-label="Geri" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">
+                    <x-redesign.header-back-icon />
                 </a>
             @endif
             @if ($r6ReviewOn)
@@ -101,7 +98,7 @@
             @endauth
         </div>
         @unless ($r6Home)
-            <a class="geri-m" href="{{ route('posts.index') }}" aria-label="Geri" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }"><x-redesign.icon name="arrow-left" /></a>
+            <a class="geri-m r6-header-back" href="{{ route('posts.index') }}" aria-label="Geri" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }"><x-redesign.header-back-icon /></a>
         @endunless
         <a class="mob ac-p" href="https://play.google.com/store/apps/details?id=com.ografi.twa" target="_blank" rel="noopener noreferrer" aria-label="Google Play mağazasından yükle" style="gap:6px"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" style="display:block;flex:none;width:18px;height:18px"><path fill="#4285F4" d="M5 4.5 27 24 5 43.5A5 5 0 0 1 3 39V9a5 5 0 0 1 2-4.5Z"/><path fill="#34A853" d="M5 4.5a5 5 0 0 1 5.5-.8L35 17.5 27 24Z"/><path fill="#FBBC04" d="m35 17.5 8.5 4.8a2 2 0 0 1 0 3.4L35 30.5 27 24Z"/><path fill="#EA4335" d="M5 43.5 27 24l8 6.5-24.5 13.8a5 5 0 0 1-5.5-.8Z"/></svg>Yükle</a>
     </div>
