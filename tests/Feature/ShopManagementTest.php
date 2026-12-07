@@ -76,4 +76,25 @@ class ShopManagementTest extends TestCase
         $this->assertNull(ShopSetting::imageUrl('shop/products/payload.svg', 'products'));
         $this->assertNotNull(ShopSetting::imageUrl('shop/products/product.webp', 'products'));
     }
+
+    public function test_checkout_shows_catalog_prices_without_accepting_payment(): void
+    {
+        $settings = ShopSetting::defaults();
+        $settings['products'][0]['enabled'] = false;
+        $settings['products'][1]['price'] = 1500;
+        $record = new ShopSetting($settings);
+        $record->id = 1;
+        $record->save();
+
+        $this->get(route('shop'))
+            ->assertOk()->assertSee(route('shop.checkout'));
+
+        $this->get(route('shop.checkout'))
+            ->assertOk()
+            ->assertSee('data-checkout-row="gunluk-giyim"', false)
+            ->assertSee('data-price-cents="150000"', false)
+            ->assertDontSee('data-checkout-row="kablosuz-kulaklik"', false)
+            ->assertSee('Ödeme henüz aktif değil');
+    }
+
 }
