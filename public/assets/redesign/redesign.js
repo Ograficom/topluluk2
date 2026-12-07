@@ -112,10 +112,84 @@
 
   // ---- arama ----
   const searchPanel = document.getElementById('r6Ara');
+  // Keep only deliberately submitted queries on this browser, scoped to the active account.
+  const searchForm = searchPanel?.querySelector('form[role="search"]');
+  const searchInput = searchForm?.querySelector('input[name="q"]');
+  const historyCard = searchPanel?.querySelector('[data-search-history]');
+  const historyHint = searchPanel?.querySelector('[data-search-history-hint]');
+  const historyList = searchPanel?.querySelector('[data-search-history-list]');
+  const historyRow = searchPanel?.querySelector('[data-search-history-row]');
+  const historyClear = searchPanel?.querySelector('[data-search-history-clear]');
+  const historyKey = 'ografi:recent-searches:v1:' + (searchPanel?.dataset.searchHistoryScope || 'guest');
+  const historyLimit = 8;
+  const normalizeQuery = value => String(value).trim().replace(/\s+/gu, ' ');
+  const foldQuery = value => normalizeQuery(value).toLocaleLowerCase('tr');
+  const validQuery = value => typeof value === 'string' && [...value].length >= 3 && [...value].length <= 500;
+  let recentQueries = [];
+  function readSearchHistory() {
+    try {
+      const value = localStorage.getItem(historyKey);
+      if (value === null) return [];
+      const parsed = JSON.parse(value);
+      if (!Array.isArray(parsed)) return [];
+      const seen = new Set();
+      return parsed.filter(validQuery).map(normalizeQuery).filter(query => {
+        const key = foldQuery(query);
+        if (!validQuery(query) || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }).slice(0, historyLimit);
+    } catch { return recentQueries; }
+  }
+  function saveSearchHistory() {
+    try {
+      if (recentQueries.length) localStorage.setItem(historyKey, JSON.stringify(recentQueries));
+      else localStorage.removeItem(historyKey);
+    } catch { /* Search still works if storage is blocked. */ }
+  }
+  function renderSearchHistory() {
+    if (!historyCard || !historyList || !historyRow || !searchInput || !searchForm) return;
+    historyList.replaceChildren();
+    historyCard.hidden = recentQueries.length === 0;
+    if (historyHint) historyHint.hidden = recentQueries.length > 0;
+    for (const query of recentQueries) {
+      const row = historyRow.content.firstElementChild.cloneNode(true);
+      row.querySelector('span').textContent = query;
+      row.addEventListener('click', () => {
+        searchInput.value = query;
+        searchForm.requestSubmit();
+      });
+      historyList.append(row);
+    }
+  }
+  if (searchForm && searchInput) {
+    recentQueries = readSearchHistory();
+    searchForm.addEventListener('submit', () => {
+      const query = normalizeQuery(searchInput.value);
+      if (!validQuery(query)) return;
+      recentQueries = [query, ...readSearchHistory().filter(item => foldQuery(item) !== foldQuery(query))].slice(0, historyLimit);
+      saveSearchHistory();
+    });
+    historyClear?.addEventListener('click', () => {
+      recentQueries = [];
+      saveSearchHistory();
+      renderSearchHistory();
+      searchInput.focus({preventScroll:true});
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === historyKey || event.key === null) {
+        recentQueries = readSearchHistory();
+        renderSearchHistory();
+      }
+    });
+    renderSearchHistory();
+  }
   const openSearch = () => {
     if (!searchPanel) return;
     closeAllMenus();
     closeNotifications();
+    recentQueries = readSearchHistory();
+    renderSearchHistory();
     searchPanel.classList.add('acik');
     searchPanel.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => searchPanel.querySelector('input')?.focus());
