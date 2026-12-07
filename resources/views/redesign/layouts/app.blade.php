@@ -340,5 +340,6 @@
         @endif
     @endif
     @include('redesign.r6._ad-pro-dialog')
+<script src="{{ asset('assets/js/spam-particles.js') }}?v={{ @filemtime(public_path('assets/js/spam-particles.js')) }}" defer></script>
 </body>
 </html>

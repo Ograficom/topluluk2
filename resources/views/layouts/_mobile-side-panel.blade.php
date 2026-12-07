@@ -102,7 +102,7 @@
                                 <li class="entry-card">
                                     <article class="entry-box">
                                         <div class="entry-box-content">
-                                            <a href="{{ route('posts.show', $post) }}" class="text-clamp-2 color-text">{{ $post->title }}</a>
+                                            <a href="{{ route('posts.show', $post) }}" class="text-clamp-2 color-text">{!! \App\Support\SpamWordMask::render($post->title) !!}</a>
                                             <div class="meta">
                                                 <span class="meta-item"><x-repost-icon name="comment" size="14" />{{ $post->comments_count }}</span>
                                                 <span class="meta-item"><x-repost-icon name="eye" size="14" />{{ number_format($post->views) }}</span>
@@ -141,11 +141,11 @@
                                             <time class="meta">{{ $comment->created_at?->diffForHumans() }}</time>
                                         </div>
                                     </div>
-                                    <div class="comm-card-short text-clamp-3">{{ $comment->body }}</div>
+                                    <div class="comm-card-short text-clamp-3">{!! \App\Support\SpamWordMask::render($comment->body, 'comment') !!}</div>
                                     @if ($comment->post)
                                         <div class="small text-clamp-1">
                                             <span class="color-gray">Yazı:</span>
-                                            <a href="{{ route('posts.show', $comment->post) }}#comments" class="link">{{ $comment->post->title }}</a>
+                                            <a href="{{ route('posts.show', $comment->post) }}#comments" class="link">{!! \App\Support\SpamWordMask::render($comment->post->title) !!}</a>
                                         </div>
                                     @endif
                                 </li>

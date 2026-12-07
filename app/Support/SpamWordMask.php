@@ -46,7 +46,10 @@ final class SpamWordMask
             $settings = SiteSetting::current();
             $enabled = $scope === 'comment' ? $settings?->comment_spam_enabled : $settings?->post_spam_enabled;
             $words = $scope === 'comment' ? $settings?->comment_spam_words : $settings?->post_spam_words;
-            $attributes->set($key, $enabled ? (array) $words : []);
+            $attributes->set($key, $scope === 'note' ? array_merge(
+                $settings?->comment_spam_enabled ? (array) $settings->comment_spam_words : [],
+                $settings?->post_spam_enabled ? (array) $settings->post_spam_words : [],
+            ) : ($enabled ? (array) $words : []));
         }
 
         return $attributes->get($key);
@@ -54,21 +57,22 @@ final class SpamWordMask
 
     private static function mask(int $length): string
     {
-        // Same particle density and dot radius as the profile-note canvas.
-        // Self-contained SVG also works in AJAX-loaded cards without animation loops.
-        $width = min(240, max(36, $length * 14));
-        $count = max(30, min(366, (int) round($width * 30 / 11)));
+        // Reference Canvas: speed 1, density 70%, radius 1.34–3.03.
+        // The SVG is a static fallback only; the common script animates its dots.
+        $width = min(396, max(40, $length * 22));
+        $height = 44;
+        $count = max(30, min(371, (int) round($width * $height / 23 * .7)));
         $paths = '';
         for ($i = 0; $i < $count; $i++) {
             $bytes = unpack('C*', hash('sha256', $width.':'.$i, true));
-            $x = 3 + ($width - 6) * $bytes[1] / 255;
-            $y = 3 + 24 * $bytes[2] / 255;
-            $r = .7 + .83 * $bytes[3] / 255;
+            $x = 6 + ($width - 12) * $bytes[1] / 255;
+            $y = 6 + ($height - 12) * $bytes[2] / 255;
+            $r = 1.34 + 1.69 * $bytes[3] / 255;
             $paths .= sprintf('<circle cx="%.2F" cy="%.2F" r="%.2F" opacity="%.2F"/>', $x, $y, $r, .65 + .35 * $bytes[4] / 255);
         }
 
         $em = min(9, max(1.3, $length * .5));
-        return '<span class="note-spam-mask content-spam-mask" role="img" aria-label="Sansürlü kelime" style="display:inline-block;width:'.$em.'em;height:1em;max-width:100%;vertical-align:-.12em;line-height:0;overflow:hidden">'
-            .'<svg aria-hidden="true" focusable="false" viewBox="0 0 '.$width.' 30" preserveAspectRatio="none" style="display:block;width:100%;height:100%;fill:currentColor;stroke:none" xmlns="http://www.w3.org/2000/svg">'.$paths.'</svg></span>';
+        return '<span class="note-spam-mask content-spam-mask" data-spam-particles data-speed="1" data-density="70" role="img" aria-label="Sansürlü kelime" style="display:inline-block;width:'.$em.'em;height:1em;max-width:100%;vertical-align:-.12em;line-height:0;overflow:hidden">'
+            .'<svg aria-hidden="true" focusable="false" viewBox="0 0 '.$width.' '.$height.'" preserveAspectRatio="none" style="display:block;width:100%;height:100%;fill:currentColor;stroke:none" xmlns="http://www.w3.org/2000/svg">'.$paths.'</svg></span>';
     }
 }

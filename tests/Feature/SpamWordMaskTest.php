@@ -25,6 +25,8 @@ class SpamWordMaskTest extends TestCase
 
         $html = SpamWordMask::render('Merhaba YASAK dünya & <script>');
         $this->assertStringContainsString('content-spam-mask', $html);
+        $this->assertStringContainsString('data-spam-particles data-speed="1" data-density="70"', $html);
+        $this->assertStringContainsString('data-spam-particles', SpamWordMask::render('yasak kötü', 'note'));
         $this->assertStringContainsString('Merhaba ', $html);
         $this->assertStringContainsString(' dünya &amp; &lt;script&gt;', $html);
         $this->assertStringNotContainsString('YASAK', $html);

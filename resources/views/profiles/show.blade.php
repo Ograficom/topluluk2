@@ -157,8 +157,8 @@
                                         @endif
                                     </header>
                                     <div class="post__short">
-                                        <h2 class="post__short-title h3">@if ($post->advertisement && $post->advertisement->status === 'approved')<a href="{{ route('advertisements.show', $post->advertisement) }}" class="color-title"><span class="post__short-title-text">{{ $post->title }}</span></a>@else<a href="{{ route('posts.show', $post) }}" class="color-title"><span class="post__short-title-text">{{ $post->title }}</span></a>@endif</h2>
-                                        @if ($post->excerpt)<div class="text-clamp-3 color-text">{{ $post->excerpt }}</div>@endif
+                                        <h2 class="post__short-title h3">@if ($post->advertisement && $post->advertisement->status === 'approved')<a href="{{ route('advertisements.show', $post->advertisement) }}" class="color-title"><span class="post__short-title-text">{!! \App\Support\SpamWordMask::render($post->title) !!}</span></a>@else<a href="{{ route('posts.show', $post) }}" class="color-title"><span class="post__short-title-text">{!! \App\Support\SpamWordMask::render($post->title) !!}</span></a>@endif</h2>
+                                        @if ($post->excerpt)<div class="text-clamp-3 color-text">{!! \App\Support\SpamWordMask::render($post->excerpt) !!}</div>@endif
                                         @if ($post->advertisement && auth()->check() && auth()->user()->is($user) && $post->advertisement->status === 'pending')<div class="small color-gray">Reklam başvurusu · Onay bekliyor</div>@endif
                                         @if (filled($post->tags))
                                             <div class="post__tags">@foreach ($post->tags as $tag)<a href="{{ route('posts.index', ['q' => $tag]) }}">{{ $tag }}</a>@endforeach</div>
@@ -215,9 +215,9 @@
                                         <time class="meta">{{ $comment->created_at->diffForHumans() }}</time>
                                     </div>
                                 </div>
-                                <div class="comm-card-short">{{ $comment->body }}</div>
+                                <div class="comm-card-short">{!! \App\Support\SpamWordMask::render($comment->body, 'comment') !!}</div>
                                 @if ($comment->post)
-                                    <div class="small"><span class="color-gray">Yazı:</span> <a href="{{ route('posts.show', $comment->post) }}" class="link">{{ $comment->post->title }}</a></div>
+                                    <div class="small"><span class="color-gray">Yazı:</span> <a href="{{ route('posts.show', $comment->post) }}" class="link">{!! \App\Support\SpamWordMask::render($comment->post->title) !!}</a></div>
                                 @endif
                             </article>
                         @empty
