@@ -220,15 +220,30 @@
         @include('r6.alt-menu')
     @endunless
 
-    <div class="ara-p" id="r6Ara" role="dialog" aria-modal="true" aria-label="Ara" aria-hidden="true">
-        <div class="ara-ic">
-            <form action="{{ route('posts.index') }}" method="GET" role="search">
-                <label class="girdi">
-                    <x-redesign.icon name="search" />
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" required>
-                </label>
-            </form>
-            <p class="ipucu">En az 3 harf yazıp Enter'a bas. Kanallar için <a class="link" href="{{ route('channels.index') }}">Keşfet</a>.</p>
+    <div class="ara-p" id="r6Ara" role="dialog" aria-modal="true" aria-label="Ara" aria-hidden="true" data-search-history-scope="{{ auth()->check() ? 'user-'.auth()->id() : 'guest' }}">
+        <div class="ara-stack">
+            <div class="ara-ic">
+                <form action="{{ route('posts.index') }}" method="GET" role="search">
+                    <label class="girdi">
+                        <x-redesign.icon name="search" />
+                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" required>
+                    </label>
+                </form>
+                <p class="ipucu" data-search-history-hint>En az 3 harf yazıp Enter'a bas. Kanallar için <a class="link" href="{{ route('channels.index') }}">Keşfet</a>.</p>
+            </div>
+            <section class="ara-history" data-search-history aria-labelledby="r6-search-history-title" hidden>
+                <div class="ara-history-head">
+                    <h2 id="r6-search-history-title">Son aramalar</h2>
+                    <button type="button" data-search-history-clear>Temizle</button>
+                </div>
+                <div class="ara-history-list" data-search-history-list></div>
+                <template data-search-history-row>
+                    <button class="ara-history-row" type="button">
+                        <x-redesign.icon name="search" />
+                        <span></span>
+                    </button>
+                </template>
+            </section>
         </div>
     </div>
 

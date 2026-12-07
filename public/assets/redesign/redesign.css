@@ -993,6 +993,19 @@ a.syorum{display:block}
 /* arama penceresi */
 .ara-p{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:72px 16px 16px;background:rgba(0,0,0,.32)}
 .ara-p.acik{display:flex}
+.ara-p .ara-stack{width:640px;max-width:100%;min-width:0;max-height:100%;display:flex;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ara-p .ara-history{min-width:0;padding:12px;border-radius:var(--r-card);background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.ara-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 8px 8px}
+.ara-history-head h2{font:600 15px/22px var(--font);color:var(--ink);margin:0}
+.ara-history-head button{font:400 14px/22px var(--font);color:var(--accent);padding:4px 6px;border-radius:8px}
+.ara-history-list{display:grid;gap:2px;max-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ara-history-row{display:flex;align-items:center;gap:12px;min-height:40px;width:100%;padding:8px;border-radius:10px;color:var(--ink);text-align:left;font:400 15px/22px var(--font)}
+.ara-history-row svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.ara-history-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(hover:hover){.ara-history-row:hover,.ara-history-head button:hover{background:var(--chip)}}
+.ara-history-row:active,.ara-history-head button:active{background:var(--chip)}
+.ara-history-row:focus-visible,.ara-history-head button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:700px){.ara-p .ara-stack{width:100%;gap:6px}.ara-p .ara-history{border-radius:16px;margin:0 8px}.ara-history-row{min-height:44px}}
 .ara-p .ara-ic{width:640px;max-width:100%;padding:12px;border-radius:var(--r-card);background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.18)}
 .ara-p .girdi{height:50px;border-radius:25px}
 .ara-p .girdi input{font-size:17px}
