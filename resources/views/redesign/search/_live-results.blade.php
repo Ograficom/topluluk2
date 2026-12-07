@@ -33,5 +33,5 @@
     </section>
 @endif
 @if ($members->isEmpty() && $channels->isEmpty() && $posts->isEmpty())
-    <p class="ara-live-message">Eşleşen sonuç bulunamadı.</p>
+    @include('redesign.search._empty')
 @endif
