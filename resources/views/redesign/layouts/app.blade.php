@@ -229,7 +229,6 @@
                         <input type="search" name="q" value="{{ request('q') }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" required>
                     </label>
                 </form>
-                <p class="ipucu" data-search-history-hint>En az 3 harf yazıp Enter'a bas. Kanallar için <a class="link" href="{{ route('channels.index') }}">Keşfet</a>.</p>
             </div>
             <section class="ara-history" data-search-history aria-labelledby="r6-search-history-title" hidden>
                 <div class="ara-history-head">
