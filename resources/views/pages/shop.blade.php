@@ -74,24 +74,45 @@
     @media (hover:hover) { .og-shop .os-help a:hover strong { color:var(--shop-accent) } .og-shop .os-help a:hover .os-help-icon { color:var(--shop-accent) } }
     .og-shop .os-note { margin-top:7px; font-size:13px; color:var(--shop-muted) }
     @media (max-width:700px) {
-        .og-shop { margin-inline:8px; border-radius:18px }
-        .og-shop .os-panel { padding:13px }
+        .og-shop { margin:8px 8px 0; border-radius:18px; grid-template-columns:minmax(0,1fr); font-size:14px }
+        .og-shop .os-panel { padding:12px; min-width:0 }
         .og-shop .os-panel + .os-panel { padding-top:0 }
-        .og-shop .os-hero { min-height:142px; padding:15px }
-        .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
-        .og-shop .os-item h3 { font-size:13px }
+        .og-shop .os-heading { gap:6px; min-width:0 }
+        .og-shop h1 { font-size:22px }
+        .og-shop h2 { font-size:17px }
+        .og-shop .os-tools { gap:2px }
+        .og-shop .os-tool { width:44px; height:44px }
+        .og-shop .os-tool svg { width:21px; height:21px }
+        .og-shop .os-hero { grid-template-columns:minmax(0,1fr) minmax(52px,26%); min-height:144px; padding:13px; gap:8px; border-radius:13px; margin-top:8px; touch-action:pan-y }
+        .og-shop .os-hero h2 { font-size:20px; line-height:1.2; margin:4px 0 5px; overflow-wrap:anywhere }
+        .og-shop .os-hero p { font-size:12px; line-height:1.4 }
+        .og-shop .os-hero-art svg { max-width:75px }
+        .og-shop .os-slider-controls { margin-top:4px; gap:4px }
+        .og-shop .os-slider-controls button { width:44px; height:44px; background:transparent }
+        .og-shop .os-slider-controls button svg { width:19px; height:19px }
+        .og-shop .os-tabs { gap:6px; margin-top:8px; margin-inline:-12px; padding:4px 12px; overscroll-behavior-x:contain; scroll-padding-inline:12px }
+        .og-shop .os-tab { min-height:44px; padding:6px 12px; font-size:12px }
+        .og-shop .os-note { font-size:12px; line-height:1.4; margin-top:5px }
+        .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
+        .og-shop .os-item { gap:5px; padding:6px; border-radius:11px }
+        .og-shop .os-image { border-radius:7px }
+        .og-shop .os-item h3 { font-size:13px; line-height:1.35 }
+        .og-shop .os-item .os-caption,.og-shop .os-item .os-soon { font-size:11px }
+        .og-shop .os-item .os-soon { padding-top:6px }
+        .og-shop .os-help { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:4px 0 12px }
+        .og-shop .os-help a { flex-direction:column; align-items:center; gap:5px; text-align:center; padding:4px 1px; min-height:44px }
+        .og-shop .os-help .os-help-icon { flex:0 0 32px; width:32px; height:32px; border-radius:9px }
+        .og-shop .os-help .os-help-icon svg { width:17px; height:17px }
+        .og-shop .os-help strong { font-size:12px; overflow-wrap:anywhere }
+        .og-shop .os-help .os-help-description { font-size:10px; line-height:1.3 }
+        .og-shop .os-tool-dialog { width:calc(100% - 24px); max-width:360px; max-height:calc(100dvh - 32px); overflow:auto; padding:14px; border-radius:18px }
     }
-    @media (max-width:700px) {
-        .og-shop .os-help { gap:10px; padding:8px 0 12px }
-        .og-shop .os-help a { gap:6px }
-        .og-shop .os-help .os-help-icon { flex-basis:30px; width:30px; height:30px; border-radius:9px }
-        .og-shop .os-help .os-help-icon svg { width:16px; height:16px }
-        .og-shop .os-help strong { font-size:12px }
-        .og-shop .os-help .os-help-description { font-size:11px }
-    }
-    @media (max-width:480px) {
-        .og-shop .os-help { grid-template-columns:1fr; gap:12px }
-        .og-shop .os-help a { gap:10px }
+    @media (max-width:350px) {
+        .og-shop { margin-inline:5px }
+        .og-shop .os-panel { padding-inline:9px }
+        .og-shop .os-tabs { margin-inline:-9px; padding-inline:9px }
+        .og-shop .os-tools { gap:0 }
+        .og-shop .os-hero h2 { font-size:18px }
     }
 </style>
 @endpush
@@ -233,6 +254,20 @@
     controls.hidden = false;
     root.querySelector('[data-shop-prev]').addEventListener('click', () => show(current - 1));
     root.querySelector('[data-shop-next]').addEventListener('click', () => show(current + 1));
+    let startX = null, startY = null;
+    root.addEventListener('touchstart', event => {
+        if (!event.target.closest('[data-shop-slide]') || event.touches.length !== 1) return;
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+    }, {passive:true});
+    root.addEventListener('touchend', event => {
+        if (startX === null || !event.changedTouches.length) return;
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        startX = startY = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+    }, {passive:true});
+    root.addEventListener('touchcancel', () => { startX = startY = null; }, {passive:true});
     show(0);
 })();
 </script>
