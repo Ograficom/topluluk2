@@ -29,6 +29,17 @@
     .og-shop .os-panel { background:transparent; border-radius:0; padding:18px; min-width:0 }
     .og-shop .os-panel + .os-panel { padding-top:0 }
     .og-shop .os-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .og-shop .os-shop-start { height:0; pointer-events:none }
+    .og-shop .os-shop-header { position:relative; padding:9px 18px; background:var(--shop-card); border-radius:var(--r-card,24px) var(--r-card,24px) 0 0; min-width:0 }
+    .og-shop .os-intro { padding-top:0 }
+    body.r6-shop-scroll-down > header.ust { visibility:hidden; pointer-events:none }
+    body.r6-shop-scroll-down .og-shop .os-shop-header { position:sticky; top:0; z-index:21; border-radius:0; box-shadow:0 1px 0 var(--shop-line) }
+    @media(max-width:700px) {
+        .og-shop .os-shop-header { padding:6px 12px; border-radius:18px 18px 0 0 }
+        .og-shop .os-panel.os-intro { padding-top:0 }
+    }
+    @media(max-width:350px) { .og-shop .os-shop-header { padding-inline:9px } }
+
     .og-shop .os-preview-icon { display:grid; place-items:center; flex:none; width:24px; height:24px; color:var(--shop-muted) }
     .og-shop .os-preview-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tools { display:flex; align-items:center; gap:5px; flex:none }
@@ -176,8 +187,9 @@
 @endpush
 
 @section('content')
-<div class="og-shop">
-    <section class="os-panel" aria-labelledby="shop-title">
+<div class="og-shop" aria-labelledby="shop-title">
+    <div class="os-shop-start" aria-hidden="true"></div>
+    <div class="os-shop-header" data-shop-sticky-header>
         <div class="os-heading">
             <h1 id="shop-title">Shop</h1>
             <div class="os-tools" role="group" aria-label="Mağaza işlemleri">
@@ -186,6 +198,8 @@
                 <button type="button" class="os-tool" data-shop-tool="profile" aria-haspopup="dialog" aria-label="Shop profilim" title="Shop profilim"><x-redesign.icon name="user-round" /></button>
             </div>
         </div>
+    </div>
+    <section class="os-panel os-intro" aria-label="Mağaza tanıtımı">
         @if (count($shopSlides))
             <div data-shop-slides>
                 <div class="os-slider-viewport" data-shop-viewport>
@@ -328,6 +342,46 @@
 (() => {
     const shop = document.querySelector('.og-shop');
     if (!shop) return;
+    // Keep the original header in the document flow; only switch its visibility.
+    const marker = shop.querySelector('.os-shop-start');
+    const shopHeader = shop.querySelector('[data-shop-sticky-header]');
+    const siteHeader = document.querySelector('body > header.ust');
+    if (marker && shopHeader && siteHeader) {
+        const modeClass = 'r6-shop-scroll-down';
+        let lastY = Math.max(0, window.scrollY);
+        let frame = 0;
+        const normal = () => document.body.classList.remove(modeClass);
+        const updateHeader = () => {
+            frame = 0;
+            const y = Math.max(0, window.scrollY);
+            if (shop.querySelector('dialog[open]')) {
+                lastY = y;
+                return;
+            }
+            if (y === 0 || marker.getBoundingClientRect().top > 0) {
+                normal();
+                lastY = y;
+                return;
+            }
+            const delta = y - lastY;
+            if (Math.abs(delta) < 6) return;
+            lastY = y;
+            const keyboardInHeader = siteHeader.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+            document.body.classList.toggle(modeClass, delta > 0 && !keyboardInHeader);
+        };
+        window.addEventListener('scroll', () => {
+            if (!frame) frame = requestAnimationFrame(updateHeader);
+        }, {passive:true});
+        window.addEventListener('resize', () => {
+            lastY = Math.max(0, window.scrollY);
+            if (marker.getBoundingClientRect().top > 0) normal();
+        }, {passive:true});
+        window.addEventListener('pageshow', () => {
+            normal();
+            lastY = Math.max(0, window.scrollY);
+        });
+        window.addEventListener('pagehide', normal);
+    }
     // Touch feedback must not rely on desktop hover or block normal navigation/scroll.
     const mobileCards = window.matchMedia('(max-width:700px)');
     let pressedCard = null;
