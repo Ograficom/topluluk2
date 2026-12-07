@@ -14,6 +14,7 @@ use App\Models\Tag;
 use App\Services\PostSpamFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
@@ -168,9 +169,19 @@ class PostController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
-        return $this->publishPost($request);
+        $result = $this->publishPost($request);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'saved' => true,
+                'message' => $request->session()->get('status', 'Gönderi kaydedildi.'),
+                'redirect' => $result->getTargetUrl(),
+            ], 201)->header('Cache-Control', 'no-store');
+        }
+
+        return $result;
     }
 
     public function publishPost(Request $request, ?Post $quoteSource = null): RedirectResponse
@@ -262,9 +273,7 @@ class PostController extends Controller
         $this->syncTagRecords($post, $tags);
 
         if (! $isSpam) {
-            if (! $quoteSource) {
-                app(\App\Services\ReputationService::class)->award($request->user(), \App\Services\ReputationService::POST_PUBLISHED, 'post:'.$post->id.':published', 'Yazı yayınladı', Post::class, $post->id);
-            }
+            // The Post model already awards publication reputation on creation.
             $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
 
             if ($post->channel_id) {
