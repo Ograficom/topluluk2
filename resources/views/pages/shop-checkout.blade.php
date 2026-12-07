@@ -4,7 +4,7 @@
 @section('r6-fab-yok', '1')
 @php
     $isProCheckout = isset($proPlan);
-    $googlePayTest = $isProCheckout || request()->query('google-pay') === 'test';
+    $googlePayTest = $isProCheckout;
     $returnUrl = $isProCheckout ? route('settings.section', ['section' => 'pro', 'plan' => $proPlan]) : route('shop');
 @endphp
 @section('title', $isProCheckout ? 'PRO ödeme testi' : 'Ödeme | Shop')
@@ -153,11 +153,6 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>
                 <div><strong>Mağaza ön izleme aşamasında</strong><p>Şu anda ücret alınmaz ve sipariş oluşturulmaz.</p></div>
             </div>
-            @auth
-                @if (auth()->user()->is_admin)
-                    <a class="co-continue" href="{{ route('shop.checkout', ['google-pay' => 'test']) }}">Google Pay testini aç</a>
-                @endif
-            @endauth
             @endif
             <a class="co-continue" href="{{ $returnUrl }}"><x-redesign.icon name="chevron-left" />{{ $isProCheckout ? 'PRO ayarlarına dön' : 'Alışverişe devam et' }}</a>
         </section>
