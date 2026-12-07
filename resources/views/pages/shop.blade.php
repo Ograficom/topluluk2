@@ -40,11 +40,11 @@
     .og-shop .os-slider-controls { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:10px }
     .og-shop .os-slider-controls button { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:var(--shop-ink); background:var(--shop-chip) }
     .og-shop .os-slider-controls svg { width:17px; height:17px }
-    .og-shop .os-tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:3px 1px; margin-top:12px }
+    .og-shop .os-tabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:4px 3px; margin-top:12px }
     .og-shop .os-tabs::-webkit-scrollbar { display:none }
-    .og-shop .os-tab { display:inline-flex; align-items:center; gap:5px; flex:none; padding:8px 11px; border-radius:10px; background:var(--shop-chip); font-size:13px; white-space:nowrap }
-    .og-shop .os-tab[aria-current] { color:var(--shop-card); background:var(--shop-ink); font-weight:600 }
-    .og-shop .os-tab svg { width:15px; height:15px }
+    .og-shop .os-tab { display:inline-flex; align-items:center; justify-content:center; flex:none; min-height:36px; padding:7px 13px; border:2px solid var(--shop-line); border-radius:999px; background:var(--shop-card); color:var(--shop-ink); font-size:13px; font-weight:600; line-height:1.35; white-space:nowrap; transition:border-color .18s,background .18s }
+    .og-shop .os-tab[aria-current] { border-color:var(--shop-accent); color:var(--shop-accent) }
+    @media (hover:hover) { .og-shop .os-tab:hover { background:var(--shop-chip) } }
     .og-shop .os-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px }
     .og-shop .os-item { min-width:0; border:1px solid var(--shop-line); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:8px }
     @media (hover:hover) { .og-shop .os-item:hover { border-color:var(--shop-accent) } }
@@ -135,7 +135,7 @@
         <nav class="os-tabs" aria-label="Ürün kategorileri">
             <a class="os-tab" href="{{ route('shop') }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
             @foreach ($shopCategories as $key => $category)
-                <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif><x-redesign.icon :name="$category[1]" />{{ $category[0] }}</a>
+                <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif>{{ $category[0] }}</a>
             @endforeach
         </nav>
         <p class="os-note">Bu kartlar örnek ürünlerdir. Satış henüz başlamadı.</p>
