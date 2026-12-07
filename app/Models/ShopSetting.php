@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+
+class ShopSetting extends Model
+{
+    protected $fillable = ['products', 'slides'];
+
+    protected function casts(): array
+    {
+        return ['products' => 'array', 'slides' => 'array'];
+    }
+
+    public static function defaults(): array
+    {
+        $products = [];
+        foreach (config('shop.products', []) as $slug => $product) {
+            $products[] = ['slug' => $slug, 'enabled' => true, 'image' => null, 'price' => null] + $product;
+        }
+
+        return [
+            'products' => $products,
+            'slides' => [
+                ['caption' => 'OgraFi Shop', 'title' => 'Yeni bir keşif alanı.', 'description' => 'Mağaza koleksiyonlarımız hazırlanıyor.', 'icon' => 'shopping-bag', 'image' => null, 'enabled' => true],
+                ['caption' => 'Teknoloji', 'title' => 'Günlük hayatınıza eşlik eden ürünler.', 'description' => 'Yeni koleksiyonlar için mağazamızı takip edin.', 'icon' => 'headphones', 'image' => null, 'enabled' => true],
+                ['caption' => 'Koleksiyonlar', 'title' => 'Kendiniz ve sevdikleriniz için.', 'description' => 'Farklı kategorilerde ürünler yakında.', 'icon' => 'gift', 'image' => null, 'enabled' => true],
+            ],
+        ];
+    }
+
+    public static function settings(): array
+    {
+        if (! Schema::hasTable('shop_settings')) {
+            return static::defaults();
+        }
+
+        $record = static::query()->find(1);
+
+        return $record ? $record->only(['products', 'slides']) : static::defaults();
+    }
+
+    public static function productsForDisplay(): array
+    {
+        return collect(static::settings()['products'])
+            ->filter(fn (array $product): bool => (bool) ($product['enabled'] ?? false))
+            ->keyBy('slug')->all();
+    }
+
+    public static function slidesForDisplay(): array
+    {
+        return collect(static::settings()['slides'])
+            ->filter(fn (array $slide): bool => (bool) ($slide['enabled'] ?? false))
+            ->values()->all();
+    }
+
+    public static function imageUrl(?string $path, string $directory): ?string
+    {
+        if (! $path || ! preg_match('~^shop/'.preg_quote($directory, '~').'/[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp|gif)$~iD', $path)) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($path);
+    }
+}

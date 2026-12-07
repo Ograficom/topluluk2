@@ -21,6 +21,7 @@
     .og-product .op-breadcrumb a:hover { color:var(--op-accent) }
     .og-product .op-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start }
     .og-product .op-image { display:grid; place-items:center; aspect-ratio:1/1; border-radius:14px; background:var(--op-chip); color:var(--op-muted) }
+    .og-product .op-image img { width:100%; height:100%; min-height:0; object-fit:contain; border-radius:inherit }
     .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
     .og-product .op-info { display:grid; gap:12px; min-width:0 }
@@ -35,7 +36,7 @@
     .og-product .op-action svg { width:19px; height:19px }
     .og-product .op-action.op-contact { background:var(--op-accent); color:#fff }
     .og-product .op-note { color:var(--op-muted); font-size:13px }
-    .og-product .op-description { margin-top:10px }
+    .og-product .op-description { margin-top:10px; white-space:pre-line; overflow-wrap:anywhere }
     .og-product .op-data { margin:14px 0 0; font-size:14px }
     .og-product .op-data div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--op-line) }
     .og-product .op-data dt { color:var(--op-muted) }
@@ -109,27 +110,34 @@
         </nav>
         <div class="op-main">
             <div>
-                <div class="op-image" aria-hidden="true"><x-redesign.icon :name="$product['icon']" /></div>
-                <p class="op-image-note">Temsili ürün görseli</p>
+                @php($productImage = \App\Models\ShopSetting::imageUrl($product['image'] ?? null, 'products'))
+                <div class="op-image">
+                    @if ($productImage)
+                        <img src="{{ $productImage }}" alt="{{ $product['name'] }}">
+                    @else
+                        <x-redesign.icon :name="$product['icon']" />
+                    @endif
+                </div>
+                @unless ($productImage)<p class="op-image-note">Temsili ürün görseli</p>@endunless
             </div>
             <div class="op-info">
                 <span class="op-category">{{ $category[0] }}</span>
                 <h1 id="product-title">{{ $product['name'] }}</h1>
                 <span class="op-status"><x-redesign.icon name="shopping-bag" />Yakında</span>
                 <p class="op-note">{{ $product['description'] }}</p>
-                <p class="op-price">Fiyat henüz belirlenmedi</p>
+                <p class="op-price">@if (isset($product['price'])){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat henüz belirlenmedi @endif</p>
                 <div class="op-actions">
                     <a class="op-action op-contact" href="{{ route('contacts', ['subject' => 'Shop: '.$product['name']]) }}"><x-redesign.icon name="mail" />Ürün hakkında bilgi al</a>
                     <a class="op-action" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" />Mağazaya dön</a>
                 </div>
-                <p class="op-note">Bu bir örnek üründür. Satış henüz başlamadı.</p>
+                <p class="op-note">Satış henüz başlamadı.</p>
             </div>
         </div>
     </section>
 
     <section class="op-panel" aria-labelledby="product-description">
         <h2 id="product-description">Ürün hakkında</h2>
-        <p class="op-description">{{ $product['description'] }} Ürüne ait gerçek görseller, teknik özellikler ve fiyat satışa açıldığında paylaşılacaktır.</p>
+        <p class="op-description">{{ $product['description'] }}</p>
         <dl class="op-data">
             <div><dt>Kategori</dt><dd>{{ $category[0] }}</dd></div>
             <div><dt>Satış durumu</dt><dd>Yakında</dd></div>
@@ -159,8 +167,15 @@
             <div class="op-related">
                 @foreach ($related as $relatedSlug => $item)
                     <a href="{{ route('shop.product', ['slug' => $relatedSlug]) }}">
-                        <div class="op-image" aria-hidden="true"><x-redesign.icon :name="$item['icon']" /></div>
+                        <div class="op-image" aria-hidden="true">
+                            @if ($image = \App\Models\ShopSetting::imageUrl($item['image'] ?? null, 'products'))
+                                <img src="{{ $image }}" alt="" loading="lazy">
+                            @else
+                                <x-redesign.icon :name="$item['icon']" />
+                            @endif
+                        </div>
                         <h3>{{ $item['name'] }}</h3>
+                        @if (isset($item['price']))<strong>{{ number_format((float) $item['price'], 2, ',', '.') }} ₺</strong>@endif
                         <span class="op-note">Yakında</span>
                     </a>
                 @endforeach
