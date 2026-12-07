@@ -15,7 +15,9 @@
     if (! is_string($shopCategory) || ! isset($shopCategories[$shopCategory])) {
         $shopCategory = '';
     }
-    $shopVisible = collect($shopExamples)->filter(fn ($item) => $shopCategory === '' || $item['category'] === $shopCategory);
+    $shopFilters = \App\Support\ShopCatalogFilter::normalize(request()->query());
+    $shopFilterCount = count($shopFilters);
+    $shopVisible = \App\Support\ShopCatalogFilter::apply($shopExamples, $shopCategory, $shopFilters);
 @endphp
 
 @push('head')
@@ -51,7 +53,28 @@
         body.r6-shop-scroll-down .og-shop .os-shop-header { margin-inline:-5px }
     }
 
-    .og-shop .os-preview-icon { display:grid; place-items:center; flex:none; width:24px; height:24px; color:var(--shop-muted) }
+    .og-shop .os-preview-icon { position:relative; display:grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border:0; border-radius:9px; background:transparent; color:var(--shop-muted) }
+    .og-shop .os-preview-icon:hover,.og-shop .os-preview-icon.is-filtered { background:var(--shop-chip); color:var(--shop-accent) }
+    .og-shop .os-filter-badge { position:absolute; right:0; top:0; min-width:14px; height:14px; border-radius:10px; background:var(--shop-accent); color:white; font-size:10px; line-height:14px }
+    .og-shop .os-filter-form { display:grid; gap:16px }
+    .og-shop .os-filter-field { display:grid; gap:6px; min-width:0 }
+    .og-shop .os-filter-field label,.og-shop .os-filter-form legend { font-size:13px; font-weight:600 }
+    .og-shop .os-filter-form fieldset { border:0; padding:0; margin:0; min-width:0 }
+    .og-shop .os-filter-prices,.og-shop .os-filter-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+    .og-shop .os-filter-prices { margin-top:8px }
+    .og-shop .os-filter-form input[type=number],.og-shop .os-filter-form select { font:inherit; width:100%; min-width:0; height:42px; padding:8px 10px; background:var(--shop-chip); color:var(--shop-ink); border:1px solid var(--shop-line); border-radius:10px }
+    .og-shop .os-filter-check { display:flex; align-items:center; gap:9px; font-size:14px; cursor:pointer }
+    .og-shop .os-filter-check input { width:18px; height:18px; accent-color:var(--shop-accent) }
+    .og-shop .os-filter-actions { padding-top:4px }
+    .og-shop .os-filter-actions a,.og-shop .os-filter-actions button { display:grid; place-items:center; min-height:42px; border-radius:10px; border:0; font-size:14px; font-weight:600; background:var(--shop-chip); color:var(--shop-ink) }
+    .og-shop .os-filter-actions button { background:var(--shop-accent); color:#fff }
+    .og-shop .os-filter-dialog { max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain }
+    html:has(.os-filter-dialog[open]),body:has(.os-filter-dialog[open]) { overflow:hidden; overscroll-behavior:none }
+    .og-shop .os-filter-results { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--shop-muted) }
+    .og-shop .os-filter-results a { color:var(--shop-accent) }
+    .og-shop .os-old-price { font-size:11px; font-weight:400; color:var(--shop-muted); text-decoration:line-through; margin-right:4px }
+    .og-shop .os-discount { font-size:11px; font-weight:600; color:var(--shop-accent); white-space:nowrap }
+    @media(max-width:700px) { .og-shop .os-preview-icon { width:40px; height:40px } .og-shop .os-filter-dialog { max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px)) } }
     .og-shop .os-preview-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tools { display:flex; align-items:center; gap:5px; flex:none }
     .og-shop .os-tool { width:36px; height:36px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; color:var(--shop-ink); transition:background .18s,color .18s }
@@ -263,14 +286,17 @@
     </section>
 
     <section class="os-panel" aria-labelledby="shop-products">
-        <div class="os-heading"><h2 id="shop-products">Ürünler</h2><span class="os-preview-icon" role="img" aria-label="Ön izleme" title="Ön izleme"><x-redesign.icon name="sliders-horizontal" /></span></div>
+        <div class="os-heading"><h2 id="shop-products">Ürünler</h2><button type="button" @class(['os-preview-icon', 'is-filtered' => $shopFilterCount > 0]) data-shop-filter-open aria-label="Ürünleri filtrele" title="Filtrele" aria-haspopup="dialog" aria-controls="shop-filter-dialog" aria-expanded="false"><x-redesign.icon name="sliders-horizontal" />@if($shopFilterCount)<span class="os-filter-badge" aria-hidden="true">{{ $shopFilterCount }}</span>@endif</button></div>
         <nav class="os-tabs" aria-label="Ürün kategorileri">
-            <a class="os-tab" href="{{ route('shop') }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
+            <a class="os-tab" href="{{ route('shop', $shopFilters) }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
             @foreach ($shopCategories as $key => $category)
-                <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif>{{ $category[0] }}</a>
+                <a class="os-tab" href="{{ route('shop', ['kategori' => $key] + $shopFilters) }}" @if ($shopCategory === $key) aria-current="page" @endif>{{ $category[0] }}</a>
             @endforeach
         </nav>
         <p class="os-note">Satış henüz başlamadı.</p>
+        @if ($shopFilterCount)
+            <div class="os-filter-results"><span>{{ $shopVisible->count() }} ürün bulundu</span><a href="{{ route('shop', $shopCategory ? ['kategori' => $shopCategory] : []) }}">Filtreleri temizle</a></div>
+        @endif
         <div class="os-grid">
             @forelse ($shopVisible as $slug => $item)
                 <article class="os-item">
@@ -285,7 +311,7 @@
                         <span class="os-caption">{{ $shopCategories[$item['category']][0] }}</span>
                         <h3>{{ $item['name'] }}</h3>
                         @if (isset($item['price']))
-                            <span class="os-price">{{ number_format((float) $item['price'], 2, ',', '.') }} ₺</span>
+                            <span class="os-price">@if($discount = \App\Support\ShopCatalogFilter::discount($item))<s class="os-old-price">{{ number_format((float) $item['old_price'], 2, ',', '.') }} ₺</s>@endif{{ number_format((float) $item['price'], 2, ',', '.') }} ₺ @if($discount)<span class="os-discount">%{{ $discount }} indirim</span>@endif</span>
                         @else
                             <span class="os-price os-no-price">Fiyat belirlenmedi</span>
                         @endif
@@ -296,10 +322,51 @@
                     </div>
                 </article>
             @empty
-                <p class="os-note" style="grid-column:1/-1">Bu kategoride henüz ürün bulunmuyor.</p>
+                <p class="os-note" style="grid-column:1/-1">{{ $shopFilterCount ? 'Filtrelere uygun ürün bulunamadı.' : 'Bu kategoride henüz ürün bulunmuyor.' }}</p>
             @endforelse
         </div>
     </section>
+
+    <dialog class="os-tool-dialog os-filter-dialog" id="shop-filter-dialog" aria-labelledby="shop-filter-title">
+        <div class="os-heading">
+            <h2 id="shop-filter-title">Filtrele ve sırala</h2>
+            <form method="dialog"><button type="submit" class="os-tool" aria-label="Kapat"><x-redesign.icon name="x" /></button></form>
+        </div>
+        <form class="os-filter-form" method="GET" action="{{ route('shop') }}">
+            @if ($shopCategory)<input type="hidden" name="kategori" value="{{ $shopCategory }}">@endif
+            <fieldset>
+                <legend>Fiyat aralığı (₺)</legend>
+                <div class="os-filter-prices">
+                    <div class="os-filter-field"><label for="shop-min-price">En düşük</label><input id="shop-min-price" name="min_price" type="number" min="0" max="99999999" step="0.01" placeholder="0" value="{{ $shopFilters['min_price'] ?? '' }}"></div>
+                    <div class="os-filter-field"><label for="shop-max-price">En yüksek</label><input id="shop-max-price" name="max_price" type="number" min="0" max="99999999" step="0.01" placeholder="Sınırsız" value="{{ $shopFilters['max_price'] ?? '' }}"></div>
+                </div>
+            </fieldset>
+            <label class="os-filter-check"><input type="checkbox" name="discount" value="1" @checked(isset($shopFilters['discount']))> Sadece indirimli ürünler</label>
+            <div class="os-filter-field">
+                <label for="shop-stock">Stok durumu</label>
+                <select id="shop-stock" name="stock">
+                    <option value="">Tümü</option>
+                    <option value="in" @selected(($shopFilters['stock'] ?? '') === 'in')>Stokta olanlar</option>
+                    <option value="out" @selected(($shopFilters['stock'] ?? '') === 'out')>Stokta olmayanlar</option>
+                    <option value="unknown" @selected(($shopFilters['stock'] ?? '') === 'unknown')>Stok belirtilmemiş</option>
+                </select>
+            </div>
+            <div class="os-filter-field">
+                <label for="shop-sort">Sıralama</label>
+                <select id="shop-sort" name="sort">
+                    <option value="">Varsayılan</option>
+                    <option value="price_asc" @selected(($shopFilters['sort'] ?? '') === 'price_asc')>En düşük fiyat</option>
+                    <option value="price_desc" @selected(($shopFilters['sort'] ?? '') === 'price_desc')>En yüksek fiyat</option>
+                    <option value="discount_desc" @selected(($shopFilters['sort'] ?? '') === 'discount_desc')>En yüksek indirim</option>
+                    <option value="name" @selected(($shopFilters['sort'] ?? '') === 'name')>Ürün adı (A-Z)</option>
+                </select>
+            </div>
+            <div class="os-filter-actions">
+                <a href="{{ route('shop', $shopCategory ? ['kategori' => $shopCategory] : []) }}">Temizle</a>
+                <button type="submit">Uygula</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog class="os-tool-dialog" data-shop-dialog aria-labelledby="shop-dialog-title">
         <div class="os-heading">
@@ -374,6 +441,31 @@
 
 </div>
 <script>
+(() => {
+    const button = document.querySelector('[data-shop-filter-open]');
+    const dialog = document.getElementById('shop-filter-dialog');
+    if (!button || !dialog || typeof dialog.showModal !== 'function') return;
+    button.addEventListener('click', () => {
+        if (!dialog.open) {
+            dialog.showModal();
+            button.setAttribute('aria-expanded', 'true');
+        }
+    });
+    dialog.addEventListener('close', () => {
+        button.setAttribute('aria-expanded', 'false');
+        button.focus({preventScroll:true});
+    });
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+    });
+    const min = dialog.querySelector('[name=min_price]');
+    const max = dialog.querySelector('[name=max_price]');
+    const validate = () => max.setCustomValidity(min.value !== '' && max.value !== '' && Number(max.value) < Number(min.value) ? 'En yüksek fiyat en düşük fiyattan küçük olamaz.' : '');
+    min.addEventListener('input', validate);
+    max.addEventListener('input', validate);
+})();
 (() => {
     const shop = document.querySelector('.og-shop');
     if (!shop) return;

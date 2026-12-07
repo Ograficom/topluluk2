@@ -90,6 +90,8 @@ class ShopManagement extends Page
                             Select::make('icon')->label('Görsel yoksa simge')->options($this->icons())->default('shopping-bag')->required(),
                             TextInput::make('price')->label('Fiyat (TL)')->numeric()->minValue(0)->maxValue(99999999)->step(0.01)
                                 ->helperText('Boş bırakılırsa fiyat gösterilmez. Satış sistemi henüz aktif değil.'),
+                            TextInput::make('old_price')->label('İndirim öncesi fiyat (TL)')->numeric()->minValue(0)->maxValue(99999999)->step(0.01)
+                                ->helperText('Gerçek indirim öncesi fiyatı girin. Boşsa ürün indirimli sayılmaz. Güncel fiyattan yüksek olmalıdır.'),
                             TextInput::make('stock')->label('Stok miktarı')->numeric()->minValue(0)->maxValue(99999999)->rules(['integer'])
                                 ->helperText('Boş bırakılırsa stok belirtilmedi olarak gösterilir.'),
                             Toggle::make('enabled')->label('Mağazada göster')->default(true),
@@ -180,6 +182,9 @@ class ShopManagement extends Page
         }
 
         foreach ($products as &$product) {
+            if (filled($product['old_price'] ?? null) && (!is_numeric($product['price'] ?? null) || (float) $product['old_price'] <= (float) $product['price'])) {
+                throw ValidationException::withMessages(['data.products' => 'İndirim öncesi fiyat, güncel fiyattan yüksek olmalıdır.']);
+            }
             $paths = $product['images'] ?? [];
             if (! is_array($paths) || count($paths) > ShopSetting::MAX_PRODUCT_IMAGES) {
                 throw ValidationException::withMessages(['data.products' => 'Her ürün için en fazla 10 fotoğraf yükleyebilirsiniz.']);
