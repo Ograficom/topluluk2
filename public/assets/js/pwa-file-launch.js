@@ -23,6 +23,6 @@
             input.files = transfer.files;
             input.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        if (skipped) window.alert('Bazı görseller açılamadı. En fazla 10 adet, her biri 5 MB veya daha küçük JPG, PNG, WEBP ya da GIF seçebilirsin.');
+        if (skipped) window.ografiToast.warning('Bazı görseller açılamadı. En fazla 10 adet, her biri 5 MB veya daha küçük JPG, PNG, WEBP ya da GIF seçebilirsin.');
     });
 })();
