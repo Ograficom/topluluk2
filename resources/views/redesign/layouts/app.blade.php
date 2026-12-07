@@ -220,16 +220,21 @@
         @include('r6.alt-menu')
     @endunless
 
-    <div class="ara-p" id="r6Ara" role="dialog" aria-modal="true" aria-label="Ara" aria-hidden="true" data-search-history-scope="{{ auth()->check() ? 'user-'.auth()->id() : 'guest' }}">
+    <div class="ara-p" id="r6Ara" role="dialog" aria-modal="true" aria-label="Ara" aria-hidden="true" data-search-history-scope="{{ auth()->check() ? 'user-'.auth()->id() : 'guest' }}" data-live-search-url="{{ route('search.live') }}">
         <div class="ara-stack">
             <div class="ara-ic">
                 <form action="{{ route('posts.index') }}" method="GET" role="search">
                     <label class="girdi">
                         <x-redesign.icon name="search" />
-                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" required>
+                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" maxlength="100" autocomplete="off" required>
                     </label>
                 </form>
             </div>
+            <section class="ara-history ara-live" data-live-search hidden aria-label="Canlı arama sonuçları">
+                <div class="ara-live-loading" data-live-search-loading role="status" aria-label="Aranıyor" hidden><span class="ara-live-spinner" aria-hidden="true"></span></div>
+                <p class="ara-live-message" data-live-search-error role="status" hidden>Sonuçlar yüklenemedi. Tekrar deneyin.</p>
+                <div data-live-search-results></div>
+            </section>
             <section class="ara-history" data-search-history aria-labelledby="r6-search-history-title">
                 <div class="ara-history-head">
                     <h2 id="r6-search-history-title">Son sorgular</h2>
