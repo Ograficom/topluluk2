@@ -408,7 +408,7 @@
             @if (!isset($post) && !isset($quoteSource))
                 <div class="repost-source-group">
                     <label class="repost-source-label" for="post-collaborators">Ortak yazar ekle</label>
-                    <input type="text" id="post-collaborators" class="repost-source-input" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <input type="text" id="post-collaborators" data-coauthor-suggestions="{{ route('collaborations.suggestions') }}" aria-autocomplete="list" class="repost-source-input" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none" spellcheck="false">
                     <small class="repost-source-label">En fazla {{ auth()->user()?->isPro() ? 4 : 1 }} ortak yazar. Birden fazla adı virgülle ayır. Ortak yazarlık davet kabul edilince başlar.</small>
                 </div>
             @endif
