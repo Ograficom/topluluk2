@@ -311,6 +311,7 @@ Route::get('/santral', function () {
     ]);
 })->name('santral');
 Route::post('/contacts/code', [CommunityController::class, 'sendContactCode'])->middleware('throttle:10,1,contact-code')->name('contacts.code');
+Route::post('/contacts/code/verify', [CommunityController::class, 'verifyContactCode'])->middleware('throttle:20,1,contact-verify')->name('contacts.code.verify');
 Route::post('/contacts', [CommunityController::class, 'sendContact'])->middleware('throttle:5,1,contact-send')->name('contacts.send');
 
 Route::get('/support-tickets/{supportTicket}/attachments/{index}/preview', function (SupportTicket $supportTicket, int $index) {

@@ -62,19 +62,18 @@ class ContactEmailVerification
         }
     }
 
-    public function consume(Request $request, array $validated, Closure $beforeConsume): void
+    public function verify(Request $request, array $validated): void
     {
         $email = $this->protection->validateSender($request, $validated);
         $key = $this->key($request, $email);
 
         try {
-            Cache::lock($key.':lock', 120)->block(3, function () use ($key, $validated, $beforeConsume): void {
+            Cache::lock($key.':lock', 120)->block(3, function () use ($key, $validated): void {
                 $record = Cache::get($key);
                 $remaining = is_array($record) ? (int) $record['expires'] - now()->timestamp : 0;
-                if ($remaining <= 0) {
+                if ($remaining <= 0 || empty($record['hash'])) {
                     $this->reject('Geçerli bir doğrulama kodu yok. Yeni kod iste.');
                 }
-
                 if (! hash_equals($record['hash'], $this->digest($key, (string) ($validated['verification_code'] ?? '')))) {
                     $record['attempts']++;
                     if ($record['attempts'] >= 5) {
@@ -85,7 +84,26 @@ class ContactEmailVerification
                     $this->reject('Doğrulama kodu yanlış.');
                 }
 
-                // Preserve the code when another form security check fails.
+                // Consume the code now; the verified session/email can submit once within 10 minutes.
+                Cache::put($key, ['verified' => true, 'expires' => now()->timestamp + 600], 600);
+            });
+        } catch (LockTimeoutException $exception) {
+            $this->reject('Bir kod işlemi devam ediyor. Lütfen tekrar dene.');
+        }
+    }
+
+    public function consume(Request $request, array $validated, Closure $beforeConsume): void
+    {
+        $email = $this->protection->validateSender($request, $validated);
+        $key = $this->key($request, $email);
+
+        try {
+            Cache::lock($key.':lock', 120)->block(3, function () use ($key, $beforeConsume): void {
+                $record = Cache::get($key);
+                if (!is_array($record) || empty($record['verified']) || (int) $record['expires'] <= now()->timestamp) {
+                    $this->reject('Önce e-posta adresini doğrula. Süren dolduysa yeni kod iste.');
+                }
+                // Preserve verification if a separate form security check fails.
                 $beforeConsume();
                 Cache::forget($key);
             });
@@ -94,18 +112,24 @@ class ContactEmailVerification
         }
     }
 
-    public function hasPendingCode(Request $request, string $email): bool
+    private function currentRecord(Request $request, string $email): ?array
     {
         $email = mb_strtolower(trim($email));
-        if ($email === '') {
-            return false;
-        }
-
+        if ($email === '') return null;
         $record = Cache::get($this->key($request, $email));
-
-        return is_array($record) && (int) $record['expires'] > now()->timestamp;
+        return is_array($record) && (int) $record['expires'] > now()->timestamp ? $record : null;
     }
 
+    public function hasPendingCode(Request $request, string $email): bool
+    {
+        return !empty($this->currentRecord($request, $email)['hash']);
+    }
+
+    public function isVerified(Request $request, string $email): bool
+    {
+        return !empty($this->currentRecord($request, $email)['verified']);
+    }
+    
     private function key(Request $request, string $email): string
     {
         return 'contact-verification:'.hash('sha256', $request->session()->getId().'|'.($request->user()?->getAuthIdentifier() ?? 'guest').'|'.$email);
