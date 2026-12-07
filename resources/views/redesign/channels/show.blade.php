@@ -105,6 +105,9 @@
     <div data-r6-panel="yazilar" role="tabpanel" id="channel-panel-posts" @if ($r6Tab !== 'yazilar') hidden @endif>
         @forelse ($posts as $post)
             @include('posts._card', ['post' => $post])
+        @if ((($posts instanceof \Illuminate\Pagination\AbstractPaginator ? ($posts->firstItem() ?? 1) - 1 : 0) + $loop->iteration) % 4 === 0)
+            @include('partials.shop-featured-feed')
+        @endif
         @empty
             @include('r6.bos', ['ikon' => 'newspaper', 'baslik' => 'Bu kanalda henüz yazı yok', 'aciklama' => 'İlk yazılar yayınlandığında burada görünecek.'])
         @endforelse
