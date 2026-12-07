@@ -161,9 +161,7 @@
                 <span class="op-category">{{ $category[0] }}</span>
                 <h1 id="product-title">{{ $product['name'] }}</h1>
                 @php
-                    $shortDescription = filled($product['short_description'] ?? null)
-                        ? $product['short_description']
-                        : \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($product['description'] ?? '')) ?? ''), 160);
+                    $shortDescription = $product['short_description'] ?? null;
                     $stock = $product['stock'] ?? null;
                 @endphp
                 @if (filled($shortDescription))
