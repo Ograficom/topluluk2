@@ -113,4 +113,22 @@ class ShopManagementTest extends TestCase
             ->assertSee('Gerçek ödeme yapılmadı ve sipariş oluşturulmadı.');
     }
 
+
+    public function test_pro_google_pay_checkout_uses_configured_plan_and_never_grants_membership(): void
+    {
+        config(['redesign.pro.prices.monthly' => 49, 'redesign.pro.prices.yearly' => 490]);
+        $url = route('pro.checkout.test', ['plan' => 'yearly']);
+        $this->get($url)->assertRedirect(route('login'));
+        $user = \App\Models\User::factory()->create();
+        $this->actingAs($user)->get($url)
+            ->assertOk()
+            ->assertSee('data-pro-checkout="1"', false)
+            ->assertSee('data-price-cents="49000"', false)
+            ->assertSee('Gerçek ödeme yapılmadı ve PRO üyeliği etkinleştirilmedi.')
+            ->assertDontSee('data-checkout-remove=', false);
+        $this->get(route('pro.checkout.test', ['plan' => 'invalid']))->assertNotFound();
+        $this->assertFalse($user->refresh()->isPro());
+        $this->assertDatabaseCount('pro_subscriptions', 0);
+    }
+
 }

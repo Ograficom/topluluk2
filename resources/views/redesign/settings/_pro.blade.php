@@ -91,6 +91,15 @@
     </form>
 </section>
 
+<section class="kart bolum-k ayar-b">
+    <h2>Google Pay (Test)</h2>
+    <p class="acik">Google Pay ile PRO ödeme akışını dene. Gerçek ödeme alınmaz ve üyelik başlamaz.</p>
+    <div class="dug-sira">
+        <a class="gri b" href="{{ route('pro.checkout.test', ['plan' => 'monthly']) }}">Aylık planı dene</a>
+        <a class="gri b" href="{{ route('pro.checkout.test', ['plan' => 'yearly']) }}">Yıllık planı dene</a>
+    </div>
+</section>
+
 @if ($r6Gecmis->isNotEmpty())
     <section class="kart bolum-k ayar-b">
         <h2>Geçmiş</h2>
