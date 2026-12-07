@@ -97,4 +97,20 @@ class ShopManagementTest extends TestCase
             ->assertSee('Ödeme henüz aktif değil');
     }
 
+
+    public function test_google_pay_test_checkout_is_explicitly_opt_in(): void
+    {
+        $this->get(route('shop.checkout'))
+            ->assertOk()
+            ->assertSee('data-google-pay-test="0"', false)
+            ->assertDontSee('data-google-pay-result hidden', false);
+
+        $this->get(route('shop.checkout', ['google-pay' => 'test']))
+            ->assertOk()
+            ->assertSee('data-google-pay-test="1"', false)
+            ->assertSee('data-google-pay-button hidden', false)
+            ->assertSee('Google Pay testi tamamlandı')
+            ->assertSee('Gerçek ödeme yapılmadı ve sipariş oluşturulmadı.');
+    }
+
 }
