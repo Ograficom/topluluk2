@@ -47,6 +47,12 @@ class ShopSetting extends Model
     {
         return collect(static::settings()['products'])
             ->filter(fn (array $product): bool => (bool) ($product['enabled'] ?? false))
+            ->map(function (array $product): array {
+                $product['images'] = static::productImagePaths($product);
+                $product['image'] = $product['images'][0] ?? null;
+
+                return $product;
+            })
             ->keyBy('slug')->all();
     }
 
@@ -60,6 +66,23 @@ class ShopSetting extends Model
         return collect(static::settings()['slides'])
             ->filter(fn (array $slide): bool => (bool) ($slide['enabled'] ?? false))
             ->values()->all();
+    }
+
+    public const MAX_PRODUCT_IMAGES = 10;
+
+    /**
+     * Preserve legacy single-image products until their gallery is explicitly saved.
+     * The first image is also used by existing Shop cards and featured-product feeds.
+     */
+    public static function productImagePaths(array $product): array
+    {
+        $paths = array_key_exists('images', $product)
+            ? (is_array($product['images']) ? $product['images'] : [])
+            : [$product['image'] ?? null];
+
+        return collect($paths)
+            ->filter(fn ($path): bool => is_string($path) && static::imageUrl($path, 'products') !== null)
+            ->unique()->take(static::MAX_PRODUCT_IMAGES)->values()->all();
     }
 
     public static function imageUrl(?string $path, string $directory): ?string

@@ -38,6 +38,37 @@ class ShopManagementTest extends TestCase
         $this->assertSame([], ShopSetting::slidesForDisplay());
     }
 
+    public function test_product_gallery_preserves_legacy_cover_and_respects_new_order(): void
+    {
+        $legacy = 'shop/products/legacy.png';
+        $first = 'shop/products/first.webp';
+        $second = 'shop/products/second.jpg';
+
+        $this->assertSame([$legacy], ShopSetting::productImagePaths(['image' => $legacy]));
+        $this->assertSame([], ShopSetting::productImagePaths(['image' => $legacy, 'images' => []]));
+        $this->assertSame([$first, $second], ShopSetting::productImagePaths([
+            'image' => $legacy,
+            'images' => [$first, '../private.png', $second, $first],
+        ]));
+
+        $settings = ShopSetting::defaults();
+        $settings['products'][0]['image'] = $legacy;
+        $settings['products'][0]['images'] = [$second, $first];
+        $record = new ShopSetting($settings);
+        $record->id = 1;
+        $record->save();
+
+        $product = ShopSetting::productsForDisplay()['kablosuz-kulaklik'];
+        $this->assertSame($second, $product['image']);
+        $this->assertSame([$second, $first], $product['images']);
+
+        $this->get(route('shop.product', ['slug' => 'kablosuz-kulaklik']))
+            ->assertOk()
+            ->assertSee('data-fancybox="shop-product-kablosuz-kulaklik"', false)
+            ->assertSee('shop/products/second.jpg')
+            ->assertSee('shop/products/first.webp');
+    }
+
     public function test_image_paths_are_restricted_to_shop_media(): void
     {
         $this->assertNull(ShopSetting::imageUrl('../private.png', 'products'));
