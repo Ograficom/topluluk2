@@ -33,7 +33,8 @@
     .og-shop .os-preview-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tools { display:flex; align-items:center; gap:5px; flex:none }
     .og-shop .os-tool { width:36px; height:36px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; color:var(--shop-ink); transition:background .18s,color .18s }
-    .og-shop [data-shop-tool="favorites"] { position:relative }
+    .og-shop [data-shop-tool="favorites"],.og-shop [data-shop-tool="cart"] { position:relative }
+    .og-shop .os-cart-toggle[aria-pressed="true"] { color:var(--shop-accent) }
     .og-shop .os-favorite-count { position:absolute; top:0; right:0; min-width:16px; height:16px; padding:0 4px; display:grid; place-items:center; border-radius:999px; background:#e34b62; color:#fff; font-size:10px; font-weight:700; line-height:1; box-shadow:0 0 0 2px var(--shop-card); pointer-events:none }
     .og-shop .os-tool svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tool:hover,.og-shop .os-tool:focus-visible { background:var(--shop-chip); color:var(--shop-accent) }
@@ -84,7 +85,7 @@
     .og-shop .os-item-link { display:flex; flex-direction:column; gap:8px; min-width:0; flex:1 }
     .og-shop .os-item .os-price { margin-top:auto; border-top:1px solid var(--shop-line); padding-top:8px; line-height:1.35; overflow-wrap:anywhere }
     .og-shop .os-item .os-price.os-no-price { font-weight:400; font-size:12px; color:var(--shop-muted) }
-    .og-shop .os-item-actions { display:grid; grid-template-columns:34px minmax(0,1fr); gap:6px; align-items:stretch; transition:opacity .18s }
+    .og-shop .os-item-actions { display:grid; grid-template-columns:34px 34px minmax(0,1fr); gap:6px; align-items:stretch; transition:opacity .18s }
     .og-shop .os-item-actions button,.og-shop .os-item-actions a { display:flex; align-items:center; justify-content:center; gap:4px; min-height:34px; padding:5px; border:0; border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); font-size:12px; font-weight:600; line-height:1.2; text-align:center }
     .og-shop .os-item-actions svg { width:18px; height:18px }
     .og-shop .os-item-actions .os-detail { background:var(--shop-accent); color:#fff }
@@ -149,7 +150,7 @@
         .og-shop .os-item-link { gap:5px }
         .og-shop .os-item .os-price { padding-top:6px; font-size:13px }
         .og-shop .os-item .os-price.os-no-price { font-size:11px }
-        .og-shop .os-item-actions { grid-template-columns:36px minmax(0,1fr); gap:4px; opacity:1; pointer-events:auto }
+        .og-shop .os-item-actions { grid-template-columns:32px 32px minmax(0,1fr); gap:4px; opacity:1; pointer-events:auto }
         .og-shop .os-item-actions button,.og-shop .os-item-actions a { min-height:40px; padding:4px; font-size:11px }
         .og-shop .os-item .os-caption,.og-shop .os-item .os-soon { font-size:11px }
         .og-shop .os-item .os-soon { padding-top:6px }
@@ -181,7 +182,7 @@
         <div class="os-heading">
             <h1 id="shop-title">Shop</h1>
             <div class="os-tools" role="group" aria-label="Mağaza işlemleri">
-                <button type="button" class="os-tool" data-shop-tool="cart" aria-haspopup="dialog" aria-label="Sepetim" title="Sepetim"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg></button>
+                <button type="button" class="os-tool" data-shop-tool="cart" aria-haspopup="dialog" aria-label="Sepetim" title="Sepetim"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg><span class="os-favorite-count" data-shop-cart-count aria-hidden="true" hidden>0</span></button>
                 <button type="button" class="os-tool" data-shop-tool="favorites" aria-haspopup="dialog" aria-label="Favorilerim" title="Favorilerim"><x-redesign.icon name="heart" /><span class="os-favorite-count" data-shop-favorite-count aria-hidden="true" hidden>0</span></button>
                 <button type="button" class="os-tool" data-shop-tool="profile" aria-haspopup="dialog" aria-label="Shop profilim" title="Shop profilim"><x-redesign.icon name="user-round" /></button>
             </div>
@@ -264,6 +265,7 @@
                     </a>
                     <div class="os-item-actions">
                         <button type="button" class="os-like" data-shop-like="{{ $slug }}" aria-label="{{ $item['name'] }} – favori" aria-pressed="false"><x-redesign.icon name="heart" /></button>
+                        <button type="button" class="os-cart-toggle" data-shop-cart="{{ $slug }}" aria-label="{{ $item['name'] }} – sepete ekle" title="Sepete ekle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg></button>
                         <a class="os-detail" href="{{ route('shop.product', ['slug' => $slug]) }}">Ayrıntılı gör</a>
                     </div>
                 </article>
@@ -280,8 +282,30 @@
         </div>
         <div class="os-tool-empty" data-shop-panel="cart" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
-            <strong>Sepetiniz boş</strong>
-            <p class="os-caption">Satış başladığında ürünleri sepetinize ekleyebilirsiniz.</p>
+            <strong data-shop-cart-empty>Sepetiniz boş</strong>
+            <p class="os-caption" data-shop-cart-empty>Ürünleri sepet simgesiyle ekleyebilirsiniz.</p>
+            <ul class="os-favorite-list" data-shop-cart-list hidden>
+                @foreach ($shopExamples as $favoriteSlug => $favoriteItem)
+                    <li data-shop-cart-row="{{ $favoriteSlug }}" hidden>
+                        <a href="{{ route('shop.product', ['slug' => $favoriteSlug]) }}">
+                            <span class="os-favorite-thumb" aria-hidden="true">
+                                @if ($favoriteImage = \App\Models\ShopSetting::imageUrl($favoriteItem['image'] ?? null, 'products'))
+                                    <img src="{{ $favoriteImage }}" alt="" loading="lazy">
+                                @else
+                                    <x-redesign.icon :name="$favoriteItem['icon']" />
+                                @endif
+                            </span>
+                            <span class="os-favorite-info">
+                                <span class="os-caption">{{ $shopCategories[$favoriteItem['category']][0] }}</span>
+                                <span class="os-favorite-name">{{ $favoriteItem['name'] }}</span>
+                                <span class="os-favorite-price">@if (isset($favoriteItem['price'])){{ number_format((float) $favoriteItem['price'], 2, ',', '.') }} ₺@else Fiyat belirlenmedi @endif</span>
+                            </span>
+                        </a>
+                        <button type="button" class="os-tool os-cart-toggle" data-shop-cart="{{ $favoriteSlug }}" aria-label="{{ $favoriteItem['name'] }} – sepetten çıkar" title="Sepetten çıkar" aria-pressed="true"><x-redesign.icon name="x" /></button>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="os-caption">Ön izleme sepeti bu tarayıcıda saklanır. Satış henüz başlamadı.</p>
         </div>
         <div class="os-tool-empty" data-shop-panel="favorites" hidden>
             <span data-shop-favorite-empty aria-hidden="true"><x-redesign.icon name="heart" /></span>
@@ -376,11 +400,66 @@
     buttons.forEach(button => button.addEventListener('click', () => {
         const slug = button.dataset.shopLike;
         if (!allowed.has(slug)) return;
-        if (favorites.has(slug)) favorites.delete(slug); else favorites.add(slug);
-        try { localStorage.setItem(key, JSON.stringify(Array.from(favorites))); } catch (_) {}
+        const added = !favorites.has(slug);
+        const next = new Set(favorites);
+        if (added) next.add(slug); else next.delete(slug);
+        try {
+            localStorage.setItem(key, JSON.stringify(Array.from(next)));
+        } catch (_) {
+            window.ografiToast?.error('Favoriler kaydedilemedi.');
+            return;
+        }
+        favorites = next;
         render();
+        if (added) window.ografiToast?.success('Ürün favorilere eklendi.');
+        else if (!button.closest('dialog[open]')) window.ografiToast?.info('Ürün favorilerden çıkarıldı.');
     }));
     render();
+
+    const cartKey = 'ografi-shop-cart-v1-{{ auth()->id() ?? "guest" }}';
+    const cartRows = Array.from(shop.querySelectorAll('[data-shop-cart-row]'));
+    const cartButtons = Array.from(shop.querySelectorAll('[data-shop-cart]'));
+    let cart = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(cartKey) || '[]');
+        if (Array.isArray(saved)) cart = new Set(saved.filter(slug => allowed.has(slug)));
+    } catch (_) {}
+    const renderCart = () => {
+        cartButtons.forEach(button => {
+            const active = cart.has(button.dataset.shopCart);
+            button.setAttribute('aria-pressed', String(active));
+            button.title = active ? 'Sepetten çıkar' : 'Sepete ekle';
+            button.setAttribute('aria-label', button.title);
+        });
+        const count = shop.querySelector('[data-shop-cart-count]');
+        if (count) {
+            count.textContent = cart.size > 99 ? '99+' : String(cart.size);
+            count.hidden = cart.size === 0;
+            count.closest('button').setAttribute('aria-label', 'Sepetim (' + cart.size + ' ürün)');
+        }
+        cartRows.forEach(row => { row.hidden = !cart.has(row.dataset.shopCartRow); });
+        const list = shop.querySelector('[data-shop-cart-list]');
+        if (list) list.hidden = cart.size === 0;
+        shop.querySelectorAll('[data-shop-cart-empty]').forEach(el => { el.hidden = cart.size !== 0; });
+    };
+    cartButtons.forEach(button => button.addEventListener('click', () => {
+        const slug = button.dataset.shopCart;
+        if (!allowed.has(slug)) return;
+        const added = !cart.has(slug);
+        const next = new Set(cart);
+        if (added) next.add(slug); else next.delete(slug);
+        try {
+            localStorage.setItem(cartKey, JSON.stringify(Array.from(next)));
+        } catch (_) {
+            window.ografiToast?.error('Sepet kaydedilemedi.');
+            return;
+        }
+        cart = next;
+        renderCart();
+        if (added) window.ografiToast?.success('Ürün sepete eklendi.');
+        else if (!button.closest('dialog[open]')) window.ografiToast?.info('Ürün sepetten çıkarıldı.');
+    }));
+    renderCart();
 })();
 (() => {
     const dialog = document.querySelector('[data-shop-dialog]');
