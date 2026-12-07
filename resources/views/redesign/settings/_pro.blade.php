@@ -63,7 +63,7 @@
 
 <section class="kart bolum-k ayar-b">
     <h2>{{ $r6Pro ? 'Süreyi uzat' : ($r6Bekleyen ? 'Planı değiştir' : 'Plan seç') }}</h2>
-    <form method="POST" action="{{ route('settings.pro.subscribe') }}">
+    <form method="POST" action="{{ route('settings.pro.subscribe') }}" data-pro-payment-form>
         @csrf
         <div class="plan-sec">
             @foreach (\App\Models\ProSubscription::PLANS as $r6Deger => $r6Ad)
@@ -79,25 +79,16 @@
         <div class="alan">
             <div class="et">Ödeme yöntemi</div>
             <div class="secenekler">
-                <label class="secenek"><input type="radio" name="method" value="havale" checked><i class="nokta-r"></i><span class="g"><b>Havale / EFT</b><span>Ödeme kodunu açıklamaya yazarsın, onaydan sonra başlar</span></span></label>
-                <label class="secenek pasif"><input type="radio" name="method" value="kart" disabled><i class="nokta-r"></i><span class="g"><b>Kart</b><span>Yakında</span></span></label>
+                <label class="secenek"><input type="radio" name="method" value="havale" @checked(old('method', 'havale') !== 'google_pay_test')><i class="nokta-r"></i><span class="g"><b>Havale / EFT</b><span>Ödeme kodunu açıklamaya yazarsın, onaydan sonra başlar</span></span></label>
+                <label class="secenek"><input type="radio" name="method" value="google_pay_test" @checked(old('method') === 'google_pay_test')><i class="nokta-r"></i><span class="g"><b>Google Pay</b><span>Test modu · Gerçek ödeme alınmaz</span></span></label>
             </div>
         </div>
-        <div class="alan">
+        <div class="alan" data-pro-bank-payer>
             <label class="et" for="pro-gonderen">Gönderen adı<small>isteğe bağlı, ödemeni bulmamızı kolaylaştırır</small></label>
             <span class="girdi"><input id="pro-gonderen" type="text" name="payer_name" value="{{ old('payer_name', $r6Bekleyen?->payer_name) }}" maxlength="120" placeholder="Havaleyi yapacak kişinin adı"></span>
         </div>
         <div class="dug-sira"><button class="mavi b" type="submit">{{ $r6Bekleyen ? 'Planı güncelle' : 'Devam et' }}</button></div>
     </form>
-</section>
-
-<section class="kart bolum-k ayar-b">
-    <h2>Google Pay (Test)</h2>
-    <p class="acik">Google Pay ile PRO ödeme akışını dene. Gerçek ödeme alınmaz ve üyelik başlamaz.</p>
-    <div class="dug-sira">
-        <a class="gri b" href="{{ route('pro.checkout.test', ['plan' => 'monthly']) }}">Aylık planı dene</a>
-        <a class="gri b" href="{{ route('pro.checkout.test', ['plan' => 'yearly']) }}">Yıllık planı dene</a>
-    </div>
 </section>
 
 @if ($r6Gecmis->isNotEmpty())
@@ -119,3 +110,20 @@
     <span class="g"><b>Destek</b><span>Ödeme ya da Pro ile ilgili sorun için destek ekibine yaz</span></span>
     <x-redesign.icon name="chevron-right" class="ok" />
 </a>
+
+<script>
+(() => {
+    const form = document.querySelector('[data-pro-payment-form]');
+    if (!form || form.dataset.paymentBound) return;
+    form.dataset.paymentBound = '1';
+    const payer = form.querySelector('[data-pro-bank-payer]');
+    const sync = () => {
+        const test = form.querySelector('[name="method"]:checked')?.value === 'google_pay_test';
+        payer.hidden = test;
+        payer.style.display = test ? 'none' : '';
+        payer.querySelector('input').disabled = test;
+    };
+    form.querySelectorAll('[name="method"]').forEach(input => input.addEventListener('change', sync));
+    sync();
+})();
+</script>
