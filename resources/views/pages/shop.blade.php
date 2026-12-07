@@ -19,13 +19,14 @@
 
 @push('head')
 <style>
-    .og-shop { --shop-card:var(--card,#fff); --shop-ink:var(--ink,#17191c); --shop-muted:var(--muted,#61666c); --shop-chip:var(--chip,#f2f3f5); --shop-line:var(--line,#e5e7eb); --shop-accent:var(--accent,#0b5dd7); display:grid; gap:12px; min-width:0; color:var(--shop-ink); font-size:15px; line-height:1.45 }
+    .og-shop { --shop-card:var(--card,#fff); --shop-ink:var(--ink,#17191c); --shop-muted:var(--muted,#61666c); --shop-chip:var(--chip,#f2f3f5); --shop-line:var(--line,#e5e7eb); --shop-accent:var(--accent,#0b5dd7); display:grid; gap:0; min-width:0; background:var(--shop-card); border-radius:var(--r-card,24px); color:var(--shop-ink); font-size:15px; line-height:1.45 }
     .og-shop * { box-sizing:border-box }
     .og-shop [hidden] { display:none!important }
     .og-shop a { color:inherit; text-decoration:none }
     .og-shop button { font:inherit; cursor:pointer }
     .og-shop a:focus-visible,.og-shop button:focus-visible { outline:2px solid var(--shop-accent); outline-offset:3px }
-    .og-shop .os-panel { background:var(--shop-card); border-radius:var(--r-card,24px); padding:18px; min-width:0 }
+    .og-shop .os-panel { background:transparent; border-radius:0; padding:18px; min-width:0 }
+    .og-shop .os-panel + .os-panel { padding-top:0 }
     .og-shop .os-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
     .og-shop h1,.og-shop h2,.og-shop h3,.og-shop p { margin:0 }
     .og-shop h1 { font-size:24px; line-height:1.2; font-weight:700; letter-spacing:-.5px }
@@ -57,8 +58,9 @@
     .og-shop .os-help svg { color:var(--shop-muted); width:22px; height:22px }
     .og-shop .os-note { margin-top:7px; font-size:13px; color:var(--shop-muted) }
     @media (max-width:700px) {
-        .og-shop { gap:8px; padding-inline:8px }
-        .og-shop .os-panel { padding:13px; border-radius:18px }
+        .og-shop { margin-inline:8px; border-radius:18px }
+        .og-shop .os-panel { padding:13px }
+        .og-shop .os-panel + .os-panel { padding-top:0 }
         .og-shop .os-hero { min-height:142px; padding:15px }
         .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
         .og-shop .os-item h3 { font-size:13px }
