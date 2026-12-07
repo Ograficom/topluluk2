@@ -31,7 +31,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     ];
 
     protected $hidden = [
-        'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
+        'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'shop_customer_profile',
         'profile_note', 'profile_note_audience', 'profile_note_color', 'profile_note_days', 'profile_note_expires_at', 'profile_note_is_spam',
     ];
 
@@ -53,6 +53,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'last_seen_at' => 'datetime',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
+            'shop_customer_profile' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'muted_words' => 'array',
             'muted_channels' => 'array',
