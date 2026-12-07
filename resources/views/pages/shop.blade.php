@@ -90,11 +90,7 @@
     @media (prefers-reduced-motion:reduce) { .og-shop .os-slider-controls button::after { transition:none } }
     .og-shop .os-tabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:4px 3px; margin-top:12px }
     .og-shop .os-tabs::-webkit-scrollbar { display:none }
-    .og-shop .os-tabs.os-tabs-mobile { display:none }
-    @media(max-width:700px) {
-        .og-shop .os-tabs.os-tabs-desktop { display:none }
-        .og-shop .os-shop-header .os-tabs.os-tabs-mobile { display:flex; margin-top:2px; padding-block:3px; margin-bottom:1px }
-    }
+
     .og-shop .os-tab { display:inline-flex; align-items:center; justify-content:center; flex:none; min-height:36px; padding:7px 13px; border:2px solid var(--shop-line); border-radius:999px; background:var(--shop-card); color:var(--shop-ink); font-size:13px; font-weight:600; line-height:1.35; white-space:nowrap; transition:border-color .18s,background .18s }
     .og-shop .os-tab[aria-current] { border-color:var(--shop-accent); color:var(--shop-accent) }
     @media (hover:hover) { .og-shop .os-tab:hover { background:var(--shop-chip) } }
@@ -159,7 +155,7 @@
         .og-shop .os-hero-art svg { max-width:75px }
         .og-shop .os-slider-controls { margin-top:2px }
         .og-shop .os-slider-controls button { width:30px; height:32px }
-        .og-shop .os-tabs { gap:5px; margin-top:6px; margin-inline:-12px; padding:3px 12px; overscroll-behavior-x:contain; scroll-padding-inline:12px }
+        .og-shop .os-tabs { position:sticky; top:56px; z-index:19; background:var(--shop-card); gap:5px; margin-top:6px; margin-inline:-12px; padding:3px 12px; overscroll-behavior-x:contain; scroll-padding-inline:12px }
         .og-shop .os-tab { min-height:30px; padding:4px 10px; border-width:1px; font-size:12px; font-weight:400; line-height:1.3 }
         .og-shop .os-note { font-size:12px; line-height:1.4; margin-top:5px }
         .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
@@ -214,12 +210,6 @@
                 <button type="button" class="os-tool" data-shop-tool="profile" aria-haspopup="dialog" aria-label="Shop profilim" title="Shop profilim"><x-redesign.icon name="user-round" /></button>
             </div>
         </div>
-        <nav class="os-tabs os-tabs-mobile" aria-label="Ürün kategorileri">
-            <a class="os-tab" href="{{ route('shop') }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
-            @foreach ($shopCategories as $key => $category)
-                <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif>{{ $category[0] }}</a>
-            @endforeach
-        </nav>
     </div>
     <section class="os-panel os-intro" aria-label="Mağaza tanıtımı">
         @if (count($shopSlides))
@@ -272,7 +262,7 @@
 
     <section class="os-panel" aria-labelledby="shop-products">
         <div class="os-heading"><h2 id="shop-products">Ürünler</h2><span class="os-preview-icon" role="img" aria-label="Ön izleme" title="Ön izleme"><x-redesign.icon name="sliders-horizontal" /></span></div>
-        <nav class="os-tabs os-tabs-desktop" aria-label="Ürün kategorileri">
+        <nav class="os-tabs" aria-label="Ürün kategorileri">
             <a class="os-tab" href="{{ route('shop') }}" @if ($shopCategory === '') aria-current="page" @endif>Tümü</a>
             @foreach ($shopCategories as $key => $category)
                 <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif>{{ $category[0] }}</a>
