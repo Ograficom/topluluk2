@@ -54,8 +54,7 @@ class PostController extends Controller
                 ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
             // Ayarlar > Akış: gizlenen kanallar ve kelimeler (aramada uygulanmaz).
             ->when($search === '', fn (Builder $query) => \App\Support\FeedFilters::apply($query, $viewer))
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $q) => $q
-                ->where('title', 'like', "%{$search}%")->orWhere('excerpt', 'like', "%{$search}%")->orWhere('body', 'like', "%{$search}%")))
+            ->when($search !== '', fn (Builder $query) => \App\Support\SearchDirectory::matchPosts($query, $search))
             ->when($period, fn (Builder $query) => $query->where('published_at', '>=', match ($period) {
                 'day' => now()->subDay(), 'week' => now()->subWeek(), 'month' => now()->subMonth(),
             }))

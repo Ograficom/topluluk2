@@ -15,7 +15,6 @@ class LiveSearchController extends Controller
         $term = trim($data['q']);
         abort_if(mb_strlen($term) < 3, 422);
         $viewer = $request->user();
-        $pattern = \App\Support\SearchDirectory::pattern($term);
         $members = \App\Support\SearchDirectory::members($term, $viewer)->limit(4)->get();
         $channels = \App\Support\SearchDirectory::channels($term)->limit(4)->get();
         $posts = Post::query()->published()->whereNull('advertisement_id')
@@ -23,7 +22,7 @@ class LiveSearchController extends Controller
             ->when($viewer, fn (Builder $q) => $q
                 ->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
                 ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
-            ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+            ->tap(fn (Builder $q) => \App\Support\SearchDirectory::matchPosts($q, $term))
             ->with('channel:id,name,slug')
             ->orderByDesc('published_at')->orderByDesc('id')->limit(5)
             ->get(['id', 'slug', 'title', 'channel_id']);
