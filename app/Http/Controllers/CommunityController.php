@@ -491,7 +491,7 @@ class CommunityController extends Controller
             'recipient' => ['required', 'in:support,editorial,marketing,partnerships,bug,suggestion'],
             'message' => ['required', 'string', 'max:10000'],
             'attachments' => ['nullable', 'array', 'max:5'],
-            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,pdf,txt,doc,docx'],
+            'attachments.*' => ['file', 'image', 'max:2048', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png'],
         ]);
 
         $protection = app(ContactSpamProtection::class);
