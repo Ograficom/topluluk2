@@ -43,7 +43,7 @@ class PostController extends Controller
 
         // 18+ yazılar akışta kalır; görseli ve videosu 18+ içeriği açmayanlara bulanık gösterilir (posts._media).
         $posts = Post::query()->published()->whereNull('advertisement_id')
-            ->with(['user', 'channel', 'tagRecords', 'comments' => fn ($query) => $query->with('user')->latest()->limit(1)])
+            ->with(['user', 'channel', 'coauthors', 'tagRecords', 'comments' => fn ($query) => $query->with('user')->latest()->limit(1)])
             ->withCount('comments')
             ->withCount([
                 'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE),
@@ -166,7 +166,7 @@ class PostController extends Controller
 
     public function edit(Request $request, Post $post): View
     {
-        $this->authorizeManage($request, $post);
+        abort_unless($post->canEdit($request->user()), 403);
         return view('posts.create', [
             'channels' => Channel::query()->active()->orderBy('name')->get(),
             'user' => $request->user(),
@@ -210,7 +210,10 @@ class PostController extends Controller
             'is_adult' => ['sometimes', 'boolean'],
             'show_toc' => ['sometimes', 'boolean'],
             'is_panorama' => ['sometimes', 'boolean'],
+            'collaborators' => ['nullable', 'string', 'max:300'],
         ]);
+        $collaboration = app(\App\Services\PostCollaboration::class);
+        $invitees = $quoteSource ? collect() : $collaboration->resolve($request->user(), $validated['collaborators'] ?? null);
 
         if ($request->boolean('is_panorama') && ! $request->hasFile('cover_image') && ! $request->hasFile('media')) {
             throw \Illuminate\Validation\ValidationException::withMessages(['cover_image' => '280° panorama için bir fotoğraf yükleyin.']);
@@ -251,6 +254,7 @@ class PostController extends Controller
 
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths, $mediaPaths);
         $tags = $this->parseTags($validated['tags'] ?? '');
+        [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees) {
         $post = Post::create([
             'user_id' => $request->user()->id,
             'quoted_post_id' => $quoteSource?->id,
@@ -275,6 +279,10 @@ class PostController extends Controller
             'is_panorama' => $request->boolean('is_panorama'),
         ]);
         $this->syncTagRecords($post, $tags);
+        $invitedIds = $invitees->isEmpty() ? [] : $collaboration->attach($post, $request->user(), $invitees);
+        return [$post, $invitedIds];
+        });
+        $collaboration->notify($post, $invitedIds);
 
         // The Post model already awards publication reputation on creation.
         $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
@@ -317,7 +325,7 @@ class PostController extends Controller
 
     public function update(Request $request, Post $post): RedirectResponse
     {
-        $this->authorizeManage($request, $post);
+        abort_unless($post->canEdit($request->user()), 403);
         $wasSpam = (bool) $post->is_spam;
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -461,7 +469,7 @@ class PostController extends Controller
         if ($post->is_adult && ! $request->user()?->show_adult_content) return view('posts.adult-warning');
 
         $post->increment('views');
-        $post->load(['user', 'channel', 'tagRecords']);
+        $post->load(['user', 'channel', 'coauthors', 'tagRecords']);
         $rssItem = RssItem::query()
             ->with('source:id,name')
             ->where('published_post_id', $post->id)

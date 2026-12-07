@@ -105,6 +105,7 @@
                 @endif
                 @if ($post->user?->hasVerifiedBadge())<span class="verify" role="img" aria-label="Doğrulanmış hesap"><x-repost-icon name="verify" size="14" /></span>@endif
                     </span>
+                    @include('posts._coauthors', ['post' => $post])
                     <div class="meta">
                         @if ($post->channel)<a href="{{ route('channels.show', $post->channel) }}">{{ $post->channel->name }}</a>@endif
                         <span class="post-publication-meta">
@@ -119,7 +120,7 @@
                     <x-repost-icon name="more" size="16" />
                 </button>
                 <ul class="post-actions-menu__list" data-post-actions-list hidden>
-                    @if (auth()->user()?->is($post->user) || auth()->user()?->is_admin)
+                    @if ($post->canEdit(auth()->user()))
                         <li><a href="{{ route('posts.edit', $post) }}">Yazıyı düzenle</a></li>
                     @endif
                     <li><button type="button" class="post-report-trigger" data-post-report-open>Yazıyı bildir</button></li>
@@ -136,6 +137,7 @@
             </div>
         </header>
 
+        @include('posts._collaboration-actions', ['post' => $post])
         <h1 class="post__title-full">{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
 
         @php
