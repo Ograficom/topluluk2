@@ -20,8 +20,8 @@
     .og-product .op-breadcrumb svg { width:14px; height:14px }
     .og-product .op-breadcrumb a:hover { color:var(--op-accent) }
     .og-product .op-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start }
-    .og-product .op-image { display:grid; place-items:center; aspect-ratio:1/1; border-radius:14px; background:var(--op-chip); color:var(--op-muted) }
-    .og-product .op-image img { width:100%; height:100%; min-height:0; object-fit:contain; border-radius:inherit }
+    .og-product .op-image { position:relative; display:grid; place-items:center; width:100%; min-width:0; aspect-ratio:1/1; overflow:hidden; border-radius:14px; background:var(--op-chip); color:var(--op-muted) }
+    .og-product .op-image img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; max-height:100%; padding:8px; object-fit:contain; object-position:center; border-radius:inherit }
     .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
     .og-product .op-info { display:grid; gap:5px; min-width:0; align-content:start }
@@ -31,10 +31,17 @@
     .og-product .op-status { font-size:13px; line-height:1.35; color:var(--op-muted); display:inline-flex; align-items:center; gap:5px }
     .og-product .op-status svg { width:17px; height:17px }
     .og-product .op-price { border-top:1px solid var(--op-line); padding-top:8px; font-size:17px; font-weight:600; line-height:1.35 }
-    .og-product .op-actions { display:grid; gap:8px }
+    .og-product .op-actions { display:grid; grid-template-columns:minmax(0,1fr) 42px; gap:6px }
     .og-product .op-action { display:flex; justify-content:center; align-items:center; gap:8px; min-height:42px; padding:8px 12px; text-align:center; border-radius:11px; background:var(--op-chip); font-weight:500 }
     .og-product .op-action svg { width:19px; height:19px }
-    .og-product .op-action.op-contact { background:var(--op-accent); color:#fff }
+    .og-product button.op-action { border:0; cursor:pointer; font:inherit; font-size:14px; font-weight:500; color:var(--op-ink) }
+    .og-product .op-action.op-cart { background:var(--op-accent); color:#fff }
+    .og-product .op-action.op-contact { grid-column:1/-1; font-size:13px; min-height:36px }
+    .og-product .op-action.op-favorite { padding:0 }
+    .og-product .op-action.op-favorite[aria-pressed=true] { color:#e34b62 }
+    .og-product .op-action.op-favorite[aria-pressed=true] svg { fill:currentColor }
+    .og-product .op-action:focus-visible { outline:2px solid var(--op-accent); outline-offset:2px }
+    .og-product .op-action:hover { filter:brightness(.97) }
     .og-product .op-note { color:var(--op-muted); font-size:13px; line-height:1.4 }
     .og-product .op-description { margin-top:10px; white-space:pre-line; overflow-wrap:anywhere }
     .og-product .op-data { margin:14px 0 0; font-size:14px }
@@ -53,6 +60,7 @@
     .og-product .op-related a { display:grid; gap:8px; min-width:0; border:1px solid var(--op-line); border-radius:14px; padding:8px }
     .og-product .op-related a:hover { border-color:var(--op-accent) }
     .og-product .op-related .op-image { border-radius:9px }
+    .og-product .op-related .op-image img { padding:4px }
     .og-product .op-related h3 { font-size:14px; font-weight:600; overflow-wrap:anywhere }
     @media (max-width:700px) {
         .og-product { margin:8px 8px 0; border-radius:18px; grid-template-columns:minmax(0,1fr); font-size:14px }
@@ -72,7 +80,7 @@
         .og-product h2 { font-size:17px }
         .og-product .op-category,.og-product .op-status,.og-product .op-note { font-size:12px }
         .og-product .op-price { padding-top:7px; font-size:16px }
-        .og-product .op-actions { gap:6px; grid-template-columns:minmax(0,1fr) }
+        .og-product .op-actions { gap:6px; grid-template-columns:minmax(0,1fr) 44px }
         .og-product .op-action { min-height:44px; padding:8px 10px; font-size:13px; border-radius:10px }
         .og-product .op-action svg { width:17px; height:17px; flex:none }
         .og-product .op-description { margin-top:7px; line-height:1.5; overflow-wrap:anywhere }
@@ -124,11 +132,13 @@
                 <span class="op-category">{{ $category[0] }}</span>
                 <h1 id="product-title">{{ $product['name'] }}</h1>
                 <span class="op-status"><x-redesign.icon name="shopping-bag" />Yakında</span>
-                <p class="op-note">{{ $product['description'] }}</p>
                 <p class="op-price">@if (isset($product['price'])){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat henüz belirlenmedi @endif</p>
-                <div class="op-actions">
+                <div class="op-actions" data-product-actions data-product-slug="{{ $slug }}">
+                    <button type="button" class="op-action op-cart" data-product-cart><x-redesign.icon name="shopping-bag" /><span data-product-cart-label>Sepete ekle</span></button>
+                    <button type="button" class="op-action op-favorite" data-product-favorite aria-pressed="false" aria-label="Favorilere ekle"><x-redesign.icon name="heart" /></button>
                     <a class="op-action op-contact" href="{{ route('contacts', ['subject' => 'Shop: '.$product['name']]) }}"><x-redesign.icon name="mail" />Ürün hakkında bilgi al</a>
                 </div>
+                <p class="op-note" data-product-action-feedback role="status" hidden></p>
                 <p class="op-note">Satış henüz başlamadı.</p>
             </div>
         </div>
@@ -182,4 +192,57 @@
         </section>
     @endif
 </div>
+<script>
+(() => {
+    const actions = document.querySelector('[data-product-actions]');
+    if (!actions) return;
+    const slug = actions.dataset.productSlug;
+    const cartKey = 'ografi-shop-cart-v1-{{ auth()->id() ?? "guest" }}';
+    const favoriteKey = 'ografi-shop-favorites-v1-{{ auth()->id() ?? "guest" }}';
+    const cartButton = actions.querySelector('[data-product-cart]');
+    const favoriteButton = actions.querySelector('[data-product-favorite]');
+    const cartLabel = actions.querySelector('[data-product-cart-label]');
+    const feedback = document.querySelector('[data-product-action-feedback]');
+    const read = key => {
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        return new Set(Array.isArray(saved) ? saved.filter(value => typeof value === 'string') : []);
+    };
+    const notify = (message, type = 'success') => {
+        if (window.ografiToast?.[type]) window.ografiToast[type](message);
+        else { feedback.textContent = message; feedback.hidden = false; }
+    };
+    const render = () => {
+        try {
+            const inCart = read(cartKey).has(slug);
+            const favorite = read(favoriteKey).has(slug);
+            cartLabel.textContent = inCart ? 'Sepette' : 'Sepete ekle';
+            favoriteButton.setAttribute('aria-pressed', String(favorite));
+            favoriteButton.setAttribute('aria-label', favorite ? 'Favorilerden çıkar' : 'Favorilere ekle');
+        } catch (_) {}
+    };
+    cartButton.addEventListener('click', () => {
+        try {
+            const cart = read(cartKey);
+            if (cart.has(slug)) { notify('Bu ürün zaten sepetinde.', 'info'); return; }
+            cart.add(slug);
+            localStorage.setItem(cartKey, JSON.stringify([...cart]));
+            render();
+            notify('Ürün sepete eklendi.');
+        } catch (_) { notify('Sepet kaydedilemedi.', 'error'); }
+    });
+    favoriteButton.addEventListener('click', () => {
+        try {
+            const favorites = read(favoriteKey);
+            const removing = favorites.has(slug);
+            if (removing) favorites.delete(slug); else favorites.add(slug);
+            localStorage.setItem(favoriteKey, JSON.stringify([...favorites]));
+            render();
+            notify(removing ? 'Ürün favorilerden çıkarıldı.' : 'Ürün favorilere eklendi.');
+        } catch (_) { notify('Favoriler kaydedilemedi.', 'error'); }
+    });
+    window.addEventListener('pageshow', render);
+    window.addEventListener('storage', render);
+    render();
+})();
+</script>
 @endsection
