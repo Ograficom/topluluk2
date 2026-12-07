@@ -19,19 +19,19 @@
     .og-product .op-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; color:var(--op-muted); margin-bottom:16px }
     .og-product .op-breadcrumb svg { width:14px; height:14px }
     .og-product .op-breadcrumb a:hover { color:var(--op-accent) }
-    .og-product .op-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start }
+    .og-product .op-main { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; align-items:start }
     .og-product .op-image { position:relative; display:grid; place-items:center; width:100%; min-width:0; aspect-ratio:1/1; overflow:hidden; border-radius:14px; background:var(--op-chip); color:var(--op-muted) }
     .og-product .op-image img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; max-height:100%; padding:8px; object-fit:contain; object-position:center; border-radius:inherit }
     .og-product .op-main .op-image.op-product-photo { display:block; aspect-ratio:auto; max-height:none; background:transparent; border-radius:12px; overflow:hidden }
-    .og-product .op-main .op-product-photo img { position:static; inset:auto; display:block; width:100%; height:auto; max-height:380px; padding:0; margin:0; object-fit:contain; object-position:center; border-radius:inherit }
-    @media(max-width:700px) { .og-product .op-main .op-product-photo img { max-height:320px } }
+    .og-product .op-main .op-product-photo img { position:static; inset:auto; display:block; width:100%; height:auto; max-height:520px; padding:0; margin:0; object-fit:contain; object-position:center; border-radius:inherit }
+    @media(max-width:700px) { .og-product .op-main .op-product-photo img { max-height:440px } }
     .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
     .og-product .op-gallery { min-width:0 }
     .og-product .op-gallery-main { cursor:zoom-in }
     .og-product .op-photo-zoom { position:absolute; right:8px; bottom:8px; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--op-card); color:var(--op-ink); border:1px solid var(--op-line); pointer-events:none }
     .og-product .op-photo-zoom svg { width:16px; height:16px; stroke-width:1.8 }
     .og-product .op-thumbs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; margin-top:8px; padding:2px; overscroll-behavior-x:contain }
-    .og-product .op-thumbs a { display:block; flex:0 0 54px; width:54px; height:54px; overflow:hidden; border:1px solid var(--op-line); border-radius:8px; cursor:zoom-in }
+    .og-product .op-thumbs a { display:block; flex:0 0 68px; width:68px; height:68px; overflow:hidden; border:1px solid var(--op-line); border-radius:8px; cursor:zoom-in }
     .og-product .op-thumbs a:hover { border-color:var(--op-accent) }
     .og-product .op-thumbs img { display:block; width:100%; height:100%; object-fit:contain }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
