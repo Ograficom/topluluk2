@@ -143,7 +143,11 @@
         .og-shop .os-help .os-help-icon svg { width:17px; height:17px }
         .og-shop .os-help strong { font-size:12px; overflow-wrap:anywhere }
         .og-shop .os-help .os-help-description { font-size:10px; line-height:1.3 }
-        .og-shop .os-tool-dialog { width:calc(100% - 24px); max-width:360px; max-height:calc(100dvh - 32px); overflow:auto; padding:14px; border-radius:18px }
+        .og-shop .os-tool-dialog { inset:auto 0 0; margin:0; width:100%; max-width:none; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px)); overflow:auto; overscroll-behavior:contain; padding:18px 16px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius:22px 22px 0 0 }
+        .og-shop .os-tool-dialog[open] { animation:os-shop-sheet-in .26s cubic-bezier(.2,.75,.25,1) both }
+        html:has(.og-shop .os-tool-dialog[open]),body:has(.og-shop .os-tool-dialog[open]) { overflow:hidden; overscroll-behavior:none }
+        @keyframes os-shop-sheet-in { from { transform:translateY(100%) } to { transform:translateY(0) } }
+        @media (prefers-reduced-motion:reduce) { .og-shop .os-tool-dialog[open] { animation:none } }
     }
     @media (max-width:350px) {
         .og-shop { margin-inline:5px }
@@ -350,7 +354,7 @@
             dialog.showModal();
         });
     });
-    dialog.addEventListener('close', () => { if (opener) opener.focus(); });
+    dialog.addEventListener('close', () => { if (opener) opener.focus({preventScroll:true}); });
     dialog.addEventListener('click', event => {
         if (event.target !== dialog) return;
         const rect = dialog.getBoundingClientRect();
