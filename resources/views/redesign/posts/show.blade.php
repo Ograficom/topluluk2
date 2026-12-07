@@ -408,6 +408,7 @@
                 </div>
                 <label for="post-report-details" class="r6-report-label r6-report-details-label">Açıklama (isteğe bağlı)</label>
                 <textarea id="post-report-details" name="details" rows="4" maxlength="2000" placeholder="Bildiriminle ilgili ek bilgi yazabilirsin..." class="r6-report-textarea"></textarea>
+                <p data-report-submit-error role="alert" hidden style="margin:8px 0 0;color:#dc2626;font-size:12px"></p>
                 <div class="r6-report-footer">
                     <button type="button" data-post-report-close class="r6-report-cancel">Vazgeç</button>
                     <button type="submit" class="r6-report-submit">Bildirimi gönder</button>
@@ -582,14 +583,69 @@
                     if (!select.contains(event.target)) closeMenu();
                 });
 
-                dialog.querySelector('form')?.addEventListener('submit', (event) => {
-                    if (!valueInput.value) {
+                const form = dialog.querySelector('form');
+                const submit = form?.querySelector('button[type="submit"]');
+                if (!form || !submit) return;
+                const feedback = form.querySelector('[data-report-submit-error]');
+                const originalText = submit.textContent;
+                let sending = false;
+
+                dialog.addEventListener('cancel', event => {
+                    if (sending) event.preventDefault();
+                });
+                dialog.addEventListener('click', event => {
+                    if (sending && (event.target === dialog || event.target.closest('[data-post-report-close]'))) {
                         event.preventDefault();
+                        event.stopImmediatePropagation();
+                    }
+                }, true);
+
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    if (sending) return;
+                    feedback.hidden = true;
+                    if (!valueInput.value) {
                         error.hidden = false;
                         trigger.focus();
                         menu.hidden = false;
                         select.classList.add('is-open');
                         trigger.setAttribute('aria-expanded', 'true');
+                        return;
+                    }
+
+                    const payload = new FormData(form);
+                    sending = true;
+                    submit.disabled = true;
+                    submit.textContent = 'Gönderiliyor…';
+                    form.setAttribute('aria-busy', 'true');
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: payload,
+                            credentials: 'same-origin',
+                            headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                        });
+                        const result = await response.json().catch(() => null);
+                        if (response.status !== 201 || !result?.message) {
+                            const detail = result?.errors ? Object.values(result.errors).flat()[0] : null;
+                            throw new Error(detail || (response.status === 429
+                                ? 'Çok sık bildirim gönderdin. Bir süre sonra tekrar dene.'
+                                : 'Bildirim gönderimi doğrulanamadı. Tekrar denemeden önce kontrol et.'));
+                        }
+                        form.reset();
+                        if (typeof dialog.close === 'function') dialog.close();
+                        else dialog.removeAttribute('open');
+                        if (window.ografiToast?.success) window.ografiToast.success(result.message);
+                        else window.alert(result.message);
+                    } catch (exception) {
+                        feedback.textContent = exception instanceof Error ? exception.message : 'Bildirim gönderimi doğrulanamadı.';
+                        feedback.hidden = false;
+                    } finally {
+                        sending = false;
+                        submit.disabled = false;
+                        submit.textContent = originalText;
+                        form.removeAttribute('aria-busy');
                     }
                 });
 
