@@ -55,6 +55,15 @@ class ContactEmailVerificationTest extends TestCase
         $code = $this->sendCode($request, $email);
         $verification = app(ContactEmailVerification::class);
         $called = false;
+        try {
+            $verification->consume($request, ['email' => $email], fn () => null);
+            $this->fail('Unverified challenge was accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('verification_code', $exception->errors());
+        }
+        $verification->verify($request, ['email' => $email, 'verification_code' => $code]);
+        $this->assertTrue($verification->isVerified($request, $email));
+        $this->assertFalse($verification->hasPendingCode($request, $email));
         $verification->consume($request, ['email' => $email, 'verification_code' => $code], function () use (&$called) {
             $called = true;
         });
@@ -68,7 +77,7 @@ class ContactEmailVerificationTest extends TestCase
         $request = $this->contactRequest();
         $code = $this->sendCode($request, 'visitor@example.org');
         $this->expectException(ValidationException::class);
-        app(ContactEmailVerification::class)->consume($request, ['email' => 'different@example.org', 'verification_code' => $code], fn () => null);
+        app(ContactEmailVerification::class)->verify($request, ['email' => 'different@example.org', 'verification_code' => $code]);
     }
 
     public function test_own_domain_is_blocked_before_email_is_sent(): void
@@ -87,13 +96,13 @@ class ContactEmailVerificationTest extends TestCase
         $verification = app(ContactEmailVerification::class);
         for ($i = 0; $i < 5; $i++) {
             try {
-                $verification->consume($request, ['email' => $email, 'verification_code' => $wrong], fn () => null);
+                $verification->verify($request, ['email' => $email, 'verification_code' => $wrong]);
                 $this->fail('Wrong code was accepted.');
             } catch (ValidationException $exception) {
                 $this->assertArrayHasKey('verification_code', $exception->errors());
             }
         }
         $this->expectException(ValidationException::class);
-        $verification->consume($request, ['email' => $email, 'verification_code' => $code], fn () => null);
+        $verification->verify($request, ['email' => $email, 'verification_code' => $code]);
     }
 }

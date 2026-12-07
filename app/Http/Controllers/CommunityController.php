@@ -457,6 +457,7 @@ class CommunityController extends Controller
         return view('pages.contacts', [
             'supportEmail' => config('mail.from.address'),
             'contactCodePending' => app(ContactEmailVerification::class)->hasPendingCode($request, $email),
+            'contactEmailVerified' => app(ContactEmailVerification::class)->isVerified($request, $email),
         ]);
     }
 
@@ -471,6 +472,16 @@ class CommunityController extends Controller
         return response()->json(['message' => 'Doğrulama kodu e-posta adresine gönderildi.']);
     }
 
+    public function verifyContactCode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => [$request->user() ? 'nullable' : 'required', 'string', 'email', 'max:254'],
+            'verification_code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
+        ]);
+        app(ContactEmailVerification::class)->verify($request, $validated);
+        return response()->json(['verified' => true, 'message' => 'E-posta adresin doğrulandı.']);
+    }
+
     public function sendContact(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -479,7 +490,6 @@ class CommunityController extends Controller
             'subject' => ['required', 'string', 'max:45'],
             'recipient' => ['required', 'in:support,editorial,marketing,partnerships,bug,suggestion'],
             'message' => ['required', 'string', 'max:10000'],
-            'verification_code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
             'attachments' => ['nullable', 'array', 'max:5'],
             'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,pdf,txt,doc,docx'],
         ]);

@@ -47,9 +47,10 @@
             @endauth
             <li class="form-group">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <div id="contact-code-field" style="flex:1;min-width:140px;{{ $contactCodePending ? '' : 'display:none;' }}" @if (! $contactCodePending) hidden @endif>
+                    <div id="contact-code-field" style="flex:1;min-width:140px;{{ ($contactCodePending || $contactEmailVerified) ? '' : 'display:none;' }}" @if (! $contactCodePending && ! $contactEmailVerified) hidden @endif>
                         <label class="visually-hidden" for="contact-code">E-posta doğrulama kodu</label>
-                        <input id="contact-code" name="verification_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" @if ($contactCodePending) required @else disabled @endif>
+                        <input id="contact-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" @if (! $contactCodePending) disabled @endif>
+                        <button id="contact-verify-code" type="button" class="btn btn-secondary" data-url="{{ route('contacts.code.verify') }}" style="color:var(--color-primary,#0866ff);font-weight:600;white-space:nowrap" hidden>Doğrula</button><span id="contact-verified-mark" style="color:#16a34a;font-size:13px;font-weight:600;white-space:nowrap" hidden>✓ Doğrulandı</span>
                     </div>
                 </div>
                 <p id="contact-code-status" class="small color-gray" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
@@ -119,13 +120,17 @@
             const status = document.getElementById('contact-code-status');
             if (!form || !code || !codeField || !send || !submit || !status) return;
 
+            const verify = document.getElementById('contact-verify-code');
+            const verifiedMark = document.getElementById('contact-verified-mark');
+            if (!verify || !verifiedMark) return;
+            let verified = @json($contactEmailVerified ?? false);
             let codeRequested = !codeField.hidden;
             const setCodeRequested = (value) => {
                 codeRequested = value;
                 codeField.hidden = !value;
                 codeField.style.display = value ? '' : 'none';
-                code.disabled = !value;
-                code.required = value;
+                code.disabled = !value || verified;
+                code.required = false;
                 if (!value) code.value = '';
             };
 
@@ -139,13 +144,22 @@
             };
             const sync = () => {
                 const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
-                send.disabled = busy || seconds > 0;
+                const canVerify = !verified && codeRequested && /^[0-9]{6}$/.test(code.value);
+                send.hidden = verified;
+                send.disabled = busy || seconds > 0 || verified;
+                verify.hidden = !canVerify;
+                verify.disabled = busy;
+                verify.textContent = busy && canVerify ? 'Doğrulanıyor…' : 'Doğrula';
+                verifiedMark.hidden = !verified;
+                code.disabled = verified || !codeRequested || busy;
+                if (verified) code.placeholder = 'E-posta doğrulandı';
+                else code.placeholder = '6 haneli doğrulama kodu';
                 const sendLabel = busy ? 'Gönderiliyor…' : (seconds ? seconds + ' saniye sonra tekrar kod gönder' : (codeRequested ? 'Tekrar kod gönder' : 'E-postayı doğrula'));
                 send.setAttribute('aria-label', sendLabel);
                 send.title = sendLabel;
                 send.style.opacity = send.disabled ? '.45' : '1';
                 send.style.cursor = send.disabled ? 'not-allowed' : 'pointer';
-                submit.disabled = busy || !codeRequested || !/^[0-9]{6}$/.test(code.value);
+                submit.disabled = busy || !verified;
                 if (seconds && !cooldownTimer) cooldownTimer = setInterval(sync, 1000);
                 if (!seconds && cooldownTimer) {
                     clearInterval(cooldownTimer);
@@ -170,6 +184,7 @@
             });
             email?.addEventListener('input', () => {
                 validateEmail();
+                verified = false;
                 setCodeRequested(false);
                 show('Yeni e-posta adresin için kod iste.');
                 sync();
@@ -177,6 +192,49 @@
             code.addEventListener('input', () => {
                 code.value = code.value.replace(/[^0-9]/g, '').slice(0, 6);
                 sync();
+            });
+            verify.addEventListener('click', async () => {
+                if (busy || verified || !/^[0-9]{6}$/.test(code.value)) return;
+                validateEmail();
+                if (email && !email.reportValidity()) return;
+                const requestedEmail = email?.value.trim();
+                const data = new FormData();
+                data.set('_token', form.querySelector('[name="_token"]').value);
+                data.set('company_website', form.querySelector('[name="company_website"]').value);
+                data.set('verification_code', code.value);
+                if (email) data.set('email', requestedEmail);
+                busy = true;
+                sync();
+                try {
+                    const response = await fetch(verify.dataset.url, {
+                        method:'POST', body:data, credentials:'same-origin',
+                        headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok || payload.verified !== true) {
+                        show(Object.values(payload.errors || {}).flat()[0] || 'Kod doğrulanamadı. Tekrar dene.', true);
+                        code.value = '';
+                        return;
+                    }
+                    if (email && email.value.trim() !== requestedEmail) return;
+                    verified = true;
+                    cooldownUntil = 0;
+                    setCodeRequested(true);
+                    code.value = '';
+                    show('E-posta adresin doğrulandı.');
+                    window.ografiToast?.success('E-posta adresin doğrulandı.');
+                } catch {
+                    show('Bağlantı hatası. Lütfen tekrar dene.', true);
+                } finally {
+                    busy = false;
+                    sync();
+                }
+            });
+            code.addEventListener('keydown', event => {
+                if (event.key === 'Enter' && !verified) {
+                    event.preventDefault();
+                    if (!verify.hidden && !verify.disabled) verify.click();
+                }
             });
             send.addEventListener('click', async () => {
                 validateEmail();
@@ -231,6 +289,10 @@
                     sync();
                 }
             });
+            if (verified) {
+                setCodeRequested(true);
+                show('E-posta adresin doğrulandı.');
+            }
             validateEmail();
             sync();
         })();
