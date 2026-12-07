@@ -11,15 +11,19 @@
             .shop-feed-featured { padding:18px; min-width:0; background:var(--card,#fff); border-radius:var(--r-card,24px); }
             .shop-feed-featured header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px }
             .shop-feed-featured h2 { font-size:17px; font-weight:650; margin:0 }
-            .shop-feed-featured header a { font-size:13px; color:var(--accent,#0b5dd7) }
-            .shop-feed-featured .sf-track { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 20px)/3); gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:thin; padding-bottom:4px }
-            .shop-feed-featured .sf-item { display:grid; align-content:start; gap:6px; min-width:0; padding:8px; border:1px solid var(--line,#e5e7eb); border-radius:12px; color:inherit; text-decoration:none; scroll-snap-align:start }
-            .shop-feed-featured .sf-image { display:grid; place-items:center; aspect-ratio:4/3; background:var(--chip,#f2f3f5); border-radius:8px; overflow:hidden; color:var(--muted,#666) }
-            .shop-feed-featured .sf-image img { width:100%; height:100%; object-fit:contain }
-            .shop-feed-featured .sf-image svg { width:40px; height:40px }
-            .shop-feed-featured .sf-name { font-size:14px; font-weight:600; overflow-wrap:anywhere }
-            .shop-feed-featured .sf-price { font-size:12px; color:var(--muted,#666) }
-            @media(max-width:700px) { .shop-feed-featured { padding:12px } .shop-feed-featured .sf-track { grid-auto-columns:calc((100% - 8px)/2); gap:8px } }
+            .shop-feed-featured header a { font-size:13px; color:var(--accent,#0b5dd7); white-space:nowrap }
+            .shop-feed-featured .sf-track { display:grid; gap:4px; min-width:0 }
+            .shop-feed-featured .sf-item { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:12px; min-width:0; min-height:66px; padding:8px 0; border-radius:9px; color:inherit; text-decoration:none }
+            .shop-feed-featured .sf-image { display:grid; place-items:center; width:44px; height:44px; background:var(--chip,#f2f3f5); border-radius:10px; overflow:hidden; color:var(--muted,#666) }
+            .shop-feed-featured .sf-image img { width:100%; height:100%; object-fit:cover }
+            .shop-feed-featured .sf-image svg { width:24px; height:24px }
+            .shop-feed-featured .sf-info { display:grid; gap:2px; min-width:0 }
+            .shop-feed-featured .sf-name { font-size:14px; line-height:1.35; font-weight:600; overflow-wrap:anywhere }
+            .shop-feed-featured .sf-category,.shop-feed-featured .sf-price { font-size:12px; line-height:1.35; color:var(--muted,#666) }
+            .shop-feed-featured .sf-price { text-align:right; max-width:130px; overflow-wrap:anywhere }
+            .shop-feed-featured .sf-item:focus-visible { outline:2px solid var(--accent,#0b5dd7); outline-offset:2px }
+            @media(hover:hover) { .shop-feed-featured .sf-item:hover .sf-name { color:var(--accent,#0b5dd7) } }
+            @media(max-width:700px) { .shop-feed-featured { padding:12px } .shop-feed-featured header { margin-bottom:8px } .shop-feed-featured .sf-item { grid-template-columns:40px minmax(0,1fr) auto; gap:9px; min-height:60px; padding:6px 0 } .shop-feed-featured .sf-image { width:40px; height:40px; border-radius:9px } .shop-feed-featured .sf-name { font-size:13px } .shop-feed-featured .sf-category,.shop-feed-featured .sf-price { font-size:11px } .shop-feed-featured .sf-price { max-width:85px } }
         </style>
     @endonce
     <section class="kart card shop-feed-featured" aria-label="Öne çıkan ürünler">
@@ -34,7 +38,10 @@
                             <x-redesign.icon :name="$featuredProduct['icon']" />
                         @endif
                     </span>
-                    <span class="sf-name">{{ $featuredProduct['name'] }}</span>
+                    <span class="sf-info">
+                        <span class="sf-name">{{ $featuredProduct['name'] }}</span>
+                        <span class="sf-category">{{ config('shop.categories.'.$featuredProduct['category'].'.0', $featuredProduct['category']) }}</span>
+                    </span>
                     <span class="sf-price">@if (isset($featuredProduct['price'])){{ number_format((float) $featuredProduct['price'], 2, ',', '.') }} ₺@else Fiyat belirlenmedi @endif</span>
                 </a>
             @endforeach
