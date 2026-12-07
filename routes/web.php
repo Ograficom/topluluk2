@@ -270,6 +270,24 @@ Route::get('/about', fn () => redirect()->route('pages.show', 'about'));
 Route::get('/rules', fn () => redirect()->route('pages.show', 'rules'));
 Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy'));
 Route::get('/contacts', [CommunityController::class, 'contacts'])->name('contacts');
+Route::get('/pro/odeme/test/{plan}', function (string $plan) {
+    abort_unless(request()->user()?->is_admin, 403);
+    abort_unless(array_key_exists($plan, \App\Models\ProSubscription::PLANS), 404);
+    $price = config('redesign.pro.prices.'.$plan);
+    abort_unless(is_numeric($price) && is_finite((float) $price) && (float) $price > 0, 422);
+    $proPlan = $plan;
+    $products = [
+        'pro-'.$plan => [
+            'name' => 'OgraFi PRO – '.\App\Models\ProSubscription::PLANS[$plan],
+            'price' => $price,
+            'icon' => 'badge-check',
+        ],
+    ];
+
+    return response()->view('pages.shop-checkout', compact('products', 'proPlan'))
+        ->header('Cache-Control', 'private, no-store');
+})->middleware('auth')->whereIn('plan', ['monthly', 'yearly'])->name('pro.google-pay.test');
+
 Route::view('/shop', 'pages.shop')->name('shop');
 Route::get('/shop/sepet/odeme', function () {
     $products = \App\Models\ShopSetting::productsForDisplay();
