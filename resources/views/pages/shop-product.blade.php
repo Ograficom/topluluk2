@@ -1,0 +1,114 @@
+@extends('layouts.app')
+
+@section('r6', '1')
+@section('r6-fab-yok', '1')
+@section('title', $product['name'].' | Shop')
+@section('description', $product['description'])
+@section('canonical', route('shop.product', ['slug' => $slug]))
+@section('robots', 'noindex,follow')
+
+@push('head')
+<style>
+    .og-product { --op-card:var(--card,#fff); --op-ink:var(--ink,#17191c); --op-muted:var(--muted,#61666c); --op-chip:var(--chip,#f2f3f5); --op-line:var(--line,#e5e7eb); --op-accent:var(--accent,#0b5dd7); color:var(--op-ink); display:grid; gap:12px; min-width:0; font-size:15px; line-height:1.5 }
+    .og-product * { box-sizing:border-box }
+    .og-product a { color:inherit; text-decoration:none }
+    .og-product a:focus-visible { outline:2px solid var(--op-accent); outline-offset:3px }
+    .og-product h1,.og-product h2,.og-product h3,.og-product p { margin:0 }
+    .og-product .op-panel { background:var(--op-card); border-radius:var(--r-card,24px); padding:18px; min-width:0 }
+    .og-product .op-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; color:var(--op-muted); margin-bottom:16px }
+    .og-product .op-breadcrumb svg { width:14px; height:14px }
+    .og-product .op-breadcrumb a:hover { color:var(--op-accent) }
+    .og-product .op-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start }
+    .og-product .op-image { display:grid; place-items:center; aspect-ratio:1/1; border-radius:14px; background:var(--op-chip); color:var(--op-muted) }
+    .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
+    .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
+    .og-product .op-info { display:grid; gap:12px; min-width:0 }
+    .og-product .op-category { font-size:13px; color:var(--op-muted) }
+    .og-product h1 { font-size:24px; font-weight:700; line-height:1.25; overflow-wrap:anywhere }
+    .og-product h2 { font-size:18px; font-weight:650; line-height:1.3 }
+    .og-product .op-status { font-size:13px; color:var(--op-muted); display:inline-flex; align-items:center; gap:6px }
+    .og-product .op-status svg { width:17px; height:17px }
+    .og-product .op-price { border-top:1px solid var(--op-line); padding-top:12px; font-size:17px; font-weight:600 }
+    .og-product .op-actions { display:grid; gap:8px }
+    .og-product .op-action { display:flex; justify-content:center; align-items:center; gap:8px; min-height:42px; padding:8px 12px; text-align:center; border-radius:11px; background:var(--op-chip); font-weight:500 }
+    .og-product .op-action svg { width:19px; height:19px }
+    .og-product .op-action.op-contact { background:var(--op-accent); color:#fff }
+    .og-product .op-note { color:var(--op-muted); font-size:13px }
+    .og-product .op-description { margin-top:10px }
+    .og-product .op-data { margin:14px 0 0; font-size:14px }
+    .og-product .op-data div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--op-line) }
+    .og-product .op-data dt { color:var(--op-muted) }
+    .og-product .op-data dd { margin:0; text-align:right }
+    .og-product .op-support { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+    .og-product .op-support a { display:grid; justify-items:center; text-align:center; gap:6px; padding:10px 4px; border-radius:12px; background:var(--op-chip); font-size:12px }
+    .og-product .op-support svg { width:22px; height:22px; color:var(--op-muted) }
+    .og-product .op-related { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px }
+    .og-product .op-related a { display:grid; gap:8px; min-width:0; border:1px solid var(--op-line); border-radius:14px; padding:8px }
+    .og-product .op-related a:hover { border-color:var(--op-accent) }
+    .og-product .op-related .op-image { border-radius:9px }
+    .og-product .op-related h3 { font-size:14px; font-weight:600; overflow-wrap:anywhere }
+    @media(max-width:700px) { .og-product { padding-inline:8px; gap:8px } .og-product .op-panel { padding:13px; border-radius:18px } .og-product .op-main { gap:14px; grid-template-columns:1fr } .og-product .op-image { aspect-ratio:4/3 } .og-product .op-related { grid-template-columns:repeat(2,minmax(0,1fr)) } .og-product .op-related .op-image { aspect-ratio:1/1 } }
+</style>
+@endpush
+
+@section('content')
+<div class="og-product">
+    <section class="op-panel" aria-labelledby="product-title">
+        <nav class="op-breadcrumb" aria-label="Mağaza yolu">
+            <a href="{{ route('shop') }}">Shop</a><x-redesign.icon name="chevron-right" />
+            <a href="{{ route('shop', ['kategori' => $product['category']]) }}">{{ $category[0] }}</a><x-redesign.icon name="chevron-right" />
+            <span aria-current="page">{{ $product['name'] }}</span>
+        </nav>
+        <div class="op-main">
+            <div>
+                <div class="op-image" aria-hidden="true"><x-redesign.icon :name="$product['icon']" /></div>
+                <p class="op-image-note">Temsili ürün görseli</p>
+            </div>
+            <div class="op-info">
+                <span class="op-category">{{ $category[0] }}</span>
+                <h1 id="product-title">{{ $product['name'] }}</h1>
+                <span class="op-status"><x-redesign.icon name="shopping-bag" />Yakında</span>
+                <p class="op-note">{{ $product['description'] }}</p>
+                <p class="op-price">Fiyat henüz belirlenmedi</p>
+                <div class="op-actions">
+                    <a class="op-action op-contact" href="{{ route('contacts', ['subject' => 'Shop: '.$product['name']]) }}"><x-redesign.icon name="mail" />Ürün hakkında bilgi al</a>
+                    <a class="op-action" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" />Mağazaya dön</a>
+                </div>
+                <p class="op-note">Bu bir örnek üründür. Satış henüz başlamadı.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="op-panel" aria-labelledby="product-description">
+        <h2 id="product-description">Ürün hakkında</h2>
+        <p class="op-description">{{ $product['description'] }} Ürüne ait gerçek görseller, teknik özellikler ve fiyat satışa açıldığında paylaşılacaktır.</p>
+        <dl class="op-data">
+            <div><dt>Kategori</dt><dd>{{ $category[0] }}</dd></div>
+            <div><dt>Satış durumu</dt><dd>Yakında</dd></div>
+        </dl>
+    </section>
+
+    <section class="op-panel" aria-label="Mağaza desteği">
+        <div class="op-support">
+            <a href="{{ route('contacts', ['subject' => 'Shop kargo bilgileri']) }}"><x-redesign.icon name="inbox" />Kargo bilgileri</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop iade bilgileri']) }}"><x-redesign.icon name="refresh-cw" />İade bilgileri</a>
+            <a href="{{ route('contacts', ['subject' => 'Shop destek']) }}"><x-redesign.icon name="headphones" />İletişim</a>
+        </div>
+    </section>
+
+    @if ($related->isNotEmpty())
+        <section class="op-panel" aria-labelledby="product-related">
+            <h2 id="product-related">Diğer ürünler</h2>
+            <div class="op-related">
+                @foreach ($related as $relatedSlug => $item)
+                    <a href="{{ route('shop.product', ['slug' => $relatedSlug]) }}">
+                        <div class="op-image" aria-hidden="true"><x-redesign.icon :name="$item['icon']" /></div>
+                        <h3>{{ $item['name'] }}</h3>
+                        <span class="op-note">Yakında</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+</div>
+@endsection
