@@ -122,6 +122,48 @@
   const historyEmpty = searchPanel?.querySelector('[data-search-history-empty]');
   const historyKey = 'ografi:recent-searches:v1:' + (searchPanel?.dataset.searchHistoryScope || 'guest');
   const historyLimit = 8;
+  const liveCard = searchPanel?.querySelector('[data-live-search]');
+  const liveLoading = searchPanel?.querySelector('[data-live-search-loading]');
+  const liveError = searchPanel?.querySelector('[data-live-search-error]');
+  const liveResults = searchPanel?.querySelector('[data-live-search-results]');
+  let liveTimer, liveRequest, liveSequence = 0;
+  function resetLiveSearch() {
+    clearTimeout(liveTimer);
+    liveRequest?.abort();
+    liveRequest = null;
+    liveSequence++;
+    if (liveCard) liveCard.hidden = true;
+    if (liveLoading) liveLoading.hidden = true;
+    if (liveError) liveError.hidden = true;
+    liveResults?.replaceChildren();
+  }
+  function queueLiveSearch() {
+    resetLiveSearch();
+    if (!searchInput || !liveCard || !liveLoading || !liveResults || !liveError) return;
+    const query = searchInput.value.trim();
+    if ([...query].length < 3 || [...query].length > 100) return;
+    const sequence = liveSequence;
+    liveCard.hidden = false;
+    liveLoading.hidden = false;
+    liveTimer = setTimeout(async () => {
+      const controller = new AbortController();
+      liveRequest = controller;
+      try {
+        const url = new URL(searchPanel.dataset.liveSearchUrl, location.origin);
+        url.searchParams.set('q', query);
+        const response = await fetch(url, {signal:controller.signal, credentials:'same-origin', cache:'no-store', headers:{Accept:'text/html','X-Requested-With':'XMLHttpRequest'}});
+        if (!response.ok || response.redirected) throw new Error('search');
+        const html = await response.text();
+        if (sequence !== liveSequence) return;
+        // Only same-origin server-rendered Blade markup; all user text is escaped there.
+        liveResults.innerHTML = html;
+      } catch (error) {
+        if (error.name !== 'AbortError' && sequence === liveSequence) liveError.hidden = false;
+      } finally {
+        if (sequence === liveSequence) { liveLoading.hidden = true; liveRequest = null; }
+      }
+    }, 320);
+  }
   const normalizeQuery = value => String(value).trim().replace(/\s+/gu, ' ');
   const foldQuery = value => normalizeQuery(value).toLocaleLowerCase('tr');
   const validQuery = value => typeof value === 'string' && [...value].length >= 3 && [...value].length <= 500;
@@ -165,13 +207,15 @@
   }
   if (searchForm && searchInput) {
     recentQueries = readSearchHistory();
-    searchInput.addEventListener('input', renderSearchHistory);
-    searchForm.addEventListener('submit', () => {
+    searchInput.addEventListener('input', () => { renderSearchHistory(); queueLiveSearch(); });
+    const rememberQuery = () => {
       const query = normalizeQuery(searchInput.value);
       if (!validQuery(query)) return;
       recentQueries = [query, ...readSearchHistory().filter(item => foldQuery(item) !== foldQuery(query))].slice(0, historyLimit);
       saveSearchHistory();
-    });
+    };
+    searchForm.addEventListener('submit', rememberQuery);
+    liveResults?.addEventListener('click', event => { if (event.target.closest?.('a[href]')) rememberQuery(); });
     historyClear?.addEventListener('click', () => {
       recentQueries = [];
       saveSearchHistory();
@@ -191,6 +235,7 @@
     closeAllMenus();
     closeNotifications();
     if (searchInput) searchInput.value = '';
+    resetLiveSearch();
     recentQueries = readSearchHistory();
     renderSearchHistory();
     searchPanel.classList.add('acik');
@@ -199,6 +244,7 @@
   };
   const closeSearch = () => {
     if (!searchPanel?.classList.contains('acik')) return;
+    resetLiveSearch();
     searchPanel.classList.remove('acik');
     searchPanel.setAttribute('aria-hidden', 'true');
   };

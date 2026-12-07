@@ -224,6 +224,7 @@ Route::get('/2026-yil-ozeti', function () {
 })->name('year-review.2026');
 
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
+Route::get('/search/live', \App\Http\Controllers\LiveSearchController::class)->middleware('throttle:60,1,live-search')->name('search.live');
 Route::get('/feed/latest-indicator', [PostController::class, 'latestIndicator'])->middleware('throttle:30,1,feed-indicator')->name('posts.latest-indicator');
 Route::get('/yeni-ana-sayfa', [PostController::class, 'index'])->middleware('auth')->name('home.preview');
 Route::get('/index.html', fn (\Illuminate\Http\Request $request) => redirect()->route('posts.index', $request->query(), 301))->name('legacy.home');
