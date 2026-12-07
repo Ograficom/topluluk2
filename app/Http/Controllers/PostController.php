@@ -255,32 +255,32 @@ class PostController extends Controller
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths, $mediaPaths);
         $tags = $this->parseTags($validated['tags'] ?? '');
         [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees) {
-        $post = Post::create([
-            'user_id' => $request->user()->id,
-            'quoted_post_id' => $quoteSource?->id,
-            'channel_id' => $validated['channel_id'] ?? null,
-            'title' => $validated['title'],
-            'slug' => $slug,
-            'excerpt' => $validated['excerpt'],
-            'meta_description' => $validated['meta_description'] ?? null,
-            'content_source' => $validated['content_source'] ?? null,
-            'location' => $validated['location'] ?? null,
-            'body' => $validated['body'],
-            'cover_image' => $coverImage,
-            'media' => $mediaPaths,
-            'video_url' => $validated['video_url'] ?? null,
-            'video_path' => $videoPath,
-            'tags' => $tags,
-            'is_published' => true,
-            'is_spam' => false,
-            'published_at' => now(),
-            'is_adult' => $request->boolean('is_adult') || (bool) $quoteSource?->is_adult,
-            'show_toc' => $request->boolean('show_toc'),
-            'is_panorama' => $request->boolean('is_panorama'),
-        ]);
-        $this->syncTagRecords($post, $tags);
-        $invitedIds = $invitees->isEmpty() ? [] : $collaboration->attach($post, $request->user(), $invitees);
-        return [$post, $invitedIds];
+            $post = Post::create([
+                'user_id' => $request->user()->id,
+                'quoted_post_id' => $quoteSource?->id,
+                'channel_id' => $validated['channel_id'] ?? null,
+                'title' => $validated['title'],
+                'slug' => $slug,
+                'excerpt' => $validated['excerpt'],
+                'meta_description' => $validated['meta_description'] ?? null,
+                'content_source' => $validated['content_source'] ?? null,
+                'location' => $validated['location'] ?? null,
+                'body' => $validated['body'],
+                'cover_image' => $coverImage,
+                'media' => $mediaPaths,
+                'video_url' => $validated['video_url'] ?? null,
+                'video_path' => $videoPath,
+                'tags' => $tags,
+                'is_published' => true,
+                'is_spam' => false,
+                'published_at' => now(),
+                'is_adult' => $request->boolean('is_adult') || (bool) $quoteSource?->is_adult,
+                'show_toc' => $request->boolean('show_toc'),
+                'is_panorama' => $request->boolean('is_panorama'),
+            ]);
+            $this->syncTagRecords($post, $tags);
+            $invitedIds = $invitees->isEmpty() ? [] : $collaboration->attach($post, $request->user(), $invitees);
+            return [$post, $invitedIds];
         });
         $collaboration->notify($post, $invitedIds);
 
@@ -409,7 +409,11 @@ class PostController extends Controller
         if ($newVideo) $post->video_path = $newVideo;
         if ($newCover) $post->cover_image = $newCover;
         elseif ($request->boolean('remove_cover')) $post->cover_image = null;
-        \Illuminate\Support\Facades\DB::transaction(fn () => $post->save());
+        \Illuminate\Support\Facades\DB::transaction(function () use ($post, $request): void {
+            $locked = Post::query()->lockForUpdate()->findOrFail($post->id);
+            abort_unless($locked->canEdit($request->user()), 403);
+            $post->save();
+        });
         $this->syncTagRecords($post, $tags);
 
         // Delete only files no longer referenced by a saved post, never before saving.
