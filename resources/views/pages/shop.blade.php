@@ -404,11 +404,23 @@
         slides.forEach((slide, i) => { slide.hidden = i !== current; });
         dots.forEach((dot, i) => { if (i === current) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
     };
+    let timer = null;
+    const stopAutoplay = () => { if (timer !== null) window.clearTimeout(timer); timer = null; };
+    const scheduleAutoplay = () => {
+        stopAutoplay();
+        if (document.hidden) return;
+        timer = window.setTimeout(() => {
+            show(current + 1);
+            scheduleAutoplay();
+        }, 5000);
+    };
     controls.hidden = false;
-    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); scheduleAutoplay(); }));
+    document.addEventListener('visibilitychange', scheduleAutoplay);
     let startX = null, startY = null;
     root.addEventListener('touchstart', event => {
         if (!event.target.closest('[data-shop-slide]') || event.touches.length !== 1) return;
+        stopAutoplay();
         startX = event.touches[0].clientX;
         startY = event.touches[0].clientY;
     }, {passive:true});
@@ -418,9 +430,11 @@
         const dy = event.changedTouches[0].clientY - startY;
         startX = startY = null;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+        scheduleAutoplay();
     }, {passive:true});
-    root.addEventListener('touchcancel', () => { startX = startY = null; }, {passive:true});
+    root.addEventListener('touchcancel', () => { startX = startY = null; scheduleAutoplay(); }, {passive:true});
     show(0);
+    scheduleAutoplay();
 })();
 </script>
 @endsection
