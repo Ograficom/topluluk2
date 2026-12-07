@@ -24,18 +24,18 @@
     .og-product .op-image img { width:100%; height:100%; min-height:0; object-fit:contain; border-radius:inherit }
     .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
-    .og-product .op-info { display:grid; gap:12px; min-width:0 }
-    .og-product .op-category { font-size:13px; color:var(--op-muted) }
+    .og-product .op-info { display:grid; gap:5px; min-width:0; align-content:start }
+    .og-product .op-category { font-size:13px; line-height:1.35; color:var(--op-muted) }
     .og-product h1 { font-size:24px; font-weight:700; line-height:1.25; overflow-wrap:anywhere }
     .og-product h2 { font-size:18px; font-weight:650; line-height:1.3 }
-    .og-product .op-status { font-size:13px; color:var(--op-muted); display:inline-flex; align-items:center; gap:6px }
+    .og-product .op-status { font-size:13px; line-height:1.35; color:var(--op-muted); display:inline-flex; align-items:center; gap:5px }
     .og-product .op-status svg { width:17px; height:17px }
-    .og-product .op-price { border-top:1px solid var(--op-line); padding-top:12px; font-size:17px; font-weight:600 }
+    .og-product .op-price { border-top:1px solid var(--op-line); padding-top:8px; font-size:17px; font-weight:600; line-height:1.35 }
     .og-product .op-actions { display:grid; gap:8px }
     .og-product .op-action { display:flex; justify-content:center; align-items:center; gap:8px; min-height:42px; padding:8px 12px; text-align:center; border-radius:11px; background:var(--op-chip); font-weight:500 }
     .og-product .op-action svg { width:19px; height:19px }
     .og-product .op-action.op-contact { background:var(--op-accent); color:#fff }
-    .og-product .op-note { color:var(--op-muted); font-size:13px }
+    .og-product .op-note { color:var(--op-muted); font-size:13px; line-height:1.4 }
     .og-product .op-description { margin-top:10px; white-space:pre-line; overflow-wrap:anywhere }
     .og-product .op-data { margin:14px 0 0; font-size:14px }
     .og-product .op-data div { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--op-line) }
@@ -67,11 +67,11 @@
         .og-product .op-image { aspect-ratio:4/3; max-height:280px; border-radius:12px }
         .og-product .op-image svg { max-width:86px }
         .og-product .op-image-note { font-size:11px; margin-top:4px }
-        .og-product .op-info { gap:8px }
+        .og-product .op-info { gap:5px }
         .og-product h1 { font-size:22px; line-height:1.25 }
         .og-product h2 { font-size:17px }
         .og-product .op-category,.og-product .op-status,.og-product .op-note { font-size:12px }
-        .og-product .op-price { padding-top:10px; font-size:16px }
+        .og-product .op-price { padding-top:7px; font-size:16px }
         .og-product .op-actions { gap:6px; grid-template-columns:minmax(0,1fr) }
         .og-product .op-action { min-height:44px; padding:8px 10px; font-size:13px; border-radius:10px }
         .og-product .op-action svg { width:17px; height:17px; flex:none }
@@ -128,7 +128,6 @@
                 <p class="op-price">@if (isset($product['price'])){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat henüz belirlenmedi @endif</p>
                 <div class="op-actions">
                     <a class="op-action op-contact" href="{{ route('contacts', ['subject' => 'Shop: '.$product['name']]) }}"><x-redesign.icon name="mail" />Ürün hakkında bilgi al</a>
-                    <a class="op-action" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" />Mağazaya dön</a>
                 </div>
                 <p class="op-note">Satış henüz başlamadı.</p>
             </div>
