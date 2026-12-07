@@ -60,15 +60,15 @@
     </div>
     </div>
     <style>
-        .r6-site-page-tabs-wrap{position:relative;display:flex;align-items:stretch;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-bottom:12px}
+        .r6-site-page-tabs-wrap{position:relative;display:flex;align-items:stretch;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-bottom:8px}
         .r6-site-page-tabs-scroll{position:relative;flex:1;min-width:0;border-radius:13px;overflow:hidden}
-        .r6-site-page-tabs{display:flex;align-items:center;gap:2px;width:100%;height:40px;min-width:0;max-width:100%;box-sizing:border-box;padding:2px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:13px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+        .r6-site-page-tabs{display:flex;align-items:center;gap:2px;width:100%;height:36px;min-width:0;max-width:100%;box-sizing:border-box;padding:2px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:13px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
         .r6-site-page-tabs::-webkit-scrollbar{display:none}
         .r6-site-page-tabs-scroll::before,.r6-site-page-tabs-scroll::after{content:"";position:absolute;top:1px;bottom:1px;width:24px;z-index:2;pointer-events:none;opacity:0;transition:opacity .18s ease}
         .r6-site-page-tabs-scroll::before{left:1px;border-radius:12px 0 0 12px;background:linear-gradient(to right,var(--card),transparent)}
         .r6-site-page-tabs-scroll::after{right:1px;border-radius:0 12px 12px 0;background:linear-gradient(to left,var(--card),transparent)}
         .r6-site-page-tabs-scroll.has-left::before,.r6-site-page-tabs-scroll.has-right::after{opacity:1}
-        .r6-site-page-tabs a{display:flex;align-items:center;justify-content:center;flex:none;height:100%;box-sizing:border-box;padding:0 14px;border-radius:10px;white-space:nowrap;font:600 14px/20px var(--font);color:var(--muted);text-decoration:none;cursor:pointer;-webkit-user-drag:none}
+        .r6-site-page-tabs a{display:flex;align-items:center;justify-content:center;flex:none;height:100%;box-sizing:border-box;padding:0 11px;border-radius:9px;white-space:nowrap;font:600 13px/18px var(--font);color:var(--muted);text-decoration:none;cursor:pointer;-webkit-user-drag:none}
         .r6-site-page-tabs a.aktif{background:var(--chip);color:var(--ink)}
         .r6-site-page-tabs a:hover{background:var(--chip);color:var(--ink)}
         .r6-site-page-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -129,7 +129,8 @@
         })();
     </script>
     <style>
-        .r6-policy-search{flex:none;box-sizing:border-box;width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+        .r6-policy-search{flex:none;box-sizing:border-box;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+        .r6-policy-search svg{width:18px;height:18px}
         .r6-policy-search-panel{position:absolute;right:0;top:calc(100% + 7px);z-index:15;width:min(320px,100%);box-sizing:border-box;background:var(--card);padding:8px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;transform-origin:top right;animation:r6-policy-pop .16s ease-out}
         @keyframes r6-policy-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
         @media(prefers-reduced-motion:reduce){.r6-policy-search-panel{animation:none}}
