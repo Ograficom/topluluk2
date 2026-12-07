@@ -116,7 +116,6 @@
   const searchForm = searchPanel?.querySelector('form[role="search"]');
   const searchInput = searchForm?.querySelector('input[name="q"]');
   const historyCard = searchPanel?.querySelector('[data-search-history]');
-  const historyHint = searchPanel?.querySelector('[data-search-history-hint]');
   const historyList = searchPanel?.querySelector('[data-search-history-list]');
   const historyRow = searchPanel?.querySelector('[data-search-history-row]');
   const historyClear = searchPanel?.querySelector('[data-search-history-clear]');
@@ -151,7 +150,6 @@
     if (!historyCard || !historyList || !historyRow || !searchInput || !searchForm) return;
     historyList.replaceChildren();
     historyCard.hidden = recentQueries.length === 0;
-    if (historyHint) historyHint.hidden = recentQueries.length > 0;
     for (const query of recentQueries) {
       const row = historyRow.content.firstElementChild.cloneNode(true);
       row.querySelector('span').textContent = query;
