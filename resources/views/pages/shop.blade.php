@@ -281,7 +281,7 @@
             <form method="dialog"><button type="submit" class="os-tool" aria-label="Kapat"><x-redesign.icon name="x" /></button></form>
         </div>
         <div class="os-tool-empty" data-shop-panel="cart" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
+            <svg data-shop-cart-empty viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
             <strong data-shop-cart-empty>Sepetiniz boş</strong>
             <p class="os-caption" data-shop-cart-empty>Ürünleri sepet simgesiyle ekleyebilirsiniz.</p>
             <ul class="os-favorite-list" data-shop-cart-list hidden>
@@ -429,7 +429,8 @@
             const active = cart.has(button.dataset.shopCart);
             button.setAttribute('aria-pressed', String(active));
             button.title = active ? 'Sepetten çıkar' : 'Sepete ekle';
-            button.setAttribute('aria-label', button.title);
+            const name = cartRows.find(row => row.dataset.shopCartRow === button.dataset.shopCart)?.querySelector('.os-favorite-name')?.textContent.trim();
+            button.setAttribute('aria-label', name ? name + ' – ' + button.title : button.title);
         });
         const count = shop.querySelector('[data-shop-cart-count]');
         if (count) {
