@@ -119,6 +119,7 @@
   const historyList = searchPanel?.querySelector('[data-search-history-list]');
   const historyRow = searchPanel?.querySelector('[data-search-history-row]');
   const historyClear = searchPanel?.querySelector('[data-search-history-clear]');
+  const historyEmpty = searchPanel?.querySelector('[data-search-history-empty]');
   const historyKey = 'ografi:recent-searches:v1:' + (searchPanel?.dataset.searchHistoryScope || 'guest');
   const historyLimit = 8;
   const normalizeQuery = value => String(value).trim().replace(/\s+/gu, ' ');
@@ -149,7 +150,9 @@
   function renderSearchHistory() {
     if (!historyCard || !historyList || !historyRow || !searchInput || !searchForm) return;
     historyList.replaceChildren();
-    historyCard.hidden = recentQueries.length === 0;
+    historyCard.hidden = normalizeQuery(searchInput.value) !== '';
+    if (historyEmpty) historyEmpty.hidden = recentQueries.length !== 0;
+    if (historyClear) historyClear.hidden = recentQueries.length === 0;
     for (const query of recentQueries) {
       const row = historyRow.content.firstElementChild.cloneNode(true);
       row.querySelector('span').textContent = query;
@@ -162,6 +165,7 @@
   }
   if (searchForm && searchInput) {
     recentQueries = readSearchHistory();
+    searchInput.addEventListener('input', renderSearchHistory);
     searchForm.addEventListener('submit', () => {
       const query = normalizeQuery(searchInput.value);
       if (!validQuery(query)) return;
@@ -186,6 +190,7 @@
     if (!searchPanel) return;
     closeAllMenus();
     closeNotifications();
+    if (searchInput) searchInput.value = '';
     recentQueries = readSearchHistory();
     renderSearchHistory();
     searchPanel.classList.add('acik');

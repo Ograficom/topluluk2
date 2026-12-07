@@ -230,12 +230,13 @@
                     </label>
                 </form>
             </div>
-            <section class="ara-history" data-search-history aria-labelledby="r6-search-history-title" hidden>
+            <section class="ara-history" data-search-history aria-labelledby="r6-search-history-title">
                 <div class="ara-history-head">
-                    <h2 id="r6-search-history-title">Son aramalar</h2>
-                    <button type="button" data-search-history-clear>Temizle</button>
+                    <h2 id="r6-search-history-title">Son sorgular</h2>
+                    <button type="button" data-search-history-clear hidden>Temizle</button>
                 </div>
                 <div class="ara-history-list" data-search-history-list></div>
+                <p class="ara-history-empty" data-search-history-empty>Henüz arama geçmişi yok.</p>
                 <template data-search-history-row>
                     <button class="ara-history-row" type="button">
                         <x-redesign.icon name="search" />
