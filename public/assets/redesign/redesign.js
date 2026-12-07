@@ -208,13 +208,13 @@
   if (searchForm && searchInput) {
     recentQueries = readSearchHistory();
     searchInput.addEventListener('input', () => { renderSearchHistory(); queueLiveSearch(); });
-    const rememberQuery = () => {
-      const query = normalizeQuery(searchInput.value);
+    const rememberQuery = (value = searchInput.value) => {
+      const query = normalizeQuery(value);
       if (!validQuery(query)) return;
       recentQueries = [query, ...readSearchHistory().filter(item => foldQuery(item) !== foldQuery(query))].slice(0, historyLimit);
       saveSearchHistory();
     };
-    searchForm.addEventListener('submit', rememberQuery);
+    searchForm.addEventListener('submit', () => rememberQuery());
     liveResults?.addEventListener('click', event => { if (event.target.closest?.('a[href]')) rememberQuery(); });
     historyClear?.addEventListener('click', () => {
       recentQueries = [];
@@ -228,6 +228,20 @@
         renderSearchHistory();
       }
     });
+    const resultsForm = document.querySelector('[data-r6-results-search]');
+    const resultsInput = resultsForm?.querySelector('input[name="q"]');
+    const resultsClear = resultsForm?.querySelector('[data-r6-results-clear]');
+    if (resultsInput && resultsClear) {
+      const syncResultsClear = () => { resultsClear.hidden = resultsInput.value === ''; };
+      resultsInput.addEventListener('input', syncResultsClear);
+      resultsClear.addEventListener('click', () => {
+        resultsInput.value = '';
+        syncResultsClear();
+        resultsInput.focus({preventScroll:true});
+      });
+      resultsForm.addEventListener('submit', () => rememberQuery(resultsInput.value));
+      syncResultsClear();
+    }
     renderSearchHistory();
   }
   const openSearch = () => {
