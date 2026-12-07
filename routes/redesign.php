@@ -14,6 +14,23 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/pro', 'pro.index')->name('pro.index');
 
+Route::get('/pro/odeme', function (\Illuminate\Http\Request $request) {
+    $plan = $request->query('plan', 'monthly');
+    abort_unless(is_string($plan) && isset(\App\Models\ProSubscription::PLANS[$plan]), 404);
+    $price = config('redesign.pro.prices.'.$plan);
+    abort_unless(is_numeric($price) && is_finite((float) $price) && (float) $price > 0, 503);
+
+    $proPlan = $plan;
+    $products = ['pro-'.$plan => [
+        'name' => 'OgraFi PRO – '.\App\Models\ProSubscription::PLANS[$plan],
+        'price' => (float) $price,
+        'icon' => 'badge-check',
+    ]];
+
+    return response()->view('pages.shop-checkout', compact('products', 'proPlan'))
+        ->header('Cache-Control', 'private, no-store');
+})->middleware(['auth', 'verified'])->name('pro.checkout');
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/settings/{section}', [SettingsController::class, 'edit'])
         ->where('section', 'blog|akis|engellenenler|genel|tasarim|bildirimler|pro')
