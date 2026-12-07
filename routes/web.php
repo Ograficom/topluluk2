@@ -272,7 +272,7 @@ Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy'));
 Route::get('/contacts', [CommunityController::class, 'contacts'])->name('contacts');
 Route::view('/shop', 'pages.shop')->name('shop');
 Route::get('/shop/{slug}', function (string $slug) {
-    $products = collect(config('shop.products', []));
+    $products = collect(\App\Models\ShopSetting::productsForDisplay());
     $product = $products->get($slug);
     abort_unless(is_array($product), 404);
 
