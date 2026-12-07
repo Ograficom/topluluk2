@@ -91,7 +91,14 @@ class PostController extends Controller
                 ->latest()->limit(8)->get();
             return view($view, compact('posts', 'ads', 'search', 'sort', 'period', 'previewComments'));
         }
-        return view($view, compact('posts', 'ads', 'search', 'sort', 'period'));
+        $searchMembers = $search !== ''
+            ? \App\Support\SearchDirectory::members($search, $viewer)->simplePaginate(12, ['*'], 'members_page')->withQueryString()
+            : null;
+        $searchChannels = $search !== ''
+            ? \App\Support\SearchDirectory::channels($search)->simplePaginate(12, ['*'], 'channels_page')->withQueryString()
+            : null;
+
+        return view($view, compact('posts', 'ads', 'search', 'sort', 'period', 'searchMembers', 'searchChannels'));
     }
 
     public function latestIndicator(Request $request): \Illuminate\Http\JsonResponse
