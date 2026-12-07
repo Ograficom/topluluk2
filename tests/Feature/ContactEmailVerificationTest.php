@@ -105,4 +105,33 @@ class ContactEmailVerificationTest extends TestCase
         $this->expectException(ValidationException::class);
         $verification->verify($request, ['email' => $email, 'verification_code' => $code]);
     }
+
+    public function test_verified_account_can_submit_without_a_second_email_code(): void
+    {
+        $request = $this->contactRequest();
+        $user = new \App\Models\User;
+        $user->email = 'visitor@example.org';
+        $user->email_verified_at = now();
+        $request->setUserResolver(fn () => $user);
+        $service = app(ContactEmailVerification::class);
+        $this->assertFalse($service->requiresCode($request));
+        $called = false;
+        $service->consume($request, [], function () use (&$called) { $called = true; });
+        $this->assertTrue($called);
+        $user->email_verified_at = null;
+        $this->assertTrue($service->requiresCode($request));
+        $this->expectException(ValidationException::class);
+        $service->consume($request, [], fn () => null);
+    }
+
+    public function test_verified_account_still_cannot_use_blocked_sender(): void
+    {
+        $request = $this->contactRequest();
+        $user = new \App\Models\User;
+        $user->email = 'support@ografi.com';
+        $user->email_verified_at = now();
+        $request->setUserResolver(fn () => $user);
+        $this->expectException(ValidationException::class);
+        app(ContactEmailVerification::class)->consume($request, [], fn () => null);
+    }
 }
