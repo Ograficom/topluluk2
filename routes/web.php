@@ -432,6 +432,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/advertisements', [AdvertisementController::class, 'store'])->middleware('throttle:5,1,advertisements-store')->name('advertisements.store');
 
     Route::get('/composer/tag-suggestions', [PostController::class, 'tagSuggestions'])->middleware('throttle:90,1,tag-suggestions')->name('posts.tag-suggestions');
+    Route::get('/collaborations/suggestions', [\App\Http\Controllers\PostCollaborationController::class, 'suggestions'])->middleware('throttle:60,1,collaboration-suggestions')->name('collaborations.suggestions');
     Route::get('/collaborations', [\App\Http\Controllers\PostCollaborationController::class, 'index'])->name('collaborations.index');
     Route::post('/posts/{post:slug}/collaborators', [\App\Http\Controllers\PostCollaborationController::class, 'invite'])->middleware('throttle:5,1,collaboration-invite')->name('collaborations.invite');
     Route::post('/posts/{post:slug}/collaborators/respond', [\App\Http\Controllers\PostCollaborationController::class, 'respond'])->middleware('throttle:15,1,collaboration-respond')->name('collaborations.respond');

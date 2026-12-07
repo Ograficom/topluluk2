@@ -9,6 +9,32 @@ use Illuminate\Support\Facades\DB;
 
 final class PostCollaborationController extends Controller
 {
+    public function suggestions(Request $request)
+    {
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:60']]);
+        $viewer = $request->user();
+        $term = trim($data['q'] ?? '');
+        $pattern = \App\Support\SearchDirectory::pattern($term);
+        $users = \App\Models\User::query()
+            ->where('id', '<>', $viewer->id)
+            ->whereNotNull('email_verified_at')
+            ->whereNotNull('username')->where('username', '<>', '')
+            ->where('username', 'not like', '%@%')
+            ->whereNotIn('id', $viewer->blockedUsers()->select('users.id'))
+            ->whereNotIn('id', $viewer->blockedByUsers()->select('users.id'))
+            ->when($term !== '', fn ($q) => $q->where(function ($q) use ($pattern) {
+                foreach (['username', 'full_name', 'name'] as $column) {
+                    $q->orWhere(fn ($field) => $field->where($column, 'not like', '%@%')->whereRaw("$column LIKE ? ESCAPE '!'", [$pattern]));
+                }
+            }))
+            ->orderByDesc('id')->limit(8)->get(['id', 'username', 'name', 'full_name', 'avatar_path']);
+        return response()->json($users->map(fn ($user) => [
+            'username' => $user->username,
+            'name' => $user->displayName(),
+            'avatar' => $user->avatarUrl(),
+        ])->values())->header('Cache-Control', 'private, no-store');
+    }
+
     public function index(Request $request)
     {
         $posts = Post::query()->published()->whereNull('advertisement_id')->whereNull('quoted_post_id')

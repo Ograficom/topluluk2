@@ -301,6 +301,8 @@
             navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
         }
     </script>
+    <link rel="stylesheet" href="{{ asset('assets/css/coauthor-suggestions.css') }}?v={{ @filemtime(public_path('assets/css/coauthor-suggestions.css')) }}">
+    <script src="{{ asset('assets/js/coauthor-suggestions.js') }}?v={{ @filemtime(public_path('assets/js/coauthor-suggestions.js')) }}" defer></script>
     <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
     <script src="{{ asset('assets/js/post-panorama.js') }}?v=9" defer></script>
     @guest

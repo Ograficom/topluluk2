@@ -61,4 +61,20 @@ class PostCollaborationTest extends TestCase
         $this->assertFalse($post->collaborators()->exists());
         $this->assertSame(1, PostCollaboration::limit($owner));
     }
+
+    public function test_suggestions_include_verified_public_users_even_for_empty_query(): void
+    {
+        $owner = User::factory()->create(['username' => 'owner']);
+        User::factory()->create(['username' => 'sample_writer', 'name' => 'Sample Writer', 'avatar_path' => 'avatars/sample.png']);
+        $blocked = User::factory()->create(['username' => 'sample_blocked']);
+        User::factory()->unverified()->create(['username' => 'sample_unverified']);
+        $owner->blockedUsers()->attach($blocked->id);
+        $this->actingAs($owner)->getJson(route('collaborations.suggestions', ['q' => '']))
+            ->assertOk()->assertJsonFragment(['username' => 'sample_writer'])
+            ->assertJsonMissing(['username' => 'owner'])
+            ->assertJsonMissing(['username' => 'sample_blocked'])
+            ->assertJsonMissing(['username' => 'sample_unverified']);
+        $this->getJson(route('collaborations.suggestions', ['q' => 'sample']))
+            ->assertOk()->assertJsonCount(1)->assertJsonPath('0.avatar', asset('storage/avatars/sample.png'));
+    }
 }

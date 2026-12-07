@@ -21,7 +21,7 @@
                     @if ($collabRows->count() < \App\Services\PostCollaboration::limit(auth()->user()))
                         <form method="POST" action="{{ route('collaborations.invite', $post) }}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
                             @csrf
-                            <input name="collaborators" required maxlength="300" placeholder="@kullaniciadi" aria-label="Ortak yazar kullanıcı adı" style="flex:1;min-width:120px;border-radius:8px;padding:8px;background:var(--card,var(--body-bg,#fff));color:inherit;border:1px solid var(--line,var(--border-color,#ddd))">
+                            <input data-coauthor-suggestions="{{ route('collaborations.suggestions') }}" aria-autocomplete="list" name="collaborators" autocomplete="off" required maxlength="300" placeholder="@kullaniciadi" aria-label="Ortak yazar kullanıcı adı" style="flex:1;min-width:120px;border-radius:8px;padding:8px;background:var(--card,var(--body-bg,#fff));color:inherit;border:1px solid var(--line,var(--border-color,#ddd))">
                             <button type="submit" style="padding:8px 12px;border-radius:20px;background:var(--accent,var(--color-primary,#0866ff));color:#fff">Davet et</button>
                         </form>
                     @endif
