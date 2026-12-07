@@ -283,13 +283,7 @@
         $profileNotesReady = \Illuminate\Support\Facades\Schema::hasColumns('users', ['profile_note', 'profile_note_color', 'profile_note_audience', 'profile_note_days', 'profile_note_is_spam']);
         $activeProfileNote = $profileNotesReady && ($profileNoteVisible ?? false) && $user->profile_note_expires_at && $user->profile_note_expires_at->isFuture() ? $user->profile_note : null;
         $editableProfileNote = $activeProfileNote;
-        $noteSegments = $activeProfileNote ? app(\App\Services\ProfileNoteSpamFilter::class)->segments($activeProfileNote) : [];
-        $hasMaskedNote = collect($noteSegments)->contains('masked', true);
-        $noteBubbleHtml = implode('', array_map(static function (array $segment): string {
-            if (!$segment['masked']) return e($segment['text']);
-            $width = min(120, max(18, (int) $segment['length'] * 7));
-            return '<span class="note-spam-mask" role="img" aria-label="Sansürlü kelime" style="width:'.$width.'px"><canvas data-note-censor-canvas width="'.($width * 2).'" height="30" aria-hidden="true"></canvas></span>';
-        }, $noteSegments));
+        $noteBubbleHtml = \App\Support\SpamWordMask::render($activeProfileNote, 'note');
         $noteEmojiGroups = collect([['name' => 'Sık kullanılanlar', 'items' => ['😀', '😂', '🥰', '😍', '😉', '😊', '🤔', '👍', '❤️', '🔥', '🎉', '🙏', '👏', '🥳', '😎', '😭', '🤣', '💙', '✨', '🙌']]])
             ->concat(collect(config('redesign.reactions.groups', []))->except('Popüler')->map(fn ($items, $name) => ['name' => $name, 'items' => $items])->values())
             ->filter(fn ($group) => !empty($group['items']))->values();
@@ -671,52 +665,6 @@
                     dialog.showModal();
                 @endif
             })();
-        </script>
-    @endif
-    @if ($hasMaskedNote)
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-                document.querySelectorAll('[data-note-censor-canvas]').forEach(c => {
-                    const ctx = c.getContext('2d');
-                    if (!ctx) return;
-                    const speed = 1.2;
-                    const width = c.width, height = c.height;
-                    const count = Math.max(30, Math.min(366, Math.round(width * height / 11)));
-                    const pts = Array.from({length:count}, () => ({
-                        x: 3+Math.random()*(width-6), y: 3+Math.random()*(height-6),
-                        r: .7+Math.random()*.83, alpha:.65+Math.random()*.35, ph:Math.random()*Math.PI*2
-                    }));
-                    let t=0, raf=0, last=0, visible=true;
-                    function frame(now=0) {
-                        raf=0;
-                        if (!c.isConnected || document.hidden || !visible) return;
-                        if (!last || now-last>=32 || reduce.matches) {
-                            last=now;
-                            ctx.clearRect(0,0,width,height);
-                            ctx.fillStyle=getComputedStyle(c).color;
-                            if (!reduce.matches) t+=.08*speed;
-                            for (const p of pts) {
-                                const jx=reduce.matches?0:Math.sin(t+p.ph)*1.75*speed+(Math.random()-.5)*2*speed;
-                                const jy=reduce.matches?0:Math.cos(t*1.2+p.ph)*1.75*speed+(Math.random()-.5)*2*speed;
-                                ctx.globalAlpha=p.alpha;
-                                ctx.beginPath();ctx.arc(p.x+jx,p.y+jy,p.r,0,Math.PI*2);ctx.fill();
-                            }
-                            ctx.globalAlpha=1;
-                        }
-                        if (!reduce.matches) raf=requestAnimationFrame(frame);
-                    }
-                    function restart() {
-                        if(raf) cancelAnimationFrame(raf);
-                        raf=0;last=0;
-                        if (!document.hidden && visible) frame();
-                    }
-                    if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;restart();}).observe(c);
-                    document.addEventListener('visibilitychange',restart);
-                    reduce.addEventListener?.('change',restart);
-                    restart();
-                });
-            }, {once:true});
         </script>
     @endif
     <section class="kart profil">

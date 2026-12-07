@@ -1400,5 +1400,6 @@
         @include('layouts._new-year-corner')
     @endif
 @endif
+<script src="{{ asset('assets/js/spam-particles.js') }}?v={{ @filemtime(public_path('assets/js/spam-particles.js')) }}" defer></script>
 </body>
 </html>

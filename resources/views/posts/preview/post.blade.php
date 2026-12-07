@@ -18,8 +18,8 @@
 <details class="pc-more"><summary aria-label="Gönderi seçenekleri">···</summary><div class="more-menu"><a href="{{ route('posts.show',$post) }}">Gönderiyi aç</a><button type="button" data-copy-url="{{ route('posts.show',$post) }}">Bağlantıyı kopyala</button>@if($post->user_id===auth()->id())<a href="{{ route('posts.edit',$post) }}">Düzenle</a>@endif</div></details>
 </header>
 <div class="preview-card-copy">
-            <h2><a href="{{ route('posts.show',$post) }}">{{ $post->title }}</a></h2>
-            @if(filled($post->excerpt))<p class="excerpt">{{ $post->excerpt }}</p>@endif
+            <h2><a href="{{ route('posts.show',$post) }}">{!! \App\Support\SpamWordMask::render($post->title) !!}</a></h2>
+            @if(filled($post->excerpt))<p class="excerpt">{!! \App\Support\SpamWordMask::render($post->excerpt) !!}</p>@endif
         </div>
         @if($pictures->isNotEmpty())
             <div class="preview-media {{ $pictures->count()>1 ? 'preview-media-grid' : '' }}">
