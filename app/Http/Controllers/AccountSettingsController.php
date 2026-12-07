@@ -90,8 +90,13 @@ class AccountSettingsController extends Controller
         $user = $request->user();
         $validated = $request->validate([
             'plan' => ['required', Rule::in(array_keys(ProSubscription::PLANS))],
+            'method' => ['nullable', Rule::in(['havale', 'google_pay_test'])],
             'payer_name' => ['nullable', 'string', 'max:120'],
         ]);
+        if (($validated['method'] ?? 'havale') === 'google_pay_test') {
+            return redirect()->route('pro.checkout.test', ['plan' => $validated['plan']]);
+        }
+
         $amount = (float) config('redesign.pro.prices.'.$validated['plan'], 0);
 
         $pending = $user->proSubscriptions()->where('status', ProSubscription::STATUS_PENDING)->latest('id')->first();

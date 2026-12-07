@@ -98,21 +98,24 @@ class ShopManagementTest extends TestCase
     }
 
 
-    public function test_google_pay_test_checkout_is_explicitly_opt_in(): void
+    public function test_shop_checkout_cannot_enable_google_pay_test(): void
     {
-        $this->get(route('shop.checkout'))
-            ->assertOk()
-            ->assertSee('data-google-pay-test="0"', false)
-            ->assertDontSee('data-google-pay-result hidden', false);
-
         $this->get(route('shop.checkout', ['google-pay' => 'test']))
             ->assertOk()
-            ->assertSee('data-google-pay-test="1"', false)
-            ->assertSee('data-google-pay-button hidden', false)
-            ->assertSee('Google Pay testi tamamlandı')
-            ->assertSee('Gerçek ödeme yapılmadı ve sipariş oluşturulmadı.');
+            ->assertSee('data-google-pay-test="0"', false)
+            ->assertDontSee('data-google-pay-result hidden', false)
+            ->assertDontSee('data-google-pay-button hidden', false);
     }
 
+    public function test_pro_payment_form_redirects_google_pay_without_creating_subscription(): void
+    {
+        $user = \App\Models\User::factory()->create();
+        $this->actingAs($user)->post(route('settings.pro.subscribe'), [
+            'plan' => 'yearly',
+            'method' => 'google_pay_test',
+        ])->assertRedirect(route('pro.checkout.test', ['plan' => 'yearly']));
+        $this->assertDatabaseCount('pro_subscriptions', 0);
+    }
 
     public function test_pro_google_pay_checkout_uses_configured_plan_and_never_grants_membership(): void
     {
