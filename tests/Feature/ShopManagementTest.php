@@ -16,15 +16,15 @@ class ShopManagementTest extends TestCase
         config(['shop.enabled' => true]);
     }
 
-    public function test_paused_shop_is_not_accessible_but_catalog_and_pro_checkout_remain(): void
+    public function test_paused_shop_is_not_accessible_but_catalog_and_pro_remain(): void
     {
-        config(['shop.enabled' => false, 'redesign.pro.prices.monthly' => 75]);
+        config(['shop.enabled' => false]);
         $this->get(route('shop'))->assertNotFound();
         $this->get(route('shop.checkout'))->assertNotFound();
         $this->get(route('shop.product', ['slug' => 'kablosuz-kulaklik']))->assertNotFound();
         $this->assertSame([], ShopSetting::featuredProductsForDisplay());
         $this->assertArrayHasKey('kablosuz-kulaklik', ShopSetting::productsForDisplay());
-        $this->actingAs(\App\Models\User::factory()->create())->get(route('pro.checkout.test', ['plan' => 'monthly']))->assertOk();
+        $this->get(route('pro.index'))->assertOk();
     }
 
     public function test_shop_preserves_preview_catalog_until_first_save(): void
@@ -115,42 +115,39 @@ class ShopManagementTest extends TestCase
     }
 
 
-    public function test_shop_checkout_cannot_enable_google_pay_test(): void
+    public function test_removed_payment_route_is_unavailable(): void
     {
-        $this->get(route('shop.checkout', ['google-pay' => 'test']))
-            ->assertOk()
-            ->assertSee('data-google-pay-test="0"', false)
-            ->assertDontSee('data-google-pay-result hidden', false)
-            ->assertDontSee('data-google-pay-button hidden', false);
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('pro.checkout.test'));
+        $this->actingAs(\App\Models\User::factory()->create())
+            ->get('/pro/odeme/test?plan=monthly')->assertNotFound();
     }
 
-    public function test_pro_payment_form_redirects_google_pay_without_creating_subscription(): void
+    public function test_pro_payment_form_rejects_unsupported_payment_method(): void
     {
         $user = \App\Models\User::factory()->create();
         $this->actingAs($user)->post(route('settings.pro.subscribe'), [
             'plan' => 'yearly',
             'method' => 'google_pay_test',
-        ])->assertRedirect(route('pro.checkout.test', ['plan' => 'yearly']));
+        ])->assertSessionHasErrors('method');
         $this->assertDatabaseCount('pro_subscriptions', 0);
     }
 
-    public function test_pro_google_pay_checkout_uses_configured_plan_and_never_grants_membership(): void
+    public function test_pro_bank_transfer_still_creates_pending_subscription(): void
     {
-        config(['redesign.pro.prices.monthly' => 49, 'redesign.pro.prices.yearly' => 490]);
-        $url = route('pro.checkout.test', ['plan' => 'yearly']);
-        $this->get($url)->assertRedirect(route('login'));
+        config(['redesign.pro.prices.monthly' => 75]);
         $user = \App\Models\User::factory()->create();
-        $this->actingAs($user)->get($url)
-            ->assertOk()
-            ->assertSee('data-pro-checkout="1"', false)
-            ->assertSee('data-price-cents="49000"', false)
-            ->assertSee('Gerçek ödeme yapılmadı ve PRO üyeliği etkinleştirilmedi.')
-            ->assertDontSee('data-checkout-remove=', false);
-        $this->get(route('pro.checkout.test', ['plan' => 'invalid']))->assertNotFound();
+        $this->actingAs($user)->post(route('settings.pro.subscribe'), [
+            'plan' => 'monthly',
+            'method' => 'havale',
+        ])->assertRedirect(route('settings.section', 'pro'));
+        $this->assertDatabaseHas('pro_subscriptions', [
+            'user_id' => $user->id,
+            'plan' => 'monthly',
+            'method' => 'havale',
+            'status' => \App\Models\ProSubscription::STATUS_PENDING,
+        ]);
         $this->assertFalse($user->refresh()->isPro());
-        $this->assertDatabaseCount('pro_subscriptions', 0);
     }
-
 
     public function test_saved_visibility_overrides_config_and_keeps_catalog_unchanged(): void
     {

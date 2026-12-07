@@ -2,12 +2,7 @@
 
 @section('r6', '1')
 @section('r6-fab-yok', '1')
-@php
-    $isProCheckout = isset($proPlan);
-    $googlePayTest = $isProCheckout;
-    $returnUrl = $isProCheckout ? route('settings.section', ['section' => 'pro', 'plan' => $proPlan]) : route('shop');
-@endphp
-@section('title', $isProCheckout ? 'PRO ödeme testi' : 'Ödeme | Shop')
+@section('title', 'Ödeme | Shop')
 @section('robots', 'noindex,nofollow')
 
 @push('head')
@@ -54,15 +49,6 @@
     .og-checkout .co-total [data-checkout-total]{font-size:21px;letter-spacing:-.4px;overflow-wrap:anywhere}
     .og-checkout .co-pay{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:42px;border:0;border-radius:10px;background:var(--co-chip);color:var(--co-muted);font:inherit;font-size:13px;font-weight:500;text-align:center;cursor:not-allowed;padding:9px}
     .og-checkout .co-pay svg{width:16px;height:16px;flex:none}
-    .og-checkout .co-google-pay{min-width:0;width:100%;height:44px}
-    .og-checkout .co-google-pay>div,.og-checkout .co-google-pay button{width:100%}
-    .og-checkout .co-test-result{background:var(--co-card);border-radius:16px;padding:24px 18px;display:grid;gap:13px;justify-items:center;text-align:center}
-    .og-checkout .co-test-result h2{font-size:20px}
-    .og-checkout .co-test-check{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--co-chip);color:#16803d}
-    .og-checkout .co-test-check svg{width:27px;height:27px}
-    .og-checkout .co-test-details{display:grid;gap:9px;width:100%;max-width:360px;border:1px solid var(--co-line);padding:14px;border-radius:12px;text-align:left}
-    .og-checkout .co-test-error{font-size:12px;color:var(--co-ink);overflow-wrap:anywhere}
-    .og-checkout [aria-busy=true] .co-google-pay{pointer-events:none;opacity:.65}
     .og-checkout .co-availability{display:flex;align-items:flex-start;gap:8px;padding:10px;background:var(--co-chip);border-radius:9px}
     .og-checkout .co-availability svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--co-muted)}
     .og-checkout .co-availability strong{display:block;font-size:12px;font-weight:550;margin-bottom:2px}
@@ -86,22 +72,22 @@
 @endpush
 
 @section('content')
-<div class="og-checkout" data-checkout data-google-pay-test="{{ $googlePayTest ? '1' : '0' }}" data-pro-checkout="{{ $isProCheckout ? '1' : '0' }}">
-    <div class="co-grid" data-checkout-review>
+<div class="og-checkout" data-checkout>
+    <div class="co-grid">
         <div class="co-cart-card">
     <header class="co-head">
-        <a class="co-back" href="{{ $returnUrl }}"><x-redesign.icon name="chevron-left" /> {{ $isProCheckout ? 'PRO ayarlarına dön' : 'Mağazaya dön' }}</a>
+        <a class="co-back" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" /> Mağazaya dön</a>
         <div class="co-heading">
             <span class="co-heading-icon" aria-hidden="true"><x-redesign.icon name="shopping-bag" /></span>
             <div>
-                <h1>{{ $isProCheckout ? 'PRO üyelik ödemesi' : 'Ödeme' }}</h1>
-                <p class="co-muted">{{ $isProCheckout ? 'Seçtiğin üyelik planının test ödemesini dene.' : 'Sepetindeki ürünleri ve sipariş özetini kontrol et.' }}</p>
+                <h1>Ödeme</h1>
+                <p class="co-muted">Sepetindeki ürünleri ve sipariş özetini kontrol et.</p>
             </div>
         </div>
     </header>
         <section class="co-products" aria-labelledby="co-products">
             <div class="co-section-head">
-                <h2 id="co-products">{{ $isProCheckout ? 'Seçtiğin üyelik' : 'Sepetindeki ürünler' }}</h2>
+                <h2 id="co-products">Sepetindeki ürünler</h2>
                 <span class="co-count" data-checkout-badge>–</span>
             </div>
             <div class="co-list">
@@ -115,11 +101,10 @@
                             @endif
                         </span>
                         <span class="co-info">
-                            <a href="{{ $isProCheckout ? $returnUrl : route('shop.product', ['slug' => $slug]) }}">{{ $product['name'] }}</a>
-                            @if($isProCheckout)<span class="co-muted">{{ $proPlan === 'yearly' ? '12 aylık üyelik' : '1 aylık üyelik' }} · Tek seferlik test, otomatik yenileme yok.</span>@endif
+                            <a href="{{ route('shop.product', ['slug' => $slug]) }}">{{ $product['name'] }}</a>
                             <span class="co-price">@if (isset($product['price']) && is_numeric($product['price']) && (float) $product['price'] >= 0){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat belirlenmedi @endif</span>
                         </span>
-                        @unless($isProCheckout)<button type="button" class="co-remove" data-checkout-remove="{{ $slug }}" aria-label="{{ $product['name'] }} ürününü sepetten çıkar"><x-redesign.icon name="x" /></button>@endunless
+                        <button type="button" class="co-remove" data-checkout-remove="{{ $slug }}" aria-label="{{ $product['name'] }} ürününü sepetten çıkar"><x-redesign.icon name="x" /></button>
                     </article>
                 @endforeach
             </div>
@@ -136,15 +121,8 @@
             <h2 id="co-summary-title">Sipariş özeti</h2>
             <div class="co-line"><span class="co-muted">Ürün sayısı</span><strong data-checkout-count>–</strong></div>
             <div class="co-line"><span class="co-muted">Ara toplam</span><strong data-checkout-subtotal>–</strong></div>
-            @unless($isProCheckout)<div class="co-line"><span class="co-muted">Kargo</span><span class="co-muted">Henüz belirlenmedi</span></div>@endunless
-            <div class="co-line co-total"><span>{{ $isProCheckout ? 'Üyelik toplamı' : 'Ürün toplamı' }}</span><span data-checkout-total>–</span></div>
-            @if ($googlePayTest)
-                <h2>Ödeme yöntemi</h2>
-                <div class="co-google-pay" data-google-pay-button hidden></div>
-                <p class="co-muted" data-google-pay-status role="status">Google Pay test ortamı yükleniyor…</p>
-                <p class="co-test-error" data-google-pay-error role="alert" hidden></p>
-                <div class="co-availability"><div><strong>Google Pay — Test modu</strong><p>{{ $isProCheckout ? 'Gerçek ödeme alınmaz, PRO üyeliği etkinleşmez ve otomatik yenileme başlatılmaz. Kart bilgileri saklanmaz.' : 'Gerçek ödeme alınmaz. Sipariş oluşturulmaz ve kart bilgileri OgraFi tarafından saklanmaz. Tutar yalnızca ürünlerin test toplamıdır.' }}</p></div></div>
-            @else
+            <div class="co-line"><span class="co-muted">Kargo</span><span class="co-muted">Henüz belirlenmedi</span></div>
+            <div class="co-line co-total"><span>Ürün toplamı</span><span data-checkout-total>–</span></div>
             <button class="co-pay" type="button" disabled>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                 Ödeme henüz aktif değil
@@ -153,24 +131,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>
                 <div><strong>Mağaza ön izleme aşamasında</strong><p>Şu anda ücret alınmaz ve sipariş oluşturulmaz.</p></div>
             </div>
-            @endif
-            <a class="co-continue" href="{{ $returnUrl }}"><x-redesign.icon name="chevron-left" />{{ $isProCheckout ? 'PRO ayarlarına dön' : 'Alışverişe devam et' }}</a>
+            <a class="co-continue" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" />Alışverişe devam et</a>
         </section>
     </div>
-    @if ($googlePayTest)
-        <section class="co-test-result" data-google-pay-result hidden aria-labelledby="co-test-result-title">
-            <span class="co-test-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
-            <h2 id="co-test-result-title" tabindex="-1">Google Pay testi tamamlandı</h2>
-            <p class="co-muted">Google Pay test yanıtı başarıyla alındı. {{ $isProCheckout ? 'Gerçek ödeme yapılmadı ve PRO üyeliği etkinleştirilmedi.' : 'Gerçek ödeme yapılmadı ve sipariş oluşturulmadı.' }}</p>
-            <div class="co-test-details">
-                <div class="co-line"><span class="co-muted">Ödeme yöntemi</span><strong>Google Pay (Test)</strong></div>
-                <div class="co-line"><span class="co-muted">Ürün sayısı</span><strong data-test-count></strong></div>
-                <div class="co-line co-total"><span>Test tutarı</span><strong data-test-total></strong></div>
-            </div>
-            <button type="button" class="co-continue" data-test-back>Ödeme ekranına dön</button>
-            <a class="co-continue" href="{{ $returnUrl }}">{{ $isProCheckout ? 'PRO ayarlarına dön' : 'Mağazaya dön' }}</a>
-        </section>
-    @endif
 </div>
 <script>
 (() => {
@@ -181,67 +144,7 @@
     const allowed = new Set(rows.map(row => row.dataset.checkoutRow));
     const format = new Intl.NumberFormat('tr-TR', {minimumFractionDigits:2,maximumFractionDigits:2});
     let cart = new Set();
-    const testMode = root.dataset.googlePayTest === '1';
-    const proMode = root.dataset.proCheckout === '1';
-    const googleButton = root.querySelector('[data-google-pay-button]');
-    const googleStatus = root.querySelector('[data-google-pay-status]');
-    const googleError = root.querySelector('[data-google-pay-error]');
-    let client = null, ready = false, inFlight = false, currentTotal = 0, completeTotal = false;
-    const base = {apiVersion:2, apiVersionMinor:0};
-    const card = {type:'CARD', parameters:{allowedAuthMethods:['PAN_ONLY','CRYPTOGRAM_3DS'], allowedCardNetworks:['VISA','MASTERCARD']}};
-    const testCard = {...card, tokenizationSpecification:{type:'PAYMENT_GATEWAY',parameters:{gateway:'example',gatewayMerchantId:'exampleGatewayMerchantId'}}};
-    const syncGoogle = () => {
-        if (!testMode) return;
-        const usable = ready && cart.size > 0 && completeTotal && currentTotal > 0;
-        googleButton.hidden = !usable;
-        if (ready) googleStatus.textContent = usable ? 'Test kartıyla devam edebilirsin.' : 'Google Pay testi için fiyatı belirlenmiş, toplamı sıfırdan büyük bir sepet gerekli.';
-    };
-    const showGoogleError = message => { googleError.textContent = message; googleError.hidden = false; };
-    function requestTestPayment() {
-        if (!ready || inFlight || !completeTotal || currentTotal <= 0 || cart.size === 0) return;
-        const cents = currentTotal, count = cart.size;
-        inFlight = true;
-        googleError.hidden = true;
-        root.setAttribute('aria-busy','true');
-        root.querySelectorAll('[data-checkout-remove]').forEach(b => b.disabled = true);
-        const finish = () => {
-            inFlight = false;
-            root.removeAttribute('aria-busy');
-            root.querySelectorAll('[data-checkout-remove]').forEach(b => b.disabled = false);
-        };
-        try {
-            // Must run directly within the Google Pay button's click gesture.
-            client.loadPaymentData({...base,allowedPaymentMethods:[testCard],
-                merchantInfo:{merchantName:proMode ? 'OgraFi PRO' : 'OgraFi Shop',merchantId:'12345678901234567890'},
-                transactionInfo:{totalPriceStatus:'FINAL',totalPrice:(cents/100).toFixed(2),currencyCode:'TRY',countryCode:'TR'}
-            }).then(data => {
-                if (!data?.paymentMethodData?.tokenizationData?.token) throw new Error('Test yanıtı eksik.');
-                // TEST token is deliberately discarded: no gateway call, charge, order, logging or storage.
-                root.querySelector('[data-test-count]').textContent = String(count);
-                root.querySelector('[data-test-total]').textContent = format.format(cents/100) + ' ₺';
-                root.querySelector('[data-checkout-review]').hidden = true;
-                root.querySelector('[data-google-pay-result]').hidden = false;
-                root.querySelector('#co-test-result-title').focus();
-            }).catch(error => {
-                if (error?.statusCode === 'CANCELED') { googleStatus.textContent = 'Google Pay testi iptal edildi. Tekrar deneyebilirsin.'; return; }
-                showGoogleError('Google Pay test penceresi tamamlanamadı.' + (error?.statusCode ? ' (' + String(error.statusCode) + ')' : ''));
-            }).finally(finish);
-        } catch (_) { showGoogleError('Google Pay test penceresi açılamadı.'); finish(); }
-    }
-    function initGoogle() {
-        if (!testMode || !window.google?.payments?.api) return;
-        try {
-            client = new google.payments.api.PaymentsClient({environment:'TEST'});
-            client.isReadyToPay({...base,allowedPaymentMethods:[card]}).then(result => {
-                if (!result.result) { googleStatus.textContent = 'Bu tarayıcı veya Google hesabı Google Pay testine hazır değil.'; return; }
-                googleButton.appendChild(client.createButton({onClick:requestTestPayment,allowedPaymentMethods:[card],buttonColor:'default',buttonType:'pay',buttonSizeMode:'fill',buttonLocale:'tr'}));
-                ready = true;
-                syncGoogle();
-            }).catch(() => { googleStatus.textContent = 'Google Pay kullanılabilirliği doğrulanamadı.'; });
-        } catch (_) { googleStatus.textContent = 'Google Pay test ortamı başlatılamadı.'; }
-    }
     function read() {
-        if (proMode) { cart = new Set(allowed); return; }
         try {
             const saved = JSON.parse(localStorage.getItem(key) || '[]');
             cart = new Set(Array.isArray(saved) ? saved.filter(slug => allowed.has(slug)) : []);
@@ -259,12 +162,9 @@
         });
         root.querySelector('[data-checkout-empty]').hidden = cart.size !== 0;
         root.querySelector('[data-checkout-count]').textContent = String(cart.size);
-        root.querySelector('[data-checkout-badge]').textContent = cart.size + (proMode ? ' plan' : ' ürün');
+        root.querySelector('[data-checkout-badge]').textContent = cart.size + ' ürün';
         root.querySelector('[data-checkout-subtotal]').textContent = complete ? format.format(total / 100) + ' ₺' : 'Belirlenmedi';
         root.querySelector('[data-checkout-total]').textContent = complete ? format.format(total / 100) + ' ₺' : 'Belirlenmedi';
-        currentTotal = total;
-        completeTotal = complete && Number.isSafeInteger(total);
-        syncGoogle();
     }
     root.querySelectorAll('[data-checkout-remove]').forEach(button => button.addEventListener('click', () => {
         read();
@@ -277,22 +177,7 @@
     window.addEventListener('pageshow', () => { read(); render(); });
     window.addEventListener('storage', event => { if (event.key === key || event.key === null) { read(); render(); } });
     read(); render();
-    if (testMode) {
-        root.querySelector('[data-test-back]').addEventListener('click', () => {
-            root.querySelector('[data-google-pay-result]').hidden = true;
-            root.querySelector('[data-checkout-review]').hidden = false;
-            read(); render();
-        });
-        if (window.google?.payments?.api) initGoogle();
-        else {
-            const script = document.createElement('script');
-            script.src = 'https://pay.google.com/gp/p/js/pay.js';
-            script.async = true;
-            script.onload = initGoogle;
-            script.onerror = () => { googleStatus.textContent = 'Google Pay dosyası yüklenemedi. Bağlantıyı kontrol edip sayfayı yenile.'; };
-            document.head.appendChild(script);
-        }
-    }
+
 })();
 </script>
 @endsection

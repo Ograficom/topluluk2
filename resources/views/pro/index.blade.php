@@ -147,7 +147,6 @@
                     </label>
                 </fieldset>
                 <button class="ogpro-button" type="submit">{{ auth()->user()?->isPro() ? 'Üyeliğini uzat' : 'PRO ile devam et' }} <x-redesign.icon name="arrow-right" /></button>
-                <button class="ogpro-button" style="margin-top:8px;background:var(--p-ink);color:var(--p-card)" type="submit" formaction="{{ route('pro.checkout.test') }}">Google Pay ile dene (Test)</button>
             </form>
             <div class="ogpro-payment"><x-redesign.icon name="shield" /><span>Havale / EFT ile ödeme.<br>Üyeliğin ödeme onayından sonra başlar.</span></div>
             <div class="ogpro-terms"><a href="{{ route('settings.section','pro') }}">Aboneliğini yönet</a><span>·</span><a href="{{ route('contacts') }}">Yardım al</a></div>
