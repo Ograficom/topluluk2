@@ -39,6 +39,7 @@
     .og-product .op-category { font-size:13px; line-height:1.35; color:var(--op-muted) }
     .og-product h1 { font-size:24px; font-weight:700; line-height:1.25; overflow-wrap:anywhere }
     .og-product h2 { font-size:18px; font-weight:650; line-height:1.3 }
+    .og-product .op-short-description { font-size:13px; line-height:1.5; color:var(--op-muted); overflow-wrap:anywhere; margin:1px 0 3px }
     .og-product .op-status { font-size:13px; line-height:1.35; color:var(--op-muted); display:inline-flex; align-items:center; gap:5px }
     .og-product .op-status svg { width:17px; height:17px }
     .og-product .op-price { border-top:1px solid var(--op-line); padding-top:8px; font-size:17px; font-weight:600; line-height:1.35 }
@@ -159,7 +160,16 @@
             <div class="op-info">
                 <span class="op-category">{{ $category[0] }}</span>
                 <h1 id="product-title">{{ $product['name'] }}</h1>
-                <span class="op-status"><x-redesign.icon name="shopping-bag" />Yakında</span>
+                @php
+                    $shortDescription = filled($product['short_description'] ?? null)
+                        ? $product['short_description']
+                        : \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($product['description'] ?? '')) ?? ''), 160);
+                    $stock = $product['stock'] ?? null;
+                @endphp
+                @if (filled($shortDescription))
+                    <p class="op-short-description">{{ $shortDescription }}</p>
+                @endif
+                <span class="op-status"><x-redesign.icon name="shopping-bag" />Stok: {{ is_numeric($stock) && (int) $stock >= 0 ? number_format((int) $stock, 0, ',', '.').' adet' : 'Belirtilmedi' }}</span>
                 <p class="op-price">@if (isset($product['price'])){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat henüz belirlenmedi @endif</p>
                 <div class="op-actions" data-product-actions data-product-slug="{{ $slug }}">
                     <button type="button" class="op-action op-cart" data-product-cart><x-redesign.icon name="shopping-bag" /><span data-product-cart-label>Sepete ekle</span></button>
