@@ -22,6 +22,9 @@
     .og-product .op-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start }
     .og-product .op-image { position:relative; display:grid; place-items:center; width:100%; min-width:0; aspect-ratio:1/1; overflow:hidden; border-radius:14px; background:var(--op-chip); color:var(--op-muted) }
     .og-product .op-image img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; max-height:100%; padding:8px; object-fit:contain; object-position:center; border-radius:inherit }
+    .og-product .op-main .op-image.op-product-photo { display:block; aspect-ratio:auto; max-height:none; background:transparent; border-radius:12px; overflow:hidden }
+    .og-product .op-main .op-product-photo img { position:static; inset:auto; display:block; width:100%; height:auto; max-height:380px; padding:0; margin:0; object-fit:contain; object-position:center; border-radius:inherit }
+    @media(max-width:700px) { .og-product .op-main .op-product-photo img { max-height:320px } }
     .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
     .og-product .op-info { display:grid; gap:5px; min-width:0; align-content:start }
@@ -119,7 +122,7 @@
         <div class="op-main">
             <div>
                 @php($productImage = \App\Models\ShopSetting::imageUrl($product['image'] ?? null, 'products'))
-                <div class="op-image">
+                <div @class(['op-image', 'op-product-photo' => $productImage])>
                     @if ($productImage)
                         <img src="{{ $productImage }}" alt="{{ $product['name'] }}">
                     @else
