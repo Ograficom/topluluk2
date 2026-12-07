@@ -50,10 +50,13 @@
     </div>
     <button type="button" class="r6-policy-search" id="policy-search-toggle" aria-label="Sayfalarda ara" aria-expanded="false" aria-controls="policy-search-panel"><x-redesign.icon name="search" /></button>
     <div class="r6-policy-search-panel" id="policy-search-panel" hidden>
-        <input type="search" aria-label="Sayfalarda ara" placeholder="Sayfalarda ara" id="policy-search-input">
+        <div class="r6-policy-search-field">
+            <x-redesign.icon name="search" />
+            <input type="search" aria-label="Sayfalarda ara" placeholder="Sayfalarda ara" id="policy-search-input" autocomplete="off">
+        </div>
         <div class="r6-policy-results">
             @foreach ($r6SitePages as $siteTab)
-                <a href="{{ route('pages.show', $siteTab->slug) }}">{{ $siteTab->title }}</a>
+                <a href="{{ route('pages.show', $siteTab->slug) }}" @if ($siteTab->slug === $page->slug) aria-current="page" @endif>{{ $siteTab->title }}</a>
             @endforeach
             <p id="policy-search-empty" hidden>Sonuç bulunamadı.</p>
         </div>
@@ -131,16 +134,24 @@
     <style>
         .r6-policy-search{flex:none;box-sizing:border-box;width:32px;height:32px;min-height:32px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
         .r6-policy-search svg{width:16px;height:16px}
-        .r6-policy-search-panel{position:absolute;right:0;top:calc(100% + 7px);z-index:15;width:min(320px,100%);box-sizing:border-box;background:var(--card);padding:8px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0002;transform-origin:top right;animation:r6-policy-pop .16s ease-out}
-        @keyframes r6-policy-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+        .r6-policy-search-panel{position:absolute;right:0;top:100%;z-index:15;width:min(248px,100%);box-sizing:border-box;background:var(--card);padding:5px;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 12px #00000012;transform-origin:top right;animation:r6-policy-pop .14s ease-out}
+        @keyframes r6-policy-pop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
         @media(prefers-reduced-motion:reduce){.r6-policy-search-panel{animation:none}}
-        .r6-policy-results{max-height:240px;overflow:auto;scrollbar-width:thin;margin-top:5px}
-        .r6-policy-search[aria-expanded=true]{color:var(--accent)}
-        .r6-policy-search-panel input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-        .r6-policy-results a{display:block;padding:9px 10px;border-radius:7px;color:var(--ink);font:400 14px/20px var(--font)}
-        .r6-policy-results a:hover,.r6-policy-results a:focus-visible{background:var(--chip);color:var(--accent)}
-        .r6-policy-search-panel[hidden],.r6-policy-results a[hidden]{display:none}
-        .r6-policy-search:hover{color:var(--accent)}
+        .r6-policy-search-field{display:flex;align-items:center;gap:6px;box-sizing:border-box;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--muted)}
+        .r6-policy-search-field:focus-within{border-color:var(--muted)}
+        .r6-policy-search-field>svg{width:14px;height:14px;flex:none;pointer-events:none}
+        .r6-policy-search-field input{flex:1;min-width:0;width:100%;height:100%;box-sizing:border-box;padding:0;border:0;outline:0;box-shadow:none;background:transparent;color:var(--ink);font:400 13px/18px var(--font);border-radius:0}
+        .r6-policy-search-field input:focus,.r6-policy-search-field input:focus-visible{outline:0;box-shadow:none;border:0}
+        .r6-policy-search-field input::placeholder{color:var(--muted);opacity:1}
+        .r6-policy-results{max-height:min(220px,40dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:3px}
+        .r6-policy-search[aria-expanded=true]{background:var(--chip);color:var(--ink)}
+        .r6-policy-results a{display:block;padding:6px 8px;border-radius:7px;color:var(--ink);font:400 12px/17px var(--font);text-decoration:none;overflow-wrap:anywhere}
+        .r6-policy-results a:hover,.r6-policy-results a[aria-current=page]{background:var(--chip);color:var(--ink)}
+        .r6-policy-results a:focus-visible{background:var(--chip);outline:1px solid var(--muted);outline-offset:-1px}
+        #policy-search-empty{margin:0;padding:8px;color:var(--muted);font:400 12px/17px var(--font)}
+        .r6-policy-search-panel[hidden],.r6-policy-results a[hidden],#policy-search-empty[hidden]{display:none}
+        .r6-policy-search:hover{background:var(--chip);color:var(--ink)}
+        @media(max-width:700px){.r6-policy-search-field input{font-size:16px}.r6-policy-results a{padding:8px;font-size:13px}}
     </style>
     <script>
         (() => {
