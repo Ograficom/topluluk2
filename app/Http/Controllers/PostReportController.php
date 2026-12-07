@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\DeliverPostReport;
 use App\Models\Post;
 use App\Models\PostReport;
-use App\Models\User;
-use App\Notifications\SiteActivityNotification;
-use App\Services\AdminNotificationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Bus;
 
 class PostReportController extends Controller
 {
@@ -32,7 +31,7 @@ class PostReportController extends Controller
         return back()->with('status', 'Gizleme tercihin kaydedildi.');
     }
 
-    public function store(Request $request, Post $post): RedirectResponse
+    public function store(Request $request, Post $post): RedirectResponse|JsonResponse
     {
         abort_unless($post->is_published && (! $post->published_at || $post->published_at->isPast()), 404);
 
@@ -51,28 +50,21 @@ class PostReportController extends Controller
             'status' => 'pending',
         ]);
 
-        AdminNotificationService::sendToAdmins(
-            'Yeni yazı şikayeti',
-            $request->user()->displayName().' bir yazıyı şikayet etti: '.$post->title,
-            \App\Filament\Resources\PostReports\PostReportResource::getUrl(),
-            (int) $request->user()->id,
-        );
-
-        $recipient = config('mail.from.address');
-        if (filled($recipient)) {
-            try {
-                Mail::raw(
-                    "Yeni yazı bildirimi\n\nYazı: {$post->title}\nBağlantı: ".route('posts.show', $post)
-                    ."\nBildiren: ".$request->user()->displayName()
-                    ."\nNeden: {$report->reason}\nAçıklama: ".($report->details ?: 'Belirtilmedi')
-                    ."\nBildirim No: {$report->id}",
-                    fn ($message) => $message->to($recipient)->subject('[OgraFi] Yeni yazı bildirimi')
-                );
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
+        try {
+            Bus::dispatch(new DeliverPostReport(
+                $report->id,
+                \App\Filament\Resources\PostReports\PostReportResource::getUrl(),
+                route('posts.show', $post),
+            ));
+        } catch (\Throwable $exception) {
+            // The report remains saved and available in the moderation panel.
+            report($exception);
         }
 
-        return back()->with('status', 'Bildirimin alındı. İnceleme için yönetime iletildi.');
+        $message = 'Bildirimin alındı. İnceleme için yönetime iletildi.';
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message], 201)
+            : back()->with('status', $message);
     }
 }
