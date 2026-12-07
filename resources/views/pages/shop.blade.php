@@ -109,7 +109,7 @@
     .og-shop .os-customer-section h3 { font-size:14px; font-weight:650 }
     .og-shop .os-customer-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
     .og-shop .os-customer-field { display:grid; gap:5px; min-width:0; font-size:12px; font-weight:600 }
-    .og-shop .os-customer-field input,.og-shop .os-customer-field textarea { display:block; width:100%; min-width:0; border:1px solid var(--shop-line); border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); font:inherit; font-size:14px; font-weight:400; padding:10px; min-height:40px }
+    .og-shop .os-customer-field input,.og-shop .os-customer-field textarea,.og-shop .os-customer-field select { display:block; width:100%; min-width:0; border:1px solid var(--shop-line); border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); font:inherit; font-size:14px; font-weight:400; padding:10px; min-height:40px }
     .og-shop .os-customer-field input[readonly] { color:var(--shop-muted) }
     .og-shop .os-customer-field textarea { resize:vertical }
     .og-shop .os-customer-save { background:var(--shop-accent); color:#fff; border:0; border-radius:10px; padding:10px; min-height:42px; font-weight:600 }
@@ -462,7 +462,7 @@
         </div>
         <div data-shop-panel="profile" hidden>
             @auth
-                <div class="os-customer" data-shop-customer data-url="{{ route('shop.customer.show') }}">
+                <div class="os-customer" data-shop-customer data-url="{{ route('shop.customer.show') }}" data-address-url="{{ route('shop.customer.addresses') }}">
                     <p class="os-customer-status" data-shop-profile-status role="status" aria-live="polite" hidden></p>
                     <button type="button" class="os-customer-retry" data-shop-profile-retry hidden>Tekrar dene</button>
                     <div class="os-customer-accordion" aria-label="Müşteri profili bölümleri">
@@ -487,10 +487,13 @@
                             <div class="os-customer-pane">
                                 <form class="os-customer-form" data-shop-profile-form="delivery" hidden>
                                     <div class="os-customer-row">
-                                        <label class="os-customer-field">İl<input name="province" autocomplete="address-level1" maxlength="80" required></label>
-                                        <label class="os-customer-field">İlçe<input name="district" autocomplete="address-level2" maxlength="80" required></label>
+                                        <label class="os-customer-field">İl<select name="province_id" autocomplete="address-level1" required><option value="">İl seçin</option></select></label>
+                                        <label class="os-customer-field">İlçe<select name="district_id" autocomplete="address-level2" required disabled><option value="">İlçe seçin</option></select></label>
                                     </div>
-                                    <label class="os-customer-field">Açık adres<textarea name="address" autocomplete="street-address" rows="3" maxlength="500" placeholder="Mahalle, cadde/sokak, bina ve daire no" required></textarea></label>
+                                    <label class="os-customer-field">Mahalle<select name="neighborhood_id" required disabled><option value="">Mahalle seçin</option></select></label>
+                                    <p class="os-customer-status" data-shop-address-status role="status" hidden></p>
+                                    <button type="button" class="os-customer-retry" data-shop-address-retry hidden>Adres listesini tekrar yükle</button>
+                                    <label class="os-customer-field">Açık adres<textarea name="address" autocomplete="street-address" rows="3" maxlength="500" placeholder="Cadde/sokak, bina ve daire no" required></textarea></label>
                                     <label class="os-customer-field">Posta kodu (isteğe bağlı)<input name="postal_code" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"></label>
                                     <p class="os-caption">Teslimat bilgilerin herkese açık profilinde görünmez.</p>
                                     <button class="os-customer-save" type="submit">Adresi kaydet</button>
@@ -739,12 +742,24 @@
     const status = root.querySelector('[data-shop-profile-status]');
     const retry = root.querySelector('[data-shop-profile-retry]');
     const clear = root.querySelector('[data-shop-profile-clear]');
-    const sectionFields = {general:['first_name','last_name','phone'], delivery:['province','district','address','postal_code']};
+    const sectionFields = {general:['first_name','last_name','phone'], delivery:['province_id','district_id','neighborhood_id','address','postal_code']};
+    const delivery = forms.find(form => form.dataset.shopProfileForm === 'delivery');
+    const province = delivery.elements.province_id, district = delivery.elements.district_id, neighborhood = delivery.elements.neighborhood_id;
+    const addressStatus = root.querySelector('[data-shop-address-status]');
+    const addressRetry = root.querySelector('[data-shop-address-retry]');
+    const addressSave = delivery.querySelector('[type=submit]');
+    let catalogReady = false, districts = [], savedAddress = {};
     let busy = false, loaded = false, confirming = false;
     const message = (text, error = false) => { status.textContent = text; status.dataset.error = String(error); status.hidden = !text; };
     const setBusy = value => {
         busy = value;
-        forms.forEach(form => form.querySelectorAll('button,input,textarea').forEach(el => { el.disabled = value; }));
+        forms.forEach(form => form.querySelectorAll('button,input,textarea,select').forEach(el => { el.disabled = value; }));
+        if (!value) {
+            province.disabled = !catalogReady;
+            district.disabled = !catalogReady || !province.value;
+            neighborhood.disabled = !catalogReady || !district.value;
+            addressSave.disabled = !catalogReady;
+        }
     };
     const resetConfirmation = () => { confirming = false; clear.textContent = 'Kayıtlı müşteri bilgilerini sil'; };
     items.forEach(item => item.addEventListener('toggle', () => {
@@ -762,12 +777,73 @@
         forms.forEach(form => {
             const section = form.dataset.shopProfileForm;
             if (only && only !== section) return;
-            [...sectionFields[section], ...(section === 'general' ? ['email'] : [])].forEach(key => {
+            const keys = section === 'general' ? [...sectionFields.general, 'email'] : ['address','postal_code'];
+            keys.forEach(key => {
                 form.elements[key].value = data.profile?.[key] ?? '';
             });
         });
+        if (!only || only === 'delivery') savedAddress = data.profile || {};
         clear.hidden = !data.saved;
     };
+    const sortNames = rows => [...rows].sort((a,b) => a.name.localeCompare(b.name,'tr'));
+    function options(select, rows, placeholder, id = '', oldName = '') {
+        select.replaceChildren(new Option(placeholder, ''));
+        sortNames(rows).forEach(row => select.add(new Option(row.name, String(row.id))));
+        const matched = rows.find(row => String(row.id) === String(id) || (!id && oldName && row.name.toLocaleLowerCase('tr') === oldName.toLocaleLowerCase('tr')));
+        select.value = matched ? String(matched.id) : '';
+    }
+    const addressMessage = (text, error = false) => {
+        addressStatus.textContent = text;
+        addressStatus.dataset.error = String(error);
+        addressStatus.hidden = !text;
+        addressRetry.hidden = !error;
+    };
+    async function locations(id = '') {
+        const url = new URL(root.dataset.addressUrl, window.location.origin);
+        if (id) url.searchParams.set('province_id', id);
+        const response = await fetch(url, {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+        if (!response.ok) throw new Error('Adres listesi yüklenemedi. Tekrar dene.');
+        return response.json();
+    }
+    function setNeighborhood(id = '', name = '') {
+        const rows = districts.find(d => String(d.id) === district.value)?.neighborhoods || [];
+        options(neighborhood, rows, 'Mahalle seçin', id, name);
+    }
+    async function setDistrict(id = '', name = '', nid = '', nname = '') {
+        districts = [];
+        options(district, [], 'İlçe seçin');
+        options(neighborhood, [], 'Mahalle seçin');
+        if (!province.value) return;
+        districts = (await locations(province.value)).districts || [];
+        options(district, districts, 'İlçe seçin', id, name);
+        setNeighborhood(nid, nname);
+    }
+    async function initializeAddresses() {
+        catalogReady = false;
+        addressMessage('Adres listesi yükleniyor…');
+        try {
+            const data = await locations();
+            options(province, data.provinces || [], 'İl seçin', savedAddress.province_id, savedAddress.province);
+            await setDistrict(savedAddress.district_id, savedAddress.district, savedAddress.neighborhood_id, savedAddress.neighborhood);
+            catalogReady = true;
+            addressMessage(savedAddress.address && !neighborhood.value ? 'Kayıtlı adresin için mahalleyi yeniden seç.' : '');
+        } catch (e) { addressMessage(e.message, true); }
+    }
+    province.addEventListener('change', async () => {
+        if (busy) return;
+        setBusy(true); addressMessage('İlçeler yükleniyor…');
+        try { await setDistrict(); addressMessage(''); }
+        catch (e) { catalogReady = false; addressMessage(e.message, true); }
+        finally { setBusy(false); }
+    });
+    district.addEventListener('change', () => {
+        setNeighborhood(); neighborhood.disabled = !district.value;
+    });
+    addressRetry.addEventListener('click', async () => {
+        if (busy) return;
+        setBusy(true);
+        try { await initializeAddresses(); } finally { setBusy(false); }
+    });
     async function request(method, body) {
         const response = await fetch(root.dataset.url, {
             method, credentials:'same-origin', cache:'no-store',
@@ -784,7 +860,7 @@
     async function load() {
         if (busy) return;
         setBusy(true); loaded = false; forms.forEach(form => { form.hidden = true; }); retry.hidden = true; message('Bilgiler yükleniyor…');
-        try { fill(await request('GET')); loaded = true; forms.forEach(form => { form.hidden = false; }); message(''); }
+        try { fill(await request('GET')); loaded = true; forms.forEach(form => { form.hidden = false; }); message(''); await initializeAddresses(); }
         catch (e) { message(e.message, true); retry.hidden = false; }
         finally { setBusy(false); }
     }
@@ -812,7 +888,7 @@
         if (busy) return;
         if (!confirming) { confirming = true; clear.textContent = 'Silmek için tekrar tıkla'; message('Kaydedilen teslimat ve iletişim bilgilerin silinecek.'); return; }
         setBusy(true);
-        try { fill(await request('DELETE')); message('Kayıtlı müşteri bilgilerin silindi.'); }
+        try { fill(await request('DELETE')); await initializeAddresses(); message('Kayıtlı müşteri bilgilerin silindi.'); }
         catch (e) { message(e.message, true); }
         finally { resetConfirmation(); setBusy(false); }
     });

@@ -275,6 +275,7 @@ Route::get('/shop', function () {
     return response()->view('pages.shop')->header('Cache-Control', 'private, no-store');
 })->name('shop');
 Route::middleware(['auth', 'throttle:30,1,shop-customer-profile'])->group(function (): void {
+    Route::get('/shop/customer/addresses', [\App\Http\Controllers\ShopCustomerProfileController::class, 'addresses'])->name('shop.customer.addresses');
     Route::get('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'show'])->name('shop.customer.show');
     Route::patch('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'update'])->name('shop.customer.update');
     Route::delete('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'destroy'])->name('shop.customer.destroy');
