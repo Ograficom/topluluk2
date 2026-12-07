@@ -27,10 +27,12 @@ class ShopManagement extends Page
     protected string $view = 'filament.pages.shop-management';
 
     public ?array $data = [];
+    public bool $shopEnabled = false;
 
     public function mount(): void
     {
         abort_unless(auth()->user()?->is_admin, 403);
+        $this->shopEnabled = ShopSetting::isPublicEnabled();
         $settings = ShopSetting::settings();
         $settings['products'] = array_map(function (array $product): array {
             $product['images'] = ShopSetting::productImagePaths($product);
@@ -143,6 +145,22 @@ class ShopManagement extends Page
         }
 
         return $options;
+    }
+
+    public function toggleShop(): void
+    {
+        abort_unless(auth()->user()?->is_admin, 403);
+        if (! DatabaseSchema::hasColumn('shop_settings', 'public_enabled')) {
+            Notification::make()->title('Önce Shop veritabanı migrasyonunu çalıştırın.')->danger()->send();
+            return;
+        }
+
+        $this->shopEnabled = ! ShopSetting::isPublicEnabled();
+        ShopSetting::setPublicEnabled($this->shopEnabled);
+
+        Notification::make()
+            ->title($this->shopEnabled ? 'Shop yayına açıldı.' : 'Shop yayından kaldırıldı.')
+            ->success()->send();
     }
 
     public function save(): void

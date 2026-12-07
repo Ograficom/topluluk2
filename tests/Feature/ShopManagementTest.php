@@ -151,4 +151,23 @@ class ShopManagementTest extends TestCase
         $this->assertDatabaseCount('pro_subscriptions', 0);
     }
 
+
+    public function test_saved_visibility_overrides_config_and_keeps_catalog_unchanged(): void
+    {
+        config(['shop.enabled' => false]);
+        ShopSetting::setPublicEnabled(true);
+        $record = ShopSetting::query()->findOrFail(1);
+        $products = $record->products;
+        $products[0]['name'] = 'Test ürünü';
+        $record->update(['products' => $products]);
+
+        $this->assertTrue(ShopSetting::isPublicEnabled());
+        $this->get(route('shop'))->assertOk();
+
+        ShopSetting::setPublicEnabled(false);
+        $this->assertFalse(ShopSetting::isPublicEnabled());
+        $this->get(route('shop'))->assertNotFound();
+        $this->assertSame($products, $record->fresh()->products);
+    }
+
 }
