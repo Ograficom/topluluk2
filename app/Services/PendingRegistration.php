@@ -35,7 +35,7 @@ final class PendingRegistration
                 $code = (string) random_int(100000, 999999);
                 $nonce = Str::random(48);
                 $record = [
-                    'email' => $data['email'], 'username' => $data['username'],
+                    'email' => $data['email'],
                     'password' => Hash::make($data['password']),
                     'nonce' => $nonce, 'hash' => $this->digest($key, $code, $nonce),
                     'attempts' => 0, 'expires' => now()->timestamp + 600,
@@ -77,14 +77,19 @@ final class PendingRegistration
                 }
 
                 // Unique constraints still protect against simultaneous registrations.
-                if (User::withTrashed()->where('email', $record['email'])->orWhere('username', $record['username'])->exists()) {
+                if (User::withTrashed()->where('email', $record['email'])->exists()) {
                     Cache::forget($key);
-                    $this->reject('E-posta veya kullanıcı adı artık kullanılıyor. Yeniden kayıt ol.');
+                    $this->reject('E-posta veya hesap bilgileri artık kullanılamıyor. Yeniden kayıt ol.');
                 }
                 $this->protection->email($record['email']);
                 $this->protection->reserveAccount($request);
+                // Never derive a public username from the private email address.
+                do {
+                    $username = 'user'.bin2hex(random_bytes(6));
+                } while (User::withTrashed()->where('username', $username)->exists());
+
                 $user = new User([
-                    'name' => $record['username'], 'username' => $record['username'],
+                    'name' => $username, 'username' => $username,
                     'email' => $record['email'], 'verification_status' => 'unverified',
                 ]);
                 $user->forceFill(['password' => $record['password'], 'email_verified_at' => now()])->save();
@@ -95,7 +100,7 @@ final class PendingRegistration
             $this->reject('Bir kayıt işlemi devam ediyor. Tekrar dene.');
         } catch (\Illuminate\Database\UniqueConstraintViolationException) {
             Cache::forget($key);
-            $this->reject('E-posta veya kullanıcı adı artık kullanılıyor. Yeniden kayıt ol.');
+            $this->reject('E-posta veya hesap bilgileri artık kullanılamıyor. Yeniden kayıt ol.');
         }
     }
 
