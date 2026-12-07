@@ -233,6 +233,7 @@
     @if ($newYearActive)
         @include('layouts._new-year-styles')
     @endif
+    @include('layouts._toast-assets')
 </head>
 <body data-authenticated="{{ auth()->check() ? 'true' : 'false' }}" @class(['is-messenger-conversation' => request()->routeIs('messenger.show')])>
     <div id="repost-icon-sprite" class="sprite" aria-hidden="true">
@@ -834,7 +835,7 @@
             @elseif ($postCreatePage)
                 <section class="feed">
                     @if (session('status') && ! $verificationPage)
-                        <div class="alert alert-success" role="status">{{ session('status') }}</div>
+                        <div class="alert alert-success" role="status" data-ografi-toast-flash="success">{{ session('status') }}</div>
                     @endif
                     @yield('content')
                 </section>
@@ -858,7 +859,7 @@
                                 <span style="font-weight:500;line-height:1;">{{ session('status') }}</span>
                             </div>
                         @else
-                            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+                            <div class="alert alert-success" role="status" data-ografi-toast-flash="success">{{ session('status') }}</div>
                         @endif
                     @endif
                     @yield('content')

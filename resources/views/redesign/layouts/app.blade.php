@@ -188,6 +188,7 @@
     @if ($newYearActive)
         @include('layouts._new-year-styles')
     @endif
+    @include('layouts._toast-assets')
 </head>
 <body @class(['r6', 'eski-sayfa' => ! $r6Page, 'is-messenger-conversation' => request()->routeIs('messenger.show')]) data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
     @unless ($r6Single)
@@ -202,7 +203,7 @@
 
         <main @class(['akis', 'eski-icerik' => ! $r6Page]) id="icerik">
             @if (session('status'))
-                <div class="durum-m" role="status"><x-redesign.icon name="circle-check" />{{ session('status') }}</div>
+                <div class="durum-m" role="status" data-ografi-toast-flash="success"><x-redesign.icon name="circle-check" />{{ session('status') }}</div>
             @endif
             @if (request()->routeIs('posts.index', 'posts.latest', 'legacy.last-posts') && $newYearActive && $newYearSettings['countdown'])
                 @include('layouts._new-year-countdown')

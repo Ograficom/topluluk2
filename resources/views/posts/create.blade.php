@@ -1784,7 +1784,7 @@
                 remove.setAttribute('aria-label', file.name + ' görselini kaldır');
                 remove.addEventListener('click', () => {
                     if (!setAttachedFiles(attachedFiles().filter(attached => fileKey(attached) !== fileKey(file)))) {
-                        window.alert('Görsel kaldırılamadı. Lütfen tekrar deneyin.');
+                        window.ografiToast.error('Görsel kaldırılamadı. Lütfen tekrar deneyin.');
                     }
                 });
                 item.append(image, remove);
