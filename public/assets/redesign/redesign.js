@@ -363,9 +363,9 @@
       box.dataset.r6Ozet = JSON.stringify(guess.before.list);
       if (error.message === '403' && reactionItem(emoji)?.pro) {
         if (!customReactions.pro) { upgradeReactions(); return; }
-        window.alert('PRO tepkisi sunucu tarafından reddedildi (403). Üyeliğini ve e-posta doğrulamanı kontrol et.');
+        window.ografiToast.warning('PRO tepkisi sunucu tarafından reddedildi. Üyeliğini ve e-posta doğrulamanı kontrol et.');
       } else {
-        window.alert('Tepki kaydedilemedi (' + error.message + ').');
+        window.ografiToast.error('Tepki kaydedilemedi. Lütfen tekrar deneyin.');
       }
     } finally {
       delete box.dataset.r6Mesgul;
