@@ -110,6 +110,27 @@
     .og-shop .os-customer-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
     .og-shop .os-customer-field { display:grid; gap:5px; min-width:0; font-size:12px; font-weight:600 }
     .og-shop .os-customer-field input,.og-shop .os-customer-field textarea,.og-shop .os-customer-field select { display:block; width:100%; min-width:0; border:1px solid var(--shop-line); border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); font:inherit; font-size:14px; font-weight:400; padding:10px; min-height:40px }
+    .og-shop .os-location-row { align-items:start }
+    .og-shop .os-location-field { position:relative }
+    .og-shop .os-location-trigger { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-width:0; min-height:42px; padding:9px 11px; border:1px solid var(--shop-line); border-radius:10px; background:var(--shop-chip); color:var(--shop-ink); font-size:14px; font-weight:400; text-align:left }
+    .og-shop .os-location-trigger > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .og-shop .os-location-trigger > svg { width:16px; height:16px; flex:none; color:var(--shop-muted); transition:transform .15s }
+    .og-shop .os-location-trigger[aria-expanded=true] { border-color:var(--shop-accent); background:var(--shop-card) }
+    .og-shop .os-location-trigger[aria-expanded=true] > svg { transform:rotate(180deg) }
+    .og-shop .os-location-trigger:disabled { opacity:.5; cursor:default }
+    .og-shop .os-location-picker { display:grid; gap:6px; grid-column:1/-1; min-width:0; background:var(--shop-card); border:1px solid var(--shop-line); border-radius:12px; padding:7px }
+    .og-shop .os-location-search { display:flex; align-items:center; gap:7px; background:var(--shop-chip); border-radius:8px; padding:0 9px }
+    .og-shop .os-location-search > svg { width:17px; height:17px; color:var(--shop-muted); flex:none }
+    .og-shop .os-location-search input { width:100%; min-width:0; padding:8px 0; min-height:36px; font:inherit; font-size:14px; border:0; background:transparent; color:var(--shop-ink); outline:0 }
+    .og-shop .os-location-search:focus-within { outline:1px solid var(--shop-accent) }
+    .og-shop .os-location-options { display:grid; align-content:start; gap:1px; max-height:min(192px,30dvh); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--shop-line) transparent }
+    .og-shop .os-location-option { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; padding:7px 9px; border:0; background:transparent; border-radius:7px; font-size:13px; color:var(--shop-ink); text-align:left; overflow-wrap:anywhere }
+    .og-shop .os-location-option[aria-selected=true] { color:var(--shop-accent); font-weight:600 }
+    .og-shop .os-location-option:hover,.og-shop .os-location-option.is-active { background:var(--shop-chip) }
+    .og-shop .os-location-option svg { width:15px; height:15px; flex:none; color:var(--shop-accent) }
+    .og-shop .os-location-no-results { padding:12px 8px; text-align:center; font-size:12px; color:var(--shop-muted) }
+    @media(max-width:700px) { .og-shop .os-location-trigger { min-height:44px } .og-shop .os-location-search input { font-size:16px } .og-shop .os-location-option { min-height:42px } }
+    @media(prefers-reduced-motion:reduce) { .og-shop .os-location-trigger > svg { transition:none } }
     .og-shop .os-customer-field input[readonly] { color:var(--shop-muted) }
     .og-shop .os-customer-field textarea { resize:vertical }
     .og-shop .os-customer-save { background:var(--shop-accent); color:#fff; border:0; border-radius:10px; padding:10px; min-height:42px; font-weight:600 }
@@ -486,11 +507,26 @@
                             <summary><x-redesign.icon name="map-pin" /><span>Teslimat bilgileri</span><x-redesign.icon name="chevron-down" /></summary>
                             <div class="os-customer-pane">
                                 <form class="os-customer-form" data-shop-profile-form="delivery" hidden>
-                                    <div class="os-customer-row">
-                                        <label class="os-customer-field">İl<select name="province_id" autocomplete="address-level1" required><option value="">İl seçin</option></select></label>
-                                        <label class="os-customer-field">İlçe<select name="district_id" autocomplete="address-level2" required disabled><option value="">İlçe seçin</option></select></label>
+                                    <div class="os-customer-row os-location-row" data-location-row>
+                                        @foreach (['province_id' => 'İl', 'district_id' => 'İlçe'] as $field => $label)
+                                            <div class="os-customer-field os-location-field">
+                                                <span id="shop-location-label-{{ $field }}">{{ $label }}</span>
+                                                <select name="{{ $field }}" aria-labelledby="shop-location-label-{{ $field }}" required @disabled($field === 'district_id')><option value="">{{ $label }} seçin</option></select>
+                                                <button type="button" class="os-location-trigger" data-location-trigger="{{ $field }}" aria-labelledby="shop-location-label-{{ $field }} shop-location-value-{{ $field }}" aria-controls="shop-location-options" aria-haspopup="listbox" aria-expanded="false" hidden><span id="shop-location-value-{{ $field }}">{{ $label }} seçin</span><x-redesign.icon name="chevron-down" /></button>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                    <label class="os-customer-field">Mahalle<select name="neighborhood_id" required disabled><option value="">Mahalle seçin</option></select></label>
+                                    <div class="os-customer-field os-location-field" data-location-neighborhood>
+                                        <span id="shop-location-label-neighborhood_id">Mahalle</span>
+                                        <select name="neighborhood_id" aria-labelledby="shop-location-label-neighborhood_id" required disabled><option value="">Mahalle seçin</option></select>
+                                        <button type="button" class="os-location-trigger" data-location-trigger="neighborhood_id" aria-labelledby="shop-location-label-neighborhood_id shop-location-value-neighborhood_id" aria-controls="shop-location-options" aria-haspopup="listbox" aria-expanded="false" hidden><span id="shop-location-value-neighborhood_id">Mahalle seçin</span><x-redesign.icon name="chevron-down" /></button>
+                                    </div>
+                                    <div class="os-location-picker" data-location-picker hidden>
+                                        <div class="os-location-search"><x-redesign.icon name="search" /><input type="search" data-location-search role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="shop-location-options" aria-label="Listede ara" placeholder="Ara…" autocomplete="off"></div>
+                                        <div class="os-location-options" id="shop-location-options" role="listbox" aria-label="Adres seçenekleri" data-location-options></div>
+                                        <p class="os-location-no-results" data-location-empty hidden>Sonuç bulunamadı.</p>
+                                        <template data-location-check><x-redesign.icon name="check" /></template>
+                                    </div>
                                     <p class="os-customer-status" data-shop-address-status role="status" hidden></p>
                                     <button type="button" class="os-customer-retry" data-shop-address-retry hidden>Adres listesini tekrar yükle</button>
                                     <label class="os-customer-field">Açık adres<textarea name="address" autocomplete="street-address" rows="3" maxlength="500" placeholder="Cadde/sokak, bina ve daire no" required></textarea></label>
@@ -750,9 +786,121 @@
     const addressSave = delivery.querySelector('[type=submit]');
     let catalogReady = false, districts = [], savedAddress = {};
     let busy = false, loaded = false, confirming = false;
+    const selects = [province, district, neighborhood];
+    const triggers = new Map(selects.map(select => [select, delivery.querySelector('[data-location-trigger="'+select.name+'"]')]));
+    const picker = delivery.querySelector('[data-location-picker]');
+    const search = picker.querySelector('[data-location-search]');
+    const optionList = picker.querySelector('[data-location-options]');
+    const empty = picker.querySelector('[data-location-empty]');
+    const check = picker.querySelector('[data-location-check]');
+    let currentSelect = null, activeIndex = -1, filtered = [];
+    const fold = value => value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+    function syncLocations() {
+        for (const [select, button] of triggers) {
+            button.disabled = select.disabled;
+            button.querySelector('span').textContent = select.selectedOptions[0]?.textContent || select.options[0]?.textContent || '';
+        }
+    }
+    function closePicker(focus = false) {
+        if (!currentSelect) return;
+        const button = triggers.get(currentSelect);
+        button.setAttribute('aria-expanded', 'false');
+        picker.hidden = true;
+        search.removeAttribute('aria-activedescendant');
+        currentSelect = null;
+        if (focus && !button.disabled) button.focus({preventScroll:true});
+    }
+    function highlight(index, scroll = false) {
+        const rows = [...optionList.children];
+        activeIndex = rows.length ? Math.max(0, Math.min(index, rows.length-1)) : -1;
+        rows.forEach((row,i) => row.classList.toggle('is-active', i === activeIndex));
+        if (activeIndex >= 0) {
+            search.setAttribute('aria-activedescendant', rows[activeIndex].id);
+            if (scroll) rows[activeIndex].scrollIntoView({block:'nearest'});
+        } else search.removeAttribute('aria-activedescendant');
+    }
+    function choose(index) {
+        const select = currentSelect, option = filtered[index];
+        if (!select || !option || select.disabled || busy) return;
+        select.value = option.value;
+        closePicker(true);
+        syncLocations();
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+    function renderChoices() {
+        if (!currentSelect) return;
+        const term = fold(search.value.trim());
+        filtered = Array.from(currentSelect.options).filter(option => option.value && fold(option.textContent).includes(term));
+        optionList.replaceChildren();
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((option,i) => {
+            const row = document.createElement('button');
+            row.type = 'button'; row.tabIndex = -1; row.className = 'os-location-option';
+            row.id = 'shop-location-option-'+i;
+            row.setAttribute('role','option');
+            row.setAttribute('aria-selected', String(option.value === currentSelect.value));
+            const label = document.createElement('span'); label.textContent = option.textContent; row.append(label);
+            if (option.value === currentSelect.value) row.append(check.content.cloneNode(true));
+            row.addEventListener('click', () => choose(i));
+            fragment.append(row);
+        });
+        optionList.append(fragment);
+        empty.hidden = filtered.length !== 0;
+        const selected = filtered.findIndex(option => option.value === currentSelect.value);
+        highlight(selected >= 0 ? selected : 0, false);
+        optionList.scrollTop = 0;
+        if (selected > 0) optionList.children[selected]?.scrollIntoView({block:'nearest'});
+    }
+    function openPicker(select) {
+        if (select.disabled || busy) return;
+        if (currentSelect === select) { closePicker(true); return; }
+        closePicker();
+        currentSelect = select;
+        const button = triggers.get(select);
+        button.setAttribute('aria-expanded','true');
+        const anchor = select === neighborhood ? delivery.querySelector('[data-location-neighborhood]') : delivery.querySelector('[data-location-row]');
+        anchor.after(picker);
+        picker.hidden = false;
+        search.value = '';
+        const label = delivery.querySelector('#shop-location-label-'+select.name).textContent;
+        search.placeholder = label+' ara…';
+        search.setAttribute('aria-label', label+' ara');
+        renderChoices();
+        search.focus({preventScroll:true});
+    }
+    for (const [select, button] of triggers) {
+        // Native select remains the canonical value; custom UI mirrors it.
+        select.required = false;
+        select.hidden = true;
+        button.hidden = false;
+        button.addEventListener('click', () => openPicker(select));
+    }
+    syncLocations();
+    search.addEventListener('input', renderChoices);
+    search.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            highlight(activeIndex + (event.key === 'ArrowDown' ? 1 : -1), true);
+        } else if (event.key === 'Enter') {
+            event.preventDefault(); choose(activeIndex);
+        } else if (event.key === 'Escape') {
+            event.preventDefault(); event.stopPropagation(); closePicker(true);
+        } else if (event.key === 'Tab') {
+            closePicker();
+        }
+    });
+    dialog.addEventListener('pointerdown', event => {
+        if (currentSelect && !picker.contains(event.target) && !event.target.closest('[data-location-trigger]')) closePicker();
+    });
+    dialog.addEventListener('cancel', event => {
+        if (currentSelect) { event.preventDefault(); closePicker(true); }
+    });
+    dialog.addEventListener('close', () => closePicker());
+    delivery.closest('details').addEventListener('toggle', event => { if (!event.currentTarget.open) closePicker(); });
     const message = (text, error = false) => { status.textContent = text; status.dataset.error = String(error); status.hidden = !text; };
     const setBusy = value => {
         busy = value;
+        if (value) closePicker();
         forms.forEach(form => form.querySelectorAll('button,input,textarea,select').forEach(el => { el.disabled = value; }));
         if (!value) {
             province.disabled = !catalogReady;
@@ -760,6 +908,7 @@
             neighborhood.disabled = !catalogReady || !district.value;
             addressSave.disabled = !catalogReady;
         }
+        syncLocations();
     };
     const resetConfirmation = () => { confirming = false; clear.textContent = 'Kayıtlı müşteri bilgilerini sil'; };
     items.forEach(item => item.addEventListener('toggle', () => {
@@ -791,6 +940,7 @@
         sortNames(rows).forEach(row => select.add(new Option(row.name, String(row.id))));
         const matched = rows.find(row => String(row.id) === String(id) || (!id && oldName && row.name.toLocaleLowerCase('tr') === oldName.toLocaleLowerCase('tr')));
         select.value = matched ? String(matched.id) : '';
+        syncLocations();
     }
     const addressMessage = (text, error = false) => {
         addressStatus.textContent = text;
@@ -838,6 +988,7 @@
     });
     district.addEventListener('change', () => {
         setNeighborhood(); neighborhood.disabled = !district.value;
+        syncLocations();
     });
     addressRetry.addEventListener('click', async () => {
         if (busy) return;
@@ -877,6 +1028,14 @@
         event.preventDefault();
         if (busy || !form.reportValidity()) return;
         const section = form.dataset.shopProfileForm;
+        if (section === 'delivery') {
+            const missing = selects.find(select => !select.value);
+            if (missing || !catalogReady) {
+                addressMessage('İl, ilçe ve mahalle seçimlerini tamamla.');
+                if (missing) openPicker(missing);
+                return;
+            }
+        }
         const body = {section, ...Object.fromEntries(sectionFields[section].map(key => [key, form.elements[key].value]))};
         resetConfirmation();
         setBusy(true); message('Kaydediliyor…');
