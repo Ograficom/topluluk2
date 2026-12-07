@@ -77,6 +77,7 @@
                         <div class="r6-push-row"><button type="button" id="r6PushEnable" data-user="{{ $notificationUser->id }}" data-vapid="{{ config('webpush.public_key') }}" data-url="{{ route('notifications.push-subscriptions.store') }}" aria-label="Cihaz bildirimlerini aç"><x-redesign.icon name="bell" /><span>Bildirimler</span><span class="say-m">Aç</span></button></div>
                         <p id="r6PushStatus" role="status" hidden></p>
                         <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" />Favorilerim @if ($favoriteCount)<span class="say-m">{{ $favoriteCount }}</span>@endif</a>
+                        <a href="{{ route('collaborations.index') }}"><x-redesign.icon name="users" />Ortak gönderiler</a>
                         <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" />Abonelikler</a>
                         <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
                         <a href="{{ route('collection.index') }}"><x-redesign.icon name="award" />Koleksiyon</a>

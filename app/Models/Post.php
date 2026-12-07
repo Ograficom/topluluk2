@@ -98,6 +98,26 @@ class Post extends Model
             ->with('user')->first();
     }
 
+    public function collaborators(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'post_collaborators')->withPivot('accepted_at')->withTimestamps();
+    }
+
+    public function coauthors(): BelongsToMany
+    {
+        return $this->collaborators()->wherePivotNotNull('accepted_at');
+    }
+
+    public function canEdit(?User $viewer): bool
+    {
+        if (!$viewer) return false;
+        if ($viewer->is_admin || (int) $viewer->id === (int) $this->user_id) return true;
+        return \App\Services\PostCollaboration::eligible($this) && $viewer->hasVerifiedEmail()
+            && $this->user && !$this->user->trashed()
+            && $this->coauthors()->where('users.id', $viewer->id)->exists()
+            && !\App\Services\PostCollaboration::blocked($this->user, $viewer);
+    }
+
     public function tagRecords(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->withTimestamps();

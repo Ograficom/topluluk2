@@ -71,8 +71,13 @@ class ProfileController extends Controller
 
         $posts = Post::query()
             ->published()
-            ->where('user_id', $user->id)
-            ->with(['user', 'channel', 'advertisement', 'tagRecords'])
+            ->where(fn (Builder $q) => $q->where('user_id', $user->id)
+                ->orWhereHas('coauthors', fn (Builder $authors) => $authors->where('users.id', $user->id)))
+            ->when($viewer, fn (Builder $q) => $q->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
+                ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')))
+            ->whereNotIn('user_id', $user->blockedUsers()->select('users.id'))
+            ->whereNotIn('user_id', $user->blockedByUsers()->select('users.id'))
+            ->with(['user', 'channel', 'advertisement', 'coauthors', 'tagRecords'])
             ->with(['comments' => fn ($query) => $query->with('user')->limit(1)])
             ->withCount('comments')
             ->withCount([

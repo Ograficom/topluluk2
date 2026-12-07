@@ -14,6 +14,7 @@
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
             @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             <x-redesign.dogrulama :user="$r6Author" />
+            @include('posts._coauthors', ['post' => $post])
         </b>
         <span>
             @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif

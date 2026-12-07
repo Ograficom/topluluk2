@@ -304,6 +304,13 @@
           </div>
       @endif
       <input type="text" class="repost-title-input" id="post-title" name="title" value="{{ old('title', $post->title ?? $sharedTitle ?? '') }}" maxlength="255" placeholder="Başlık" aria-label="Başlık" @if(!isset($quoteSource)) required @endif>
+      @if (!isset($post) && !isset($quoteSource))
+        <details style="margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--chip,var(--gray-150,#f0f0f0));color:var(--ink,var(--text-color))">
+            <summary style="cursor:pointer;font-size:14px;font-weight:500">Ortak yazar ekle</summary>
+            <input type="text" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" aria-label="Ortak yazar kullanıcı adları" autocomplete="off" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line,var(--border-color,#ddd));border-radius:10px;background:var(--card,var(--body-bg,#fff));color:inherit">
+            <p style="font-size:12px;margin:7px 0 0;color:var(--muted,var(--color-gray))">En fazla {{ auth()->user()?->isPro() ? 4 : 1 }} ortak yazar. Birden fazla adı virgülle ayır. Davet kabul edilince ortak yazarlık başlar.</p>
+        </details>
+      @endif
       <input type="hidden" id="post-body" name="body" value="{{ old('body', $post->body ?? $sharedBody ?? '') }}">
       <textarea id="post-excerpt" name="excerpt" hidden>{{ old('excerpt', $post->excerpt ?? $sharedExcerpt ?? '') }}</textarea>
       <div class="repost-editor-wrap">

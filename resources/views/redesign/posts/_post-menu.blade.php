@@ -2,7 +2,7 @@
 <div class="acilir sag-ac post-actions-menu" data-post-actions-menu>
     <button class="idug" type="button" data-post-actions-toggle aria-expanded="false" aria-label="Yazı menüsünü aç"><x-redesign.icon name="ellipsis" /></button>
     <ul class="menu-k post-actions-menu__list" data-post-actions-list hidden>
-        @if (auth()->user()?->is($post->user) || auth()->user()?->is_admin)
+        @if ($post->canEdit(auth()->user()))
             <li><a href="{{ route('posts.edit', $post) }}"><x-redesign.icon name="pencil" />Yazıyı düzenle</a></li>
         @endif
         <li><button type="button" class="post-report-trigger" data-post-report-open><x-redesign.icon name="flag" />Yazıyı bildir</button></li>

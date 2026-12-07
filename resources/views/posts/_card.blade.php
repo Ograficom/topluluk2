@@ -25,6 +25,7 @@
                         @endif
                     </a>
 
+                    @include('posts._coauthors', ['post' => $post])
                     <div class="meta">
                         @if ($post->channel)
                             <a href="{{ route('channels.show', $post->channel) }}">{{ $post->channel->name }}</a>
