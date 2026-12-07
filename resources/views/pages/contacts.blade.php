@@ -9,7 +9,7 @@
             <label for="contact-company-website">Bu alanı boş bırakın</label>
             <input id="contact-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off" value="">
         </div>
-        @error('contact_security')<p data-ografi-toast-flash="warning" class="small color-red" role="alert">{{ $message }}</p>@enderror
+        @error('contact_security')<p data-ografi-toast-flash="error" class="small color-red" role="alert">{{ $message }}</p>@enderror
         <h1 class="h3">Destek ekibiyle iletişim</h1>
         <ul class="feedback__list">
             @auth
@@ -30,7 +30,7 @@
                 <li class="form-group">
                     <label class="visually-hidden" for="contact-name">Adın</label>
                     <input id="contact-name" name="name" type="text" value="{{ old('name') }}" maxlength="35" autocomplete="name" placeholder="Adın" required>
-                    @error('name')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
+                    @error('name')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
                 </li>
                 <li class="form-group">
                     <label class="visually-hidden" for="contact-email">E-posta adresin</label>
@@ -42,7 +42,7 @@
                         </button>
                         </div>
                     </div>
-                    @error('email')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
+                    @error('email')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
                 </li>
             @endauth
             <li class="form-group">
@@ -53,13 +53,13 @@
                     </div>
                 </div>
                 <p id="contact-code-status" class="small color-gray" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
-                @error('verification_code')<span data-ografi-toast-flash="warning" class="small color-red" role="alert">{{ $message }}</span>@enderror
+                @error('verification_code')<span data-ografi-toast-flash="error" class="small color-red" role="alert">{{ $message }}</span>@enderror
                 <noscript><p class="small color-red">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
             </li>
             <li class="form-group">
                 <label class="visually-hidden" for="contact-sub">Konu</label>
                 <input id="contact-sub" name="subject" type="text" value="{{ old('subject', request('subject')) }}" maxlength="45" placeholder="Konu" required>
-                @error('subject')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
+                @error('subject')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
             </li>
             <li class="form-group">
                 <label class="visually-hidden" for="contact-recipient">İlgili birim</label>
@@ -72,18 +72,18 @@
                     <option value="bug" @selected(old('recipient', request('recipient')) === 'bug')>Hata bildirimi</option>
                     <option value="suggestion" @selected(old('recipient', request('recipient')) === 'suggestion')>Görüş ve öneri</option>
                 </select>
-                @error('recipient')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
+                @error('recipient')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
             </li>
             <li class="form-group">
                 <label class="visually-hidden" for="contact-message">Mesajın</label>
                 <textarea id="contact-message" name="message" rows="8" maxlength="10000" placeholder="Mesajını yaz..." required>{{ old('message') }}</textarea>
-                @error('message')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
+                @error('message')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
             </li>
             <li class="form-group">
                 <label class="small color-gray" for="contact-attachments">Dosya ekleri (en fazla 5 dosya, her biri 2 MB)</label>
                 <input id="contact-attachments" class="form-attachments" name="attachments[]" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,.txt,.doc,.docx">
-                @error('attachments')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
-                @error('attachments.*')<span data-ografi-toast-flash="warning" class="small color-red">{{ $message }}</span>@enderror
+                @error('attachments')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
+                @error('attachments.*')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
             </li>
             @if (filled(config('services.turnstile.site_key')))
                 <li class="form-group">
@@ -153,8 +153,8 @@
                 }
             };
             const show = (message, error = false) => {
-                if (error && window.ografiToast?.warning) {
-                    window.ografiToast.warning(message);
+                if (error && window.ografiToast?.error) {
+                    window.ografiToast.error(message);
                     return;
                 }
                 status.textContent = message;
@@ -163,9 +163,9 @@
             };
 
             email?.addEventListener('invalid', event => {
-                if (!window.ografiToast?.warning) return;
+                if (!window.ografiToast?.error) return;
                 event.preventDefault();
-                window.ografiToast.warning(email.validationMessage);
+                window.ografiToast.error(email.validationMessage);
                 email.focus({preventScroll:true});
             });
             email?.addEventListener('input', () => {
