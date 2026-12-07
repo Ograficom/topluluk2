@@ -19,7 +19,7 @@ final class EditorInlineHtml
         'noscript', 'textarea', 'title', 'xmp', 'plaintext', 'head',
     ];
 
-    public static function render(mixed $value): string
+    public static function render(mixed $value, ?callable $textRenderer = null): string
     {
         if (! is_string($value) || $value === '') return '';
 
@@ -36,17 +36,17 @@ final class EditorInlineHtml
         }
 
         $body = $document->getElementsByTagName('body')->item(0);
-        if (! $loaded || ! $body) return self::escape($value);
+        if (! $loaded || ! $body) return $textRenderer ? $textRenderer($value) : self::escape($value);
 
-        return self::children($body);
+        return self::children($body, $textRenderer);
     }
 
-    private static function children(DOMNode $node): string
+    private static function children(DOMNode $node, ?callable $textRenderer): string
     {
         $html = '';
         foreach ($node->childNodes as $child) {
             if ($child instanceof DOMText) {
-                $html .= nl2br(self::escape($child->nodeValue ?? ''), false);
+                $html .= nl2br($textRenderer ? $textRenderer($child->nodeValue ?? '') : self::escape($child->nodeValue ?? ''), false);
                 continue;
             }
 
@@ -58,7 +58,7 @@ final class EditorInlineHtml
                 continue;
             }
 
-            $content = self::children($child);
+            $content = self::children($child, $textRenderer);
             if (! in_array($tag, self::TAGS, true)) {
                 $html .= $content;
                 if (in_array($tag, ['p', 'div', 'li'], true)) $html .= '<br>';

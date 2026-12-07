@@ -15,13 +15,15 @@ class ProfileNoteSpamFilter
         return false;
     }
 
-    public function segments(string $body): array
+    public function segments(string $body, ?array $words = null): array
     {
-        $settings = SiteSetting::current();
-        $words = array_merge(
-            $settings?->comment_spam_enabled ? (array) $settings->comment_spam_words : [],
-            $settings?->post_spam_enabled ? (array) $settings->post_spam_words : [],
-        );
+        if ($words === null) {
+            $settings = SiteSetting::current();
+            $words = array_merge(
+                $settings?->comment_spam_enabled ? (array) $settings->comment_spam_words : [],
+                $settings?->post_spam_enabled ? (array) $settings->post_spam_words : [],
+            );
+        }
         preg_match_all('/[\p{L}\p{N}]+/u', $body, $matches, PREG_OFFSET_CAPTURE);
         $tokens = $matches[0] ?? [];
         $normalized = array_map(fn ($token) => $this->normalize($token[0]), $tokens);

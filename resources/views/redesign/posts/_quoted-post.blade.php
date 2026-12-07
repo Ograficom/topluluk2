@@ -4,8 +4,8 @@
         <a href="{{ route('posts.show', $source) }}">
             <div class="g">
                 <span class="kim-a"><x-redesign.avatar :user="$source->user" :size="20" :name="$source->user ? null : 'OgraFi yazarı'" />{{ $source->user?->displayName() ?? 'OgraFi yazarı' }}</span>
-                <b>{{ $source->title }}</b>
-                @if (filled($source->excerpt))<p>{{ $source->excerpt }}</p>@endif
+                <b>{!! \App\Support\SpamWordMask::render($source->title) !!}</b>
+                @if (filled($source->excerpt))<p>{!! \App\Support\SpamWordMask::render($source->excerpt) !!}</p>@endif
             </div>
             @if ($sourceImage = $source->socialPreviewImageUrl())
                 <img src="{{ $sourceImage }}" alt="" loading="lazy">

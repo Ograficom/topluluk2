@@ -91,7 +91,7 @@
     <article class="kart makale" data-post-id="{{ $post->id }}">
         @include('posts._author', ['post' => $post, 'r6Menu' => true])
 
-        <h1>{{ $post->title }}</h1>
+        <h1>{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
 
         @php
             $editorContent = json_decode($post->body, true);
@@ -145,7 +145,7 @@
                 <nav aria-label="Yazının içindekiler listesi">
                     <ul class="post-toc__list">
                         @foreach ($tocHeadings as $heading)
-                            <li><a class="post-toc__link" style="--toc-indent:{{ $heading['level'] - 2 }}" href="#{{ $heading['id'] }}">{{ $heading['text'] }}</a></li>
+                            <li><a class="post-toc__link" style="--toc-indent:{{ $heading['level'] - 2 }}" href="#{{ $heading['id'] }}">{!! \App\Support\SpamWordMask::render($heading['text']) !!}</a></li>
                         @endforeach
                     </ul>
                 </nav>
@@ -157,10 +157,10 @@
                     @php $blockData = $block['data'] ?? []; @endphp
                     @switch($block['type'] ?? '')
                         @case('header')
-                            <h{{ min(4, max(2, (int) ($blockData['level'] ?? 2))) }} @if(isset($tocHeadings[$blockIndex])) id="{{ $tocHeadings[$blockIndex]['id'] }}" class="post-toc-heading" @endif>{!! \App\Support\EditorInlineHtml::render($blockData['text'] ?? '') !!}</h{{ min(4, max(2, (int) ($blockData['level'] ?? 2))) }}>
+                            <h{{ min(4, max(2, (int) ($blockData['level'] ?? 2))) }} @if(isset($tocHeadings[$blockIndex])) id="{{ $tocHeadings[$blockIndex]['id'] }}" class="post-toc-heading" @endif>{!! \App\Support\SpamWordMask::editor($blockData['text'] ?? '') !!}</h{{ min(4, max(2, (int) ($blockData['level'] ?? 2))) }}>
                             @break
                         @case('paragraph')
-                            @if (filled($blockData['text'] ?? ''))@if(isset($tocHeadings[$blockIndex]))<p id="{{ $tocHeadings[$blockIndex]['id'] }}" class="post-toc-heading">@else<p>@endif{!! \App\Support\EditorInlineHtml::render($blockData['text']) !!}</p>@endif
+                            @if (filled($blockData['text'] ?? ''))@if(isset($tocHeadings[$blockIndex]))<p id="{{ $tocHeadings[$blockIndex]['id'] }}" class="post-toc-heading">@else<p>@endif{!! \App\Support\SpamWordMask::editor($blockData['text']) !!}</p>@endif
                             @if (! $galleryHasPosition && ! $inlineGalleryShown && filled($blockData['text'] ?? ''))
                                 @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
                                 @php $inlineGalleryShown = true; @endphp
@@ -192,23 +192,23 @@
                                     @foreach (($blockData['items'] ?? []) as $item)
                                         <li style="display:flex;align-items:baseline;gap:8px">
                                             <span role="img" aria-label="{{ data_get($item, 'meta.checked', false) ? 'Tamamlandı' : 'Tamamlanmadı' }}" style="flex-shrink:0">{{ data_get($item, 'meta.checked', false) ? '☑' : '☐' }}</span>
-                                            <span>{!! \App\Support\EditorInlineHtml::render(is_array($item) ? ($item['content'] ?? '') : $item) !!}</span>
+                                            <span>{!! \App\Support\SpamWordMask::editor(is_array($item) ? ($item['content'] ?? '') : $item) !!}</span>
                                         </li>
                                     @endforeach
                                 </ul>
                             @else
                                 <{{ $listTag }}>
                                     @foreach (($blockData['items'] ?? []) as $item)
-                                        <li>{!! \App\Support\EditorInlineHtml::render(is_array($item) ? ($item['content'] ?? '') : $item) !!}</li>
+                                        <li>{!! \App\Support\SpamWordMask::editor(is_array($item) ? ($item['content'] ?? '') : $item) !!}</li>
                                     @endforeach
                                 </{{ $listTag }}>
                             @endif
                             @break
                         @case('quote')
-                            <blockquote><p>{!! \App\Support\EditorInlineHtml::render($blockData['text'] ?? '') !!}</p>@if (filled($blockData['caption'] ?? ''))<cite>{!! \App\Support\EditorInlineHtml::render($blockData['caption']) !!}</cite>@endif</blockquote>
+                            <blockquote><p>{!! \App\Support\SpamWordMask::editor($blockData['text'] ?? '') !!}</p>@if (filled($blockData['caption'] ?? ''))<cite>{!! \App\Support\SpamWordMask::editor($blockData['caption']) !!}</cite>@endif</blockquote>
                             @break
                         @case('code')
-                            <pre><code>{{ $blockData['code'] ?? '' }}</code></pre>
+                            <pre><code>{!! \App\Support\SpamWordMask::render($blockData['code'] ?? '') !!}</code></pre>
                             @break
                         @case('interactiveMedia')
                             @if (in_array($blockData['preset'] ?? null, ['moon', 'sun', 'mars', 'jupiter', 'blackhole'], true))
@@ -247,7 +247,7 @@
                         @case('table')
                             <div class="editorjs-table-wrap"><table>
                                 @foreach (($blockData['content'] ?? []) as $row)
-                                    <tr>@foreach ($row as $cell)<td>{!! \App\Support\EditorInlineHtml::render($cell) !!}</td>@endforeach</tr>
+                                    <tr>@foreach ($row as $cell)<td>{!! \App\Support\SpamWordMask::editor($cell) !!}</td>@endforeach</tr>
                                 @endforeach
                             </table></div>
                             @break
@@ -256,7 +256,7 @@
             @else
                 @foreach (preg_split('/\\R{2,}/', trim($post->body)) ?: [] as $paragraph)
                     @if (filled($paragraph) && ! str_starts_with(trim($paragraph), 'Bu içerik RSS kaynağından alınmıştır. Kaynak:'))
-                        <p>{!! nl2br(e($paragraph)) !!}</p>
+                        <p>{!! nl2br(\App\Support\SpamWordMask::render($paragraph)) !!}</p>
                         @if (! $inlineGalleryShown)
                             @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
                             @php $inlineGalleryShown = true; @endphp
