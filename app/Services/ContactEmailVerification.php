@@ -92,9 +92,18 @@ class ContactEmailVerification
         }
     }
 
+    public function requiresCode(Request $request): bool
+    {
+        return ! ($request->user()?->hasVerifiedEmail() ?? false);
+    }
+
     public function consume(Request $request, array $validated, Closure $beforeConsume): void
     {
         $email = $this->protection->validateSender($request, $validated);
+        if (! $this->requiresCode($request)) {
+            $beforeConsume();
+            return;
+        }
         $key = $this->key($request, $email);
 
         try {

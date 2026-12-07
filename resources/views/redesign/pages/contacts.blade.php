@@ -63,6 +63,7 @@
             </div>
         @endif
 
+        @if ($contactRequiresCode)
         <div class="alan">
             <label class="et" for="contact-code">E-posta doğrulama kodu</label>
             <span @class(['girdi', 'kod-a', 'hata' => $errors->has('verification_code')]) id="contact-code-field">
@@ -74,6 +75,7 @@
             @error('verification_code')<p data-ografi-toast-flash="error" class="hata-m" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
             <noscript><p class="hata-m">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
         </div>
+        @endif
 
         <div class="alan">
             <label class="et" for="contact-sub">Konu</label>
@@ -127,7 +129,7 @@
         @endif
 
         <div class="dug-sira">
-            <button id="contact-submit" class="mavi b" name="send_btn" type="submit" disabled><x-redesign.icon name="send" />Mesajı gönder</button>
+            <button id="contact-submit" class="mavi b" name="send_btn" type="submit" @disabled($contactRequiresCode)><x-redesign.icon name="send" />Mesajı gönder</button>
         </div>
         @if (blank($supportEmail))
             <p class="ipucu iletisim-not">Destek e-posta bildirimi yapılandırılmamış. Mesajın yönetim paneline kaydedilir.</p>
@@ -155,7 +157,7 @@
                         : (list.length === 1 ? list[0].name : list.length + ' dosya: ' + list.map(file => file.name).join(', '));
                 });
             }
-            if (!form || !code || !codeField || !send || !submit || !status) return;
+            if (!form || !submit) return;
             const attachmentInput = document.getElementById('contact-attachments');
             attachmentInput?.addEventListener('change', () => {
                 const selected = Array.from(attachmentInput.files || []);
@@ -169,6 +171,7 @@
                 else window.alert(message);
             });
 
+            if (!code || !codeField || !send || !status) return;
             const verify = document.getElementById('contact-verify-code');
             const verifiedMark = document.getElementById('contact-verified-mark');
             if (!verify || !verifiedMark) return;

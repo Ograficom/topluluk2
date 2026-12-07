@@ -456,6 +456,7 @@ class CommunityController extends Controller
         $email = (string) ($request->user()?->email ?? $request->old('email', ''));
         return view('pages.contacts', [
             'supportEmail' => config('mail.from.address'),
+            'contactRequiresCode' => app(ContactEmailVerification::class)->requiresCode($request),
             'contactCodePending' => app(ContactEmailVerification::class)->hasPendingCode($request, $email),
             'contactEmailVerified' => app(ContactEmailVerification::class)->isVerified($request, $email),
         ]);

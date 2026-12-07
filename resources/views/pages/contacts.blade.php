@@ -21,9 +21,11 @@
                             <span style="font-size:.8rem;color:var(--color-gray);overflow-wrap:anywhere;">{{ auth()->user()->email }}</span>
                         </div>
                         <span aria-hidden="true" style="margin-left:auto;color:var(--color-primary);font-size:.8rem;font-weight:600;">Hesabın</span>
+                        @if ($contactRequiresCode)
                         <button id="contact-send-code" class="btn btn-secondary" type="button" data-url="{{ route('contacts.code') }}" aria-label="E-postayı doğrula" title="E-postayı doğrula" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--color-primary);flex:0 0 34px;">
                             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 7 17"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
                         </button>
+                        @endif
                     </div>
                 </li>
             @else
@@ -45,6 +47,7 @@
                     @error('email')<span data-ografi-toast-flash="error" class="small color-red">{{ $message }}</span>@enderror
                 </li>
             @endauth
+            @if ($contactRequiresCode)
             <li class="form-group">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <div id="contact-code-field" style="flex:1;min-width:140px;{{ ($contactCodePending || $contactEmailVerified) ? '' : 'display:none;' }}" @if (! $contactCodePending && ! $contactEmailVerified) hidden @endif>
@@ -57,6 +60,7 @@
                 @error('verification_code')<span data-ografi-toast-flash="error" class="small color-red" role="alert">{{ $message }}</span>@enderror
                 <noscript><p class="small color-red">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
             </li>
+            @endif
             <li class="form-group">
                 <label class="visually-hidden" for="contact-sub">Konu</label>
                 <input id="contact-sub" name="subject" type="text" value="{{ old('subject', request('subject')) }}" maxlength="45" placeholder="Konu" required>
@@ -93,7 +97,7 @@
                 </li>
             @endif
             <li>
-                <button id="contact-submit" class="btn btn-primary" name="send_btn" type="submit" disabled>Mesajı gönder</button>
+                <button id="contact-submit" class="btn btn-primary" name="send_btn" type="submit" @disabled($contactRequiresCode)>Mesajı gönder</button>
             </li>
         </ul>
         @if (blank($supportEmail))
@@ -118,7 +122,7 @@
             const send = document.getElementById('contact-send-code');
             const submit = document.getElementById('contact-submit');
             const status = document.getElementById('contact-code-status');
-            if (!form || !code || !codeField || !send || !submit || !status) return;
+            if (!form || !submit) return;
             const attachmentInput = document.getElementById('contact-attachments');
             attachmentInput?.addEventListener('change', () => {
                 const selected = Array.from(attachmentInput.files || []);
@@ -132,6 +136,7 @@
                 else window.alert(message);
             });
 
+            if (!code || !codeField || !send || !status) return;
             const verify = document.getElementById('contact-verify-code');
             const verifiedMark = document.getElementById('contact-verified-mark');
             if (!verify || !verifiedMark) return;
