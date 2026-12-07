@@ -139,6 +139,30 @@ class RedesignTest extends TestCase
         $this->postJson($url)->assertOk()->assertJsonPath('emoji', '❤️');
     }
 
+    public function test_comment_reaction_remains_saved_when_reputation_fails(): void
+    {
+        [, , $post, $comment] = $this->content();
+        $reader = User::factory()->create();
+        $url = route('posts.comments.reactions.like', ['post' => $post, 'comment' => $comment]);
+
+        $this->mock(\App\Services\ReputationService::class, function ($mock): void {
+            $mock->shouldReceive('award')->once()->andThrow(new \RuntimeException('Reputation unavailable'));
+            $mock->shouldReceive('revoke')->once()->andThrow(new \RuntimeException('Reputation unavailable'));
+        });
+
+        $this->actingAs($reader)->postJson($url, ['emoji' => '😂'])
+            ->assertOk()->assertJsonPath('emoji', '😂')->assertJsonPath('reactions.0.count', 1);
+        $this->assertDatabaseHas('comment_reactions', [
+            'comment_id' => $comment->id, 'user_id' => $reader->id, 'emoji' => '😂',
+        ]);
+
+        $this->postJson($url, ['emoji' => '😂'])
+            ->assertOk()->assertJsonPath('emoji', null)->assertJsonCount(0, 'reactions');
+        $this->assertDatabaseMissing('comment_reactions', [
+            'comment_id' => $comment->id, 'user_id' => $reader->id,
+        ]);
+    }
+
     public function test_channel_subscription_answers_json(): void
     {
         [, $channel] = $this->content();
