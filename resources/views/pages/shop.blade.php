@@ -28,6 +28,17 @@
     .og-shop .os-panel { background:transparent; border-radius:0; padding:18px; min-width:0 }
     .og-shop .os-panel + .os-panel { padding-top:0 }
     .og-shop .os-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .og-shop .os-tools { display:flex; align-items:center; gap:5px; flex:none }
+    .og-shop .os-tool { width:36px; height:36px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; color:var(--shop-ink); transition:background .18s,color .18s }
+    .og-shop .os-tool svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+    .og-shop .os-tool:hover,.og-shop .os-tool:focus-visible { background:var(--shop-chip); color:var(--shop-accent) }
+    .og-shop .os-tool-dialog { box-sizing:border-box; width:min(360px,calc(100% - 32px)); max-width:none; border:0; border-radius:20px; padding:18px; background:var(--shop-card); color:var(--shop-ink); margin:auto; position:fixed; inset:0; font:inherit }
+    .og-shop .os-tool-dialog::backdrop { background:rgba(0,0,0,.35) }
+    .og-shop .os-tool-dialog .os-heading { margin-bottom:14px }
+    .og-shop .os-tool-empty { text-align:center; padding:16px 6px 10px; display:grid; gap:8px; justify-items:center }
+    .og-shop .os-tool-empty > svg { width:36px; height:36px; color:var(--shop-muted); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+    .og-shop .os-tool-link { color:var(--shop-accent); font-weight:600; padding:6px }
+    @media(max-width:480px) { .og-shop .os-tools { gap:2px } .og-shop .os-tool { width:34px; height:34px } .og-shop .os-tool svg { width:20px; height:20px } }
     .og-shop h1,.og-shop h2,.og-shop h3,.og-shop p { margin:0 }
     .og-shop h1 { font-size:24px; line-height:1.2; font-weight:700; letter-spacing:-.5px }
     .og-shop h2 { font-size:18px; font-weight:650; line-height:1.3 }
@@ -90,7 +101,11 @@
     <section class="os-panel" aria-labelledby="shop-title">
         <div class="os-heading">
             <h1 id="shop-title">Shop</h1>
-            <span class="os-caption">Yakında</span>
+            <div class="os-tools" role="group" aria-label="Mağaza işlemleri">
+                <button type="button" class="os-tool" data-shop-tool="cart" aria-haspopup="dialog" aria-label="Sepetim" title="Sepetim"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg></button>
+                <button type="button" class="os-tool" data-shop-tool="favorites" aria-haspopup="dialog" aria-label="Favorilerim" title="Favorilerim"><x-redesign.icon name="heart" /></button>
+                <button type="button" class="os-tool" data-shop-tool="profile" aria-haspopup="dialog" aria-label="Shop profilim" title="Shop profilim"><x-redesign.icon name="user-round" /></button>
+            </div>
         </div>
         <div data-shop-slides>
             <div class="os-hero" data-shop-slide>
@@ -151,8 +166,58 @@
         </div>
     </section>
 
+    <dialog class="os-tool-dialog" data-shop-dialog aria-labelledby="shop-dialog-title">
+        <div class="os-heading">
+            <h2 id="shop-dialog-title">Mağaza</h2>
+            <form method="dialog"><button type="submit" class="os-tool" aria-label="Kapat"><x-redesign.icon name="x" /></button></form>
+        </div>
+        <div class="os-tool-empty" data-shop-panel="cart" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>
+            <strong>Sepetiniz boş</strong>
+            <p class="os-caption">Satış başladığında ürünleri sepetinize ekleyebilirsiniz.</p>
+        </div>
+        <div class="os-tool-empty" data-shop-panel="favorites" hidden>
+            <x-redesign.icon name="heart" />
+            <strong>Favori ürününüz yok</strong>
+            <p class="os-caption">Mağazanın favori ürün özelliği yakında açılacak.</p>
+        </div>
+        <div class="os-tool-empty" data-shop-panel="profile" hidden>
+            <x-redesign.icon name="user-round" />
+            @auth
+                <strong>{{ auth()->user()->name }}</strong>
+                <p class="os-caption">Mağaza profili ve siparişler satışa açıldığında kullanılabilir olacak.</p>
+            @else
+                <strong>Shop profilim</strong>
+                <p class="os-caption">Hesabınızla giriş yapabilirsiniz.</p>
+                <a class="os-tool-link" href="{{ route('login') }}">Giriş yap</a>
+            @endauth
+        </div>
+    </dialog>
+
 </div>
 <script>
+(() => {
+    const dialog = document.querySelector('[data-shop-dialog]');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    const titles = {cart:'Sepetim', favorites:'Favorilerim', profile:'Shop profilim'};
+    let opener = null;
+    document.querySelectorAll('[data-shop-tool]').forEach(button => {
+        button.addEventListener('click', () => {
+            const panel = button.dataset.shopTool;
+            if (!Object.hasOwn(titles,panel) || dialog.open) return;
+            opener = button;
+            dialog.querySelector('#shop-dialog-title').textContent = titles[panel];
+            dialog.querySelectorAll('[data-shop-panel]').forEach(el => { el.hidden = el.dataset.shopPanel !== panel; });
+            dialog.showModal();
+        });
+    });
+    dialog.addEventListener('close', () => { if (opener) opener.focus(); });
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+})();
 (() => {
     const root = document.querySelector('[data-shop-slides]');
     if (!root) return;
