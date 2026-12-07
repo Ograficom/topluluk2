@@ -2,7 +2,12 @@
 
 @section('r6', '1')
 @section('r6-fab-yok', '1')
-@section('title', 'Ödeme | Shop')
+@php
+    $isProCheckout = isset($proPlan);
+    $isGooglePayTest = $isProCheckout || request()->query('google-pay') === 'test';
+    $returnUrl = $isProCheckout ? route('settings.section', 'pro') : route('shop');
+@endphp
+@section('title', $isProCheckout ? 'PRO ödeme testi | OgraFi' : 'Ödeme | Shop')
 @section('robots', 'noindex,nofollow')
 
 @push('head')
@@ -82,21 +87,21 @@
 @endpush
 
 @section('content')
-<div class="og-checkout" data-checkout data-google-pay-test="{{ request()->query('google-pay') === 'test' ? '1' : '0' }}">
+<div class="og-checkout" data-checkout data-pro-checkout="{{ $isProCheckout ? '1' : '0' }}" data-google-pay-test="{{ $isGooglePayTest ? '1' : '0' }}">
     <header class="co-head">
-        <a class="co-back" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" /> Mağazaya dön</a>
+        <a class="co-back" href="{{ $returnUrl }}"><x-redesign.icon name="chevron-left" /> {{ $isProCheckout ? 'PRO ayarlarına dön' : 'Mağazaya dön' }}</a>
         <div class="co-heading">
             <span class="co-heading-icon" aria-hidden="true"><x-redesign.icon name="shopping-bag" /></span>
             <div>
-                <h1>Ödeme</h1>
-                <p class="co-muted">Sepetindeki ürünleri ve sipariş özetini kontrol et.</p>
+                <h1>{{ $isProCheckout ? 'PRO ödeme testi' : 'Ödeme' }}</h1>
+                <p class="co-muted">{{ $isProCheckout ? 'Seçtiğin PRO paketini kontrol et. Bu işlem yalnızca test amaçlıdır.' : 'Sepetindeki ürünleri ve sipariş özetini kontrol et.' }}</p>
             </div>
         </div>
     </header>
     <div class="co-grid" data-checkout-review>
         <section class="co-products" aria-labelledby="co-products">
             <div class="co-section-head">
-                <h2 id="co-products">Sepetindeki ürünler</h2>
+                <h2 id="co-products">{{ $isProCheckout ? 'Seçilen PRO paketi' : 'Sepetindeki ürünler' }}</h2>
                 <span class="co-count" data-checkout-badge>–</span>
             </div>
             <div class="co-list">
@@ -110,10 +115,12 @@
                             @endif
                         </span>
                         <span class="co-info">
-                            <a href="{{ route('shop.product', ['slug' => $slug]) }}">{{ $product['name'] }}</a>
+                            <a href="{{ $isProCheckout ? $returnUrl : route('shop.product', ['slug' => $slug]) }}">{{ $product['name'] }}</a>
                             <span class="co-price">@if (isset($product['price']) && is_numeric($product['price']) && (float) $product['price'] >= 0){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat belirlenmedi @endif</span>
                         </span>
-                        <button type="button" class="co-remove" data-checkout-remove="{{ $slug }}" aria-label="{{ $product['name'] }} ürününü sepetten çıkar"><x-redesign.icon name="x" /></button>
+                        @unless ($isProCheckout)
+                            <button type="button" class="co-remove" data-checkout-remove="{{ $slug }}" aria-label="{{ $product['name'] }} ürününü sepetten çıkar"><x-redesign.icon name="x" /></button>
+                        @endunless
                     </article>
                 @endforeach
             </div>
@@ -126,17 +133,22 @@
             <noscript><p class="co-muted">Sepetini görmek için JavaScript'i etkinleştir.</p></noscript>
         </section>
         <section class="co-summary" aria-labelledby="co-summary-title">
-            <h2 id="co-summary-title">Sipariş özeti</h2>
-            <div class="co-line"><span class="co-muted">Ürün sayısı</span><strong data-checkout-count>–</strong></div>
+            <h2 id="co-summary-title">{{ $isProCheckout ? 'Abonelik özeti' : 'Sipariş özeti' }}</h2>
+            <div class="co-line"><span class="co-muted">{{ $isProCheckout ? 'Paket sayısı' : 'Ürün sayısı' }}</span><strong data-checkout-count>–</strong></div>
             <div class="co-line"><span class="co-muted">Ara toplam</span><strong data-checkout-subtotal>–</strong></div>
-            <div class="co-line"><span class="co-muted">Kargo</span><span class="co-muted">Henüz belirlenmedi</span></div>
-            <div class="co-line co-total"><span>Ürün toplamı</span><span data-checkout-total>–</span></div>
-            @if (request()->query('google-pay') === 'test')
+            @if ($isProCheckout)
+                <div class="co-line"><span class="co-muted">Üyelik süresi</span><strong>{{ $proPlan === 'yearly' ? '1 yıl' : '1 ay' }}</strong></div>
+                <div class="co-line"><span class="co-muted">Yenileme</span><strong>Otomatik değil</strong></div>
+            @else
+                <div class="co-line"><span class="co-muted">Kargo</span><span class="co-muted">Henüz belirlenmedi</span></div>
+            @endif
+            <div class="co-line co-total"><span>{{ $isProCheckout ? 'Paket toplamı' : 'Ürün toplamı' }}</span><span data-checkout-total>–</span></div>
+            @if ($isGooglePayTest)
                 <h2>Ödeme yöntemi</h2>
                 <div class="co-google-pay" data-google-pay-button hidden></div>
                 <p class="co-muted" data-google-pay-status role="status">Google Pay test ortamı yükleniyor…</p>
                 <p class="co-test-error" data-google-pay-error role="alert" hidden></p>
-                <div class="co-availability"><div><strong>Google Pay — Test modu</strong><p>Gerçek ödeme alınmaz. Sipariş oluşturulmaz ve kart bilgileri OgraFi tarafından saklanmaz. Tutar yalnızca ürünlerin test toplamıdır.</p></div></div>
+                <div class="co-availability"><div><strong>Google Pay — Test modu</strong><p>{{ $isProCheckout ? 'Gerçek ödeme alınmaz, PRO üyeliği etkinleştirilmez veya uzatılmaz. Kart bilgileri OgraFi tarafından saklanmaz.' : 'Gerçek ödeme alınmaz. Sipariş oluşturulmaz ve kart bilgileri OgraFi tarafından saklanmaz. Tutar yalnızca ürünlerin test toplamıdır.' }}</p></div></div>
             @else
             <button class="co-pay" type="button" disabled>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -152,21 +164,21 @@
                 @endif
             @endauth
             @endif
-            <a class="co-continue" href="{{ route('shop') }}"><x-redesign.icon name="chevron-left" />Alışverişe devam et</a>
+            <a class="co-continue" href="{{ $returnUrl }}"><x-redesign.icon name="chevron-left" />{{ $isProCheckout ? 'PRO ayarlarına dön' : 'Alışverişe devam et' }}</a>
         </section>
     </div>
-    @if (request()->query('google-pay') === 'test')
+    @if ($isGooglePayTest)
         <section class="co-test-result" data-google-pay-result hidden aria-labelledby="co-test-result-title">
             <span class="co-test-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
             <h2 id="co-test-result-title" tabindex="-1">Google Pay testi tamamlandı</h2>
-            <p class="co-muted">Google Pay test yanıtı başarıyla alındı. Gerçek ödeme yapılmadı ve sipariş oluşturulmadı.</p>
+            <p class="co-muted">{{ $isProCheckout ? 'Google Pay test yanıtı alındı. Gerçek ödeme yapılmadı ve PRO üyeliği etkinleştirilmedi.' : 'Google Pay test yanıtı başarıyla alındı. Gerçek ödeme yapılmadı ve sipariş oluşturulmadı.' }}</p>
             <div class="co-test-details">
                 <div class="co-line"><span class="co-muted">Ödeme yöntemi</span><strong>Google Pay (Test)</strong></div>
-                <div class="co-line"><span class="co-muted">Ürün sayısı</span><strong data-test-count></strong></div>
+                <div class="co-line"><span class="co-muted">{{ $isProCheckout ? 'Paket sayısı' : 'Ürün sayısı' }}</span><strong data-test-count></strong></div>
                 <div class="co-line co-total"><span>Test tutarı</span><strong data-test-total></strong></div>
             </div>
             <button type="button" class="co-continue" data-test-back>Ödeme ekranına dön</button>
-            <a class="co-continue" href="{{ route('shop') }}">Mağazaya dön</a>
+            <a class="co-continue" href="{{ $returnUrl }}">{{ $isProCheckout ? 'PRO ayarlarına dön' : 'Mağazaya dön' }}</a>
         </section>
     @endif
 </div>
@@ -180,6 +192,7 @@
     const format = new Intl.NumberFormat('tr-TR', {minimumFractionDigits:2,maximumFractionDigits:2});
     let cart = new Set();
     const testMode = root.dataset.googlePayTest === '1';
+    const proCheckout = root.dataset.proCheckout === '1';
     const googleButton = root.querySelector('[data-google-pay-button]');
     const googleStatus = root.querySelector('[data-google-pay-status]');
     const googleError = root.querySelector('[data-google-pay-error]');
@@ -209,7 +222,7 @@
         try {
             // Must run directly within the Google Pay button's click gesture.
             client.loadPaymentData({...base,allowedPaymentMethods:[testCard],
-                merchantInfo:{merchantName:'OgraFi Shop',merchantId:'12345678901234567890'},
+                merchantInfo:{merchantName:proCheckout ? 'OgraFi PRO' : 'OgraFi Shop'},
                 transactionInfo:{totalPriceStatus:'FINAL',totalPrice:(cents/100).toFixed(2),currencyCode:'TRY',countryCode:'TR'}
             }).then(data => {
                 if (!data?.paymentMethodData?.tokenizationData?.token) throw new Error('Test yanıtı eksik.');
@@ -238,6 +251,7 @@
         } catch (_) { googleStatus.textContent = 'Google Pay test ortamı başlatılamadı.'; }
     }
     function read() {
+        if (proCheckout) { cart = new Set(allowed); return; }
         try {
             const saved = JSON.parse(localStorage.getItem(key) || '[]');
             cart = new Set(Array.isArray(saved) ? saved.filter(slug => allowed.has(slug)) : []);
@@ -255,7 +269,7 @@
         });
         root.querySelector('[data-checkout-empty]').hidden = cart.size !== 0;
         root.querySelector('[data-checkout-count]').textContent = String(cart.size);
-        root.querySelector('[data-checkout-badge]').textContent = cart.size + ' ürün';
+        root.querySelector('[data-checkout-badge]').textContent = cart.size + (proCheckout ? ' paket' : ' ürün');
         root.querySelector('[data-checkout-subtotal]').textContent = complete ? format.format(total / 100) + ' ₺' : 'Belirlenmedi';
         root.querySelector('[data-checkout-total]').textContent = complete ? format.format(total / 100) + ' ₺' : 'Belirlenmedi';
         currentTotal = total;
