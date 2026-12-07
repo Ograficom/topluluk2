@@ -272,8 +272,13 @@ Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy'));
 Route::get('/contacts', [CommunityController::class, 'contacts'])->name('contacts');
 Route::get('/shop', function () {
     abort_unless(\App\Models\ShopSetting::isPublicEnabled(), 404);
-    return view('pages.shop');
+    return response()->view('pages.shop')->header('Cache-Control', 'private, no-store');
 })->name('shop');
+Route::middleware(['auth', 'throttle:30,1,shop-customer-profile'])->group(function (): void {
+    Route::get('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'show'])->name('shop.customer.show');
+    Route::patch('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'update'])->name('shop.customer.update');
+    Route::delete('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'destroy'])->name('shop.customer.destroy');
+});
 Route::get('/shop/sepet/odeme', function () {
     abort_unless(\App\Models\ShopSetting::isPublicEnabled(), 404);
     $products = \App\Models\ShopSetting::productsForDisplay();

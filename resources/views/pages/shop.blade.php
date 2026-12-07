@@ -85,6 +85,23 @@
     .og-shop .os-tool-dialog { box-sizing:border-box; width:min(360px,calc(100% - 32px)); max-width:none; border:0; border-radius:20px; padding:18px; background:var(--shop-card); color:var(--shop-ink); margin:auto; position:fixed; inset:0; font:inherit }
     .og-shop .os-tool-dialog::backdrop { background:rgba(0,0,0,.35) }
     .og-shop .os-tool-dialog .os-heading { margin-bottom:14px }
+    .og-shop .os-tool-dialog:has([data-shop-profile-form]:not([hidden])) { width:min(420px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain }
+    .og-shop .os-customer { text-align:left; min-width:0 }
+    .og-shop .os-customer-form,.og-shop .os-customer-section { display:grid; gap:12px }
+    .og-shop .os-customer-section + .os-customer-section { border-top:1px solid var(--shop-line); padding-top:14px }
+    .og-shop .os-customer-section h3 { font-size:14px; font-weight:650 }
+    .og-shop .os-customer-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+    .og-shop .os-customer-field { display:grid; gap:5px; min-width:0; font-size:12px; font-weight:600 }
+    .og-shop .os-customer-field input,.og-shop .os-customer-field textarea { display:block; width:100%; min-width:0; border:1px solid var(--shop-line); border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); font:inherit; font-size:14px; font-weight:400; padding:10px; min-height:40px }
+    .og-shop .os-customer-field input[readonly] { color:var(--shop-muted) }
+    .og-shop .os-customer-field textarea { resize:vertical }
+    .og-shop .os-customer-save { background:var(--shop-accent); color:#fff; border:0; border-radius:10px; padding:10px; min-height:42px; font-weight:600 }
+    .og-shop .os-customer-save:disabled { opacity:.55; cursor:default }
+    .og-shop .os-customer-clear { border:0; background:transparent; color:var(--shop-muted); padding:8px; font-size:12px }
+    .og-shop .os-customer-status { font-size:12px; color:var(--shop-muted); overflow-wrap:anywhere }
+    .og-shop .os-customer-status[data-error=true] { color:#dc3545 }
+    .og-shop .os-customer-retry { border:0; border-radius:9px; background:var(--shop-chip); color:var(--shop-ink); padding:10px; width:100% }
+    @media(max-width:700px) { .og-shop .os-tool-dialog:has([data-shop-profile-form]:not([hidden])) { width:100%; max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px)) } }
     .og-shop .os-tool-empty { text-align:center; padding:16px 6px 10px; display:grid; gap:8px; justify-items:center }
     .og-shop .os-tool-empty > svg { width:36px; height:36px; color:var(--shop-muted); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tool-link { color:var(--shop-accent); font-weight:600; padding:6px }
@@ -426,15 +443,42 @@
             </ul>
             <p class="os-caption">Favoriler bu tarayıcıda saklanır.</p>
         </div>
-        <div class="os-tool-empty" data-shop-panel="profile" hidden>
-            <x-redesign.icon name="user-round" />
+        <div data-shop-panel="profile" hidden>
             @auth
-                <strong>{{ auth()->user()->name }}</strong>
-                <p class="os-caption">Mağaza profili ve siparişler satışa açıldığında kullanılabilir olacak.</p>
+                <div class="os-customer" data-shop-customer data-url="{{ route('shop.customer.show') }}">
+                    <p class="os-customer-status" data-shop-profile-status role="status" aria-live="polite">Bilgiler yükleniyor…</p>
+                    <button type="button" class="os-customer-retry" data-shop-profile-retry hidden>Tekrar dene</button>
+                    <form class="os-customer-form" data-shop-profile-form hidden>
+                        <section class="os-customer-section" aria-labelledby="shop-contact-title">
+                            <h3 id="shop-contact-title">İletişim bilgileri</h3>
+                            <div class="os-customer-row">
+                                <label class="os-customer-field">Ad<input name="first_name" autocomplete="given-name" maxlength="80" required></label>
+                                <label class="os-customer-field">Soyad<input name="last_name" autocomplete="family-name" maxlength="80" required></label>
+                            </div>
+                            <label class="os-customer-field">E-posta<input name="email" type="email" autocomplete="email" readonly></label>
+                            <label class="os-customer-field">Telefon<input name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="05xx xxx xx xx" required></label>
+                        </section>
+                        <section class="os-customer-section" aria-labelledby="shop-address-title">
+                            <h3 id="shop-address-title">Teslimat adresi</h3>
+                            <div class="os-customer-row">
+                                <label class="os-customer-field">İl<input name="province" autocomplete="address-level1" maxlength="80" required></label>
+                                <label class="os-customer-field">İlçe<input name="district" autocomplete="address-level2" maxlength="80" required></label>
+                            </div>
+                            <label class="os-customer-field">Açık adres<textarea name="address" autocomplete="street-address" rows="3" maxlength="500" placeholder="Mahalle, cadde/sokak, bina ve daire no" required></textarea></label>
+                            <label class="os-customer-field">Posta kodu (isteğe bağlı)<input name="postal_code" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"></label>
+                        </section>
+                        <p class="os-caption">Bilgiler yalnızca mağaza işlemleri için hesabında saklanır, herkese açık profilinde görünmez.</p>
+                        <button class="os-customer-save" type="submit">Bilgileri kaydet</button>
+                        <button class="os-customer-clear" type="button" data-shop-profile-clear hidden>Kayıtlı bilgileri sil</button>
+                    </form>
+                </div>
             @else
-                <strong>Shop profilim</strong>
-                <p class="os-caption">Hesabınızla giriş yapabilirsiniz.</p>
-                <a class="os-tool-link" href="{{ route('login') }}">Giriş yap</a>
+                <div class="os-tool-empty">
+                    <x-redesign.icon name="user-round" />
+                    <strong>Shop profilim</strong>
+                    <p class="os-caption">Müşteri bilgilerini kaydetmek için OgraFi hesabına giriş yap.</p>
+                    <a class="os-tool-link" href="{{ route('login') }}">Giriş yap</a>
+                </div>
             @endauth
         </div>
     </dialog>
@@ -631,6 +675,7 @@
             dialog.querySelector('#shop-dialog-title').textContent = titles[panel];
             dialog.querySelectorAll('[data-shop-panel]').forEach(el => { el.hidden = el.dataset.shopPanel !== panel; });
             dialog.showModal();
+            if (panel === 'profile') dialog.dispatchEvent(new Event('shop:profile-open'));
         });
     });
     dialog.addEventListener('close', () => { if (opener) opener.focus({preventScroll:true}); });
@@ -639,6 +684,67 @@
         const rect = dialog.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
+})();
+(() => {
+    const root = document.querySelector('[data-shop-customer]');
+    if (!root) return;
+    const dialog = root.closest('dialog');
+    const form = root.querySelector('[data-shop-profile-form]');
+    const status = root.querySelector('[data-shop-profile-status]');
+    const retry = root.querySelector('[data-shop-profile-retry]');
+    const clear = root.querySelector('[data-shop-profile-clear]');
+    const save = form.querySelector('button[type=submit]');
+    const fields = ['first_name','last_name','email','phone','province','district','address','postal_code'];
+    let busy = false;
+    const message = (text, error = false) => { status.textContent = text; status.dataset.error = String(error); status.hidden = !text; };
+    const fill = data => {
+        fields.forEach(key => { form.elements[key].value = data.profile?.[key] ?? ''; });
+        clear.hidden = !data.saved;
+    };
+    async function request(method, body) {
+        const response = await fetch(root.dataset.url, {
+            method, credentials:'same-origin', cache:'no-store',
+            headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content || '', 'X-Requested-With':'XMLHttpRequest'},
+            ...(body ? {body:JSON.stringify(body)} : {})
+        });
+        if (response.status === 401 || response.status === 419) throw new Error('Oturumun sona erdi. Sayfayı yenileyip tekrar giriş yap.');
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            const errors = Object.values(data.errors || {}).flat();
+            throw new Error(errors[0] || 'İşlem tamamlanamadı. Tekrar dene.');
+        }
+        return response.json();
+    }
+    async function load() {
+        if (busy) return;
+        busy = true; form.hidden = true; retry.hidden = true; message('Bilgiler yükleniyor…');
+        try { fill(await request('GET')); form.hidden = false; message(''); }
+        catch (e) { message(e.message, true); retry.hidden = false; }
+        finally { busy = false; }
+    }
+    dialog.addEventListener('shop:profile-open', load);
+    retry.addEventListener('click', load);
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (busy || !form.reportValidity()) return;
+        busy = true; save.disabled = clear.disabled = true; message('Kaydediliyor…');
+        const body = Object.fromEntries(fields.filter(key => key !== 'email').map(key => [key, form.elements[key].value]));
+        try { fill(await request('PATCH', body)); message('Bilgilerin kaydedildi.'); window.ografiToast?.success('Müşteri bilgilerin kaydedildi.'); }
+        catch (e) { message(e.message, true); }
+        finally { busy = false; save.disabled = clear.disabled = false; }
+    });
+    let confirming = false;
+    clear.addEventListener('click', async () => {
+        if (busy) return;
+        if (!confirming) {
+            confirming = true; clear.textContent = 'Silmek için tekrar tıkla'; message('Kaydedilen teslimat ve iletişim bilgilerin silinecek.'); return;
+        }
+        busy = true; save.disabled = clear.disabled = true;
+        try { fill(await request('DELETE')); message('Kayıtlı müşteri bilgilerin silindi.'); }
+        catch (e) { message(e.message, true); }
+        finally { busy = false; confirming = false; clear.textContent = 'Kayıtlı bilgileri sil'; save.disabled = clear.disabled = false; }
+    });
+    dialog.addEventListener('close', () => { confirming = false; clear.textContent = 'Kayıtlı bilgileri sil'; });
 })();
 (() => {
     const root = document.querySelector('[data-shop-slides]');
