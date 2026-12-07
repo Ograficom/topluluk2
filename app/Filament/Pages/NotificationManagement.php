@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Jobs\QueueNotificationRecipients;
 use App\Models\NotificationSystemSetting;
 use App\Models\User;
 use App\Services\UserNotificationService;
@@ -11,6 +12,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -174,30 +176,28 @@ class NotificationManagement extends Page
             return;
         }
 
-        $sent = 0;
-        User::query()->chunkById(100, function ($users) use (&$sent, $validated): void {
-            foreach ($users as $user) {
-                UserNotificationService::send(
-                    $user,
-                    'announcements',
-                    $validated['title'],
-                    $validated['message'],
-                    url('/'),
-                );
-                $sent++;
-            }
-        });
+        try {
+            Bus::dispatch(new QueueNotificationRecipients(
+                'announcements',
+                $validated['title'],
+                $validated['message'],
+                url('/'),
+                maxUserId: (int) User::query()->max('id'),
+            ));
+        } catch (Throwable $exception) {
+            report($exception);
+            Notification::make()->title('Duyuru kuyruğa alınamadı')->danger()->send();
+            return;
+        }
 
         $this->announcementTitle = '';
         $this->announcementMessage = '';
 
         Notification::make()
-            ->title('Duyuru bildirim işlemi tamamlandı')
-            ->body(number_format($sent).' kullanıcı işlendi. Cihaz teslimatı, kayıtlı push aboneliklerine ve kullanıcı izinlerine bağlıdır.')
+            ->title('Duyuru gönderim için sıraya alındı')
+            ->body('Bildirimler kuyruk tarafından işlenecek. Teslimat, sistem ayarlarına ve kullanıcı izinlerine bağlıdır.')
             ->success()
             ->send();
-
-        $this->loadRecentNotifications();
     }
 
     public function refreshNotifications(): void
