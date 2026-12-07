@@ -990,6 +990,20 @@ a.syorum{display:block}
 .menu-k :is(a,button){width:100%;text-align:left}
 .menu-k .say-m{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--chip);color:var(--muted);font:500 13px/22px var(--font);text-align:center}
 
+/* Arama sonuc sayfasinda kullanici ve kanal kartlari */
+.ara-directory{padding:18px 20px}
+.ara-directory h2{margin:0 0 6px;font:600 17px/24px var(--font);color:var(--ink)}
+.ara-directory-list{display:grid;gap:2px}
+.ara-directory-row{padding:8px 0;min-height:58px}
+.ara-directory-row > div > b,.ara-directory-row > div > span{overflow-wrap:anywhere}
+.ara-directory-row > a:first-child{flex:none;display:flex}
+.ara-directory-row .hap.abone{min-height:32px;border-radius:20px;padding:0 10px;background:var(--accent);color:#fff;font-size:13px;white-space:nowrap}
+.ara-directory-row .hap.abone.oldu{background:var(--chip);color:var(--muted)}
+.ara-directory-more,.ara-directory-pages a{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font:400 15px/22px var(--font);padding:7px 0}
+.ara-directory-more svg,.ara-directory-pages svg{width:15px;height:15px}
+.ara-directory-pages{display:flex;justify-content:space-between;gap:12px}
+.ara-directory-pages a:last-child{margin-left:auto}
+@media(max-width:700px){.ara-directory{padding:14px 16px}.ara-directory-row{gap:9px}.ara-directory-row .hap.abone{padding:0 9px}}
 /* Arama sonuc sayfasinin duzenlenebilir sorgu karti */
 .ara-sonuc-kart{overflow:hidden}
 .ara-sonuc-form{display:flex;align-items:center;gap:12px;padding:14px 20px;margin:0}

@@ -127,6 +127,7 @@
                 <span>{{ number_format($posts->total(), 0, ',', '.') }} yazı bulundu</span>
             </div>
         </section>
+        @include('redesign.search._directory-results')
     @elseif ($posts->count() > 1 && $posts->onFirstPage())
         <section class="kart haber gundem" data-r6-daha-k>
             @foreach ($posts->take(10) as $digestPost)
