@@ -65,11 +65,13 @@
     }
     function resume() {
       if (removed || hovered || focused || timer !== null) return;
+      toast.classList.remove('is-paused');
       started = performance.now();
       timer = window.setTimeout(dismiss, remaining);
     }
     function pause() {
       if (timer === null || removed) return;
+      toast.classList.add('is-paused');
       window.clearTimeout(timer);
       timer = null;
       remaining = Math.max(0, remaining - (performance.now() - started));
