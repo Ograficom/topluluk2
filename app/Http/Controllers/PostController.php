@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\DeliverUserNotification;
+use App\Jobs\QueueNotificationRecipients;
 use App\Models\Advertisement;
 use App\Models\Channel;
 use App\Models\Comment;
@@ -10,11 +12,11 @@ use App\Models\PostReaction;
 use App\Models\RssItem;
 use App\Models\Tag;
 use App\Services\PostSpamFilter;
-use App\Services\UserNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -272,21 +274,31 @@ class PostController extends Controller
                 }
             }
 
-            if ($quoteSource?->user && ! $quoteSource->user->is($request->user())) {
-                UserNotificationService::send(
-                    $quoteSource->user, 'posts', 'Yazın yorumla yeniden paylaşıldı',
-                    $request->user()->displayName().' yazını yorumlayarak yeniden paylaştı.',
-                    route('posts.show', $post),
-                );
-                $recipients = $recipients->reject(fn ($recipient) => $recipient->is($quoteSource->user));
+            try {
+                if ($quoteSource?->user && ! $quoteSource->user->is($request->user())) {
+                    Bus::dispatch(new DeliverUserNotification(
+                        $quoteSource->user->id, 'posts', 'Yazın yorumla yeniden paylaşıldı',
+                        $request->user()->displayName().' yazını yorumlayarak yeniden paylaştı.',
+                        route('posts.show', $post),
+                    ));
+                    $recipients = $recipients->reject(fn ($recipient) => $recipient->is($quoteSource->user));
+                }
+
+                $recipientIds = $recipients->unique('id')->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+                if ($recipientIds !== []) {
+                    Bus::dispatch(new QueueNotificationRecipients(
+                        'posts',
+                        'Yeni yazı yayınlandı',
+                        $request->user()->displayName().' yeni bir yazı yayınladı: '.$post->title,
+                        route('posts.show', $post),
+                        recipientIds: $recipientIds,
+                    ));
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+                // The post has already been saved; a queue error must not invite a duplicate submission.
+                return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı, ancak bildirimler kuyruğa alınamadı.');
             }
-            $recipients->unique('id')->each(fn (\App\Models\User $recipient) => UserNotificationService::send(
-                $recipient,
-                'posts',
-                'Yeni yazı yayınlandı',
-                $request->user()->displayName().' yeni bir yazı yayınladı: '.$post->title,
-                route('posts.show', $post),
-            ));
         }
 
         return $isSpam
