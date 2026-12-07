@@ -30,10 +30,21 @@
     .og-product .op-gallery-main { cursor:zoom-in }
     .og-product .op-photo-zoom { position:absolute; right:8px; bottom:8px; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--op-card); color:var(--op-ink); border:1px solid var(--op-line); pointer-events:none }
     .og-product .op-photo-zoom svg { width:16px; height:16px; stroke-width:1.8 }
-    .og-product .op-thumbs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; margin-top:8px; padding:2px; overscroll-behavior-x:contain }
-    .og-product .op-thumbs a { display:block; flex:0 0 68px; width:68px; height:68px; overflow:hidden; border:1px solid var(--op-line); border-radius:8px; cursor:zoom-in }
-    .og-product .op-thumbs a:hover { border-color:var(--op-accent) }
-    .og-product .op-thumbs img { display:block; width:100%; height:100%; object-fit:contain }
+    .og-product .op-gallery-viewport { display:flex; align-items:center; width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; border-radius:12px }
+    .og-product .op-gallery-viewport::-webkit-scrollbar { display:none }
+    .og-product .op-gallery-viewport > .op-product-photo { flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; user-select:none; -webkit-user-select:none }
+    .og-product .op-gallery-viewport img { -webkit-user-drag:none }
+    .og-product .op-gallery[data-multiple] .op-gallery-main { cursor:grab }
+    .og-product .op-gallery-viewport.is-dragging { scroll-snap-type:none; cursor:grabbing }
+    .og-product .op-gallery-viewport.is-dragging .op-gallery-main { cursor:grabbing }
+    .og-product .op-gallery-main .op-photo-zoom { pointer-events:auto; cursor:zoom-in }
+    .og-product .op-gallery-dots { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0; margin-top:6px }
+    .og-product .op-gallery-dot { display:grid; place-items:center; width:24px; height:24px; padding:0; border:0; background:transparent; color:var(--op-muted); cursor:pointer }
+    .og-product .op-gallery-dot::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.35; transition:width .18s,opacity .18s }
+    .og-product .op-gallery-dot[aria-current=true] { color:var(--op-ink) }
+    .og-product .op-gallery-dot[aria-current=true]::before { width:15px; opacity:1; border-radius:6px }
+    .og-product :is(.op-gallery-dot,.op-gallery-viewport):focus-visible { outline:2px solid var(--op-accent); outline-offset:2px }
+    @media(prefers-reduced-motion:reduce) { .og-product .op-gallery-dot::before { transition:none } }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
     .og-product .op-info { display:grid; gap:5px; min-width:0; align-content:start }
     .og-product .op-category { font-size:13px; line-height:1.35; color:var(--op-muted) }
@@ -137,17 +148,19 @@
                     );
                 @endphp
                 @if (count($productPhotos))
-                    <div class="op-gallery">
-                        <a class="op-image op-product-photo op-gallery-main" href="{{ $productPhotos[0] }}" data-fancybox="shop-product-{{ $slug }}" data-thumb="{{ $productPhotos[0] }}" aria-label="Ürün fotoğrafını büyüt">
-                            <img src="{{ $productPhotos[0] }}" alt="{{ $product['name'] }}">
-                            <span class="op-photo-zoom" aria-hidden="true"><x-redesign.icon name="search" /></span>
-                        </a>
+                    <div class="op-gallery" data-product-gallery @if(count($productPhotos) > 1) data-multiple @endif>
+                        <div class="op-gallery-viewport" data-gallery-viewport tabindex="0" role="region" aria-label="Ürün fotoğrafları">
+                            @foreach ($productPhotos as $photo)
+                                <a class="op-image op-product-photo op-gallery-main" href="{{ $photo }}" data-fancybox="shop-product-{{ $slug }}" data-thumb="{{ $photo }}" aria-label="{{ $loop->iteration }}. ürün fotoğrafını büyüt" draggable="false">
+                                    <img src="{{ $photo }}" alt="{{ $product['name'] }} – {{ $loop->iteration }}. fotoğraf" draggable="false" @unless($loop->first) loading="lazy" @endunless>
+                                    <span class="op-photo-zoom" aria-hidden="true"><x-redesign.icon name="search" /></span>
+                                </a>
+                            @endforeach
+                        </div>
                         @if (count($productPhotos) > 1)
-                            <div class="op-thumbs" aria-label="Diğer ürün fotoğrafları">
-                                @foreach (array_slice($productPhotos, 1) as $photo)
-                                    <a href="{{ $photo }}" data-fancybox="shop-product-{{ $slug }}" data-thumb="{{ $photo }}" aria-label="{{ $loop->iteration + 1 }}. ürün fotoğrafını büyüt">
-                                        <img src="{{ $photo }}" alt="{{ $product['name'] }} – {{ $loop->iteration + 1 }}. fotoğraf" loading="lazy">
-                                    </a>
+                            <div class="op-gallery-dots" aria-label="Fotoğraf seç">
+                                @foreach ($productPhotos as $photo)
+                                    <button type="button" class="op-gallery-dot" data-gallery-dot="{{ $loop->index }}" aria-label="{{ $loop->iteration }}. fotoğraf" aria-current="{{ $loop->first ? 'true' : 'false' }}"></button>
                                 @endforeach
                             </div>
                         @endif
@@ -229,6 +242,89 @@
     @endif
 </div>
 <script>
+(() => {
+    const gallery = document.querySelector('[data-product-gallery]');
+    if (!gallery || !gallery.hasAttribute('data-multiple')) return;
+    const viewport = gallery.querySelector('[data-gallery-viewport]');
+    const dots = Array.from(gallery.querySelectorAll('[data-gallery-dot]'));
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let active = 0, gesture = null, suppressClick = false, frame = 0;
+    const clamp = n => Math.max(0, Math.min(dots.length - 1, n));
+    const sync = () => {
+        frame = 0;
+        if (!viewport.clientWidth) return;
+        active = clamp(Math.round(viewport.scrollLeft / viewport.clientWidth));
+        dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === active)));
+    };
+    const go = (index, immediate = false) => {
+        viewport.scrollTo({left:clamp(index) * viewport.clientWidth, behavior:immediate || reducedMotion.matches ? 'instant' : 'smooth'});
+    };
+    dots.forEach((dot, index) => dot.addEventListener('click', () => go(index)));
+    viewport.addEventListener('scroll', () => {
+        if (!frame) frame = requestAnimationFrame(sync);
+    }, {passive:true});
+    viewport.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        go(event.key === 'Home' ? 0 : event.key === 'End' ? dots.length - 1 : active + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    viewport.addEventListener('pointerdown', event => {
+        suppressClick = false;
+        if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0 || event.target.closest('.op-photo-zoom')) return;
+        gesture = {id:event.pointerId, x:event.clientX, left:viewport.scrollLeft, index:clamp(Math.round(viewport.scrollLeft / viewport.clientWidth)), dragging:false};
+    });
+    viewport.addEventListener('pointermove', event => {
+        if (!gesture || event.pointerId !== gesture.id) return;
+        if (!(event.buttons & 1)) { finish(event, true); return; }
+        const dx = event.clientX - gesture.x;
+        if (!gesture.dragging && Math.abs(dx) < 6) return;
+        if (!gesture.dragging) {
+            gesture.dragging = true;
+            viewport.classList.add('is-dragging');
+            viewport.setPointerCapture(event.pointerId);
+        }
+        event.preventDefault();
+        viewport.scrollLeft = gesture.left - dx;
+    });
+    function finish(event, cancelled = false) {
+        if (!gesture || event.pointerId !== gesture.id) return;
+        const state = gesture;
+        gesture = null;
+        if (!state.dragging) return;
+        suppressClick = true;
+        const dx = event.clientX - state.x;
+        const nearest = clamp(Math.round(viewport.scrollLeft / viewport.clientWidth));
+        const threshold = Math.min(60, viewport.clientWidth * .17);
+        const target = !cancelled && Math.abs(dx) > threshold
+            ? clamp(state.index + (dx < 0 ? 1 : -1)) : nearest;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+        go(target);
+    }
+    viewport.addEventListener('pointerup', finish);
+    viewport.addEventListener('pointercancel', event => finish(event, true));
+    viewport.addEventListener('lostpointercapture', event => finish(event, true));
+    viewport.addEventListener('pointerleave', event => {
+        if (gesture && !gesture.dragging) finish(event, true);
+    });
+    viewport.addEventListener('click', event => {
+        if (!suppressClick || event.detail === 0) return;
+        suppressClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+    viewport.addEventListener('dragstart', event => event.preventDefault());
+    if ('ResizeObserver' in window) {
+        let width = viewport.clientWidth;
+        new ResizeObserver(() => {
+            if (width === viewport.clientWidth) return;
+            width = viewport.clientWidth;
+            go(active, true);
+        }).observe(viewport);
+    }
+    sync();
+})();
 (() => {
     const actions = document.querySelector('[data-product-actions]');
     if (!actions) return;
