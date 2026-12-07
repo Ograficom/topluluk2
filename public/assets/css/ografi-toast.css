@@ -11,7 +11,7 @@
 .ografi-toast-close:hover,.ografi-toast-close:focus-visible{background:#8882;color:inherit}
 .ografi-toast-close:focus-visible{outline:2px solid var(--toast-color);outline-offset:1px}
 .ografi-toast-progress{position:absolute;bottom:0;left:0;height:4px;width:100%;background:var(--toast-color);transform-origin:left center;animation:ografi-toast-countdown var(--toast-duration,5000ms) linear forwards}
-.ografi-toast:hover .ografi-toast-progress,.ografi-toast:focus-within .ografi-toast-progress{animation-play-state:paused}
+.ografi-toast.is-paused .ografi-toast-progress{animation-play-state:paused}
 .ografi-toast.is-leaving{opacity:0;transform:translateY(-5px);transition:opacity .16s,transform .16s}
 [data-theme=dark] .ografi-toast{background:#242528;color:#f1f1f2;border-color:#393a3e;box-shadow:0 4px 14px #0003}
 @keyframes ografi-toast-countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
