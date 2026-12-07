@@ -118,13 +118,16 @@
     .og-shop .os-location-trigger[aria-expanded=true] { border-color:var(--shop-accent); background:var(--shop-card) }
     .og-shop .os-location-trigger[aria-expanded=true] > svg { transform:rotate(180deg) }
     .og-shop .os-location-trigger:disabled { opacity:.5; cursor:default }
-    .og-shop .os-location-picker { display:grid; gap:6px; grid-column:1/-1; min-width:0; background:var(--shop-card); border:1px solid var(--shop-line); border-radius:12px; padding:7px }
+    .og-shop .os-location-picker { position:absolute; z-index:50; display:flex; flex-direction:column; gap:5px; min-width:0; margin:0; background:var(--shop-card); border:1px solid var(--shop-line); border-radius:12px; padding:6px; box-shadow:0 8px 24px rgba(0,0,0,.13); overflow:hidden }
+    .og-shop .os-location-picker:not([hidden]) { animation:os-location-open .13s ease-out }
+    @keyframes os-location-open { from { opacity:0 } to { opacity:1 } }
+    @media(prefers-reduced-motion:reduce) { .og-shop .os-location-picker:not([hidden]) { animation:none } }
     .og-shop .os-location-search { display:flex; align-items:center; gap:7px; background:var(--shop-chip); border-radius:8px; padding:0 9px }
     .og-shop .os-location-search > svg { width:17px; height:17px; color:var(--shop-muted); flex:none }
     .og-shop .os-location-search input { width:100%; min-width:0; padding:8px 0; min-height:36px; font:inherit; font-size:14px; border:0; background:transparent; color:var(--shop-ink); outline:0 }
     .og-shop .os-location-search:focus-within { outline:1px solid var(--shop-accent) }
-    .og-shop .os-location-options { display:grid; align-content:start; gap:1px; max-height:min(192px,30dvh); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--shop-line) transparent }
-    .og-shop .os-location-option { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; padding:7px 9px; border:0; background:transparent; border-radius:7px; font-size:13px; color:var(--shop-ink); text-align:left; overflow-wrap:anywhere }
+    .og-shop .os-location-options { display:flex; flex-direction:column; align-items:stretch; gap:1px; min-height:0; max-height:192px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--shop-line) transparent }
+    .og-shop .os-location-option { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; padding:7px 9px; border:0; background:transparent; border-radius:7px; font-size:13px; color:var(--shop-ink); text-align:left; overflow-wrap:anywhere }
     .og-shop .os-location-option[aria-selected=true] { color:var(--shop-accent); font-weight:600 }
     .og-shop .os-location-option:hover,.og-shop .os-location-option.is-active { background:var(--shop-chip) }
     .og-shop .os-location-option svg { width:15px; height:15px; flex:none; color:var(--shop-accent) }
@@ -793,7 +796,9 @@
     const optionList = picker.querySelector('[data-location-options]');
     const empty = picker.querySelector('[data-location-empty]');
     const check = picker.querySelector('[data-location-check]');
-    let currentSelect = null, activeIndex = -1, filtered = [];
+    let currentSelect = null, activeIndex = -1, filtered = [], positionFrame = 0;
+    // Keep the single picker inside the dialog's top layer, but outside the form layout.
+    dialog.append(picker);
     const fold = value => value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
     function syncLocations() {
         for (const [select, button] of triggers) {
@@ -801,11 +806,56 @@
             button.querySelector('span').textContent = select.selectedOptions[0]?.textContent || select.options[0]?.textContent || '';
         }
     }
+    function placePicker() {
+        positionFrame = 0;
+        if (!currentSelect || picker.hidden || !dialog.open) return;
+        const button = triggers.get(currentSelect);
+        const anchor = button.getBoundingClientRect();
+        const rect = dialog.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const leftEdge = Math.max(rect.left + dialog.clientLeft + 8, (viewport?.offsetLeft || 0) + 8);
+        const rightEdge = Math.min(rect.left + dialog.clientLeft + dialog.clientWidth - 8, (viewport?.offsetLeft || 0) + (viewport?.width || window.innerWidth) - 8);
+        const topEdge = Math.max(rect.top + dialog.clientTop + 8, (viewport?.offsetTop || 0) + 8);
+        const bottomEdge = Math.min(rect.top + dialog.clientTop + dialog.clientHeight - 8, (viewport?.offsetTop || 0) + (viewport?.height || window.innerHeight) - 8);
+        if (anchor.bottom <= topEdge || anchor.top >= bottomEdge || rightEdge <= leftEdge || bottomEdge <= topEdge) {
+            closePicker(); return;
+        }
+        const width = Math.min(rightEdge-leftEdge, Math.max(anchor.width, 220));
+        const left = Math.min(Math.max(anchor.left, leftEdge), rightEdge-width);
+        const below = Math.max(0, bottomEdge-anchor.bottom-5);
+        const above = Math.max(0, anchor.top-topEdge-5);
+        const desired = Math.min(246, 56 + filtered.length * (window.matchMedia('(max-width:700px)').matches ? 43 : 35));
+        const down = below >= desired || below >= above;
+        const space = down ? below : above;
+        // In a very short viewport, overlay the form rather than pushing it down.
+        const floating = space < 112;
+        const height = Math.max(0, Math.min(desired, floating ? bottomEdge-topEdge : space));
+        picker.style.width = width+'px';
+        picker.style.maxHeight = height+'px';
+        optionList.style.maxHeight = Math.max(0, height-53)+'px';
+        const actual = picker.getBoundingClientRect().height;
+        const top = floating ? Math.max(topEdge, Math.min(anchor.bottom+5, bottomEdge-actual))
+            : down ? anchor.bottom+5 : anchor.top-5-actual;
+        picker.style.left = (left-rect.left-dialog.clientLeft+dialog.scrollLeft)+'px';
+        picker.style.top = (top-rect.top-dialog.clientTop+dialog.scrollTop)+'px';
+    }
+    function schedulePicker() {
+        if (currentSelect && !positionFrame) positionFrame = requestAnimationFrame(placePicker);
+    }
+    function scrollChoice(row) {
+        if (!row) return;
+        const top = row.offsetTop - optionList.offsetTop;
+        const bottom = top + row.offsetHeight;
+        if (top < optionList.scrollTop) optionList.scrollTop = top;
+        else if (bottom > optionList.scrollTop + optionList.clientHeight) optionList.scrollTop = bottom-optionList.clientHeight;
+    }
     function closePicker(focus = false) {
         if (!currentSelect) return;
         const button = triggers.get(currentSelect);
         button.setAttribute('aria-expanded', 'false');
         picker.hidden = true;
+        if (positionFrame) cancelAnimationFrame(positionFrame);
+        positionFrame = 0;
         search.removeAttribute('aria-activedescendant');
         currentSelect = null;
         if (focus && !button.disabled) button.focus({preventScroll:true});
@@ -816,7 +866,7 @@
         rows.forEach((row,i) => row.classList.toggle('is-active', i === activeIndex));
         if (activeIndex >= 0) {
             search.setAttribute('aria-activedescendant', rows[activeIndex].id);
-            if (scroll) rows[activeIndex].scrollIntoView({block:'nearest'});
+            if (scroll) scrollChoice(rows[activeIndex]);
         } else search.removeAttribute('aria-activedescendant');
     }
     function choose(index) {
@@ -849,34 +899,40 @@
         const selected = filtered.findIndex(option => option.value === currentSelect.value);
         highlight(selected >= 0 ? selected : 0, false);
         optionList.scrollTop = 0;
-        if (selected > 0) optionList.children[selected]?.scrollIntoView({block:'nearest'});
+        placePicker();
+        if (selected > 0) scrollChoice(optionList.children[selected]);
     }
-    function openPicker(select) {
+    function openPicker(select, focusSearch = true) {
         if (select.disabled || busy) return;
         if (currentSelect === select) { closePicker(true); return; }
         closePicker();
         currentSelect = select;
         const button = triggers.get(select);
         button.setAttribute('aria-expanded','true');
-        const anchor = select === neighborhood ? delivery.querySelector('[data-location-neighborhood]') : delivery.querySelector('[data-location-row]');
-        anchor.after(picker);
+        // Position before paint; the surrounding address fields never move.
+        picker.style.top = '0px'; picker.style.left = '0px';
         picker.hidden = false;
         search.value = '';
         const label = delivery.querySelector('#shop-location-label-'+select.name).textContent;
         search.placeholder = label+' ara…';
         search.setAttribute('aria-label', label+' ara');
         renderChoices();
-        search.focus({preventScroll:true});
+        if (focusSearch) search.focus({preventScroll:true});
+        schedulePicker();
     }
     for (const [select, button] of triggers) {
         // Native select remains the canonical value; custom UI mirrors it.
         select.required = false;
         select.hidden = true;
         button.hidden = false;
-        button.addEventListener('click', () => openPicker(select));
+        button.addEventListener('click', event => openPicker(select, event.detail === 0 || !window.matchMedia('(pointer:coarse)').matches));
     }
     syncLocations();
     search.addEventListener('input', renderChoices);
+    dialog.addEventListener('scroll', schedulePicker, {passive:true});
+    window.addEventListener('resize', schedulePicker, {passive:true});
+    window.visualViewport?.addEventListener('resize', schedulePicker, {passive:true});
+    window.visualViewport?.addEventListener('scroll', schedulePicker, {passive:true});
     search.addEventListener('keydown', event => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
@@ -886,7 +942,9 @@
         } else if (event.key === 'Escape') {
             event.preventDefault(); event.stopPropagation(); closePicker(true);
         } else if (event.key === 'Tab') {
+            const button = currentSelect && triggers.get(currentSelect);
             closePicker();
+            button?.focus({preventScroll:true});
         }
     });
     dialog.addEventListener('pointerdown', event => {
