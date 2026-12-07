@@ -32,6 +32,11 @@ class ShopManagement extends Page
     {
         abort_unless(auth()->user()?->is_admin, 403);
         $settings = ShopSetting::settings();
+        $settings['products'] = array_map(function (array $product): array {
+            $product['images'] = ShopSetting::productImagePaths($product);
+
+            return $product;
+        }, $settings['products'] ?? []);
         $settings['featured_products'] = collect($settings['products'] ?? [])
             ->filter(fn (array $product): bool => (bool) ($product['featured'] ?? false))
             ->pluck('slug')->values()->all();
@@ -84,7 +89,13 @@ class ShopManagement extends Page
                             TextInput::make('price')->label('Fiyat (TL)')->numeric()->minValue(0)->maxValue(99999999)->step(0.01)
                                 ->helperText('Boş bırakılırsa fiyat gösterilmez. Satış sistemi henüz aktif değil.'),
                             Toggle::make('enabled')->label('Mağazada göster')->default(true),
-                            $this->imageField('products'),
+                            FileUpload::make('images')
+                                ->label('Ürün fotoğrafları')
+                                ->disk('public')->directory('shop/products')->visibility('public')
+                                ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                                ->multiple()->reorderable()->maxFiles(ShopSetting::MAX_PRODUCT_IMAGES)->maxSize(5120)
+                                ->helperText('En fazla 10 fotoğraf, her biri 5 MB. İlk fotoğraf kapak olarak kullanılır. Sürükleyerek sıralayabilirsiniz.')
+                                ->columnSpanFull(),
                             Textarea::make('description')->label('Ürün açıklaması')->required()->maxLength(10000)->rows(4)->columnSpanFull(),
                         ])->columns(2)->defaultItems(0)->maxItems(200)->reorderable()->collapsible()->collapsed()->columnSpanFull(),
                 ]),
@@ -145,11 +156,24 @@ class ShopManagement extends Page
             throw ValidationException::withMessages(['data.products' => 'Her ürünün bağlantı adı farklı olmalıdır.']);
         }
 
-        foreach (['products' => $products, 'slides' => $slides] as $directory => $items) {
-            foreach ($items as $item) {
-                if (filled($item['image'] ?? null) && ! ShopSetting::imageUrl($item['image'], $directory)) {
-                    throw ValidationException::withMessages(['data.'.$directory => 'Geçersiz görsel yolu. Görseli tekrar yükleyin.']);
+        foreach ($products as &$product) {
+            $paths = $product['images'] ?? [];
+            if (! is_array($paths) || count($paths) > ShopSetting::MAX_PRODUCT_IMAGES) {
+                throw ValidationException::withMessages(['data.products' => 'Her ürün için en fazla 10 fotoğraf yükleyebilirsiniz.']);
+            }
+            foreach ($paths as $path) {
+                if (! is_string($path) || ! ShopSetting::imageUrl($path, 'products')) {
+                    throw ValidationException::withMessages(['data.products' => 'Geçersiz ürün fotoğrafı. Fotoğrafı tekrar yükleyin.']);
                 }
+            }
+            $product['images'] = ShopSetting::productImagePaths(['images' => $paths]);
+            $product['image'] = $product['images'][0] ?? null;
+        }
+        unset($product);
+
+        foreach ($slides as $slide) {
+            if (filled($slide['image'] ?? null) && (! is_string($slide['image']) || ! ShopSetting::imageUrl($slide['image'], 'slides'))) {
+                throw ValidationException::withMessages(['data.slides' => 'Geçersiz görsel yolu. Görseli tekrar yükleyin.']);
             }
         }
 
