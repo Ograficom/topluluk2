@@ -32,7 +32,8 @@
         <div class="sat">
             <label class="onay" for="signup-rules"><input type="checkbox" id="signup-rules" name="agree_rules" value="1" @checked(old('agree_rules')) required><i class="kutucuk"><x-redesign.icon name="check" /></i><span><a href="{{ route('pages.show', 'rules') }}" target="_blank">Site kurallarını</a> kabul ediyorum</span></label>
         </div>
-        <div class="dug-sira" style="margin-top:20px"><button class="mavi b tam" type="submit">Hesap oluştur</button></div>
+        @include('auth._registration-protection')
+        <div class="dug-sira" style="margin-top:20px"><button class="mavi b tam" type="submit">Doğrulama kodu gönder</button></div>
         <div class="dip">Zaten hesabın var mı? <a href="{{ route('login') }}">Giriş yap</a></div>
     </form>
 @endsection

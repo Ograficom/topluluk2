@@ -371,6 +371,13 @@ class SocialAuthController extends Controller
             }
 
             if (! $user) {
+                try {
+                    $protection = app(\App\Services\RegistrationProtection::class);
+                    $protection->email($identity['email']);
+                    $protection->reserveAccount($request);
+                } catch (\Illuminate\Validation\ValidationException $exception) {
+                    return redirect()->route('login')->withErrors(['social' => $exception->validator->errors()->first()]);
+                }
                 $usernameNumber = 1;
 
                 do {

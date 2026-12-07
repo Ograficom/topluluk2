@@ -10,6 +10,21 @@ class SettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function registerWithCode(array $data): void
+    {
+        config(['registration.require_turnstile' => false, 'services.turnstile.site_key' => null, 'services.turnstile.secret_key' => null]);
+        $code = '';
+        \Illuminate\Support\Facades\Mail::shouldReceive('raw')->once()->withArgs(function ($body, $callback) use (&$code) {
+            preg_match('/\b[0-9]{6}\b/', $body, $matches);
+            $code = $matches[0] ?? '';
+            return $code !== '';
+        });
+        $this->post('/signup', $data)->assertRedirect(route('register.confirm'));
+        $this->assertDatabaseMissing('users', ['email' => $data['email']]);
+        $this->post(route('register.confirm.store'), ['verification_code' => $code])->assertRedirect(route('posts.index'));
+    }
+
+
     public function test_registration_creates_a_user_with_a_profile_username(): void
     {
         $this->get('/signup')
@@ -17,13 +32,13 @@ class SettingsTest extends TestCase
             ->assertSee('action="'.route('register.store').'"', false)
             ->assertSee('name="username"', false);
 
-        $this->post('/signup', [
+        $this->registerWithCode([
             'username' => 'aylin_yilmaz',
             'email' => 'aylin@example.com',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect(route('verification.notice'));
+        ]);
 
         $this->assertDatabaseHas('users', [
             'name' => 'aylin_yilmaz',
@@ -34,13 +49,13 @@ class SettingsTest extends TestCase
 
     public function test_registration_accepts_turkish_letters_and_dots_in_username(): void
     {
-        $this->post('/signup', [
+        $this->registerWithCode([
             'username' => 'doğrulama.alfa_tire',
             'email' => 'dogrulama@example.com',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect(route('verification.notice'));
+        ]);
 
         $this->assertDatabaseHas('users', [
             'username' => 'doğrulama.alfa_tire',
@@ -49,11 +64,11 @@ class SettingsTest extends TestCase
 
         $this->post('/logout')->assertRedirect('/');
 
-        // The new account has not confirmed its e-mail yet, so signing in leads to the verification notice.
+        // Registration already confirmed the email before creating the account.
         $this->post('/signin', [
             'login_name' => 'doğrulama.alfa_tire',
             'password' => 'a-strong-password-123',
-        ])->assertRedirect(route('verification.notice'));
+        ])->assertRedirect(route('posts.index'));
 
         $this->assertAuthenticated();
     }
@@ -62,13 +77,13 @@ class SettingsTest extends TestCase
     {
         $username = "do\u{0067}\u{0306}rulama.alfa_tire";
 
-        $this->post('/signup', [
+        $this->registerWithCode([
             'username' => $username,
             'email' => 'decomposed@example.com',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect(route('verification.notice'));
+        ]);
 
         $this->assertDatabaseHas('users', [
             'username' => $username,
@@ -80,13 +95,13 @@ class SettingsTest extends TestCase
     {
         $username = 'doğrulama+alfa!@';
 
-        $this->post('/signup', [
+        $this->registerWithCode([
             'username' => $username,
             'email' => 'special-username@example.com',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
             'agree_rules' => '1',
-        ])->assertRedirect(route('verification.notice'));
+        ]);
 
         $this->assertDatabaseHas('users', [
             'username' => $username,
