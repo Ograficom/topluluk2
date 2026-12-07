@@ -103,6 +103,9 @@
 #createPostBox .repost-switch-row input:focus-visible + .repost-switch-slider {outline:2px solid #2563eb;outline-offset:2px;}
 #createPostBox .repost-settings-popover {max-width:calc(100vw - 64px);max-height:60dvh;overflow:auto;}
 #createPostBox .repost-source-input {box-shadow:none;margin:0;}
+#createPostBox #post-collaborators{background:var(--card,var(--body-bg,#fff));color:var(--ink,var(--title-color,#0f172a));border-color:var(--line,var(--border-color,#cbd5e1));}
+#createPostBox #post-collaborators:focus{border-color:var(--accent,var(--color-primary,#2563eb));}
+#createPostBox #post-collaborators::placeholder{color:var(--muted,var(--color-gray,#64748b));}
 #createPostBox .repost-publish-btn:disabled {opacity:.55;cursor:wait;}
 #createPostBox .compose-previews {display:flex;flex-wrap:wrap;gap:8px;}
 #createPostBox .compose-previews:not(:has(img,p,label)) {display:none;}
@@ -304,13 +307,6 @@
           </div>
       @endif
       <input type="text" class="repost-title-input" id="post-title" name="title" value="{{ old('title', $post->title ?? $sharedTitle ?? '') }}" maxlength="255" placeholder="Başlık" aria-label="Başlık" @if(!isset($quoteSource)) required @endif>
-      @if (!isset($post) && !isset($quoteSource))
-        <details style="margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--chip,var(--gray-150,#f0f0f0));color:var(--ink,var(--text-color))">
-            <summary style="cursor:pointer;font-size:14px;font-weight:500">Ortak yazar ekle</summary>
-            <input type="text" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" aria-label="Ortak yazar kullanıcı adları" autocomplete="off" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line,var(--border-color,#ddd));border-radius:10px;background:var(--card,var(--body-bg,#fff));color:inherit">
-            <p style="font-size:12px;margin:7px 0 0;color:var(--muted,var(--color-gray))">En fazla {{ auth()->user()?->isPro() ? 4 : 1 }} ortak yazar. Birden fazla adı virgülle ayır. Davet kabul edilince ortak yazarlık başlar.</p>
-        </details>
-      @endif
       <input type="hidden" id="post-body" name="body" value="{{ old('body', $post->body ?? $sharedBody ?? '') }}">
       <textarea id="post-excerpt" name="excerpt" hidden>{{ old('excerpt', $post->excerpt ?? $sharedExcerpt ?? '') }}</textarea>
       <div class="repost-editor-wrap">
@@ -409,6 +405,13 @@
               <input type="checkbox" id="post-show-toc" name="show_toc" value="1" @checked(old('show_toc', $post->show_toc ?? false))>
               <span class="repost-switch-slider" aria-hidden="true"></span><span class="repost-switch-label">İçindekiler göster</span>
             </label>
+            @if (!isset($post) && !isset($quoteSource))
+                <div class="repost-source-group">
+                    <label class="repost-source-label" for="post-collaborators">Ortak yazar ekle</label>
+                    <input type="text" id="post-collaborators" class="repost-source-input" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <small class="repost-source-label">En fazla {{ auth()->user()?->isPro() ? 4 : 1 }} ortak yazar. Birden fazla adı virgülle ayır. Ortak yazarlık davet kabul edilince başlar.</small>
+                </div>
+            @endif
             <div class="repost-source-group">
               <label class="repost-source-label" for="post-source">Kaynakça</label>
               <textarea id="post-source" name="content_source" class="repost-source-input" maxlength="1000" rows="4" style="height:auto;min-height:96px;padding:10px 12px;resize:vertical;" placeholder="Kaynak adı | https://...">{{ old('content_source', $post->content_source ?? '') }}</textarea>
