@@ -113,10 +113,19 @@
     </div>
 
     @if (filled($search))
-        <section class="kart bas-k">
-            <span class="ikon-k"><x-redesign.icon name="search" /></span>
-            <div class="bk-ic"><h1>“{{ $search }}”</h1><p>{{ $posts->total() }} yazı bulundu</p></div>
-            <a class="gri" href="{{ route('posts.index') }}">Aramayı temizle</a>
+        <section class="kart ara-sonuc-kart" aria-label="Arama sonuçları">
+            <form class="ara-sonuc-form" action="{{ route('posts.index') }}" method="GET" role="search" data-r6-results-search>
+                <div class="girdi ara-sonuc-girdi">
+                    <button type="submit" class="ara-sonuc-icon" aria-label="Ara"><x-redesign.icon name="search" /></button>
+                    <input type="search" name="q" value="{{ $search }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" maxlength="100" autocomplete="off" required>
+                    <button type="button" class="ara-sonuc-icon" data-r6-results-clear aria-label="Arama metnini temizle"><x-redesign.icon name="x" /></button>
+                </div>
+                <a class="ara-sonuc-iptal" href="{{ route('posts.index') }}">İptal et</a>
+            </form>
+            <div class="ara-sonuc-bilgi">
+                <x-redesign.icon name="search" />
+                <span>{{ number_format($posts->total(), 0, ',', '.') }} yazı bulundu</span>
+            </div>
         </section>
     @elseif ($posts->count() > 1 && $posts->onFirstPage())
         <section class="kart haber gundem" data-r6-daha-k>

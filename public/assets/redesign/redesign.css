@@ -990,6 +990,22 @@ a.syorum{display:block}
 .menu-k :is(a,button){width:100%;text-align:left}
 .menu-k .say-m{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--chip);color:var(--muted);font:500 13px/22px var(--font);text-align:center}
 
+/* Arama sonuc sayfasinin duzenlenebilir sorgu karti */
+.ara-sonuc-kart{overflow:hidden}
+.ara-sonuc-form{display:flex;align-items:center;gap:12px;padding:14px 20px;margin:0}
+.ara-sonuc-form .ara-sonuc-girdi{flex:1;min-width:0;width:auto;height:46px;gap:6px;padding:0 8px;border-radius:12px;border:1px solid var(--line)}
+.ara-sonuc-girdi input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.ara-sonuc-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;color:var(--muted);border-radius:50%;transition:background-color .15s,transform .12s}
+.ara-sonuc-icon svg{width:19px;height:19px}
+.ara-sonuc-icon:active{transform:scale(.88)}
+.ara-sonuc-iptal{flex:none;color:var(--accent);font:500 15px/22px var(--font);padding:8px 2px;white-space:nowrap}
+.ara-sonuc-bilgi{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--line);color:var(--muted);font:400 14px/20px var(--font)}
+.ara-sonuc-bilgi svg{width:17px;height:17px;flex:none;color:var(--accent)}
+@media(hover:hover){.ara-sonuc-icon:hover{background:rgba(128,128,128,.12)}.ara-sonuc-iptal:hover{text-decoration:underline}}
+.ara-sonuc-icon:focus-visible,.ara-sonuc-iptal:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:700px){.ara-sonuc-form{padding:12px;gap:10px}.ara-sonuc-bilgi{padding:12px 16px}.ara-sonuc-iptal{font-size:14px}.ara-sonuc-form .ara-sonuc-girdi{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.ara-sonuc-icon{transition:none}.ara-sonuc-icon:active{transform:none}}
+
 /* arama penceresi */
 .ara-p{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:72px 16px 16px;background:rgba(0,0,0,.32)}
 .ara-p.acik{display:flex}
