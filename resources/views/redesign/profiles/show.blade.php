@@ -853,7 +853,7 @@
                                     console.error('Profile notification preference:', error);
                                     const message = error.message === '403' ? 'Bildirim tercihi için hesabınızı doğrulayın ve aboneliğinizi kontrol edin.' : error.message === '429' ? 'Çok fazla işlem yapıldı. Biraz sonra tekrar deneyin.' : 'Bildirim tercihi kaydedilemedi. Tekrar deneyin.';
                                     bell.setAttribute('title',message);
-                                    window.alert(message);
+                                    window.ografiToast.error(message);
                                 } finally {
                                     bell.disabled = false;
                                     bell.removeAttribute('aria-busy');
