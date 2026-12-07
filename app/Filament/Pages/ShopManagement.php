@@ -99,8 +99,9 @@ class ShopManagement extends Page
                                 ->helperText('En fazla 10 fotoğraf, her biri 5 MB. İlk fotoğraf kapak olarak kullanılır. Sürükleyerek sıralayabilirsiniz.')
                                 ->columnSpanFull(),
                             Textarea::make('short_description')->label('Kısa açıklama')->maxLength(220)->rows(2)->columnSpanFull()
-                                ->helperText('Ürün adının altında gösterilir. Boş bırakılırsa ürün açıklamasından kısa bir özet kullanılır.'),
-                            Textarea::make('description')->label('Ürün açıklaması')->required()->maxLength(10000)->rows(4)->columnSpanFull(),
+                                ->helperText('Yalnızca ürün adının altında gösterilir. Boş bırakılırsa gösterilmez.'),
+                            Textarea::make('description')->label('Tam açıklama')->required()->maxLength(10000)->rows(8)->columnSpanFull()
+                                ->helperText('Yalnızca Ürün hakkında bölümünde gösterilir.'),
                         ])->columns(2)->defaultItems(0)->maxItems(200)->reorderable()->collapsible()->collapsed()->columnSpanFull(),
                 ]),
                 Tab::make('Slaytlar')->icon('heroicon-o-photo')->schema([
