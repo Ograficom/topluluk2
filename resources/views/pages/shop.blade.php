@@ -8,20 +8,8 @@
 @section('robots', 'noindex,follow')
 
 @php
-    $shopCategories = [
-        'teknoloji' => ['Teknoloji', 'headphones'],
-        'giyim' => ['Giyim', 'shopping-bag'],
-        'aksesuar' => ['Aksesuar', 'gift'],
-        'kitap' => ['Kitap ve kırtasiye', 'book-open'],
-    ];
-    $shopExamples = [
-        ['name' => 'Kablosuz kulaklık', 'category' => 'teknoloji', 'icon' => 'headphones'],
-        ['name' => 'Günlük giyim', 'category' => 'giyim', 'icon' => 'shopping-bag'],
-        ['name' => 'Hediye koleksiyonu', 'category' => 'aksesuar', 'icon' => 'gift'],
-        ['name' => 'Masaüstü aksesuarları', 'category' => 'teknoloji', 'icon' => 'monitor'],
-        ['name' => 'Defter ve kırtasiye', 'category' => 'kitap', 'icon' => 'notebook-pen'],
-        ['name' => 'Kitap koleksiyonu', 'category' => 'kitap', 'icon' => 'book-open'],
-    ];
+    $shopCategories = config('shop.categories', []);
+    $shopExamples = config('shop.products', []);
     $shopCategory = request()->query('kategori');
     if (! is_string($shopCategory) || ! isset($shopCategories[$shopCategory])) {
         $shopCategory = '';
@@ -58,6 +46,7 @@
     .og-shop .os-tab svg { width:15px; height:15px }
     .og-shop .os-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px }
     .og-shop .os-item { min-width:0; border:1px solid var(--shop-line); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:8px }
+    @media (hover:hover) { .og-shop .os-item:hover { border-color:var(--shop-accent) } }
     .og-shop .os-image { aspect-ratio:1/1; background:var(--shop-chip); border-radius:9px; color:var(--shop-muted); display:grid; place-items:center }
     .og-shop .os-image svg { width:40%; height:auto; max-width:62px; stroke-width:1.25 }
     .og-shop .os-item h3 { font-size:14px; font-weight:600; line-height:1.35; overflow-wrap:anywhere }
@@ -124,13 +113,13 @@
         </nav>
         <p class="os-note">Bu kartlar örnek ürünlerdir. Satış henüz başlamadı.</p>
         <div class="os-grid">
-            @foreach ($shopVisible as $item)
-                <article class="os-item">
+            @foreach ($shopVisible as $slug => $item)
+                <a class="os-item" href="{{ route('shop.product', ['slug' => $slug]) }}">
                     <div class="os-image" aria-hidden="true"><x-redesign.icon :name="$item['icon']" /></div>
                     <span class="os-caption">{{ $shopCategories[$item['category']][0] }}</span>
                     <h3>{{ $item['name'] }}</h3>
                     <span class="os-soon">Yakında</span>
-                </article>
+                </a>
             @endforeach
         </div>
     </section>

@@ -271,6 +271,19 @@ Route::get('/rules', fn () => redirect()->route('pages.show', 'rules'));
 Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy'));
 Route::get('/contacts', [CommunityController::class, 'contacts'])->name('contacts');
 Route::view('/shop', 'pages.shop')->name('shop');
+Route::get('/shop/{slug}', function (string $slug) {
+    $products = collect(config('shop.products', []));
+    $product = $products->get($slug);
+    abort_unless(is_array($product), 404);
+
+    $categories = config('shop.categories', []);
+    $category = $categories[$product['category']];
+    $related = $products->except([$slug])
+        ->sortByDesc(fn (array $item) => $item['category'] === $product['category'])
+        ->take(3);
+
+    return view('pages.shop-product', compact('slug', 'product', 'category', 'related'));
+})->where('slug', '[a-z0-9-]+')->name('shop.product');
 Route::get('/santral', function () {
     $santralSettings = \Illuminate\Support\Facades\Schema::hasTable('santral_page_settings')
         ? \App\Models\SantralPageSetting::query()->find(1)
