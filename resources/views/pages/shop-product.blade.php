@@ -181,7 +181,7 @@
                     <p class="op-short-description">{{ $shortDescription }}</p>
                 @endif
                 <span class="op-status"><x-redesign.icon name="shopping-bag" />Stok: {{ is_numeric($stock) && (int) $stock >= 0 ? number_format((int) $stock, 0, ',', '.').' adet' : 'Belirtilmedi' }}</span>
-                <p class="op-price">@if (isset($product['price'])){{ number_format((float) $product['price'], 2, ',', '.') }} ₺@else Fiyat henüz belirlenmedi @endif</p>
+                <p class="op-price">@if (isset($product['price']))@if($discount = \App\Support\ShopCatalogFilter::discount($product))<s style="font-size:13px;font-weight:400;color:var(--op-muted)">{{ number_format((float) $product['old_price'], 2, ',', '.') }} ₺</s> @endif{{ number_format((float) $product['price'], 2, ',', '.') }} ₺ @if($discount)<span style="font-size:12px;color:var(--op-accent)">%{{ $discount }} indirim</span>@endif @else Fiyat henüz belirlenmedi @endif</p>
                 <div class="op-actions" data-product-actions data-product-slug="{{ $slug }}">
                     <button type="button" class="op-action op-cart" data-product-cart><x-redesign.icon name="shopping-bag" /><span data-product-cart-label>Sepete ekle</span></button>
                     <button type="button" class="op-action op-favorite" data-product-favorite aria-pressed="false" aria-label="Favorilere ekle"><x-redesign.icon name="heart" /></button>
