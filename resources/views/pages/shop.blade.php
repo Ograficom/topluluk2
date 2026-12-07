@@ -38,7 +38,13 @@
         .og-shop .os-shop-header { padding:6px 12px; border-radius:18px 18px 0 0 }
         .og-shop .os-panel.os-intro { padding-top:0 }
     }
-    @media(max-width:350px) { .og-shop .os-shop-header { padding-inline:9px } }
+    @media(max-width:700px) {
+        body.r6-shop-scroll-down .og-shop .os-shop-header { margin-inline:-8px; width:auto; justify-self:stretch; border-radius:0 }
+    }
+    @media(max-width:350px) {
+        .og-shop .os-shop-header { padding-inline:9px }
+        body.r6-shop-scroll-down .og-shop .os-shop-header { margin-inline:-5px }
+    }
 
     .og-shop .os-preview-icon { display:grid; place-items:center; flex:none; width:24px; height:24px; color:var(--shop-muted) }
     .og-shop .os-preview-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
