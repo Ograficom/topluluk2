@@ -73,6 +73,37 @@ class RouteThrottleTest extends TestCase
         $this->assertDatabaseHas('post_reports', ['post_id' => $post->id, 'user_id' => $member->id]);
     }
 
+    public function test_post_report_json_submission_returns_confirmation_and_saves_details(): void
+    {
+        $member = User::factory()->create();
+        $author = User::factory()->create();
+        $channel = Channel::create(['name' => 'Şikayetler', 'slug' => 'sikayetler', 'is_active' => true]);
+        $post = Post::create([
+            'user_id' => $author->id,
+            'channel_id' => $channel->id,
+            'title' => 'Bildirilecek yazı',
+            'slug' => 'bildirilecek-yazi',
+            'excerpt' => 'Açıklama',
+            'body' => 'Yazı metni',
+            'is_published' => true,
+            'published_at' => now()->subMinute(),
+        ]);
+        \Illuminate\Support\Facades\Mail::fake();
+
+        $url = route('posts.report', $post);
+        $this->actingAs($member)->postJson($url, ['reason' => 'invalid'])
+            ->assertUnprocessable()->assertJsonValidationErrors('reason');
+        $this->postJson($url, ['reason' => 'inappropriate', 'details' => 'İncelenmesi gerekiyor.'])
+            ->assertCreated()->assertJsonPath('message', 'Bildirimin alındı. İnceleme için yönetime iletildi.');
+        $this->assertDatabaseHas('post_reports', [
+            'post_id' => $post->id,
+            'user_id' => $member->id,
+            'reason' => 'inappropriate',
+            'details' => 'İncelenmesi gerekiyor.',
+            'status' => 'pending',
+        ]);
+    }
+
     private function isSiteRoute(RoutingRoute $route): bool
     {
         $uses = $route->getAction('uses');
