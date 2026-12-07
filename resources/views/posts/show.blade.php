@@ -685,14 +685,73 @@
                     if (!select.contains(event.target)) closeMenu();
                 });
 
-                dialog.querySelector('form')?.addEventListener('submit', (event) => {
+                const form = dialog.querySelector('form');
+                const submit = form?.querySelector('button[type="submit"]');
+                const feedback = document.createElement('p');
+                feedback.className = 'post-report-select__error';
+                feedback.setAttribute('role', 'alert');
+                feedback.hidden = true;
+                submit?.parentElement.before(feedback);
+
+                form?.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    if (form.dataset.sending === 'true') return;
+                    feedback.hidden = true;
+
                     if (!valueInput.value) {
-                        event.preventDefault();
                         error.hidden = false;
                         trigger.focus();
                         menu.hidden = false;
                         select.classList.add('is-open');
                         trigger.setAttribute('aria-expanded', 'true');
+                        return;
+                    }
+
+                    form.dataset.sending = 'true';
+                    submit.disabled = true;
+                    const originalText = submit.textContent;
+                    submit.textContent = 'Gönderiliyor…';
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                            body: new FormData(form),
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (response.status !== 201 || typeof data.message !== 'string') {
+                            const messages = {
+                                401: 'Bildirim göndermek için giriş yapmalısın.',
+                                403: 'Bildirim göndermek için hesabını doğrula.',
+                                419: 'Oturumun sona erdi. Sayfayı yenileyip tekrar dene.',
+                                429: 'Çok fazla bildirim gönderdin. Biraz sonra tekrar dene.',
+                            };
+                            throw new Error(messages[response.status] || (response.status === 422
+                                ? Object.values(data.errors || {}).flat()[0] || 'Bildirim bilgilerini kontrol et.'
+                                : 'Bildirim gönderilemedi. Lütfen tekrar dene.'));
+                        }
+                        form.reset();
+                        if (typeof dialog.close === 'function') dialog.close();
+                        else dialog.removeAttribute('open');
+                        if (window.ografiToast?.success) {
+                            window.ografiToast.success(data.message);
+                        } else {
+                            const status = document.createElement('p');
+                            status.setAttribute('role', 'status');
+                            status.className = 'durum-m alert alert-success';
+                            status.textContent = data.message;
+                            (document.querySelector('main') || document.body).prepend(status);
+                            window.setTimeout(() => status.remove(), 6000);
+                        }
+                    } catch (exception) {
+                        feedback.textContent = exception.message === 'Failed to fetch'
+                            ? 'Bağlantı kurulamadı. Lütfen tekrar dene.'
+                            : exception.message || 'Bildirim gönderilemedi. Lütfen tekrar dene.';
+                        feedback.hidden = false;
+                    } finally {
+                        delete form.dataset.sending;
+                        submit.disabled = false;
+                        submit.textContent = originalText;
                     }
                 });
 
