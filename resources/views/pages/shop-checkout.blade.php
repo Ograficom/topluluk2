@@ -47,6 +47,7 @@
     .og-checkout .co-remove:hover{background:var(--co-chip);color:#e34b62}
     .og-checkout .co-remove svg{width:17px;height:17px}
     .og-checkout .co-summary{display:grid;gap:13px}
+    .og-checkout[data-pro-checkout="1"] .co-summary{width:100%;max-width:none;justify-self:stretch}
     .og-checkout .co-line{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}
     .og-checkout .co-line strong{font-size:13px;font-weight:600;text-align:right;overflow-wrap:anywhere}
     .og-checkout .co-line>span:last-child{text-align:right}
