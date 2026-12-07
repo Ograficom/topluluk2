@@ -127,7 +127,14 @@
         .og-shop .os-tab { min-height:44px; padding:6px 12px; font-size:12px }
         .og-shop .os-note { font-size:12px; line-height:1.4; margin-top:5px }
         .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
-        .og-shop .os-item { gap:5px; padding:6px; border-radius:11px }
+        .og-shop .os-item { gap:5px; padding:6px; border-radius:11px; transition:transform .16s ease-out,border-color .16s ease-out; touch-action:pan-y }
+        .og-shop .os-item.os-item-pressed,.og-shop .os-item:active { transform:scale(.975); border-color:var(--shop-accent) }
+        .og-shop .os-item-actions button,.og-shop .os-item-actions a { transition:transform .15s ease-out,background-color .15s,color .15s }
+        .og-shop .os-item-actions button:active,.og-shop .os-item-actions a:active { transform:scale(.94) }
+        @media (prefers-reduced-motion:reduce) {
+            .og-shop .os-item,.og-shop .os-item-actions button,.og-shop .os-item-actions a { transition:none }
+            .og-shop .os-item.os-item-pressed,.og-shop .os-item:active,.og-shop .os-item-actions button:active,.og-shop .os-item-actions a:active { transform:none }
+        }
         .og-shop .os-image { border-radius:7px }
         .og-shop .os-item h3 { font-size:13px; line-height:1.35 }
         .og-shop .os-item-link { gap:5px }
@@ -308,6 +315,29 @@
 (() => {
     const shop = document.querySelector('.og-shop');
     if (!shop) return;
+    // Touch feedback must not rely on desktop hover or block normal navigation/scroll.
+    const mobileCards = window.matchMedia('(max-width:700px)');
+    let pressedCard = null;
+    let pressedPointer = null;
+    const releaseCard = event => {
+        if (event && event.pointerId !== pressedPointer) return;
+        if (pressedCard) pressedCard.classList.remove('os-item-pressed');
+        pressedCard = null;
+        pressedPointer = null;
+    };
+    shop.addEventListener('pointerdown', event => {
+        if (!mobileCards.matches || !event.isPrimary || event.button !== 0) return;
+        const card = event.target.closest('.os-item');
+        if (!card) return;
+        releaseCard();
+        pressedCard = card;
+        pressedPointer = event.pointerId;
+        card.classList.add('os-item-pressed');
+    }, {passive:true});
+    window.addEventListener('pointerup', releaseCard, {passive:true});
+    window.addEventListener('pointercancel', releaseCard, {passive:true});
+    window.addEventListener('pagehide', () => releaseCard());
+    window.addEventListener('blur', () => releaseCard());
     const key = 'ografi-shop-favorites-v1-{{ auth()->id() ?? "guest" }}';
     const rows = Array.from(shop.querySelectorAll('[data-shop-favorite-row]'));
     const allowed = new Set(rows.map(row => row.dataset.shopFavoriteRow));
