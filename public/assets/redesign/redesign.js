@@ -365,7 +365,7 @@
         if (!customReactions.pro) { upgradeReactions(); return; }
         window.ografiToast.warning('PRO tepkisi sunucu tarafından reddedildi. Üyeliğini ve e-posta doğrulamanı kontrol et.');
       } else {
-        window.ografiToast.error('Tepki kaydedilemedi. Lütfen tekrar deneyin.');
+        window.ografiToast.warning('Tepki kaydedilemedi. Lütfen tekrar deneyin.');
       }
     } finally {
       delete box.dataset.r6Mesgul;
