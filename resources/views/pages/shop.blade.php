@@ -31,6 +31,8 @@
     .og-shop .os-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
     .og-shop .os-tools { display:flex; align-items:center; gap:5px; flex:none }
     .og-shop .os-tool { width:36px; height:36px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; color:var(--shop-ink); transition:background .18s,color .18s }
+    .og-shop [data-shop-tool="favorites"] { position:relative }
+    .og-shop .os-favorite-count { position:absolute; top:0; right:0; min-width:16px; height:16px; padding:0 4px; display:grid; place-items:center; border-radius:999px; background:#e34b62; color:#fff; font-size:10px; font-weight:700; line-height:1; box-shadow:0 0 0 2px var(--shop-card); pointer-events:none }
     .og-shop .os-tool svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
     .og-shop .os-tool:hover,.og-shop .os-tool:focus-visible { background:var(--shop-chip); color:var(--shop-accent) }
     .og-shop .os-tool-dialog { box-sizing:border-box; width:min(360px,calc(100% - 32px)); max-width:none; border:0; border-radius:20px; padding:18px; background:var(--shop-card); color:var(--shop-ink); margin:auto; position:fixed; inset:0; font:inherit }
@@ -160,7 +162,7 @@
             <h1 id="shop-title">Shop</h1>
             <div class="os-tools" role="group" aria-label="Mağaza işlemleri">
                 <button type="button" class="os-tool" data-shop-tool="cart" aria-haspopup="dialog" aria-label="Sepetim" title="Sepetim"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg></button>
-                <button type="button" class="os-tool" data-shop-tool="favorites" aria-haspopup="dialog" aria-label="Favorilerim" title="Favorilerim"><x-redesign.icon name="heart" /></button>
+                <button type="button" class="os-tool" data-shop-tool="favorites" aria-haspopup="dialog" aria-label="Favorilerim" title="Favorilerim"><x-redesign.icon name="heart" /><span class="os-favorite-count" data-shop-favorite-count aria-hidden="true" hidden>0</span></button>
                 <button type="button" class="os-tool" data-shop-tool="profile" aria-haspopup="dialog" aria-label="Shop profilim" title="Shop profilim"><x-redesign.icon name="user-round" /></button>
             </div>
         </div>
@@ -313,6 +315,12 @@
     } catch (_) {}
     const render = () => {
         buttons.forEach(button => button.setAttribute('aria-pressed', String(favorites.has(button.dataset.shopLike))));
+        const count = shop.querySelector('[data-shop-favorite-count]');
+        if (count) {
+            count.textContent = favorites.size > 99 ? '99+' : String(favorites.size);
+            count.hidden = favorites.size === 0;
+            count.closest('button').setAttribute('aria-label', 'Favorilerim (' + favorites.size + ' ürün)');
+        }
         rows.forEach(row => { row.hidden = !favorites.has(row.dataset.shopFavoriteRow); });
         const list = shop.querySelector('[data-shop-favorite-list]');
         if (list) list.hidden = favorites.size === 0;
