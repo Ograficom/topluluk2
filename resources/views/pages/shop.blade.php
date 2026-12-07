@@ -33,6 +33,7 @@
 <style>
     .og-shop { --shop-card:var(--card,#fff); --shop-ink:var(--ink,#17191c); --shop-muted:var(--muted,#61666c); --shop-chip:var(--chip,#f2f3f5); --shop-line:var(--line,#e5e7eb); --shop-accent:var(--accent,#0b5dd7); display:grid; gap:12px; min-width:0; color:var(--shop-ink); font-size:15px; line-height:1.45 }
     .og-shop * { box-sizing:border-box }
+    .og-shop [hidden] { display:none!important }
     .og-shop a { color:inherit; text-decoration:none }
     .og-shop button { font:inherit; cursor:pointer }
     .og-shop a:focus-visible,.og-shop button:focus-visible { outline:2px solid var(--shop-accent); outline-offset:3px }
