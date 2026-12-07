@@ -13,6 +13,9 @@
     </section>
     @forelse ($posts as $post)
         @include('posts._card', ['post' => $post])
+        @if ((($posts instanceof \Illuminate\Pagination\AbstractPaginator ? ($posts->firstItem() ?? 1) - 1 : 0) + $loop->iteration) % 4 === 0)
+            @include('partials.shop-featured-feed')
+        @endif
     @empty
         <section class="card card-body empty-state"><h2 class="h4">Henüz yayın yok</h2></section>
     @endforelse

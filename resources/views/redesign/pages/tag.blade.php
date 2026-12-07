@@ -11,6 +11,9 @@
     @include('r6.sayfa-basi', ['ikon' => 'hash', 'baslik' => '#'.$tag, 'aciklama' => 'Bu etiketle yayınlanan yazılar.', 'sagMetin' => 'Tüm etiketler', 'sagUrl' => route('tags.index')])
     @forelse ($posts as $post)
         @include('posts._card', ['post' => $post])
+        @if ((($posts instanceof \Illuminate\Pagination\AbstractPaginator ? ($posts->firstItem() ?? 1) - 1 : 0) + $loop->iteration) % 4 === 0)
+            @include('partials.shop-featured-feed')
+        @endif
     @empty
         @include('r6.bos', ['ikon' => 'hash', 'baslik' => 'Bu etikette henüz yazı yok', 'dugme' => 'Tüm etiketler', 'url' => route('tags.index')])
     @endforelse

@@ -50,6 +50,11 @@ class ShopSetting extends Model
             ->keyBy('slug')->all();
     }
 
+    public static function featuredProductsForDisplay(): array
+    {
+        return array_filter(static::productsForDisplay(), fn (array $product): bool => (bool) ($product['featured'] ?? false));
+    }
+
     public static function slidesForDisplay(): array
     {
         return collect(static::settings()['slides'])
