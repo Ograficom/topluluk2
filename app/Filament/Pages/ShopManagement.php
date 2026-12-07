@@ -43,6 +43,7 @@ class ShopManagement extends Page
             'monitor' => 'Bilgisayar',
             'notebook-pen' => 'Kırtasiye',
             'book-open' => 'Kitap',
+            'discount-10' => '%10 İndirim',
         ];
     }
 
