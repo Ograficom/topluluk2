@@ -149,12 +149,17 @@
             @include('advertisements._card', ['ad' => $feedAds->get($adPositions[$loop->iteration])])
         @endif
     @empty
-        <section class="kart bos">
-            <x-redesign.icon name="{{ filled($search) ? 'search-x' : 'newspaper' }}" />
-            <b>{{ filled($search) ? 'Aramanla eşleşen yazı yok' : 'Henüz yayınlanmış yazı yok' }}</b>
-            <p>{{ filled($search) ? 'Başka sözcüklerle aramayı dene.' : 'İlk yazılar yayınlandığında burada görünecek.' }}</p>
-            @if (filled($search))<a class="mavi" href="{{ route('posts.index') }}">Akışa dön</a>@endif
-        </section>
+        @if (filled($search))
+            @if (($searchMembers ?? collect())->isEmpty() && ($searchChannels ?? collect())->isEmpty())
+                <section class="kart">@include('redesign.search._empty')</section>
+            @endif
+        @else
+            <section class="kart bos">
+                <x-redesign.icon name="newspaper" />
+                <b>Henüz yayınlanmış yazı yok</b>
+                <p>İlk yazılar yayınlandığında burada görünecek.</p>
+            </section>
+        @endif
     @endforelse
 
     @include('layouts._pagination', ['paginator' => $posts])
