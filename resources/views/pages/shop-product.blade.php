@@ -26,6 +26,14 @@
     .og-product .op-main .op-product-photo img { position:static; inset:auto; display:block; width:100%; height:auto; max-height:380px; padding:0; margin:0; object-fit:contain; object-position:center; border-radius:inherit }
     @media(max-width:700px) { .og-product .op-main .op-product-photo img { max-height:320px } }
     .og-product .op-image svg { width:36%; height:auto; max-width:100px; stroke-width:1.2 }
+    .og-product .op-gallery { min-width:0 }
+    .og-product .op-gallery-main { cursor:zoom-in }
+    .og-product .op-photo-zoom { position:absolute; right:8px; bottom:8px; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--op-card); color:var(--op-ink); border:1px solid var(--op-line); pointer-events:none }
+    .og-product .op-photo-zoom svg { width:16px; height:16px; stroke-width:1.8 }
+    .og-product .op-thumbs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; margin-top:8px; padding:2px; overscroll-behavior-x:contain }
+    .og-product .op-thumbs a { display:block; flex:0 0 54px; width:54px; height:54px; overflow:hidden; border:1px solid var(--op-line); border-radius:8px; cursor:zoom-in }
+    .og-product .op-thumbs a:hover { border-color:var(--op-accent) }
+    .og-product .op-thumbs img { display:block; width:100%; height:100%; object-fit:contain }
     .og-product .op-image-note { font-size:12px; color:var(--op-muted); text-align:center; margin-top:7px }
     .og-product .op-info { display:grid; gap:5px; min-width:0; align-content:start }
     .og-product .op-category { font-size:13px; line-height:1.35; color:var(--op-muted) }
@@ -121,15 +129,32 @@
         </nav>
         <div class="op-main">
             <div>
-                @php($productImage = \App\Models\ShopSetting::imageUrl($product['image'] ?? null, 'products'))
-                <div @class(['op-image', 'op-product-photo' => $productImage])>
-                    @if ($productImage)
-                        <img src="{{ $productImage }}" alt="{{ $product['name'] }}">
-                    @else
-                        <x-redesign.icon :name="$product['icon']" />
-                    @endif
-                </div>
-                @unless ($productImage)<p class="op-image-note">Temsili ürün görseli</p>@endunless
+                @php
+                    $productPhotos = array_map(
+                        fn (string $path) => \App\Models\ShopSetting::imageUrl($path, 'products'),
+                        \App\Models\ShopSetting::productImagePaths($product),
+                    );
+                @endphp
+                @if (count($productPhotos))
+                    <div class="op-gallery">
+                        <a class="op-image op-product-photo op-gallery-main" href="{{ $productPhotos[0] }}" data-fancybox="shop-product-{{ $slug }}" data-thumb="{{ $productPhotos[0] }}" aria-label="Ürün fotoğrafını büyüt">
+                            <img src="{{ $productPhotos[0] }}" alt="{{ $product['name'] }}">
+                            <span class="op-photo-zoom" aria-hidden="true"><x-redesign.icon name="search" /></span>
+                        </a>
+                        @if (count($productPhotos) > 1)
+                            <div class="op-thumbs" aria-label="Diğer ürün fotoğrafları">
+                                @foreach (array_slice($productPhotos, 1) as $photo)
+                                    <a href="{{ $photo }}" data-fancybox="shop-product-{{ $slug }}" data-thumb="{{ $photo }}" aria-label="{{ $loop->iteration + 1 }}. ürün fotoğrafını büyüt">
+                                        <img src="{{ $photo }}" alt="{{ $product['name'] }} – {{ $loop->iteration + 1 }}. fotoğraf" loading="lazy">
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @else
+                    <div class="op-image"><x-redesign.icon :name="$product['icon']" /></div>
+                    <p class="op-image-note">Temsili ürün görseli</p>
+                @endif
             </div>
             <div class="op-info">
                 <span class="op-category">{{ $category[0] }}</span>
