@@ -53,18 +53,48 @@
     .og-product .op-related a:hover { border-color:var(--op-accent) }
     .og-product .op-related .op-image { border-radius:9px }
     .og-product .op-related h3 { font-size:14px; font-weight:600; overflow-wrap:anywhere }
-    @media(max-width:700px) { .og-product { margin-inline:8px; border-radius:18px } .og-product .op-panel { padding:13px } .og-product .op-panel + .op-panel { padding-top:0 } .og-product .op-main { gap:14px; grid-template-columns:1fr } .og-product .op-image { aspect-ratio:4/3 } .og-product .op-related { grid-template-columns:repeat(2,minmax(0,1fr)) } .og-product .op-related .op-image { aspect-ratio:1/1 } }
     @media (max-width:700px) {
-        .og-product .op-support { gap:10px; padding:8px 0 12px }
-        .og-product .op-support a { gap:6px }
-        .og-product .op-support .op-support-icon { flex-basis:30px; width:30px; height:30px; border-radius:9px }
-        .og-product .op-support .op-support-icon svg { width:16px; height:16px }
-        .og-product .op-support strong { font-size:12px }
-        .og-product .op-support .op-support-description { font-size:11px }
+        .og-product { margin:8px 8px 0; border-radius:18px; grid-template-columns:minmax(0,1fr); font-size:14px }
+        .og-product .op-panel { padding:12px; min-width:0 }
+        .og-product .op-panel + .op-panel { padding-top:0 }
+        .og-product .op-breadcrumb { gap:4px; margin-bottom:10px; font-size:12px; line-height:1.4 }
+        .og-product .op-breadcrumb a { padding-block:4px }
+        .og-product .op-breadcrumb span { overflow-wrap:anywhere; min-width:0 }
+        .og-product .op-breadcrumb svg { width:12px; height:12px }
+        .og-product .op-main { gap:12px; grid-template-columns:minmax(0,1fr) }
+        .og-product .op-main > div { min-width:0 }
+        .og-product .op-image { aspect-ratio:4/3; max-height:280px; border-radius:12px }
+        .og-product .op-image svg { max-width:86px }
+        .og-product .op-image-note { font-size:11px; margin-top:4px }
+        .og-product .op-info { gap:8px }
+        .og-product h1 { font-size:22px; line-height:1.25 }
+        .og-product h2 { font-size:17px }
+        .og-product .op-category,.og-product .op-status,.og-product .op-note { font-size:12px }
+        .og-product .op-price { padding-top:10px; font-size:16px }
+        .og-product .op-actions { gap:6px; grid-template-columns:minmax(0,1fr) }
+        .og-product .op-action { min-height:44px; padding:8px 10px; font-size:13px; border-radius:10px }
+        .og-product .op-action svg { width:17px; height:17px; flex:none }
+        .og-product .op-description { margin-top:7px; line-height:1.5; overflow-wrap:anywhere }
+        .og-product .op-data { margin-top:10px; font-size:13px }
+        .og-product .op-data div { padding:8px 0; gap:8px }
+        .og-product .op-data dd { min-width:0; overflow-wrap:anywhere }
+        .og-product .op-support { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:4px 0 12px }
+        .og-product .op-support a { flex-direction:column; align-items:center; gap:5px; text-align:center; padding:4px 1px; min-height:44px }
+        .og-product .op-support .op-support-icon { flex:0 0 32px; width:32px; height:32px; border-radius:9px }
+        .og-product .op-support .op-support-icon svg { width:17px; height:17px }
+        .og-product .op-support strong { font-size:12px; overflow-wrap:anywhere }
+        .og-product .op-support .op-support-description { font-size:10px; line-height:1.3 }
+        .og-product .op-related { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
+        .og-product .op-related a { gap:5px; padding:6px; border-radius:11px }
+        .og-product .op-related .op-image { aspect-ratio:1/1; border-radius:7px }
+        .og-product .op-related .op-image svg { max-width:62px }
+        .og-product .op-related h3 { font-size:13px; line-height:1.35 }
+        .og-product .op-related .op-note { font-size:11px }
     }
-    @media (max-width:480px) {
-        .og-product .op-support { grid-template-columns:1fr; gap:12px }
-        .og-product .op-support a { gap:10px }
+    @media (max-width:350px) {
+        .og-product { margin-inline:5px }
+        .og-product .op-panel { padding-inline:9px }
+        .og-product h1 { font-size:20px }
     }
 </style>
 @endpush
