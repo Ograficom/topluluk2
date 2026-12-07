@@ -996,6 +996,7 @@ a.syorum{display:block}
 .ara-p .ara-stack{width:640px;max-width:100%;min-width:0;max-height:100%;display:flex;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .ara-p .ara-history{min-width:0;padding:12px;border-radius:var(--r-card);background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.12)}
 .ara-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 8px 8px}
+.ara-history-empty{padding:8px;color:var(--muted);font:400 13px/18px var(--font)}
 .ara-history-head h2{font:600 15px/22px var(--font);color:var(--ink);margin:0}
 .ara-history-head button{font:400 14px/22px var(--font);color:var(--accent);padding:4px 6px;border-radius:8px}
 .ara-history-list{display:grid;gap:2px;max-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
