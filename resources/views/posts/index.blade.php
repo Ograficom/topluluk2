@@ -110,6 +110,9 @@
 
     @forelse ($posts as $post)
         @include('posts._card', ['post' => $post])
+        @if ((($posts instanceof \Illuminate\Pagination\AbstractPaginator ? ($posts->firstItem() ?? 1) - 1 : 0) + $loop->iteration) % 4 === 0)
+            @include('partials.shop-featured-feed')
+        @endif
 
         @if (isset($adPositions[$loop->iteration]))
             @include('advertisements._card', ['ad' => $feedAds->get($adPositions[$loop->iteration])])
