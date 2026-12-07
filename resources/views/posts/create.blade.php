@@ -249,7 +249,7 @@
 #createPostBox .repost-channel-option[aria-pressed="true"]::after {content:"✓";color:var(--color-primary,#0d6efd);font-size:13px;}
 #createPostBox .repost-channel-empty {margin:5px 0;text-align:center;font-size:12px;color:var(--color-gray,#64748b);}
         </style>
-        <form class="repost-modal-box" id="createPostBox" @if(isset($quoteSource)) data-quote-composer @endif action="{{ isset($quoteSource) ? route('posts.reposts.toggle', $quoteSource) : (isset($post) ? route('posts.update', $post) : route('posts.store')) }}" method="POST" enctype="multipart/form-data">
+        <form class="repost-modal-box" id="createPostBox" @if(isset($quoteSource)) data-quote-composer @elseif(!isset($post)) data-async-publish @endif action="{{ isset($quoteSource) ? route('posts.reposts.toggle', $quoteSource) : (isset($post) ? route('posts.update', $post) : route('posts.store')) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @if (isset($post))
         @method('PATCH')
@@ -812,7 +812,7 @@
     const holder = document.getElementById('post-editorjs');
     const input = document.getElementById('post-body');
     const form = holder?.closest('form');
-    const status = document.querySelector('[data-editor-status]');
+    const status = form?.querySelector('[data-editor-status]');
     if (!holder || !input || !form || holder.dataset.editorStarted === '1') return;
     holder.dataset.editorStarted = '1';
 
@@ -1255,21 +1255,68 @@
       return parts.map(part => new DOMParser().parseFromString(part.replace(/<br\s*\/?\s*>/gi, ' '), 'text/html').body.textContent || '')
         .join(' ').replace(/\s+/g, ' ').trim().slice(0, 500);
     };
+    const asyncPublish = form.hasAttribute('data-async-publish');
     const beginSubmit = () => {
       if (submitting) return false;
       submitting = true;
+      form.setAttribute('aria-busy', 'true');
       if (publishBtn) {
         publishBtn.dataset.originalText = publishBtn.textContent;
         publishBtn.disabled = true;
-        publishBtn.textContent = 'Kaydediliyor…';
+        publishBtn.textContent = asyncPublish ? 'Yayınlanıyor…' : 'Kaydediliyor…';
       }
+      if (asyncPublish && closeBtn) closeBtn.disabled = true;
+      setStatus(asyncPublish ? 'Gönderi hazırlanıyor…' : 'İçerik kaydediliyor…');
       return true;
     };
     const resetSubmit = () => {
       submitting = false;
+      form.removeAttribute('aria-busy');
       if (publishBtn) {
         publishBtn.disabled = false;
         publishBtn.textContent = publishBtn.dataset.originalText || publishBtn.textContent;
+      }
+      if (asyncPublish && closeBtn) closeBtn.disabled = false;
+    };
+    form.addEventListener('keydown', event => {
+      if (asyncPublish && submitting && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    const submitPrepared = async () => {
+      if (!asyncPublish) {
+        HTMLFormElement.prototype.submit.call(form);
+        return;
+      }
+
+      setStatus('Gönderi sunucuya iletiliyor…');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          credentials: 'same-origin',
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const result = await response.json().catch(() => null);
+        if (response.status !== 201 || result?.saved !== true || typeof result.redirect !== 'string') {
+          const detail = result?.errors ? Object.values(result.errors).flat()[0] : null;
+          throw new Error(detail || (response.status === 413
+            ? 'Yüklediğin dosyalar sunucunun boyut sınırını aşıyor.'
+            : response.status === 419
+              ? 'Oturum süren doldu. Gönderi içeriğini kopyalayıp yeniden giriş yap.'
+              : 'Gönderinin kaydedildiği doğrulanamadı. Tekrar göndermeden önce gönderilerini kontrol et.'));
+        }
+
+        const target = new URL(result.redirect, window.location.href);
+        if (target.origin !== window.location.origin) throw new Error('Gönderi kaydedildi, ancak yönlendirme adresi doğrulanamadı.');
+        if (publishBtn) publishBtn.textContent = 'Kaydedildi';
+        setStatus(result.message || 'Gönderi kaydedildi.');
+        window.location.assign(target.href);
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : 'Gönderinin kaydedildiği doğrulanamadı.', true);
+        errorField?.scrollIntoView({block:'nearest'});
+        resetSubmit();
       }
     };
     const loadScript = (url, timeout = 12000) => new Promise((resolve, reject) => {
@@ -1474,7 +1521,7 @@
             input.value = body;
             const excerptField = form.querySelector('#post-excerpt');
             if (excerptField) excerptField.value = makeExcerpt(savedData) || form.querySelector('#post-title')?.value || 'Yeni yayın';
-            HTMLFormElement.prototype.submit.call(form);
+            await submitPrepared();
           } catch (error) {
             console.error('Editor.js kaydı başarısız:', error);
             setStatus('İçerik kaydedilemedi. Tekrar deneyin.', true);
@@ -1505,8 +1552,9 @@
             setStatus('Biçimlendirilmiş içeriği korumak için editör yüklenene kadar metin düzenlenemez. Sayfayı yenileyin.', true);
           }
           const originalText = textarea.value;
-          form.addEventListener('submit', event => {
-            if (!beginSubmit()) { event.preventDefault(); return; }
+          form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!beginSubmit()) return;
             if (!structuredBody && (textarea.value !== originalText || !input.value)) {
               const blocks = plainTextBlocks(textarea.value);
               if (!blocks.length) {
@@ -1519,6 +1567,7 @@
               const excerpt = form.querySelector('#post-excerpt');
               if (excerpt) excerpt.value = makeExcerpt({ blocks }) || form.querySelector('#post-title')?.value || '';
             }
+            await submitPrepared();
           });
         }
         if (publishBtn) publishBtn.disabled = false;
