@@ -32,8 +32,13 @@
     .og-shop .os-shop-start { height:0; pointer-events:none }
     .og-shop .os-shop-header { position:relative; padding:9px 18px; background:var(--shop-card); border-radius:var(--r-card,24px) var(--r-card,24px) 0 0; min-width:0 }
     .og-shop .os-intro { padding-top:0 }
-    body.r6-shop-scroll-down > header.ust { visibility:hidden; pointer-events:none }
-    body.r6-shop-scroll-down .og-shop .os-shop-header { position:sticky; top:0; z-index:21; border-radius:0; box-shadow:0 1px 0 var(--shop-line) }
+    @media(min-width:701px) {
+        .og-shop .os-shop-header { position:sticky; top:60px; z-index:19; border-radius:0; box-shadow:0 1px 0 var(--shop-line) }
+    }
+    @media(max-width:700px) {
+        body.r6-shop-scroll-down > header.ust { visibility:hidden; pointer-events:none }
+        body.r6-shop-scroll-down .og-shop .os-shop-header { position:sticky; top:0; z-index:21; border-radius:0; box-shadow:0 1px 0 var(--shop-line) }
+    }
     @media(max-width:700px) {
         .og-shop .os-shop-header { padding:6px 12px; border-radius:18px 18px 0 0 }
         .og-shop .os-panel.os-intro { padding-top:0 }
@@ -354,12 +359,18 @@
     const siteHeader = document.querySelector('body > header.ust');
     if (marker && shopHeader && siteHeader) {
         const modeClass = 'r6-shop-scroll-down';
+        const mobileHeader = window.matchMedia('(max-width:700px)');
         let lastY = Math.max(0, window.scrollY);
         let frame = 0;
         const normal = () => document.body.classList.remove(modeClass);
         const updateHeader = () => {
             frame = 0;
             const y = Math.max(0, window.scrollY);
+            if (!mobileHeader.matches) {
+                normal();
+                lastY = y;
+                return;
+            }
             if (shop.querySelector('dialog[open]')) {
                 lastY = y;
                 return;
@@ -380,7 +391,7 @@
         }, {passive:true});
         window.addEventListener('resize', () => {
             lastY = Math.max(0, window.scrollY);
-            if (marker.getBoundingClientRect().top > 0) normal();
+            if (!mobileHeader.matches || marker.getBoundingClientRect().top > 0) normal();
         }, {passive:true});
         window.addEventListener('pageshow', () => {
             normal();
