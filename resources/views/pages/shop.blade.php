@@ -50,9 +50,11 @@
     .og-shop .os-hero-art { color:var(--shop-accent); display:grid; place-items:center; }
     .og-shop .os-hero-art img { display:block; width:100%; max-height:150px; object-fit:contain; border-radius:10px }
     .og-shop .os-hero-art svg { width:100%; max-width:104px; height:auto; stroke-width:1.2 }
-    .og-shop .os-slider-controls { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:10px }
-    .og-shop .os-slider-controls button { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:var(--shop-ink); background:var(--shop-chip) }
-    .og-shop .os-slider-controls svg { width:17px; height:17px }
+    .og-shop .os-slider-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0; margin-top:6px }
+    .og-shop .os-slider-controls button { width:24px; height:24px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent }
+    .og-shop .os-slider-controls button::after { content:""; width:7px; height:7px; border-radius:999px; background:var(--shop-muted); opacity:.35; transition:width .18s,background .18s,opacity .18s }
+    .og-shop .os-slider-controls button[aria-current="true"]::after { width:17px; background:var(--shop-accent); opacity:1 }
+    @media (prefers-reduced-motion:reduce) { .og-shop .os-slider-controls button::after { transition:none } }
     .og-shop .os-tabs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:4px 3px; margin-top:12px }
     .og-shop .os-tabs::-webkit-scrollbar { display:none }
     .og-shop .os-tab { display:inline-flex; align-items:center; justify-content:center; flex:none; min-height:36px; padding:7px 13px; border:2px solid var(--shop-line); border-radius:999px; background:var(--shop-card); color:var(--shop-ink); font-size:13px; font-weight:600; line-height:1.35; white-space:nowrap; transition:border-color .18s,background .18s }
@@ -91,9 +93,8 @@
         .og-shop .os-hero h2 { font-size:20px; line-height:1.2; margin:4px 0 5px; overflow-wrap:anywhere }
         .og-shop .os-hero p { font-size:12px; line-height:1.4 }
         .og-shop .os-hero-art svg { max-width:75px }
-        .og-shop .os-slider-controls { margin-top:4px; gap:4px }
-        .og-shop .os-slider-controls button { width:44px; height:44px; background:transparent }
-        .og-shop .os-slider-controls button svg { width:19px; height:19px }
+        .og-shop .os-slider-controls { margin-top:2px }
+        .og-shop .os-slider-controls button { width:30px; height:32px }
         .og-shop .os-tabs { gap:6px; margin-top:8px; margin-inline:-12px; padding:4px 12px; overscroll-behavior-x:contain; scroll-padding-inline:12px }
         .og-shop .os-tab { min-height:44px; padding:6px 12px; font-size:12px }
         .og-shop .os-note { font-size:12px; line-height:1.4; margin-top:5px }
@@ -150,10 +151,10 @@
                         </div>
                     </div>
                 @endforeach
-                <div class="os-slider-controls" hidden>
-                    <span class="os-caption" data-shop-count aria-live="polite">1 / {{ count($shopSlides) }}</span>
-                    <button type="button" data-shop-prev aria-label="Önceki slayt"><x-redesign.icon name="chevron-left" /></button>
-                    <button type="button" data-shop-next aria-label="Sonraki slayt"><x-redesign.icon name="chevron-right" /></button>
+                <div class="os-slider-controls" role="group" aria-label="Slayt seçimi" hidden>
+                    @foreach ($shopSlides as $slide)
+                        <button type="button" data-shop-dot="{{ $loop->index }}" aria-label="{{ $loop->iteration }}. slayt: {{ $slide['title'] }}" @if ($loop->first) aria-current="true" @endif></button>
+                    @endforeach
                 </div>
             </div>
         @endif
@@ -264,15 +265,15 @@
     const slides = Array.from(root.querySelectorAll('[data-shop-slide]'));
     const controls = root.querySelector('.os-slider-controls');
     if (slides.length < 2 || !controls) return;
+    const dots = Array.from(controls.querySelectorAll('[data-shop-dot]'));
     let current = 0;
     const show = index => {
         current = (index + slides.length) % slides.length;
         slides.forEach((slide, i) => { slide.hidden = i !== current; });
-        root.querySelector('[data-shop-count]').textContent = (current + 1) + ' / ' + slides.length;
+        dots.forEach((dot, i) => { if (i === current) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
     };
     controls.hidden = false;
-    root.querySelector('[data-shop-prev]').addEventListener('click', () => show(current - 1));
-    root.querySelector('[data-shop-next]').addEventListener('click', () => show(current + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
     let startX = null, startY = null;
     root.addEventListener('touchstart', event => {
         if (!event.target.closest('[data-shop-slide]') || event.touches.length !== 1) return;
