@@ -9,7 +9,8 @@
 
 @php
     $shopCategories = config('shop.categories', []);
-    $shopExamples = config('shop.products', []);
+    $shopExamples = \App\Models\ShopSetting::productsForDisplay();
+    $shopSlides = \App\Models\ShopSetting::slidesForDisplay();
     $shopCategory = request()->query('kategori');
     if (! is_string($shopCategory) || ! isset($shopCategories[$shopCategory])) {
         $shopCategory = '';
@@ -47,6 +48,7 @@
     .og-shop .os-hero h2 { font-size:clamp(21px,3vw,29px); letter-spacing:-.6px; max-width:19ch; margin:5px 0 7px }
     .og-shop .os-hero p { color:var(--shop-muted); font-size:14px; max-width:32ch }
     .og-shop .os-hero-art { color:var(--shop-accent); display:grid; place-items:center; }
+    .og-shop .os-hero-art img { display:block; width:100%; max-height:150px; object-fit:contain; border-radius:10px }
     .og-shop .os-hero-art svg { width:100%; max-width:104px; height:auto; stroke-width:1.2 }
     .og-shop .os-slider-controls { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:10px }
     .og-shop .os-slider-controls button { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:var(--shop-ink); background:var(--shop-chip) }
@@ -60,9 +62,11 @@
     .og-shop .os-item { min-width:0; border:1px solid var(--shop-line); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:8px }
     @media (hover:hover) { .og-shop .os-item:hover { border-color:var(--shop-accent) } }
     .og-shop .os-image { aspect-ratio:1/1; background:var(--shop-chip); border-radius:9px; color:var(--shop-muted); display:grid; place-items:center }
+    .og-shop .os-image img { width:100%; height:100%; min-height:0; object-fit:contain; border-radius:inherit }
     .og-shop .os-image svg { width:40%; height:auto; max-width:62px; stroke-width:1.25 }
     .og-shop .os-item h3 { font-size:14px; font-weight:600; line-height:1.35; overflow-wrap:anywhere }
     .og-shop .os-item .os-caption { font-size:12px }
+    .og-shop .os-item .os-price { font-weight:600; font-size:14px }
     .og-shop .os-item .os-soon { margin-top:auto; color:var(--shop-muted); font-size:12px; border-top:1px solid var(--shop-line); padding-top:8px }
     .og-shop .os-help { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:12px 0 15px; border-bottom:1px solid var(--shop-line) }
     .og-shop .os-help a { display:flex; align-items:center; gap:9px; min-width:0 }
@@ -128,25 +132,31 @@
                 <button type="button" class="os-tool" data-shop-tool="profile" aria-haspopup="dialog" aria-label="Shop profilim" title="Shop profilim"><x-redesign.icon name="user-round" /></button>
             </div>
         </div>
-        <div data-shop-slides>
-            <div class="os-hero" data-shop-slide>
-                <div><span class="os-caption">OgraFi Shop</span><h2>Yeni bir keşif alanı.</h2><p>Mağaza koleksiyonlarımız hazırlanıyor.</p></div>
-                <div class="os-hero-art" aria-hidden="true"><x-redesign.icon name="shopping-bag" /></div>
+        @if (count($shopSlides))
+            <div data-shop-slides>
+                @foreach ($shopSlides as $slide)
+                    <div class="os-hero" data-shop-slide @if (! $loop->first) hidden @endif>
+                        <div>
+                            @if (filled($slide['caption'] ?? null))<span class="os-caption">{{ $slide['caption'] }}</span>@endif
+                            <h2>{{ $slide['title'] }}</h2>
+                            @if (filled($slide['description'] ?? null))<p>{{ $slide['description'] }}</p>@endif
+                        </div>
+                        <div class="os-hero-art" aria-hidden="true">
+                            @if ($image = \App\Models\ShopSetting::imageUrl($slide['image'] ?? null, 'slides'))
+                                <img src="{{ $image }}" alt="" @unless ($loop->first) loading="lazy" @endunless>
+                            @else
+                                <x-redesign.icon :name="$slide['icon']" />
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+                <div class="os-slider-controls" hidden>
+                    <span class="os-caption" data-shop-count aria-live="polite">1 / {{ count($shopSlides) }}</span>
+                    <button type="button" data-shop-prev aria-label="Önceki slayt"><x-redesign.icon name="chevron-left" /></button>
+                    <button type="button" data-shop-next aria-label="Sonraki slayt"><x-redesign.icon name="chevron-right" /></button>
+                </div>
             </div>
-            <div class="os-hero" data-shop-slide hidden>
-                <div><span class="os-caption">Teknoloji</span><h2>Günlük hayatınıza eşlik eden ürünler.</h2><p>Yeni koleksiyonlar için mağazamızı takip edin.</p></div>
-                <div class="os-hero-art" aria-hidden="true"><x-redesign.icon name="headphones" /></div>
-            </div>
-            <div class="os-hero" data-shop-slide hidden>
-                <div><span class="os-caption">Koleksiyonlar</span><h2>Kendiniz ve sevdikleriniz için.</h2><p>Farklı kategorilerde ürünler yakında.</p></div>
-                <div class="os-hero-art" aria-hidden="true"><x-redesign.icon name="gift" /></div>
-            </div>
-            <div class="os-slider-controls" hidden>
-                <span class="os-caption" data-shop-count aria-live="polite">1 / 3</span>
-                <button type="button" data-shop-prev aria-label="Önceki slayt"><x-redesign.icon name="chevron-left" /></button>
-                <button type="button" data-shop-next aria-label="Sonraki slayt"><x-redesign.icon name="chevron-right" /></button>
-            </div>
-        </div>
+        @endif
     </section>
 
     <section class="os-panel" aria-label="Mağaza desteği">
@@ -174,16 +184,25 @@
                 <a class="os-tab" href="{{ route('shop', ['kategori' => $key]) }}" @if ($shopCategory === $key) aria-current="page" @endif>{{ $category[0] }}</a>
             @endforeach
         </nav>
-        <p class="os-note">Bu kartlar örnek ürünlerdir. Satış henüz başlamadı.</p>
+        <p class="os-note">Satış henüz başlamadı.</p>
         <div class="os-grid">
-            @foreach ($shopVisible as $slug => $item)
+            @forelse ($shopVisible as $slug => $item)
                 <a class="os-item" href="{{ route('shop.product', ['slug' => $slug]) }}">
-                    <div class="os-image" aria-hidden="true"><x-redesign.icon :name="$item['icon']" /></div>
+                    <div class="os-image" aria-hidden="true">
+                        @if ($image = \App\Models\ShopSetting::imageUrl($item['image'] ?? null, 'products'))
+                            <img src="{{ $image }}" alt="" loading="lazy">
+                        @else
+                            <x-redesign.icon :name="$item['icon']" />
+                        @endif
+                    </div>
                     <span class="os-caption">{{ $shopCategories[$item['category']][0] }}</span>
                     <h3>{{ $item['name'] }}</h3>
+                    @if (isset($item['price']))<span class="os-price">{{ number_format((float) $item['price'], 2, ',', '.') }} ₺</span>@endif
                     <span class="os-soon">Yakında</span>
                 </a>
-            @endforeach
+            @empty
+                <p class="os-note" style="grid-column:1/-1">Bu kategoride henüz ürün bulunmuyor.</p>
+            @endforelse
         </div>
     </section>
 
