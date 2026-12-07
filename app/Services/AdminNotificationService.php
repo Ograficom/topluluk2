@@ -17,11 +17,17 @@ class AdminNotificationService
         string $body,
         string $url,
         ?int $exceptUserId = null,
+        ?string $sourceKey = null,
     ): void {
         User::query()
             ->where('is_admin', true)
             ->when($exceptUserId !== null, fn ($query) => $query->where('id', '<>', $exceptUserId))
-            ->each(fn (User $admin) => $admin->notify(new SiteActivityNotification($title, $body, $url)));
+            ->each(function (User $admin) use ($title, $body, $url, $sourceKey): void {
+                if ($sourceKey !== null && $admin->notifications()->where('data->source_key', $sourceKey)->exists()) {
+                    return;
+                }
+                $admin->notify(new SiteActivityNotification($title, $body, $url, $sourceKey));
+            });
     }
 
     public static function syncAllRecordsToAdmins(): int
