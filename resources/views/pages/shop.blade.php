@@ -154,8 +154,8 @@
         .og-shop .os-hero-art svg { max-width:75px }
         .og-shop .os-slider-controls { margin-top:2px }
         .og-shop .os-slider-controls button { width:30px; height:32px }
-        .og-shop .os-tabs { gap:6px; margin-top:8px; margin-inline:-12px; padding:4px 12px; overscroll-behavior-x:contain; scroll-padding-inline:12px }
-        .og-shop .os-tab { min-height:44px; padding:6px 12px; font-size:12px }
+        .og-shop .os-tabs { gap:5px; margin-top:6px; margin-inline:-12px; padding:3px 12px; overscroll-behavior-x:contain; scroll-padding-inline:12px }
+        .og-shop .os-tab { min-height:30px; padding:4px 10px; border-width:1px; font-size:12px; font-weight:400; line-height:1.3 }
         .og-shop .os-note { font-size:12px; line-height:1.4; margin-top:5px }
         .og-shop .os-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
         .og-shop .os-item { gap:5px; padding:6px; border-radius:11px; transition:transform .16s ease-out,border-color .16s ease-out; touch-action:pan-y }
