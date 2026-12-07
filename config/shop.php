@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'enabled' => (bool) env('OGRAFI_SHOP_ENABLED', false),
     'categories' => [
         'teknoloji' => ['Teknoloji', 'headphones'],
         'giyim' => ['Giyim', 'shopping-bag'],
