@@ -11,7 +11,10 @@
             .shop-feed-featured { padding:18px; min-width:0; background:var(--card,#fff); border-radius:var(--r-card,24px); }
             .shop-feed-featured header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px }
             .shop-feed-featured h2 { font-size:17px; font-weight:650; margin:0 }
-            .shop-feed-featured header a { font-size:13px; color:var(--accent,#0b5dd7); white-space:nowrap }
+            .shop-feed-featured header .sf-shop-link { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:28px; padding:0 10px; border-radius:999px; background:var(--chip,#f2f2f2); color:var(--ink,#17191c); font-size:13px; font-weight:500; line-height:1; white-space:nowrap; text-decoration:none; flex:none }
+            .shop-feed-featured header .sf-shop-link svg { width:16px; height:16px; flex:none }
+            .shop-feed-featured header .sf-shop-link:focus-visible { outline:2px solid var(--accent,#0b5dd7); outline-offset:2px }
+            @media(hover:hover) { .shop-feed-featured header .sf-shop-link:hover { color:var(--accent,#0b5dd7) } }
             .shop-feed-featured .sf-track { display:grid; gap:4px; min-width:0 }
             .shop-feed-featured .sf-item { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:12px; min-width:0; min-height:66px; padding:8px 0; border-radius:9px; color:inherit; text-decoration:none }
             .shop-feed-featured .sf-image { display:grid; place-items:center; width:44px; height:44px; background:var(--chip,#f2f3f5); border-radius:10px; overflow:hidden; color:var(--muted,#666) }
@@ -27,7 +30,7 @@
         </style>
     @endonce
     <section class="kart card shop-feed-featured" aria-label="Öne çıkan ürünler">
-        <header><h2>Öne çıkan ürünler</h2><a href="{{ route('shop') }}">Shop'a git</a></header>
+        <header><h2>Öne çıkan ürünler</h2><a class="sf-shop-link" href="{{ route('shop') }}"><x-redesign.icon name="shopping-bag" />Dükkan</a></header>
         <div class="sf-track">
             @foreach ($featuredShopProducts as $featuredSlug => $featuredProduct)
                 <a class="sf-item" href="{{ route('shop.product', ['slug' => $featuredSlug]) }}">
