@@ -109,7 +109,7 @@
             @include('partials.shop-featured-feed')
         @endif
         @empty
-            @include('r6.bos', ['ikon' => 'newspaper', 'baslik' => 'Bu kanalda henüz yazı yok', 'aciklama' => 'İlk yazılar yayınlandığında burada görünecek.'])
+            @include('r6.bos', ['gorsel' => 'assets/redesign/channel-empty.webp', 'baslik' => 'Bu kanalda henüz yazı yok', 'aciklama' => 'İlk yazılar yayınlandığında burada görünecek.'])
         @endforelse
         @include('layouts._pagination', ['paginator' => $posts])
     </div>
