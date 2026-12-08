@@ -12,16 +12,16 @@
 @endphp
 <div class="yazar">
     @if ($coauthorList->isNotEmpty())
-                    <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
-                @endif
+        <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
+    @endif
     <a class="yavk" href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" aria-label="{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}">
         <x-redesign.avatar :user="$r6Author" :size="40" :name="$r6Author ? null : 'OgraFi yazarı'" />
-        @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="mini" />@endif
+        @if ($r6Channel && $coauthorList->isEmpty())<x-redesign.channel-icon :channel="$r6Channel" class="mini" />@endif
     </a>
     @if ($coauthorList->isNotEmpty())
-                    @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList, 'avatarsOnly' => true])
-                    </span>
-                @endif
+            @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList, 'avatarsOnly' => true])
+        </span>
+    @endif
     <div class="ad">
         <b @if ($coauthorList->isNotEmpty()) style="flex-wrap:wrap" @endif>
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>

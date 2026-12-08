@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Channel;
 use App\Models\Post;
 use App\Models\User;
 use App\Jobs\DeliverUserNotification;
@@ -101,6 +102,14 @@ class PostCollaborationTest extends TestCase
         $this->assertStringContainsString('+1</span>', $html);
         $this->assertStringNotContainsString('Hidden coauthor', $html);
         $this->assertStringNotContainsString('Pending coauthor', $html);
+
+        $channel = new Channel(['name' => 'Example channel', 'slug' => 'example-channel', 'image_path' => 'channels/example.png']);
+        $post->setRelation('channel', $channel);
+        $channelHtml = view('posts._coauthors', ['post' => $post, 'avatarsOnly' => true])->render();
+        $this->assertStringContainsString('class="post-coauthor-channel"', $channelHtml);
+        $this->assertStringContainsString(asset('storage/channels/example.png'), $channelHtml);
+        $this->assertStringContainsString(route('channels.show', $channel), $channelHtml);
+        $this->assertGreaterThan(strpos($channelHtml, 'class="post-coauthor-avatar-count"'), strpos($channelHtml, 'class="post-coauthor-channel"'));
 
         $labels = view('posts._coauthors', ['post' => $post])->render();
         foreach ($visible as $coauthor) {
