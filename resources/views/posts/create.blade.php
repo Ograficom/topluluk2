@@ -423,6 +423,8 @@
                     <input type="text" id="post-collaborators" data-coauthor-suggestions="{{ route('collaborations.suggestions') }}" aria-autocomplete="list" class="repost-source-input" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none" spellcheck="false">
                     <small class="repost-source-label">En fazla {{ auth()->user()?->isPro() ? 4 : 1 }} ortak yazar. Birden fazla adı virgülle ayır. Ortak yazarlık davet kabul edilince başlar.</small>
                 </div>
+            @elseif (($redesign ?? false) && isset($post) && !isset($quoteSource) && (int) auth()->id() === (int) $post->user_id && \App\Services\PostCollaboration::eligible($post))
+                @include('posts._ortak-yazarlar', ['post' => $post])
             @endif
             <div class="repost-source-group">
               <label class="repost-source-label" for="post-source">Kaynakça</label>

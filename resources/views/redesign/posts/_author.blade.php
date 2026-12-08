@@ -9,27 +9,43 @@
     if (auth()->check() && $coauthorList->isNotEmpty()) {
         $coauthorList = $coauthorList->reject(fn ($coauthor) => \App\Services\PostCollaboration::blocked(auth()->user(), $coauthor));
     }
+    // Ortak yazarlı yazı (2026-12-08): üst üste en çok üç yüz (dört ve fazlasında iki yüz ve +N), köşede kanal resmi, tek
+    // satır ad ("A ve B", üç ve fazlasında "A ve N kişi daha"); yüzlere ya da ada dokununca "Yazarlar" listesi açılır
+    // (public/assets/redesign/ortak-yazar.js): herkes PRO ve doğrulama rozetiyle, her birinin kendi Abone ol düğmesiyle.
+    $r6Authors = $coauthorList->isNotEmpty() ? collect([$r6Author])->filter()->concat($coauthorList)->unique('id')->values() : collect();
+    $r6Faces = $r6Authors->count() > 3 ? $r6Authors->take(2) : $r6Authors;
+    $r6MoreFaces = $r6Authors->count() > 3 ? $r6Authors->count() - 2 : 0;
 @endphp
-<div @class(['yazar', 'r6-coauthor-header' => $coauthorList->isNotEmpty()])>
-    @if ($coauthorList->isNotEmpty())
-        <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
-    @endif
+<div @class(['yazar', 'r6-ortak' => $r6Authors->count() > 1])>
+    @if ($r6Authors->count() > 1)
+        <button type="button" class="r6-ortak-yigin" data-r6-ortak-ac aria-haspopup="dialog" aria-label="Yazarlar: {{ $r6Authors->map(fn ($r6Person) => $r6Person->displayName())->implode(', ') }}">
+            @foreach ($r6Faces as $r6Face)<x-redesign.avatar :user="$r6Face" :size="40" />@endforeach
+            @if ($r6MoreFaces)<span class="r6-ortak-fazla" aria-hidden="true">+{{ $r6MoreFaces }}</span>@endif
+            @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="r6-ortak-kanal" />@endif
+        </button>
+    @else
     <a class="yavk" href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" aria-label="{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}">
         <x-redesign.avatar :user="$r6Author" :size="40" :name="$r6Author ? null : 'OgraFi yazarı'" />
-        @if ($r6Channel && $coauthorList->isEmpty())<x-redesign.channel-icon :channel="$r6Channel" class="mini" />@endif
+        @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="mini" />@endif
     </a>
-    @if ($coauthorList->isNotEmpty())
-            @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList, 'avatarsOnly' => true])
-        </span>
     @endif
     <div class="ad">
-        <b @if ($coauthorList->isNotEmpty()) style="flex-wrap:wrap" @endif>
-            @if ($coauthorList->isNotEmpty())<span class="r6-primary-author-name">@endif
+        <b>
+            @if ($r6Authors->count() > 1)
+                <button type="button" class="r6-ortak-adlar" data-r6-ortak-ac aria-haspopup="dialog">
+                    <span class="isim">{{ $r6Authors[0]->displayName() }}</span><x-redesign.dogrulama :user="$r6Authors[0]" :size="15" />
+                    @if ($r6Authors->count() === 2)
+                        <span class="ve">ve</span><span class="isim">{{ $r6Authors[1]->displayName() }}</span><x-redesign.dogrulama :user="$r6Authors[1]" :size="15" />
+                    @else
+                        <span class="ve">ve {{ $r6Authors->count() - 1 }} kişi daha</span>
+                    @endif
+                    <x-redesign.icon name="chevron-down" class="ok" />
+                </button>
+            @else
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
             @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             <x-redesign.dogrulama :user="$r6Author" />
-            @if ($coauthorList->isNotEmpty())</span>@endif
-            @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList])
+            @endif
         </b>
         <span>
             @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif
@@ -115,4 +131,29 @@
     @endif
     @endauth
     </div>
+    @if ($r6Authors->count() > 1)
+        <template data-r6-ortak-liste>
+            <div class="r6-ortak-bas"><b>Yazarlar</b><small>{{ $r6Authors->count() }} kişi</small><button type="button" class="r6-ortak-kapat" data-r6-ortak-kapat aria-label="Kapat"><x-redesign.icon name="x" /></button></div>
+            @foreach ($r6Authors as $r6Person)
+                <div class="r6-ortak-satir">
+                    <a class="r6-ortak-yuz" href="{{ route('profiles.show', $r6Person) }}" tabindex="-1" aria-hidden="true"><x-redesign.avatar :user="$r6Person" :size="40" /></a>
+                    <span class="ki">
+                        <b><a href="{{ route('profiles.show', $r6Person) }}">{{ $r6Person->displayName() }}</a>@if ($r6Person->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif<x-redesign.dogrulama :user="$r6Person" :size="15" /></b>
+                        <small>{{ $r6Author && $r6Person->is($r6Author) ? 'Yazar' : 'Ortak yazar' }}</small>
+                    </span>
+                    @auth
+                        @unless (auth()->user()->is($r6Person))
+                            @php $r6PersonSub = in_array((int) $r6Person->id, \App\Support\ViewerState::followingIds(), true); @endphp
+                            <form action="{{ route('users.follow', $r6Person) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="{{ $r6PersonSub ? '1' : '0' }}" data-r6-acik="Abonelikten çık" data-r6-kapali="Abone ol">
+                                @csrf
+                                <button type="submit" @class(['hap', 'abone', 'oldu' => $r6PersonSub]) aria-pressed="{{ $r6PersonSub ? 'true' : 'false' }}"><x-redesign.icon name="plus" class="kapali-i" /><span class="yazi-t">{{ $r6PersonSub ? 'Abonelikten çık' : 'Abone ol' }}</span></button>
+                            </form>
+                        @endunless
+                    @else
+                        <a class="hap abone" href="{{ route('login') }}"><x-redesign.icon name="plus" /><span class="yazi-t">Abone ol</span></a>
+                    @endauth
+                </div>
+            @endforeach
+        </template>
+    @endif
 </div>

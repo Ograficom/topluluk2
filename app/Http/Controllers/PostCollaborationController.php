@@ -56,7 +56,17 @@ final class PostCollaborationController extends Controller
             return $service->attach($locked, $request->user(), $users);
         });
         $service->notify($post, $ids);
+        if ($request->expectsJson()) return $this->managementJson($post, 'Ortak yazar daveti gönderildi.');
         return back()->with('status', 'Ortak yazar daveti gönderildi.');
+    }
+
+    /** Düzenleme penceresi (posts/_ortak-yazarlar, ortak-yazar.js) sayfayı yenilemeden bölümü yeniden çizer. */
+    private function managementJson(Post $post, string $message)
+    {
+        return response()->json([
+            'message' => $message,
+            'html' => view('posts._ortak-yazarlar', ['post' => $post->fresh()])->render(),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function respond(Request $request, Post $post)
@@ -84,6 +94,7 @@ final class PostCollaborationController extends Controller
         DB::transaction(function () use ($post, $collaborator): void {
             Post::query()->lockForUpdate()->findOrFail($post->id)->collaborators()->detach($collaborator);
         });
+        if ($request->expectsJson()) return $this->managementJson($post, 'Ortak yazar kaldırıldı.');
         return back()->with('status', 'Ortak yazar kaldırıldı.');
     }
 }
