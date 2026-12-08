@@ -105,6 +105,10 @@
     <meta property="og:description" content="{{ $seoDescription }}">
     <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="{{ $seoImage }}">
+    @if (filled(trim($__env->yieldContent('seo_image_alt'))))
+        <meta property="og:image:alt" content="{{ trim($__env->yieldContent('seo_image_alt')) }}">
+        <meta name="twitter:image:alt" content="{{ trim($__env->yieldContent('seo_image_alt')) }}">
+    @endif
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $seoTitle }} — {{ $brandName }}">
     <meta name="twitter:description" content="{{ $seoDescription }}">
