@@ -106,6 +106,15 @@
 #createPostBox #post-collaborators{background:var(--card,var(--body-bg,#fff));color:var(--ink,var(--title-color,#0f172a));border-color:var(--line,var(--border-color,#cbd5e1));}
 #createPostBox #post-collaborators:focus{border-color:var(--accent,var(--color-primary,#2563eb));}
 #createPostBox #post-collaborators::placeholder{color:var(--muted,var(--color-gray,#64748b));}
+#createPostBox .post-audience-actions{display:flex;align-items:center;gap:8px;flex:none}
+#createPostBox .post-audience-control{position:relative;flex:none}
+#createPostBox .post-audience-trigger{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--chip,var(--gray-150,#f1f3f5));color:var(--ink,var(--title-color,#111));cursor:pointer}
+#createPostBox .post-audience-control svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#createPostBox .post-audience-menu{position:absolute;bottom:calc(100% + 8px);right:0;z-index:1200;width:164px;padding:6px;border:1px solid var(--line,var(--border-color,#e5e7eb));border-radius:16px;background:var(--card,var(--body-bg,#fff));color:var(--ink,var(--title-color,#111));box-shadow:0 5px 20px #00000014}
+#createPostBox .post-audience-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 9px;border:0;border-radius:10px;color:inherit;background:transparent;font:inherit;font-size:13px;text-align:left;white-space:nowrap;cursor:pointer}
+#createPostBox .post-audience-menu button[aria-pressed="true"]{background:var(--chip,#f1f3f5);color:var(--accent,var(--color-primary,#168348))}
+#createPostBox .post-audience-menu button:hover{background:var(--chip,#f1f3f5)}
+#createPostBox .post-audience-control button:focus-visible{outline:2px solid var(--accent,#168348);outline-offset:2px}
 #createPostBox .repost-publish-btn:disabled {opacity:.55;cursor:wait;}
 #createPostBox .compose-previews {display:flex;flex-wrap:wrap;gap:8px;}
 #createPostBox .compose-previews:not(:has(img,p,label)) {display:none;}
@@ -422,7 +431,22 @@
             </div>
           </div>
         </div>
-        <button type="submit" class="repost-publish-btn">{{ isset($post) ? 'Kaydet' : 'Yayınla' }}</button>
+        <div class="post-audience-actions">
+          @php $postAudience = old('audience', $post->audience ?? 'public') === 'friends' ? 'friends' : 'public'; @endphp
+          <div class="post-audience-control" data-post-audience-control>
+            <input type="hidden" name="audience" value="{{ $postAudience }}">
+            <button type="button" class="post-audience-trigger" data-post-audience-trigger aria-expanded="false" aria-controls="post-audience-menu" aria-label="{{ $postAudience === 'friends' ? 'Görünürlük: Arkadaşlar' : 'Görünürlük: Herkese açık' }}" title="{{ $postAudience === 'friends' ? 'Arkadaşlar' : 'Herkese açık' }}">
+              <svg data-audience-icon="public" @if($postAudience === 'friends') hidden @endif viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+              <svg data-audience-icon="friends" @if($postAudience !== 'friends') hidden @endif viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg>
+            </button>
+            <div class="post-audience-menu" id="post-audience-menu" hidden role="group" aria-label="Gönderi görünürlüğü">
+              <button type="button" data-post-audience-choice="public" aria-pressed="{{ $postAudience === 'public' ? 'true' : 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Herkese açık</button>
+              <button type="button" data-post-audience-choice="friends" aria-pressed="{{ $postAudience === 'friends' ? 'true' : 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg>Arkadaşlar</button>
+            </div>
+          </div>
+          <button type="submit" class="repost-publish-btn">{{ isset($post) ? 'Kaydet' : 'Yayınla' }}</button>
+        </div>
+        @error('audience')<span role="alert" class="color-red">{{ $message }}</span>@enderror
       </div>
     </div>
     <div id="composer-block-picker" class="composer-block-picker" data-block-picker hidden role="group" aria-label="İçerik blokları">
