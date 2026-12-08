@@ -487,6 +487,16 @@ Route::post('/advertisements/{advertisement}/read', [AdvertisementController::cl
 Route::get('/advertisements/{advertisement}/click', [AdvertisementController::class, 'click'])->middleware('throttle:60,1,advertisements-click')->name('advertisements.click');
 Route::get('/posts/{post:slug}/edit-history', [PostController::class, 'editHistory'])->middleware('throttle:60,1,edit-history')->name('posts.edit-history');
 Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
+// Only redirect legacy article URLs when their exact public counterpart exists.
+Route::get('/tr/{slug}', function (string $slug) {
+    $post = \App\Models\Post::query()->published()
+        ->where('posts.audience', 'public')->whereNull('advertisement_id')
+        ->where('is_adult', false)->where('slug', $slug)->firstOrFail(['slug']);
+
+    return redirect()->route('posts.show', ['post' => $post->slug], 301);
+})->name('legacy.post');
+Route::get('/pwa/icon-192.png', fn () => redirect()->route('pwa.icon', ['icon' => '192'], 301));
+Route::get('/pwa/icon-512.png', fn () => redirect()->route('pwa.icon', ['icon' => '512'], 301));
 Route::get('/channels', [ChannelController::class, 'index'])->name('channels.index');
 Route::get('/channels/create', [ChannelController::class, 'create'])->middleware('auth')->name('channels.create');
 Route::get('/channels/{channel:slug}/edit', [ChannelController::class, 'edit'])->middleware('auth')->name('channels.edit');

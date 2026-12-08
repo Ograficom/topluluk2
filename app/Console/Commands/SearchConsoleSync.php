@@ -84,20 +84,33 @@ class SearchConsoleSync extends Command
             }
             if ($this->option('inspect')) {
                 $rows = [];
-                $posts = \App\Models\Post::query()->published()->whereNull('advertisement_id')->where('is_adult', false)->whereNotNull('slug')->orderByDesc('published_at')->limit(50)->pluck('slug');
-                foreach ($posts as $slug) {
-                    $url = $base.'/posts/'.rawurlencode($slug);
+                // Inspect only URLs actually present in the current canonical sitemap.
+                $document = simplexml_load_string($xml, \SimpleXMLElement::class, LIBXML_NONET);
+                if ($document === false) {
+                    throw new RuntimeException('Sitemap XML okunamadı.');
+                }
+                $document->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+                $urls = collect($document->xpath('/s:urlset/s:url/s:loc') ?: [])
+                    ->map(fn ($loc) => (string) $loc)
+                    ->filter(fn (string $url) => str_starts_with($url, $base.'/posts/'))
+                    ->unique()->take(50);
+                $inspectionFailed = false;
+                foreach ($urls as $url) {
+                    $slug = rawurldecode(substr($url, strlen($base.'/posts/')));
                     $response = $http->post('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', [
                         'inspectionUrl' => $url, 'siteUrl' => $site, 'languageCode' => 'tr-TR',
                     ]);
                     if (!$response->successful()) {
                         $this->warn('URL denetimi durduruldu: HTTP '.$response->status());
+                        $inspectionFailed = true;
                         break;
                     }
                     $result = $response->json('inspectionResult.indexStatusResult', []);
-                    $rows[] = [$slug, $result['coverageState'] ?? 'Bilinmiyor', $result['lastCrawlTime'] ?? '-'];
+                    $rows[] = [$slug, $result['coverageState'] ?? 'Bilinmiyor', $result['lastCrawlTime'] ?? '-', $result['pageFetchState'] ?? '-', $result['robotsTxtState'] ?? '-', $result['indexingState'] ?? '-'];
                 }
-                $this->table(['Gönderi', 'Google durumu', 'Son tarama'], $rows);
+                $this->table(['Gönderi', 'Google durumu', 'Son tarama', 'Sayfa erişimi', 'Robots.txt', 'İndeks izni'], $rows);
+                $this->info(count($rows).'/'.$urls->count().' sitemap gönderisi denetlendi.');
+                if ($inspectionFailed) return self::FAILURE;
             }
             return self::SUCCESS;
         } catch (\Throwable $e) {

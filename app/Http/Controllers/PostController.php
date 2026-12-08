@@ -529,9 +529,7 @@ class PostController extends Controller
         ]);
         if ($request->user()) $post->load(['reactions' => fn (Relation $query) => $query->where('user_id', $request->user()->id)]);
 
-        $similarPosts = Post::query()->published()->whereNull('advertisement_id')->where('posts.id', '<>', $post->id)
-            ->when($post->channel_id, fn (Builder $query) => $query->where('channel_id', $post->channel_id))
-            ->when(! $post->channel_id && $post->tagRecords->isNotEmpty(), fn (Builder $query) => $query->whereHas('tagRecords', fn (Builder $tags) => $tags->whereIn('tags.id', $post->tagRecords->pluck('id'))))
+        $similarQuery = Post::query()->published()->where('posts.audience', 'public')->whereNull('advertisement_id')->where('posts.id', '<>', $post->id)
             ->when($request->user(), fn (Builder $query) => $query->whereNotIn('user_id', $request->user()->blockedUsers()->select('users.id'))->whereNotIn('user_id', $request->user()->blockedByUsers()->select('users.id')))
             ->when(! $request->user()?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
             ->with(['user', 'channel', 'tagRecords'])
@@ -541,7 +539,17 @@ class PostController extends Controller
                 'reactions as dislikes_count' => fn (Builder $query) => $query->where('type', PostReaction::DISLIKE),
             ])
             ->when($request->user(), fn (Builder $query) => $query->with(['reactions' => fn (Relation $reactions) => $reactions->where('user_id', $request->user()->id)]))
-            ->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get();
+            ->orderByDesc('published_at')->orderByDesc('id');
+
+        $similarPosts = (clone $similarQuery)
+            ->when($post->channel_id, fn (Builder $query) => $query->where('channel_id', $post->channel_id))
+            ->when(! $post->channel_id && $post->tagRecords->isNotEmpty(), fn (Builder $query) => $query->whereHas('tagRecords', fn (Builder $tags) => $tags->whereIn('tags.id', $post->tagRecords->pluck('id'))))
+            ->limit(4)->get();
+        if ($similarPosts->count() < 4 && ($post->channel_id || $post->tagRecords->isNotEmpty())) {
+            $similarPosts = $similarPosts->concat((clone $similarQuery)
+                ->whereNotIn('posts.id', $similarPosts->pluck('id'))
+                ->limit(4 - $similarPosts->count())->get());
+        }
 
         return view('posts.show', compact('post', 'replyTo', 'rssItem', 'similarPosts'));
     }

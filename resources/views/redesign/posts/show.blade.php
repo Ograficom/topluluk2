@@ -7,6 +7,9 @@
 
 @section('canonical', route('posts.show', $post))
 @section('og_type', 'article')
+@if ($post->audience !== 'public' || $post->is_adult || $post->advertisement_id)
+    @section('robots', 'noindex,follow')
+@endif
 @php $postSeoImage = $post->socialPreviewImageUrl(); @endphp
 @if ($postSeoImage)
     @section('seo_image', $postSeoImage)
@@ -59,8 +62,9 @@
     @if ($post->channel)
         <meta property="article:section" content="{{ $post->channel->name }}">
     @endif
+    @if ($post->audience === 'public' && ! $post->is_adult && ! $post->advertisement_id)
     <script type="application/ld+json">
-        {!! json_encode([
+        {!! json_encode(array_filter([
             '@@context' => 'https://schema.org',
             '@type' => 'Article',
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => route('posts.show', $post)],
@@ -70,11 +74,22 @@
             'dateModified' => ($post->updated_at ?: $post->published_at)?->toAtomString(),
             'author' => $post->user ? ['@type' => 'Person', 'name' => $post->user->displayName(), 'url' => route('profiles.show', $post->user)] : ['@type' => 'Organization', 'name' => 'OgraFi'],
             'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/')],
-            'image' => $postSeoImage ? [$postSeoImage] : [asset('assets/img/meta/logo.svg')],
+            'image' => $postSeoImage ? [$postSeoImage] : null,
             'articleSection' => $post->channel?->name,
             'inLanguage' => 'tr-TR',
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+        ], fn ($value) => $value !== null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
+    @php
+        $breadcrumbItems = [['@type' => 'ListItem', 'position' => 1, 'name' => 'OgraFi', 'item' => route('posts.index')]];
+        if ($post->channel?->is_active && $post->channel->robots_index !== false && (blank($post->channel->canonical_url) || rtrim($post->channel->canonical_url, '/') === route('channels.show', $post->channel))) {
+            $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => count($breadcrumbItems) + 1, 'name' => $post->channel->name, 'item' => route('channels.show', $post->channel)];
+        }
+        $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => count($breadcrumbItems) + 1, 'name' => $post->title, 'item' => route('posts.show', $post)];
+    @endphp
+    <script type="application/ld+json">
+        {!! json_encode(['@@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $breadcrumbItems], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+    </script>
+    @endif
 @endpush
 
 
