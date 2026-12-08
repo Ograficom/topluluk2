@@ -7,6 +7,9 @@
 @section('canonical', route('posts.index'))
 @section('robots', request()->filled('q') || request()->filled('sort') || request()->filled('period') ? 'noindex,follow' : 'index,follow')
 @push('head')
+    @if (blank($search))
+        @include('posts._home-skeleton')
+    @endif
     <script type="application/ld+json">
         {!! json_encode([
             '@@context' => 'https://schema.org',
@@ -109,7 +112,7 @@
     @endphp
 
     @forelse ($posts as $post)
-        @include('posts._card', ['post' => $post])
+        @include('posts._card', ['post' => $post, 'homeSkeleton' => blank($search)])
         @if ((($posts instanceof \Illuminate\Pagination\AbstractPaginator ? ($posts->firstItem() ?? 1) - 1 : 0) + $loop->iteration) % 4 === 0)
             @include('partials.shop-featured-feed')
         @endif

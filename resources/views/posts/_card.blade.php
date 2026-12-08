@@ -1,4 +1,4 @@
-<article class="card post">
+<article class="card post" @if ($homeSkeleton ?? false) data-home-skeleton @endif>
     <section class="card-body">
         <header class="post__header">
             <div class="user-box">

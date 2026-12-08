@@ -75,7 +75,7 @@
     {{-- Ayarlar > Akış: gizlenen kanal ve kelimeler yan sütunun popüler yazılarında da görünmez. --}}
     @php($r6SidebarPosts = auth()->check() ? $sidebarPosts->reject(fn ($p) => \App\Support\FeedFilters::hides($p, auth()->user())) : $sidebarPosts)
     @if ($widgetStates['posts'] && $r6SidebarPosts->isNotEmpty())
-        <section class="kutu">
+        <section class="kutu" data-r6-popular-skeleton>
             <h3>Popüler yazılar<a href="{{ route('posts.index', ['sort' => 'views']) }}">Tümü</a></h3>
             @foreach ($r6SidebarPosts as $post)
                 <a class="pop" href="{{ route('posts.show', $post) }}">
