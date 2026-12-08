@@ -10,7 +10,7 @@
         $coauthorList = $coauthorList->reject(fn ($coauthor) => \App\Services\PostCollaboration::blocked(auth()->user(), $coauthor));
     }
 @endphp
-<div class="yazar">
+<div @class(['yazar', 'r6-coauthor-header' => $coauthorList->isNotEmpty()])>
     @if ($coauthorList->isNotEmpty())
         <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
     @endif
@@ -24,9 +24,11 @@
     @endif
     <div class="ad">
         <b @if ($coauthorList->isNotEmpty()) style="flex-wrap:wrap" @endif>
+            @if ($coauthorList->isNotEmpty())<span class="r6-primary-author-name">@endif
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
             @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             <x-redesign.dogrulama :user="$r6Author" />
+            @if ($coauthorList->isNotEmpty())</span>@endif
             @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList])
         </b>
         <span>
