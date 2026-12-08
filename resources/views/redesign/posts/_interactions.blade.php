@@ -10,7 +10,7 @@
     $r6ShareId = 'r6Paylas'.$post->id.($r6ShareSuffix ?? '');
     $r6StatisticsId = 'r6Stats-'.\Illuminate\Support\Str::uuid();
     $r6PostUrl = route('posts.show', $post);
-    $r6TestViews = \App\Support\ViewerState::testViewCount($post);
+    $r6TestViews = auth()->user()?->is_admin ? \App\Support\ViewerState::testViewCount($post) : 0;
     $r6DisplayViews = (int) $post->views + $r6TestViews;
 @endphp
 <div class="alt">
@@ -42,8 +42,8 @@
         </span>
     </span>
     <span class="sag-g">
-        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" @if($r6TestViews) title="Simülasyon verisi içerir; ayrıntılar için tıklayın" @endif aria-label="{{ number_format($r6DisplayViews, 0, ',', '.') }} görüntülenme{{ $r6TestViews ? ', simülasyon dahil' : '' }}, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i><span>{{ \App\Support\CompactNumber::format($r6DisplayViews) }}@if($r6TestViews)<sup aria-hidden="true" style="font-size:10px;color:var(--muted);margin-inline-start:2px">*</sup>@endif</span></button>
+        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" @if($r6TestViews) title="Yönetici önizlemesi" @endif aria-label="{{ number_format($r6DisplayViews, 0, ',', '.') }} görüntülenme{{ $r6TestViews ? ', yönetici önizlemesi' : '' }}, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i><span>{{ \App\Support\CompactNumber::format($r6DisplayViews) }}</span></button>
     </span>
 </div>
 
-@include('posts._statistics', ['post' => $post, 'r6StatisticsId' => $r6StatisticsId])
+@include('posts._statistics', ['post' => $post, 'r6StatisticsId' => $r6StatisticsId, 'r6TestViews' => $r6TestViews])
