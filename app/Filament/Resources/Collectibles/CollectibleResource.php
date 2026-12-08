@@ -7,6 +7,7 @@ use App\Models\Collectible;
 use App\Models\User;
 use App\Models\UserCollectible;
 use App\Services\CollectibleService;
+use App\Support\SvgSanitizer;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -27,6 +28,10 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Koleksiyon rozetleri (sitede /koleksiyon). Yıl, seri ve ayın yazarı/yorumcusu rozetleri kendiliğinden verilir
@@ -73,14 +78,47 @@ class CollectibleResource extends Resource
                 ->numeric()->minValue(1)->maxValue(fn (Get $get): int => in_array($get('rule'), Collectible::MONTHLY_RULES, true) ? 100 : 3650)
                 ->required(fn (Get $get): bool => ! in_array($get('rule'), ['manual', 'category_streak'], true))
                 ->visible(fn (Get $get): bool => ! in_array($get('rule'), ['manual', 'category_streak'], true)),
-            FileUpload::make('image')->label('Rozet görseli')->image()->disk('public')->directory('koleksiyon')->visibility('public')
-                ->acceptedFileTypes(['image/png', 'image/webp'])->maxSize(5120)
-                ->helperText('Arka planı şeffaf PNG ya da WEBP, en fazla 5 MB. Rozetin 3D hali görselin kenarından kendiliğinden oluşur.'),
+            FileUpload::make('image')->label('Rozet görseli')->disk('public')->directory('koleksiyon')->visibility('public')
+                ->acceptedFileTypes(['image/png', 'image/webp', 'image/svg+xml'])->maxSize(5120)
+                ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file, FileUpload $component): string => self::storeBadgeImage($file, $component->getStatePath()))
+                ->helperText('Arka planı şeffaf PNG, WEBP veya SVG, en fazla 5 MB. Rozetin 3D hali görselin kenarından kendiliğinden oluşur.'),
             Textarea::make('description')->label('Açıklama')->rows(2)->maxLength(250)->columnSpanFull()
                 ->helperText('Rozete basınca 3D görünümün altında yazar, örneğin nasıl kazanıldığı.'),
             TextInput::make('sort_order')->label('Sıra')->numeric()->minValue(0)->default(0)->required()->helperText('Küçük numara önce gelir.'),
             Toggle::make('is_active')->label('Yayında')->default(true)->helperText('Kapalıysa sayfada görünmez ve yeni üyelere verilmez; kazananlarda kalır.'),
         ]);
+    }
+
+    private static function storeBadgeImage(TemporaryUploadedFile $file, string $statePath): string
+    {
+        $extension = match ($file->getMimeType()) {
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/svg+xml' => 'svg',
+            default => null,
+        };
+
+        if ($extension === null || $file->getSize() > 5 * 1024 * 1024) {
+            throw ValidationException::withMessages([$statePath => 'En fazla 5 MB boyutunda PNG, WEBP veya SVG yükleyin.']);
+        }
+
+        $contents = $file->get();
+
+        if ($extension === 'svg') {
+            try {
+                $contents = app(SvgSanitizer::class)->sanitize($contents, 5 * 1024 * 1024);
+            } catch (\InvalidArgumentException) {
+                throw ValidationException::withMessages([$statePath => 'SVG dosyası geçersiz veya güvenli biçimde işlenemedi.']);
+            }
+        }
+
+        $path = 'koleksiyon/'.Str::uuid().'.'.$extension;
+
+        if (! Storage::disk('public')->put($path, $contents, ['visibility' => 'public'])) {
+            throw ValidationException::withMessages([$statePath => 'Rozet görseli kaydedilemedi.']);
+        }
+
+        return $path;
     }
 
     public static function table(Table $table): Table
