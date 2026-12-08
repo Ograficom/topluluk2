@@ -111,6 +111,20 @@ class PageSpeedReport extends Page
             $historyError = true;
             $history = [];
         }
+        $fieldData = [];
+        foreach (['mobile', 'desktop'] as $strategy) {
+            try {
+                $disk = Storage::disk('local');
+                $path = 'seo/crux-'.$strategy.'.json';
+                if ($disk->exists($path)) {
+                    $decoded = json_decode($disk->get($path), true, 512, JSON_THROW_ON_ERROR);
+                    $fieldData[$strategy] = is_array($decoded) ? $decoded : [];
+                }
+            } catch (\Throwable $e) {
+                $fieldData[$strategy] = ['url' => ['state' => 'error', 'message' => 'CrUX raporu okunamadı. Dosya izinlerini kontrol edin.']];
+            }
+        }
+
         $history = collect(is_array($history) ? $history : [])->filter(fn ($row) => is_array($row))->reverse()->values();
         return [
             'configured' => filled(config('services.pagespeed.key')),
@@ -119,6 +133,7 @@ class PageSpeedReport extends Page
             'launchFailed' => Cache::has('seo.pagespeed.requested') && !$this->measurementRequested() && !$this->measurementRunning(),
             'running' => $this->measurementRunning(),
             'historyError' => $historyError,
+            'fieldData' => $fieldData,
             'latest' => $history->unique('strategy')->keyBy('strategy'),
             'history' => $history->take(30),
         ];

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use App\Services\CruxPerformance;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -36,6 +37,18 @@ class PageSpeedCheck extends Command
             $history = $disk->exists($path) ? json_decode($disk->get($path), true) : [];
             $history = is_array($history) ? $history : [];
             $failed = false;
+            $cruxKey = trim((string) config('services.crux.key')) ?: $key;
+            foreach (['mobile', 'desktop'] as $strategy) {
+                try {
+                    $field = app(CruxPerformance::class)->refresh($strategy, $cruxKey);
+                    foreach ($field as $scope => $record) {
+                        $this->info('CrUX '.$strategy.' '.$scope.': '.($record['state'] === 'available' ? 'OK' : $record['message']));
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('CrUX report failed', ['strategy' => $strategy, 'exception' => get_class($e)]);
+                    $this->warn('CrUX '.$strategy.': gerçek kullanıcı verileri kaydedilemedi.');
+                }
+            }
             foreach (['mobile', 'desktop'] as $strategy) {
                 try {
                     $response = Http::acceptJson()->timeout(120)->get('https://www.googleapis.com/pagespeedonline/v5/runPagespeed', [

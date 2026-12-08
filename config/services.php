@@ -21,6 +21,7 @@ return [
     ],
 
     'pagespeed' => ['key' => env('PAGESPEED_API_KEY')],
+    'crux' => ['key' => env('CRUX_API_KEY')],
 
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),

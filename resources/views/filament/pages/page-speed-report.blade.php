@@ -2,7 +2,7 @@
     <div wire:poll.5s class="space-y-6" style="display:grid;gap:1rem">
         <x-filament::section>
             <x-slot name="heading">Google PageSpeed Insights</x-slot>
-            <p>Her gün 05.00 (Türkiye saati) ana sayfa mobil ve masaüstü olarak test edilir. Bunlar Lighthouse laboratuvar ölçümleridir; Search Console gerçek kullanıcı verileri değildir.</p>
+            <p>Her gün 05.00 (Türkiye saati) ana sayfa mobil ve masaüstü olarak test edilir. Gerçek kullanıcı deneyimleri Chrome UX Report (CrUX), laboratuvar ölçümleri Lighthouse üzerinden ayrı ayrı gösterilir.</p>
             @unless ($configured)
                 <p class="mt-3 text-warning-600">API anahtarı yapılandırılmamış.</p>
             @endunless
@@ -32,7 +32,9 @@
                 <p class="mt-3">Henüz ölçüm kaydı yok.</p>
             @endif
         </x-filament::section>
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        @include('filament.pages.partials.crux-performance', ['fieldData' => $fieldData])
+        <h2 style="font-size:1.1rem;font-weight:600;margin-top:.5rem">Performans sorunlarını teşhis edin · Lighthouse</h2>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem">
             @foreach (['mobile' => 'Mobil', 'desktop' => 'Masaüstü'] as $strategy => $label)
                 @php
                     $row = $latest->get($strategy);
