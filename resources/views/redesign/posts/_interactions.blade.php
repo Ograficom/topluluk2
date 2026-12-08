@@ -42,7 +42,7 @@
         </span>
     </span>
     <span class="sag-g">
-        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" aria-label="{{ number_format($r6DisplayViews, 0, ',', '.') }} görüntülenme{{ $r6TestViews ? ', test dahil' : '' }}, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i>{{ \App\Support\CompactNumber::format($r6DisplayViews) }}@if($r6TestViews)<span class="r6-test-views-label" style="font-size:11px;white-space:nowrap;color:var(--muted)">test dahil</span>@endif</button>
+        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" @if($r6TestViews) title="Simülasyon verisi içerir; ayrıntılar için tıklayın" @endif aria-label="{{ number_format($r6DisplayViews, 0, ',', '.') }} görüntülenme{{ $r6TestViews ? ', simülasyon dahil' : '' }}, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i><span>{{ \App\Support\CompactNumber::format($r6DisplayViews) }}@if($r6TestViews)<sup aria-hidden="true" style="font-size:10px;color:var(--muted);margin-inline-start:2px">*</sup>@endif</span></button>
     </span>
 </div>
 
