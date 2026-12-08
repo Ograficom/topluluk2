@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 
 class SitemapService
 {
-    private const CACHE_KEY = 'ografI.sitemap.xml.v6';
+    private const CACHE_KEY = 'ografI.sitemap.xml.v7';
 
     public function xml(): string
     {
@@ -63,6 +63,16 @@ class SitemapService
         // Rebase this application's own asset URLs to the canonical sitemap host.
         // Keep externally hosted gallery images on their original public host.
         if ($imageHost === '' || ($imageHost !== '' && in_array($imageHost, array_filter([$appHost, $baseHost]), true))) {
+            // Absolute old upload URLs may survive in article records after files
+            // are removed. Do not advertise missing local public storage images.
+            $path = rawurldecode(ltrim($parts['path'], '/'));
+            if (str_starts_with($path, 'storage/')) {
+                $relative = substr($path, strlen('storage/'));
+                if ($relative === '' || str_contains($relative, "\\") || in_array('..', explode('/', $relative), true)
+                    || str_contains($relative, "\0") || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($relative)) {
+                    return null;
+                }
+            }
             $url = $baseUrl.'/'.ltrim($parts['path'], '/');
             if (! empty($parts['query'])) {
                 $url .= '?'.$parts['query'];
