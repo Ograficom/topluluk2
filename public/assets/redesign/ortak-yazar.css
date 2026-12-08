@@ -1,0 +1,113 @@
+/* Ortak yazarlar (2026-12-08). Yazı başlığı: üst üste yüzler, köşede kanal resmi, tek satır ad; "Yazarlar" listesi
+   (bilgisayarda satırın altında, telefonda alttan); düzenleme penceresinde ortak yazar yönetimi; davetler sayfası.
+   Görünüm: resources/views/redesign/posts/_author.blade.php, posts/_ortak-yazarlar.blade.php, posts/collaborations.blade.php;
+   davranış: ortak-yazar.js. */
+
+/* Başlık: yüzler */
+.yazar.r6-ortak{gap:12px}
+.r6-ortak-yigin{position:relative;display:inline-flex;align-items:center;flex:none;padding:0 6px 0 0;margin:0;border:0;background:none;cursor:pointer;border-radius:24px;color:inherit}
+.r6-ortak-yigin:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.r6-ortak-yigin>.yav,.r6-ortak-yigin>.r6-ortak-fazla{position:relative;flex:none;width:40px!important;height:40px!important;border-radius:50%;box-shadow:0 0 0 2px var(--card);margin-inline-start:-14px;background:var(--chip)}
+.r6-ortak-yigin>:first-child{margin-inline-start:0;z-index:3}
+.r6-ortak-yigin>:nth-child(2){z-index:2}
+.r6-ortak-yigin>:nth-child(3){z-index:1}
+.r6-ortak-yigin>img.yav{display:block;object-fit:cover}
+.r6-ortak-yigin>.yav.harf{display:grid!important;place-items:center;color:#fff;font-size:16px!important}
+.r6-ortak-fazla{z-index:4!important;display:grid;place-items:center;color:var(--ink);font:600 13px/1 var(--font)}
+/* Kanal resmi: tek yazarlı yazıdaki gibi yüzlerin sağ alt köşesinde küçük (redesign.css .yavk .mini) */
+.r6-ortak-yigin>.r6-ortak-kanal{position:absolute;right:0;bottom:-3px;z-index:5;width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid var(--card);background:var(--chip);font-size:10px}
+.r6-ortak-yigin>.r6-ortak-kanal.yok{display:grid;place-items:center;background:var(--accent);color:#fff;font:600 10px/1 var(--font)}
+
+/* Başlık: tek satır ad (redesign.css'teki .yazar .ad span ve svg kuralları burada geçerli değil) */
+.yazar.r6-ortak>.ad>b{display:block;min-width:0}
+.r6-ortak-adlar{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0;padding:0;margin:0;border:0;background:none;color:var(--ink);font:500 15px/22px var(--font);text-align:left;cursor:pointer}
+.yazar .ad b .r6-ortak-adlar>span{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px/22px var(--font);color:var(--ink)}
+.yazar .ad b .r6-ortak-adlar>span.ve{flex:none;font-weight:400;color:var(--muted)}
+.yazar .ad b .r6-ortak-adlar .dogru-r{flex:none;width:15px;height:15px}
+.yazar .ad b .r6-ortak-adlar svg.ok{flex:none;width:16px;height:16px;color:var(--muted);stroke-width:2}
+.r6-ortak-adlar:hover>span:not(.ve){text-decoration:underline;text-underline-offset:3px}
+.r6-ortak-adlar:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* "Yazarlar" listesi */
+dialog.r6-ortak-pencere{position:fixed;inset:auto;margin:0;width:340px;max-width:calc(100vw - 24px);max-height:min(70dvh,520px);overflow:auto;padding:8px;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 10px 34px rgba(0,0,0,.16),0 0 0 1px var(--line)}
+dialog.r6-ortak-pencere::backdrop{background:rgba(15,17,21,.38)}
+.r6-ortak-bas{display:flex;align-items:center;gap:6px;padding:6px 6px 8px 8px}
+.r6-ortak-bas b{font:600 15px/20px var(--font);color:var(--ink)}
+.r6-ortak-bas small{flex:1;font:400 13px/18px var(--font);color:var(--muted)}
+.r6-ortak-kapat{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
+.r6-ortak-kapat svg{width:16px;height:16px}
+.r6-ortak-satir{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px}
+.r6-ortak-satir:hover{background:var(--chip)}
+.r6-ortak-yuz{display:block;flex:none;width:40px;height:40px}
+.r6-ortak-yuz .yav{width:40px!important;height:40px!important;border-radius:50%;object-fit:cover;display:grid;place-items:center;color:#fff}
+.r6-ortak-satir .ki{display:grid;gap:1px;flex:1;min-width:0}
+.r6-ortak-satir .ki b{display:flex;align-items:center;gap:5px;min-width:0;font:500 15px/20px var(--font);color:var(--ink)}
+.r6-ortak-satir .ki b a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
+.r6-ortak-satir .ki b .pro-r,.r6-ortak-satir .ki b .dogru-r{flex:none}
+.r6-ortak-satir .ki small{font:400 13px/18px var(--font);color:var(--muted)}
+.r6-ortak-satir form{flex:none;margin:0}
+.r6-ortak-satir .hap.abone{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap}
+.r6-ortak-satir .hap.abone .yazi-t{display:inline!important}
+.r6-ortak-satir .hap.abone .r6-mobile-unsubscribe{display:none!important}
+
+@media (max-width:700px){
+  .yazar.r6-ortak{gap:10px}
+  .r6-ortak-yigin>.yav,.r6-ortak-yigin>.r6-ortak-fazla{width:36px!important;height:36px!important;margin-inline-start:-13px}
+  .r6-ortak-yigin>:first-child{margin-inline-start:0}
+  .yazar .ad b .r6-ortak-adlar svg.ok{display:none}
+  /* Telefonda yer dar: başlıktaki abone düğmesi yalnız "+", herkesin kendi Abone ol düğmesi listede. */
+  .yazar.r6-ortak .r6-card-subscription .abone{width:36px;min-width:36px;padding:0;justify-content:center}
+  .yazar.r6-ortak .r6-card-subscription .abone .yazi-t{display:none!important}
+  dialog.r6-ortak-pencere{inset:auto 0 0 0;width:100%;max-width:none;max-height:80dvh;padding:8px 10px max(14px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+  dialog.r6-ortak-pencere::before{content:"";display:block;width:38px;height:4px;margin:2px auto 8px;border-radius:4px;background:var(--line)}
+}
+
+/* Düzenleme penceresi: ortak yazar yönetimi (posts/_ortak-yazarlar.blade.php) */
+:root{--ortak-sari:#9A6200;--ortak-sari-bg:#FFF2D2}
+html[data-theme=dark]{--ortak-sari:#F2C14E;--ortak-sari-bg:#3A3020}
+.ortak-yonetim{display:flex;flex-direction:column;gap:8px}
+.ortak-yonetim-bas{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ortak-yonetim-bas small{padding:2px 8px;border-radius:10px;background:var(--chip,#f1f3f5);color:var(--muted,#64748b);font:500 12px/16px var(--font,inherit)}
+.ortak-yonetim-liste{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.ortak-yonetim-liste li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 5px;border-radius:12px;background:var(--chip,#f1f3f5)}
+.ortak-yonetim-liste .yav{flex:none;width:28px!important;height:28px!important;border-radius:50%;object-fit:cover;display:grid;place-items:center;color:#fff;font-size:12px!important}
+.ortak-yonetim-liste .ad{display:grid;flex:1;min-width:0;line-height:1.2}
+.ortak-yonetim-liste .ad b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/17px var(--font,inherit);color:var(--ink,#0f172a)}
+.ortak-yonetim-liste .ad small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/15px var(--font,inherit);color:var(--muted,#64748b)}
+.ortak-yonetim-liste .durum{flex:none;padding:2px 8px;border-radius:10px;background:var(--ortak-sari-bg);color:var(--ortak-sari);font:500 11px/16px var(--font,inherit)}
+.ortak-yonetim-liste .durum.kabul{background:var(--green-bg,#e6f4ea);color:var(--green,#1e8e3e)}
+.ortak-kaldir{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted,#64748b);cursor:pointer}
+.ortak-kaldir:hover{background:var(--card,#fff);color:var(--red,#d93025)}
+.ortak-kaldir:disabled{opacity:.5;cursor:default}
+.ortak-kaldir svg{width:15px;height:15px}
+.ortak-yonetim-davet{display:flex;gap:6px}
+.ortak-yonetim-davet .repost-source-input{flex:1;min-width:0}
+.ortak-davet-et{display:inline-flex;align-items:center;gap:5px;flex:none;height:38px;padding:0 13px;border:0;border-radius:19px;background:var(--accent,#0d6efd);color:#fff;font:500 13px/1 var(--font,inherit);cursor:pointer}
+.ortak-davet-et:disabled{opacity:.6;cursor:default}
+.ortak-davet-et svg{width:15px;height:15px}
+.ortak-yonetim-hata{margin:0;color:var(--red,#d93025);font:400 12px/16px var(--font,inherit)}
+
+/* Ortak gönderiler sayfası (redesign/posts/collaborations.blade.php) */
+.ortak-davetler{padding:8px 20px}
+.ortak-davet-durum{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--green-bg,#e6f4ea);color:var(--green,#1e8e3e);font:400 14px/20px var(--font)}
+.ortak-davet{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ortak-davet:last-of-type{border-bottom:0}
+.ortak-davet-yuz{display:block;flex:none;width:40px;height:40px}
+.ortak-davet-yuz .yav{width:40px!important;height:40px!important;border-radius:50%;object-fit:cover;display:grid;place-items:center;color:#fff}
+.ortak-davet-ic{display:grid;gap:4px;flex:1;min-width:0}
+.ortak-davet-baslik{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px/21px var(--font);color:var(--ink)}
+.ortak-davet-baslik:hover{text-decoration:underline;text-underline-offset:3px}
+.ortak-davet-alt{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font:400 13px/18px var(--font);color:var(--muted)}
+.ortak-davet-cip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;background:var(--ortak-sari-bg);color:var(--ortak-sari);font:500 12px/16px var(--font)}
+.ortak-davet-cip.kabul{background:var(--green-bg,#e6f4ea);color:var(--green,#1e8e3e)}
+.ortak-davet-cip svg{width:13px;height:13px}
+.ortak-davet-eylem{display:flex;gap:6px;flex:none;margin:0}
+.ortak-davet-bos{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 12px;text-align:center;color:var(--muted);font:400 14px/20px var(--font)}
+.ortak-davet-bos svg{width:30px;height:30px;color:var(--accent)}
+.ortak-davet-bos b{font:500 16px/22px var(--font);color:var(--ink)}
+@media (max-width:700px){
+  .ortak-davetler{padding:4px 16px}
+  .ortak-davet{flex-wrap:wrap}
+  .ortak-davet-eylem{width:100%;padding-left:52px}
+  .ortak-davet-eylem>*{flex:1}
+}

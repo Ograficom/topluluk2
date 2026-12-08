@@ -310,6 +310,9 @@
     </script>
     <link rel="stylesheet" href="{{ asset('assets/css/coauthor-suggestions.css') }}?v={{ @filemtime(public_path('assets/css/coauthor-suggestions.css')) }}">
     <script src="{{ asset('assets/js/coauthor-suggestions.js') }}?v={{ @filemtime(public_path('assets/js/coauthor-suggestions.js')) }}" defer></script>
+    {{-- Ortak yazarlar: yazı başlığındaki yüzler ve ad satırı, "Yazarlar" listesi, düzenleme penceresindeki yönetim. --}}
+    <link rel="stylesheet" href="{{ asset('assets/redesign/ortak-yazar.css') }}?v={{ @filemtime(public_path('assets/redesign/ortak-yazar.css')) }}">
+    <script src="{{ asset('assets/redesign/ortak-yazar.js') }}?v={{ @filemtime(public_path('assets/redesign/ortak-yazar.js')) }}" defer></script>
     <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
     <script src="{{ asset('assets/js/post-panorama.js') }}?v=9" defer></script>
     @guest
