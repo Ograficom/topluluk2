@@ -61,10 +61,18 @@
         <meta property="article:section" content="{{ $post->channel->name }}">
     @endif
     @if ($post->audience === 'public' && ! $post->is_adult && ! $post->advertisement_id)
+    @php
+        $postSeoTags = $post->tagRecords->pluck('name')->map(fn ($name) => trim((string) $name))->filter()->unique()->values();
+    @endphp
+    @foreach ($postSeoTags as $postSeoTag)
+        <meta property="article:tag" content="{{ $postSeoTag }}">
+    @endforeach
     <script type="application/ld+json">
         {!! json_encode(array_filter([
             '@@context' => 'https://schema.org',
-            '@type' => 'Article',
+            '@type' => 'BlogPosting',
+            '@id' => route('posts.show', $post).'#post',
+            'url' => route('posts.show', $post),
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => route('posts.show', $post)],
             'headline' => $post->title,
             'description' => \Illuminate\Support\Str::limit(trim(strip_tags($post->meta_description ?: $post->excerpt)), 300, ''),
@@ -74,6 +82,7 @@
             'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/')],
             'image' => $postSeoImage ? [$postSeoImage] : null,
             'articleSection' => $post->channel?->name,
+            'keywords' => $postSeoTags->isNotEmpty() ? $postSeoTags->all() : null,
             'inLanguage' => 'tr-TR',
         ], fn ($value) => $value !== null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
