@@ -745,10 +745,16 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .r6-owner-post-options .post-delete-trigger{color:var(--red,#dc2626)}
 
 /* The card menu is independent of subscription state and stays inside the card header. */
-.kart.yazi>.yazar>.r6-post-card-menu{display:block!important;position:relative;align-self:flex-start;flex:0 0 30px;width:30px;margin-inline-start:0;order:10}
-.kart.yazi>.yazar>.r6-post-card-menu>summary.idug{display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;min-width:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
-.kart.yazi>.yazar>.r6-post-card-menu>summary.idug svg{width:18px;height:18px}
-.kart.yazi>.yazar>.r6-post-card-menu>.r6-card-sub-options{right:0;left:auto;top:calc(100% + 6px);width:208px;max-width:calc(100vw - 32px);max-height:min(350px,60dvh);z-index:60}
-.kart.yazi>.yazar:has(>.r6-post-card-menu){overflow:visible}
-.kart.yazi:has(>.yazar>.r6-post-card-menu[open]){position:relative;z-index:5;overflow:visible}
-@media(max-width:700px){.kart.yazi>.yazar>.r6-post-card-menu{flex-basis:28px;width:28px}.kart.yazi>.yazar>.r6-post-card-menu>summary.idug{width:28px;height:28px;min-width:28px}}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu{display:block!important;position:relative;align-self:flex-start;flex:0 0 30px;width:30px;margin-inline-start:0;order:10}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug{display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;min-width:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug svg{width:18px;height:18px}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>.r6-card-sub-options{right:0;left:auto;top:calc(100% + 6px);width:208px;max-width:calc(100vw - 32px);max-height:min(350px,60dvh);z-index:60}
+.kart:is(.yazi,.makale)>.yazar:has(>.r6-post-card-menu){overflow:visible}
+.kart.yazi:has(>.yazar>.r6-post-card-menu[open]),.kart.makale:has(>.yazar>.r6-post-card-menu>[data-post-actions-list]:not([hidden])){position:relative;z-index:5;overflow:visible}
+@media(max-width:700px){.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu{flex-basis:28px;width:28px}.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug{width:28px;height:28px;min-width:28px}}
+
+/* Keep article detail menus on the exact same geometry and item styling as feed cards. */
+.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list{min-width:0;width:208px;max-width:calc(100vw - 32px);padding:4px;gap:0;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #0002}
+.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list li>:is(a,button),.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list li>form>button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:38px;height:auto;padding:8px 10px;border-radius:7px;font:400 14px/20px var(--font)}
+.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list li svg{width:18px;height:18px;color:inherit}
+.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list[hidden]{display:none!important}
