@@ -1427,7 +1427,7 @@ document.addEventListener('click', async event => {
   document.addEventListener('click', async event => {
     const unsub = event.target.closest?.('[data-card-unsubscribe]');
     if (unsub) {
-      const group = unsub.closest('[data-card-subscription]');
+      const group = unsub.closest('[data-card-subscription]') || unsub.closest('.yazar')?.querySelector('[data-card-subscription]');
       unsub.closest('details').open = false;
       group?.querySelector('form')?.requestSubmit();
       return;

@@ -61,16 +61,30 @@
                 <button type="button" class="hap r6-sub-bell" data-card-sub-bell aria-pressed="{{ $r6Notify ? 'true' : 'false' }}" aria-label="{{ $r6Notify ? 'Bildirimleri kapat' : 'Bildirimleri aç' }}">
                     <x-redesign.icon name="bell" class="r6-bell-on" /><x-redesign.icon name="bell-off" class="r6-bell-off" />
                 </button>
-                @unless ($r6Menu ?? false)
-                    <details class="r6-card-sub-menu">
-                        <summary class="hap r6-sub-more" aria-label="Abonelik seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
-                        <div class="r6-card-sub-options">
-                            <button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
-                            <a href="{{ route('posts.show', $post) }}#comments"><x-redesign.icon name="bell" /><span>Yorumlar</span></a>
-                            <button type="button" data-card-dialog="reactions"><x-redesign.icon name="heart" /><span>Tepki verenler</span></button>
-                            <button type="button" data-card-dialog="report"><x-redesign.icon name="flag" /><span>Şikâyet et</span></button>
-                            <button type="button" data-card-dialog="hide"><x-redesign.icon name="eye-off" /><span>Gizle</span></button>
-                        </div>
+            </div>
+        @endif
+    @else
+        @if ($r6Author)
+            <a class="hap abone" href="{{ route('login') }}" aria-label="Abone olmak için giriş yap"><x-redesign.icon name="plus" /><span class="yazi-t">Abone ol</span></a>
+        @endif
+    @endauth
+    @if ($r6Menu ?? false)
+        @include('posts._post-menu', ['post' => $post])
+    @else
+        <details class="r6-card-sub-menu r6-owner-post-menu r6-post-card-menu">
+            <summary class="idug" aria-label="Gönderi seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
+            <ul class="r6-card-sub-options r6-owner-post-options">
+                @include('redesign.posts._post-menu-items', ['post' => $post, 'r6Menu' => false])
+                @if (auth()->check() && $r6Author && !auth()->user()->is($r6Author))
+                    @if ($r6Sub ?? false)
+                        <li><button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" />Abonelikten çık</button></li>
+                    @endif
+                    <li><button type="button" data-card-dialog="report"><x-redesign.icon name="flag" />Şikâyet et</button></li>
+                    <li><button type="button" data-card-dialog="hide"><x-redesign.icon name="eye-off" />Gizle</button></li>
+                @endif
+            </ul>
+            @include('redesign.posts._post-reaction-template', ['post' => $post])
+            @if (auth()->check() && $r6Author && !auth()->user()->is($r6Author))
                         <template data-card-dialog-template="hide">
                             <form method="POST" action="{{ route('posts.hide', $post) }}">
                                 @csrf
@@ -90,32 +104,7 @@
                                 <footer><button type="submit">Gönder</button></footer>
                             </form>
                         </template>
-                        <template data-card-dialog-template="reactions">
-                            @if (auth()->user()->isPro())
-                                <div data-card-reaction-list data-url="{{ route('posts.reaction-viewers', $post) }}"><p>Yükleniyor…</p></div>
-                            @else
-                                <p>Tepki veren kişilerin listesi PRO üyelerine özeldir.</p><a class="r6-card-pro-link" href="{{ route('pro.index') }}">PRO ayrıcalıklarını keşfet</a>
-                            @endif
-                        </template>
-
-                    </details>
-                @endunless
-            </div>
-        @endif
-    @else
-        @if ($r6Author)
-            <a class="hap abone" href="{{ route('login') }}" aria-label="Abone olmak için giriş yap"><x-redesign.icon name="plus" /><span class="yazi-t">Abone ol</span></a>
-        @endif
-    @endauth
-    @if ($r6Menu ?? false)
-        @include('posts._post-menu', ['post' => $post])
-    @elseif (auth()->user()?->is($post->user) || $post->canEdit(auth()->user()) || auth()->user()?->is_admin)
-        <details class="r6-card-sub-menu r6-owner-post-menu">
-            <summary class="idug" aria-label="Gönderi seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
-            <ul class="r6-card-sub-options r6-owner-post-options">
-                @include('redesign.posts._post-menu-items', ['post' => $post])
-            </ul>
-            @include('redesign.posts._post-reaction-template', ['post' => $post])
+            @endif
         </details>
     @endif
 </div>
