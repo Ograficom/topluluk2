@@ -768,3 +768,21 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .r6-post-header-actions :is(.abone,.r6-sub-bell,.r6-summary-trigger){box-sizing:border-box;height:30px;min-height:30px;align-self:center;margin:0;vertical-align:middle}
 .r6-post-header-actions>.r6-post-card-menu{align-self:center;margin:0;flex-shrink:0}
 @media(max-width:700px){.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions{gap:4px}.r6-post-header-actions>.r6-card-subscription{gap:4px}.r6-post-header-actions :is(.abone,.r6-sub-bell,.r6-summary-trigger){height:28px;min-height:28px}.r6-post-header-actions>.r6-summary-trigger{margin:0;gap:0!important;width:28px;min-width:28px;padding:0;justify-content:center;flex:none}.r6-post-header-actions>.r6-summary-trigger .r6-summary-trigger-label{display:none}}
+
+/* Guest author actions: two compact text pills, with no overflow menu. */
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions] {
+    gap:8px;
+}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>:is(.r6-summary-trigger,.r6-guest-subscribe) {
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:auto;min-width:0;height:28px;min-height:28px;padding:0 10px;
+    border:0;border-radius:999px;background:var(--chip);color:var(--ink);
+    font:500 13px/1 var(--font);white-space:nowrap;
+}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>.r6-summary-trigger { gap:4px!important; }
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>.r6-summary-trigger .r6-summary-trigger-label { display:inline; }
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>.r6-guest-subscribe { background:var(--cip-ust,var(--chip)); }
+@media(max-width:700px) {
+    .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions] { gap:5px; }
+    .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>:is(.r6-summary-trigger,.r6-guest-subscribe) { padding:0 8px;font-size:12px; }
+}
