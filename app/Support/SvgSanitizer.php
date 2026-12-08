@@ -84,9 +84,9 @@ class SvgSanitizer
         'stop-opacity',
     ];
 
-    public function sanitize(string $svg): string
+    public function sanitize(string $svg, int $maxBytes = 2 * 1024 * 1024): string
     {
-        if (strlen($svg) > 2 * 1024 * 1024) {
+        if (strlen($svg) > $maxBytes) {
             throw new InvalidArgumentException('SVG logo exceeds the maximum size.');
         }
 
@@ -109,6 +109,7 @@ class SvgSanitizer
 
         if (
             ! $loaded
+            || $document->doctype !== null
             || ! $document->documentElement
             || $document->documentElement->localName !== 'svg'
             || ! in_array($document->documentElement->namespaceURI, [null, 'http://www.w3.org/2000/svg'], true)
