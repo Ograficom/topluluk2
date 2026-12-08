@@ -57,7 +57,9 @@ class CollectibleResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label('Rozet adı')->required()->maxLength(80),
-            Select::make('rule')->label('Nasıl kazanılır')->options(Collectible::RULES)->required()->default('manual')->live(),
+            Select::make('rule')->label('Nasıl kazanılır')->options(Collectible::RULES)->required()->default('manual')->live()
+                ->helperText(fn (Get $get): ?string => $get('rule') === 'category_streak'
+                    ? 'Aynı kategoride art arda 10 herkese açık, özgün içerik yayınlayan üyeye otomatik verilir. Kategori değişirse seri yeniden başlar.' : null),
             TextInput::make('threshold')
                 ->label(fn (Get $get): string => match ($get('rule')) {
                     'years' => 'Kaç yıl üye',
@@ -69,8 +71,8 @@ class CollectibleResource extends Resource
                     ? 'Her ay sonunda bu sıraya kadar olanlar alır; 1 ayın birincisidir. Her üye ayda sırasına uyan tek rozeti alır (1, 10 ve 20 varsa 2-10. sıradakiler 10\'u alır).'
                     : null)
                 ->numeric()->minValue(1)->maxValue(fn (Get $get): int => in_array($get('rule'), Collectible::MONTHLY_RULES, true) ? 100 : 3650)
-                ->required(fn (Get $get): bool => $get('rule') !== 'manual')
-                ->visible(fn (Get $get): bool => $get('rule') !== 'manual'),
+                ->required(fn (Get $get): bool => ! in_array($get('rule'), ['manual', 'category_streak'], true))
+                ->visible(fn (Get $get): bool => ! in_array($get('rule'), ['manual', 'category_streak'], true)),
             FileUpload::make('image')->label('Rozet görseli')->image()->disk('public')->directory('koleksiyon')->visibility('public')
                 ->acceptedFileTypes(['image/png', 'image/webp'])->maxSize(5120)
                 ->helperText('Arka planı şeffaf PNG ya da WEBP, en fazla 5 MB. Rozetin 3D hali görselin kenarından kendiliğinden oluşur.'),

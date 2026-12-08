@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Collectible;
 use App\Models\CommentReaction;
+use App\Models\Post;
 use App\Models\PostReaction;
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\ReputationSetting;
 use App\Models\User;
 use App\Models\UserCollectible;
@@ -74,28 +76,32 @@ class CollectibleService
     }
 
     /** @return Collection<int, Collectible> üyeye yeni verilen yıl ve seri rozetleri */
-    public function checkUser(User $user, bool $notify = true): Collection
+    public function checkUser(User $user, bool $notify = true, ?array $onlyRules = null): Collection
     {
         if (! self::ready()) {
             return collect();
         }
 
-        $rules = $this->catalogue()->whereIn('rule', ['years', 'streak']);
+        $rules = $this->catalogue()->whereIn('rule', array_intersect(['years', 'streak', 'category_streak'], $onlyRules ?? ['years', 'streak', 'category_streak']));
         if ($rules->isEmpty()) {
             return collect();
         }
 
         $owned = UserCollectible::query()->where('user_id', $user->id)->pluck('collectible_id')->map(fn ($id) => (int) $id)->all();
         $streak = null;
+        $categoryStreak = null;
         $new = collect();
         foreach ($rules as $collectible) {
             if (in_array((int) $collectible->id, $owned, true)) {
                 continue;
             }
             $threshold = max(1, (int) $collectible->threshold);
-            $earned = $collectible->rule === 'years'
-                ? $user->created_at !== null && $user->created_at->lte(now()->subYearsNoOverflow($threshold))
-                : ($streak ??= $this->bestStreak($user)) >= $threshold;
+            $earned = match ($collectible->rule) {
+                'years' => $user->created_at !== null && $user->created_at->lte(now()->subYearsNoOverflow($threshold)),
+                'streak' => ($streak ??= $this->bestStreak($user)) >= $threshold,
+                'category_streak' => ($categoryStreak ??= $this->hasCategoryStreak($user)),
+                default => false,
+            };
             if ($earned && $this->give($user, $collectible)) {
                 $new->push($collectible);
             }
@@ -106,6 +112,46 @@ class CollectibleService
         }
 
         return $new->values();
+    }
+
+    /** Publication hook: check only the category badge, without interrupting publication. */
+    public function checkCategoryPublication(User $user): void
+    {
+        try {
+            $this->checkUser($user, true, ['category_streak']);
+        } catch (Throwable $exception) {
+            Log::warning('Kategori serisi kontrolü yapılamadı.', ['user_id' => $user->id, 'exception' => $exception->getMessage()]);
+        }
+    }
+
+    private function eligibleCategoryPosts(): Builder
+    {
+        return Post::query()
+            ->where('is_published', true)
+            ->where('is_spam', false)
+            ->where('audience', 'public')
+            ->whereNull('advertisement_id')
+            ->whereNull('quoted_post_id')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    /** A different (or missing) category breaks the run; excluded posts never count. */
+    public function hasCategoryStreak(User $user): bool
+    {
+        $previous = null;
+        $run = 0;
+        foreach ($this->eligibleCategoryPosts()->where('user_id', $user->id)
+            ->orderBy('published_at')->orderBy('id')->cursor() as $post) {
+            $category = $post->channel_id === null ? null : (int) $post->channel_id;
+            $run = $category === null ? 0 : ($category === $previous ? $run + 1 : 1);
+            $previous = $category;
+            if ($run >= Collectible::CATEGORY_STREAK_THRESHOLD) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Üyenin en uzun ardışık giriş serisi (gün). */
@@ -299,6 +345,21 @@ class CollectibleService
             User::query()->whereIn('id', $active)->each(function (User $user) use (&$given): void {
                 $given += $this->checkUser($user)->count();
             });
+        }
+
+        // Backfill existing members when an administrator creates a category badge.
+        $categoryBadges = $this->catalogue()->where('rule', 'category_streak')->pluck('id');
+        if ($categoryBadges->isNotEmpty()) {
+            $candidates = $this->eligibleCategoryPosts()->whereNotNull('channel_id')
+                ->select('user_id')->groupBy('user_id')
+                ->havingRaw('COUNT(*) >= ?', [Collectible::CATEGORY_STREAK_THRESHOLD]);
+            $fullyAwarded = UserCollectible::query()->whereIn('collectible_id', $categoryBadges)
+                ->select('user_id')->groupBy('user_id')
+                ->havingRaw('COUNT(DISTINCT collectible_id) >= ?', [$categoryBadges->count()]);
+            User::query()->whereIn('id', $candidates)->whereNotIn('id', $fullyAwarded)
+                ->eachById(function (User $user) use (&$given): void {
+                    $given += $this->checkUser($user, true, ['category_streak'])->count();
+                });
         }
 
         return $given;
