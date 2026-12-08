@@ -8,9 +8,14 @@
 @if ($post->audience !== 'public' || $post->is_adult || $post->advertisement_id)
     @section('robots', 'noindex,follow')
 @endif
-@php $postSeoImage = $post->socialPreviewImageUrl(); @endphp
+@php
+    $postSeoImage = $post->socialPreviewImageUrl();
+    $postSeoDescriptions = $post->imageSeoDescriptions();
+    $postSeoImages = array_values(array_unique(array_diff(array_filter([$postSeoImage, ...$post->galleryImageUrls()]), $post->adultImageUrls())));
+@endphp
 @if ($postSeoImage)
     @section('seo_image', $postSeoImage)
+    @section('seo_image_alt', $post->imageAltText($postSeoImage, $postSeoDescriptions))
 @endif
 
 @push('head')
@@ -80,7 +85,7 @@
             'dateModified' => ($post->updated_at ?: $post->published_at)?->toAtomString(),
             'author' => $post->user ? ['@type' => 'Person', 'name' => $post->user->displayName(), 'url' => route('profiles.show', $post->user)] : ['@type' => 'Organization', 'name' => 'OgraFi'],
             'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/')],
-            'image' => $postSeoImage ? [$postSeoImage] : null,
+            'image' => $postSeoImages !== [] ? array_map(fn ($url) => array_filter(['@type' => 'ImageObject', 'contentUrl' => $url, 'caption' => $postSeoDescriptions[$url] ?? null], fn ($value) => $value !== null), $postSeoImages) : null,
             'articleSection' => $post->channel?->name,
             'keywords' => $postSeoTags->isNotEmpty() ? $postSeoTags->all() : null,
             'inLanguage' => 'tr-TR',

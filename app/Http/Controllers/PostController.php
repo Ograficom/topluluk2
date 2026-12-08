@@ -571,7 +571,11 @@ class PostController extends Controller
             if (is_int($index)) $path = $newPaths[$index] ?? null;
             if (! is_string($path) || ! in_array($path, $allowedPaths, true) || isset($seen[$path])) continue;
             $seen[$path] = true;
+            $alt = $block['data']['alt'] ?? '';
             $block['data'] = ['path' => $path, 'isAdult' => ($block['data']['isAdult'] ?? false) === true];
+            if (is_string($alt) && ($alt = Post::normalizeImageAlt($alt)) !== '') {
+                $block['data']['alt'] = $alt;
+            }
             $blocks[] = $block;
         }
         $data['blocks'] = $blocks;

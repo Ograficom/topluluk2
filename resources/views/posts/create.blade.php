@@ -1112,7 +1112,7 @@
           const image = document.createElement('img');
           image.src = source.src;
           if (source.photo360) image.dataset.ografiPhoto360 = '1';
-          image.alt = 'Gönderi görseli';
+          image.alt = this.data.alt || 'Gönderi görseli';
           tile.append(image);
           const adultBadge = document.createElement('span');
           adultBadge.dataset.imageAdultBadge = '1';
@@ -1134,6 +1134,21 @@
             tile.append(button);
           }
           element.append(tile);
+          if (!this.readOnly) {
+            const alt = document.createElement('input');
+            alt.type = 'text';
+            alt.className = 'form-control';
+            alt.maxLength = 250;
+            alt.placeholder = 'Görsel açıklaması (ALT / SEO)';
+            alt.setAttribute('aria-label', 'Görsel açıklaması (ALT / SEO)');
+            alt.value = this.data.alt || '';
+            alt.style.cssText = 'display:block;width:100%;margin-top:8px;box-sizing:border-box';
+            alt.addEventListener('input', () => {
+              this.data.alt = alt.value;
+              image.alt = alt.value || 'Gönderi görseli';
+            });
+            element.append(alt);
+          }
         } else {
           element.textContent = 'Görsel artık mevcut değil.';
         }
@@ -1537,7 +1552,7 @@
             const indices = new Map(files.map((file, index) => [fileKey(file), index]));
             for (const block of savedData.blocks) {
               if (block.type === 'postImage' && typeof block.data.uploadKey === 'string') {
-                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true };
+                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true, alt: typeof block.data.alt === 'string' ? block.data.alt : '' };
               }
             }
             if (!savedData.blocks.length) {

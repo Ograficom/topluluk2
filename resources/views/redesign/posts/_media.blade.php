@@ -5,6 +5,7 @@
     çizer; kapağa ya da Göster'e basınca açılır. Kapak kalkana dek altındaki bağlantılar klavyeyle açılmaz.
 --}}
 @php
+    $imageSeoDescriptions = $post->imageSeoDescriptions();
     $hasVideo = filled($post->video_path) || filled($post->video_url);
     $videoPoster = ($hideCover ?? false) ? null : $post->coverImageUrl();
     if ($videoPoster && ! auth()->user()?->show_adult_content && in_array($videoPoster, (array) $post->adultImageUrls(), true)) {
@@ -66,7 +67,7 @@
                 @include('posts._adult-photo', ['url' => $mediaUrl, 'post' => $post, 'photoSlideNumber' => $mediaUrls->count() > 1 ? $loop->iteration.'/'.$mediaUrls->count() : null])
             @else
             <a class="medya" href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="Görseli büyüt">
-                <img src="{{ $mediaUrl }}" alt="{{ $post->title }}{{ $mediaUrls->count() > 1 ? ' - '.$loop->iteration : '' }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
+                <img src="{{ $mediaUrl }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
                 @if ($mediaUrls->count() > 1)<span class="galeri-say">{{ $loop->iteration }}/{{ $mediaUrls->count() }}</span>@endif
             </a>
             @endif

@@ -923,7 +923,7 @@ class RepostFeedTest extends TestCase
             'media' => [$first, $second],
             'body' => json_encode(['blocks' => [
                 ['type' => 'paragraph', 'data' => ['text' => 'İlk paragraf']],
-                ['type' => 'postImage', 'data' => ['path' => $second]],
+                ['type' => 'postImage', 'data' => ['path' => $second, 'alt' => 'Tarihi ahşap yapı']],
                 ['type' => 'postImage', 'data' => ['path' => $first]],
             ]]),
         ]);
@@ -931,7 +931,10 @@ class RepostFeedTest extends TestCase
         $this->get(route('posts.show', $post))->assertOk()
             ->assertSee('<meta property="og:image" content="'.asset('storage/'.$second).'">', false)
             ->assertSee('<meta name="twitter:image" content="'.asset('storage/'.$second).'">', false)
-            ->assertSee('"image":["'.asset('storage/'.$second).'"]', false);
+            ->assertSee('<meta property="og:image:alt" content="Tarihi ahşap yapı">', false)
+            ->assertSee('<meta name="twitter:image:alt" content="Tarihi ahşap yapı">', false)
+            ->assertSee('"image":[{"@type":"ImageObject","contentUrl":"'.asset('storage/'.$second).'","caption":"Tarihi ahşap yapı"}', false)
+            ->assertSee('alt="Tarihi ahşap yapı"', false);
 
         $post->update(['cover_image' => $cover]);
         $this->get(route('posts.show', $post))->assertOk()
@@ -952,7 +955,7 @@ class RepostFeedTest extends TestCase
             'title' => 'Sıralı görseller', 'excerpt' => 'Yazı özeti.', 'channel_id' => $channel->id,
             'body' => json_encode(['blocks' => [
                 ['type' => 'paragraph', 'data' => ['text' => 'Birinci paragraf']],
-                ['type' => 'postImage', 'data' => ['uploadIndex' => 0]],
+                ['type' => 'postImage', 'data' => ['uploadIndex' => 0, 'alt' => '  <b>İlk fotoğraf</b>  ']],
                 ['type' => 'paragraph', 'data' => ['text' => 'İkinci paragraf']],
                 ['type' => 'postImage', 'data' => ['uploadIndex' => 1]],
                 ['type' => 'paragraph', 'data' => ['text' => 'Üçüncü paragraf']],
@@ -964,8 +967,8 @@ class RepostFeedTest extends TestCase
         [$first, $second] = $post->media;
         $blocks = json_decode($post->body, true)['blocks'];
         $this->assertCount(5, $blocks);
-        $this->assertSame(['path' => $first], $blocks[1]['data']);
-        $this->assertSame(['path' => $second], $blocks[3]['data']);
+        $this->assertSame(['path' => $first, 'isAdult' => false, 'alt' => 'İlk fotoğraf'], $blocks[1]['data']);
+        $this->assertSame(['path' => $second, 'isAdult' => false], $blocks[3]['data']);
         $this->get(route('posts.show', $post))->assertOk()->assertSeeInOrder([
             '<p>Birinci paragraf</p>', 'src="'.asset('storage/'.$first).'"',
             '<p>İkinci paragraf</p>', 'src="'.asset('storage/'.$second).'"', '<p>Üçüncü paragraf</p>',
