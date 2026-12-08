@@ -61,7 +61,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::PAGE_START,
                 fn (): string => match (true) {
-                    request()->is('admin/content-management', 'admin/channels*', 'admin/comments*', 'admin/posts*', 'admin/tags*', 'admin/rss-sources*')
+                    request()->is('admin/content-management', 'admin/channels*', 'admin/comments*', 'admin/posts*', 'admin/tags*', 'admin/rss-sources*', 'admin/post-view-tests')
                         => view('filament.components.content-management-tabs')->render(),
                     request()->is('admin/settings-management', 'admin/site-branding', 'admin/mail-settings', 'admin/notification-management', 'admin/seo-settings', 'admin/sitemap-manager', 'admin/rss-manager', 'admin/site-pages*', 'admin/pwa-management')
                         => view('filament.components.settings-tabs')->render(),
