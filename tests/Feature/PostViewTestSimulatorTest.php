@@ -44,6 +44,9 @@ class PostViewTestSimulatorTest extends TestCase
         $this->travel(16)->minutes();
         $this->assertSame(1, $simulator->run());
         $this->assertDatabaseHas('post_view_test_counts', ['post_id' => $post->id, 'simulated_views' => 10]);
+        $this->assertSame(10, \App\Support\ViewerState::testViewCount($post->fresh()));
+        $this->assertSame(282, (int) $post->fresh()->views + \App\Support\ViewerState::testViewCount($post->fresh()));
+        $this->assertSame(0, \App\Support\ViewerState::testViewCount($private->fresh()));
         $this->assertSame(272, (int) $post->fresh()->views);
     }
 }

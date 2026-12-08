@@ -10,6 +10,11 @@
             'dislikes' => ['Beğenmeme', $statisticsDislikes],
             'score' => ['Toplam puan', $statisticsLikes - $statisticsDislikes],
         ];
+        $statisticsTestViews = \App\Support\ViewerState::testViewCount($post);
+        if ($statisticsTestViews > 0) {
+            $statistics['test_views'] = ['Test görüntülenmesi', $statisticsTestViews];
+            $statistics['views_with_test'] = ['Toplam (test dahil)', (int) $post->views + $statisticsTestViews];
+        }
     @endphp
     <dialog id="{{ $r6StatisticsId }}" class="post-statistics-dialog" aria-labelledby="{{ $r6StatisticsId }}-title" aria-describedby="{{ $r6StatisticsId }}-heading">
         <div class="post-statistics__header">
