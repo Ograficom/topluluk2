@@ -99,4 +99,4 @@ Schedule::command('google-drive:system-backup')
 
 // Synthetic counters are isolated from live traffic and advertising metrics.
 Schedule::call(fn () => app(\App\Services\PostViewTestSimulator::class)->run())
-    ->everyFiveMinutes()->name('post-view-test-simulator')->withoutOverlapping();
+    ->everyMinute()->name('post-view-test-simulator')->withoutOverlapping();
