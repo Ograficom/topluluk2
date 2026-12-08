@@ -72,8 +72,8 @@ class CollectibleResource extends Resource
                 ->required(fn (Get $get): bool => $get('rule') !== 'manual')
                 ->visible(fn (Get $get): bool => $get('rule') !== 'manual'),
             FileUpload::make('image')->label('Rozet görseli')->image()->disk('public')->directory('koleksiyon')->visibility('public')
-                ->acceptedFileTypes(['image/png', 'image/webp'])->maxSize(2048)
-                ->helperText('Arka planı şeffaf PNG ya da WEBP, en fazla 2 MB. Rozetin 3D hali görselin kenarından kendiliğinden oluşur.'),
+                ->acceptedFileTypes(['image/png', 'image/webp'])->maxSize(5120)
+                ->helperText('Arka planı şeffaf PNG ya da WEBP, en fazla 5 MB. Rozetin 3D hali görselin kenarından kendiliğinden oluşur.'),
             Textarea::make('description')->label('Açıklama')->rows(2)->maxLength(250)->columnSpanFull()
                 ->helperText('Rozete basınca 3D görünümün altında yazar, örneğin nasıl kazanıldığı.'),
             TextInput::make('sort_order')->label('Sıra')->numeric()->minValue(0)->default(0)->required()->helperText('Küçük numara önce gelir.'),
