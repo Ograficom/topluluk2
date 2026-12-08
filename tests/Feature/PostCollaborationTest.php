@@ -120,4 +120,31 @@ class PostCollaborationTest extends TestCase
         $this->assertSame(3, substr_count($labels, 'class="post-coauthor-divider"'));
         $this->assertStringNotContainsString('<img', $labels);
     }
+
+    public function test_coauthor_byline_shows_each_users_own_active_pro_and_verification_badges(): void
+    {
+        $owner = User::factory()->create();
+        $pro = User::factory()->create();
+        $pro->forceFill(['pro_until' => now()->addDay(), 'is_company' => false, 'is_verified' => true, 'verification_status' => 'approved'])->save();
+        $company = User::factory()->create();
+        $company->forceFill(['is_company' => true, 'is_company_verified' => true, 'pro_until' => now()->subDay()])->save();
+        $plain = User::factory()->create();
+        $plain->forceFill(['is_company' => false, 'is_verified' => false, 'pro_until' => null])->save();
+        $post = $this->postFor($owner);
+
+        $render = fn ($user) => view('posts._coauthors', ['post' => $post, 'coauthorList' => collect([$user])])->render();
+
+        $proHtml = $render($pro);
+        $this->assertStringContainsString('class="pro-r"', $proHtml);
+        $this->assertStringContainsString('Doğrulanmış profil', $proHtml);
+
+        $companyHtml = $render($company);
+        $this->assertStringContainsString('company-verify.svg', $companyHtml);
+        $this->assertStringNotContainsString('class="pro-r"', $companyHtml);
+
+        $plainHtml = $render($plain);
+        $this->assertStringNotContainsString('class="pro-r"', $plainHtml);
+        $this->assertStringNotContainsString('Doğrulanmış profil', $plainHtml);
+        $this->assertStringNotContainsString('company-verify.svg', $plainHtml);
+    }
 }
