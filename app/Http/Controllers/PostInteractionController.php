@@ -200,7 +200,7 @@ class PostInteractionController extends Controller
             \App\Filament\Resources\Comments\CommentResource::getUrl(),
         );
 
-        if (! $isSpam) {
+        if (! $isSpam && $post->audience !== 'friends') {
             UserNotificationService::notifyMentions(
                 $request->user(),
                 (string) ($validated['body'] ?? ''),
