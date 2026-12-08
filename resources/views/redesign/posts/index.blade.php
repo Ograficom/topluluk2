@@ -155,7 +155,7 @@
             @endif
         @else
             <section class="kart bos">
-                <img src="{{ asset('assets/redesign/empty-folder.svg') }}?v=flat-1" alt="" width="120" height="100" decoding="async" style="display:block;width:120px;max-width:100%;height:auto;object-fit:contain;margin-inline:auto;">
+                <img src="{{ asset('assets/redesign/empty-folder.svg') }}?v=flat-1" alt="" width="80" height="67" decoding="async" style="display:block;width:80px;max-width:100%;height:auto;object-fit:contain;margin-inline:auto;">
                 <b>Henüz yayınlanmış yazı yok</b>
                 <p>İlk yazılar yayınlandığında burada görünecek.</p>
             </section>
