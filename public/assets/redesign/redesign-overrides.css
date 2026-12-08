@@ -745,16 +745,26 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .r6-owner-post-options .post-delete-trigger{color:var(--red,#dc2626)}
 
 /* The card menu is independent of subscription state and stays inside the card header. */
-.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu{display:block!important;position:relative;align-self:center;flex:0 0 30px;width:30px;margin:0;order:10}
-.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug{display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;min-width:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
-.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug svg{width:18px;height:18px}
-.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>.r6-card-sub-options{right:0;left:auto;top:calc(100% + 6px);width:208px;max-width:calc(100vw - 32px);max-height:min(350px,60dvh);z-index:60}
-.kart:is(.yazi,.makale)>.yazar:has(>.r6-post-card-menu){overflow:visible}
-.kart.yazi:has(>.yazar>.r6-post-card-menu[open]),.kart.makale:has(>.yazar>.r6-post-card-menu>[data-post-actions-list]:not([hidden])){position:relative;z-index:5;overflow:visible}
-@media(max-width:700px){.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu{flex-basis:28px;width:28px}.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug{width:28px;height:28px;min-width:28px}}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu{display:block!important;position:relative;align-self:center;flex:0 0 30px;width:30px;margin:0;order:10}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu>:is(summary,button).idug{display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;min-width:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu>:is(summary,button).idug svg{width:18px;height:18px}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu>.r6-card-sub-options{right:0;left:auto;top:calc(100% + 6px);width:208px;max-width:calc(100vw - 32px);max-height:min(350px,60dvh);z-index:60}
+.kart:is(.yazi,.makale)>.yazar:has(>.r6-post-header-actions){overflow:visible}
+.kart.yazi:has(>.yazar>.r6-post-header-actions>.r6-post-card-menu[open]),.kart.makale:has(>.yazar>.r6-post-header-actions>.r6-post-card-menu>[data-post-actions-list]:not([hidden])){position:relative;z-index:5;overflow:visible}
+@media(max-width:700px){.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu{flex-basis:28px;width:28px}.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu>:is(summary,button).idug{width:28px;height:28px;min-width:28px}}
 
 /* Keep article detail menus on the exact same geometry and item styling as feed cards. */
-.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list{min-width:0;width:208px;max-width:calc(100vw - 32px);padding:4px;gap:0;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #0002}
-.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list li>:is(a,button),.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list li>form>button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:38px;height:auto;padding:8px 10px;border-radius:7px;font:400 14px/20px var(--font)}
-.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list li svg{width:18px;height:18px;color:inherit}
-.kart.makale>.yazar>.r6-post-card-menu>.post-actions-menu__list[hidden]{display:none!important}
+.kart.makale>.yazar>.r6-post-header-actions>.r6-post-card-menu>.post-actions-menu__list{min-width:0;width:208px;max-width:calc(100vw - 32px);padding:4px;gap:0;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #0002}
+.kart.makale>.yazar>.r6-post-header-actions>.r6-post-card-menu>.post-actions-menu__list li>:is(a,button),.kart.makale>.yazar>.r6-post-header-actions>.r6-post-card-menu>.post-actions-menu__list li>form>button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:38px;height:auto;padding:8px 10px;border-radius:7px;font:400 14px/20px var(--font)}
+.kart.makale>.yazar>.r6-post-header-actions>.r6-post-card-menu>.post-actions-menu__list li svg{width:18px;height:18px;color:inherit}
+.kart.makale>.yazar>.r6-post-header-actions>.r6-post-card-menu>.post-actions-menu__list[hidden]{display:none!important}
+
+/* One non-wrapping action row, shared by post cards and detail pages. */
+.kart:is(.yazi,.makale)>.yazar{display:flex;align-items:center;flex-wrap:nowrap}
+.kart:is(.yazi,.makale)>.yazar>.ad{flex:1 1 0;min-width:0}
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions{display:flex;flex:0 0 auto;flex-flow:row nowrap;align-items:center;justify-content:flex-end;align-self:center;gap:8px;min-width:0;margin:0;padding:0;overflow:visible}
+.r6-post-header-actions>.r6-card-subscription{display:flex;align-items:center;flex-flow:row nowrap;margin:0;gap:6px}
+.r6-post-header-actions>.r6-card-subscription>form[data-r6-durum="0"]{display:flex;align-items:center;margin:0;padding:0}
+.r6-post-header-actions :is(.abone,.r6-sub-bell,.r6-summary-trigger){box-sizing:border-box;height:30px;min-height:30px;align-self:center;margin:0;vertical-align:middle}
+.r6-post-header-actions>.r6-post-card-menu{align-self:center;margin:0;flex-shrink:0}
+@media(max-width:700px){.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions{gap:4px}.r6-post-header-actions>.r6-card-subscription{gap:4px}.r6-post-header-actions :is(.abone,.r6-sub-bell,.r6-summary-trigger){height:28px;min-height:28px}.r6-post-header-actions>.r6-summary-trigger{margin:0;gap:0!important;width:28px;min-width:28px;padding:0;justify-content:center;flex:none}.r6-post-header-actions>.r6-summary-trigger .r6-summary-trigger-label{display:none}}
