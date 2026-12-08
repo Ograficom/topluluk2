@@ -65,6 +65,47 @@ class CollectionTest extends TestCase
         $this->assertTrue($user->notifications()->get()->contains(fn ($n) => ($n->data['title'] ?? '') === '2 yeni rozet'));
     }
 
+    public function test_category_streak_is_awarded_after_ten_consecutive_public_posts(): void
+    {
+        $user = User::factory()->create(['created_at' => now()->subMonth()]);
+        $a = Channel::create(['name' => 'Bilim', 'slug' => 'bilim', 'is_active' => true]);
+        $b = Channel::create(['name' => 'Tarih', 'slug' => 'tarih', 'is_active' => true]);
+        $badge = Collectible::create(['name' => 'Kategori serisi', 'rule' => 'category_streak', 'threshold' => 2, 'is_active' => true]);
+        $this->assertSame(10, $badge->fresh()->threshold);
+        $number = 0;
+        $publish = function (Channel $channel, array $overrides = []) use ($user, &$number): Post {
+            $number++;
+            return Post::create(array_merge([
+                'user_id' => $user->id, 'channel_id' => $channel->id,
+                'title' => 'Seri '.$number, 'slug' => 'kategori-serisi-'.$number,
+                'body' => 'İçerik', 'excerpt' => 'Özet', 'audience' => 'public',
+                'is_published' => true, 'is_spam' => false, 'published_at' => now(),
+            ], $overrides));
+        };
+
+        for ($i = 0; $i < 9; $i++) {
+            $publish($a);
+        }
+        $this->assertCount(0, $badge->owners);
+        $publish($b);
+        for ($i = 0; $i < 9; $i++) {
+            $publish($a);
+        }
+        $publish($a, ['is_published' => false]);
+        $publish($a, ['is_spam' => true]);
+        $publish($a, ['audience' => 'friends']);
+        $publish($a, ['published_at' => now()->addDay()]);
+        $this->assertSame(0, $badge->owners()->count());
+        $publish($a);
+        $this->assertSame(1, $badge->owners()->where('user_id', $user->id)->count());
+        $publish($a);
+        $this->assertSame(1, $badge->owners()->count());
+
+        $laterBadge = Collectible::create(['name' => 'Yeni kategori rozeti', 'rule' => 'category_streak', 'is_active' => true]);
+        app(CollectibleService::class)->sweep();
+        $this->assertSame(1, $laterBadge->owners()->where('user_id', $user->id)->count());
+    }
+
     public function test_the_first_visit_of_the_day_gives_the_badges(): void
     {
         $user = User::factory()->create(['created_at' => now()->subYears(5)->subDay()]);

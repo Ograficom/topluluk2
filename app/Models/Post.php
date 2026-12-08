@@ -56,6 +56,10 @@ class Post extends Model
         );
 
         app(\App\Services\CommunityTaskService::class)->completeAvailableTasks($this->user);
+
+        if ($this->audience === 'public' && $this->channel_id && $this->published_at && $this->published_at->lte(now())) {
+            app(\App\Services\CollectibleService::class)->checkCategoryPublication($this->user);
+        }
     }
 
     protected $fillable = [

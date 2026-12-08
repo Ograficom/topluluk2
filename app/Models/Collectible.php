@@ -14,10 +14,13 @@ use Illuminate\Support\Str;
  */
 class Collectible extends Model
 {
+    public const CATEGORY_STREAK_THRESHOLD = 10;
+
     public const RULES = [
         'top_authors' => 'Ayın yazarları (sıraya göre)',
         'top_commenters' => 'Ayın yorumcuları (sıraya göre)',
         'streak' => 'Ardışık giriş serisi',
+        'category_streak' => 'Ardışık kategori paylaşımı',
         'years' => 'Sitedeki yıl',
         'manual' => 'Yönetici verir',
     ];
@@ -38,6 +41,12 @@ class Collectible extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (self $collectible): void {
+            if ($collectible->rule === 'category_streak') {
+                $collectible->threshold = self::CATEGORY_STREAK_THRESHOLD;
+            }
+        });
+
         static::creating(function (self $collectible): void {
             if (blank($collectible->key)) {
                 $collectible->key = Str::limit(Str::slug($collectible->name) ?: 'rozet', 60, '').'-'.Str::lower(Str::random(6));
@@ -76,6 +85,7 @@ class Collectible extends Model
         return match ($this->rule) {
             'top_authors', 'top_commenters' => $this->threshold <= 1 ? 'Ayın birincisi' : 'Ayın ilk '.$this->threshold,
             'streak' => $this->threshold.' gün üst üste',
+            'category_streak' => 'Aynı kategoride art arda '.self::CATEGORY_STREAK_THRESHOLD.' içerik',
             'years' => $this->threshold.' yıl üye',
             default => 'Yönetici verir',
         };
