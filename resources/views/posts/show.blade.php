@@ -150,7 +150,6 @@
             </div>
         </header>
 
-        @include('posts._collaboration-actions', ['post' => $post])
         <h1 class="post__title-full">{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
 
         @php
