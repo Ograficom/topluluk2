@@ -1435,13 +1435,18 @@ document.addEventListener('click', async event => {
     const trigger = event.target.closest?.('[data-card-dialog]');
     if (!trigger) return;
     const kind = trigger.dataset.cardDialog;
-    const menu = trigger.closest('details');
+    const menu = trigger.closest('details, [data-post-actions-menu]');
     const template = menu?.querySelector('template[data-card-dialog-template="'+kind+'"]');
     if (!template) return;
-    menu.open = false;
+    if (menu.matches('details')) menu.open = false;
+    else {
+      const list = menu.querySelector('[data-post-actions-list]');
+      if (list) list.hidden = true;
+      menu.querySelector('[data-post-actions-toggle]')?.setAttribute('aria-expanded','false');
+    }
     const dialog = document.createElement('dialog');
     dialog.className = 'r6-card-action-dialog';
-    dialog.setAttribute('aria-label', {hide:'Gizle',report:'Şikâyet et',reactions:'Tepkiler'}[kind]);
+    dialog.setAttribute('aria-label', {hide:'Gizle',report:'Şikâyet et',reactions:'Tepki verenler'}[kind]);
     const header = document.createElement('header');
     const title = document.createElement('strong');
     title.textContent = dialog.getAttribute('aria-label');
@@ -1452,7 +1457,7 @@ document.addEventListener('click', async event => {
     const body = document.createElement('div'); body.className = 'r6-card-action-body';
     body.append(template.content.cloneNode(true));
     dialog.append(header,body); document.body.append(dialog);
-    dialog.addEventListener('close',()=>{dialog.remove();menu.querySelector('summary')?.focus({preventScroll:true});},{once:true});
+    dialog.addEventListener('close',()=>{dialog.remove();menu.querySelector('summary, [data-post-actions-toggle]')?.focus({preventScroll:true});},{once:true});
     dialog.addEventListener('click', e=>{if(e.target===dialog)dialog.close();});
     dialog.showModal();
     const list = body.querySelector('[data-card-reaction-list]');

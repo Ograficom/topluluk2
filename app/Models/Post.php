@@ -71,6 +71,7 @@ class Post extends Model
             'media' => 'array',
             'is_published' => 'boolean',
             'published_at' => 'datetime',
+            'pinned_at' => 'datetime',
             'is_adult' => 'boolean',
             'is_spam' => 'boolean',
             'show_toc' => 'boolean',

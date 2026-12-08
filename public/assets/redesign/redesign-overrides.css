@@ -733,3 +733,13 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
   .yazar .r6-card-subscription>form[data-r6-durum="1"]{display:none}
   .yazar .r6-card-subscription>form[data-r6-durum="1"]~.r6-card-sub-menu{display:block}
 }
+
+/* Identical owner post actions in cards and detail views. */
+.r6-owner-post-menu{margin-left:auto}
+.r6-owner-post-menu .r6-owner-post-options{margin:0;list-style:none}
+.r6-owner-post-options li{list-style:none;margin:0;padding:0}
+.r6-owner-post-options form{margin:0;padding:0}
+.r6-owner-post-options li>a,.r6-owner-post-options li>button,.r6-owner-post-options li>form>button{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:400 14px/20px var(--font);text-align:left;cursor:pointer;white-space:nowrap}
+.r6-owner-post-options li>a:hover,.r6-owner-post-options li>button:hover,.r6-owner-post-options li>form>button:hover{background:var(--chip)}
+.r6-owner-post-options li svg{width:18px;height:18px;flex:none;color:inherit}
+.r6-owner-post-options .post-delete-trigger{color:var(--red,#dc2626)}

@@ -442,6 +442,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::get('/posts/{post:slug}/edit', [PostController::class, 'edit'])->name('posts.edit');
     Route::patch('/posts/{post:slug}', [PostController::class, 'update'])->name('posts.update');
+    Route::post('/posts/{post:slug}/pin', [PostController::class, 'togglePin'])->middleware('throttle:20,1,post-pin')->name('posts.pin');
     Route::delete('/posts/{post:slug}', [PostController::class, 'destroy'])->middleware('throttle:10,1,posts-destroy')->name('posts.destroy');
 
     Route::get('/settings/social/{provider}/redirect', [SocialAuthController::class, 'linkRedirect'])->middleware('throttle:10,1,oauth-link')->name('oauth.link.redirect');

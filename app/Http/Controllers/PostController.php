@@ -437,6 +437,26 @@ class PostController extends Controller
         return redirect()->route('posts.show', $post)->with('status', 'Yazınız güncellendi.');
     }
 
+    public function togglePin(Request $request, Post $post): RedirectResponse
+    {
+        $owner = $request->user();
+        abort_unless((int) $post->user_id === (int) $owner->id, 403);
+        abort_unless($post->is_published && !$post->is_spam && !$post->advertisement_id && (!$post->published_at || $post->published_at->lte(now())), 404);
+        $pinned = \Illuminate\Support\Facades\DB::transaction(function () use ($owner, $post): bool {
+            // Serialize profile pin changes; only one post per profile stays pinned.
+            \App\Models\User::query()->lockForUpdate()->findOrFail($owner->id);
+            $current = Post::query()->where('user_id', $owner->id)->lockForUpdate()->findOrFail($post->id);
+            if ($current->pinned_at) {
+                $current->forceFill(['pinned_at' => null])->save();
+                return false;
+            }
+            Post::query()->where('user_id', $owner->id)->whereNotNull('pinned_at')->update(['pinned_at' => null]);
+            $current->forceFill(['pinned_at' => now()])->save();
+            return true;
+        });
+        return back()->with('status', $pinned ? 'Gönderi profiline sabitlendi.' : 'Gönderi sabitlemesi kaldırıldı.');
+    }
+
     public function destroy(Request $request, Post $post): RedirectResponse
     {
         $this->authorizeManage($request, $post);

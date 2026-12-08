@@ -33,6 +33,7 @@
             @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif
             <time datetime="{{ $r6Time?->toAtomString() }}">{{ $r6Time?->diffForHumans() }}</time>
             @include('posts._edit-history', ['post' => $post])
+            @if ($post->pinned_at && request()->routeIs('profiles.show'))<span title="Profile sabitlendi" aria-label="Profile sabitlendi"><x-redesign.icon name="pin" /> Sabitlendi</span>@endif
         </span>
     </div>
     @if (! $post->advertisement_id && ! $post->is_spam && $post->is_published && (! $post->is_adult || auth()->user()?->show_adult_content) && \App\Support\PostSummaryText::isLong(\App\Support\PostSummaryText::plain((string) $post->body)))
@@ -65,7 +66,8 @@
                         <summary class="hap r6-sub-more" aria-label="Abonelik seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
                         <div class="r6-card-sub-options">
                             <button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
-                            <button type="button" data-card-dialog="reactions"><x-redesign.icon name="heart" /><span>Tepkiler</span></button>
+                            <a href="{{ route('posts.show', $post) }}#comments"><x-redesign.icon name="bell" /><span>Yorumlar</span></a>
+                            <button type="button" data-card-dialog="reactions"><x-redesign.icon name="heart" /><span>Tepki verenler</span></button>
                             <button type="button" data-card-dialog="report"><x-redesign.icon name="flag" /><span>Şikâyet et</span></button>
                             <button type="button" data-card-dialog="hide"><x-redesign.icon name="eye-off" /><span>Gizle</span></button>
                         </div>
@@ -107,5 +109,13 @@
     @endauth
     @if ($r6Menu ?? false)
         @include('posts._post-menu', ['post' => $post])
+    @elseif (auth()->user()?->is($post->user) || $post->canEdit(auth()->user()) || auth()->user()?->is_admin)
+        <details class="r6-card-sub-menu r6-owner-post-menu">
+            <summary class="idug" aria-label="Gönderi seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
+            <ul class="r6-card-sub-options r6-owner-post-options">
+                @include('redesign.posts._post-menu-items', ['post' => $post])
+            </ul>
+            @include('redesign.posts._post-reaction-template', ['post' => $post])
+        </details>
     @endif
 </div>
