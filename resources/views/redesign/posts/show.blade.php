@@ -91,7 +91,6 @@
     <article class="kart makale" data-post-id="{{ $post->id }}">
         @include('posts._author', ['post' => $post, 'r6Menu' => true])
 
-        @include('posts._collaboration-actions', ['post' => $post])
         <h1>{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
 
         @php
