@@ -32,6 +32,8 @@ GOOGLE_DRIVE_ROOT_FOLDER=OGRAFI_STORAGE
 GOOGLE_DRIVE_BACKUP_ENABLED=false
 GOOGLE_DRIVE_PRUNE_ENABLED=false
 GOOGLE_DRIVE_BACKUP_RETENTION=30
+GOOGLE_DRIVE_RESTORE_USERNAME=
+GOOGLE_DRIVE_RESTORE_PASSWORD=
 # Optional: absolute paths if mysql client binaries are not in PATH
 # MYSQLDUMP_PATH=/usr/bin/mysqldump
 # MYSQL_PATH=/usr/bin/mysql
@@ -78,7 +80,7 @@ php artisan google-drive:prune --execute
 
 ## Geri yükleme testi
 
-Önce MariaDB'de boş bir test veritabanı oluşturun. Canlı veritabanı adını hedef olarak kullanmayın. Ardından Google Drive dosya kimliği ile:
+Önce MariaDB'de boş bir test veritabanı oluşturun. Canlı veritabanı adını hedef olarak kullanmayın. Yalnızca test veritabanında yetkili, global veya canlı veritabanı yetkisi bulunmayan ayrı bir MariaDB kullanıcısı oluşturun. Bu hesabın bilgilerini sunucunun .env dosyasında GOOGLE_DRIVE_RESTORE_USERNAME ve GOOGLE_DRIVE_RESTORE_PASSWORD alanlarına ekleyin; canlı veritabanı kullanıcısı veya root kabul edilmez. Mevcut rutin/olaylar ve tablolar kontrol edilir. Mümkünse geri yükleme denemesini izole bir test sunucusunda yapın; dump içindeki DEFINER ifadeleri ayrı kullanıcının yetki sınırları nedeniyle geri yükleme hatasına yol açabilir. Ardından Google Drive dosya kimliği ile:
 
 ```bash
 php artisan google-drive:restore DRIVE_FILE_ID ografi_restore_test --confirm-target

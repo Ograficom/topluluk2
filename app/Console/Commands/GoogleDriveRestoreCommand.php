@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Services\GoogleDrive\GoogleDriveBackupCryptor;
 use App\Services\GoogleDrive\GoogleDriveStorage;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
+use PDO;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -40,6 +40,15 @@ class GoogleDriveRestoreCommand extends Command
             return self::FAILURE;
         }
 
+        $restoreUser = (string) config('google-drive.restore_username');
+        $restorePassword = (string) config('google-drive.restore_password');
+        if ($restoreUser === '' || $restorePassword === '' || strcasecmp($restoreUser, (string) ($db['username'] ?? '')) === 0 || strcasecmp($restoreUser, 'root') === 0) {
+            $this->error('Yalnızca test veritabanına yetkili ayrı geri yükleme hesabı yapılandırılmalıdır.');
+            return self::FAILURE;
+        }
+        $db['username'] = $restoreUser;
+        $db['password'] = $restorePassword;
+
         $directory = storage_path('app/private/google-drive-restore');
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
             $this->error('Geçici geri yükleme klasörü oluşturulamadı.');
@@ -50,10 +59,10 @@ class GoogleDriveRestoreCommand extends Command
         $plain = $directory.'/restore-'.uniqid('', true).'.sql';
 
         try {
-            $storage->downloadToPath((string) $this->argument('fileId'), $encrypted);
-            $cryptor->decryptFile($encrypted, $plain);
-
-            $pdo = DB::connection(config('database.default'))->getPdo();
+            $dsn = ! empty($db['unix_socket'])
+                ? 'mysql:unix_socket='.$db['unix_socket'].';dbname='.$target.';charset=utf8mb4'
+                : 'mysql:host='.($db['host'] ?? '127.0.0.1').';port='.($db['port'] ?? '3306').';dbname='.$target.';charset=utf8mb4';
+            $pdo = new PDO($dsn, $restoreUser, $restorePassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $exists = $pdo->prepare('SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name = ?');
             $exists->execute([$target]);
             if ((int) $exists->fetchColumn() !== 1) {
@@ -66,12 +75,28 @@ class GoogleDriveRestoreCommand extends Command
                 throw new \RuntimeException('Hedef veritabanı boş değil. Mevcut tabloların üzerine yazılmadı.');
             }
 
+            foreach (['routines' => 'routine_schema', 'events' => 'event_schema'] as $table => $column) {
+                $statement = $pdo->prepare("SELECT COUNT(*) FROM information_schema.{$table} WHERE {$column} = ?");
+                $statement->execute([$target]);
+                if ((int) $statement->fetchColumn() !== 0) {
+                    throw new \RuntimeException('Hedefte mevcut rutin veya zamanlanmış olay var.');
+                }
+            }
+
+            $storage->downloadToPath((string) $this->argument('fileId'), $encrypted);
+            $cryptor->decryptFile($encrypted, $plain);
             $command = $this->mysqlCommand($db, $target);
             $input = fopen($plain, 'rb');
-            $process = new Process($command, base_path(), $this->processEnvironment($db), $input);
-            $process->setTimeout(null);
-            $process->run();
-            fclose($input);
+            if (! is_resource($input)) {
+                throw new \RuntimeException('Şifresi çözülen yedek okunamadı.');
+            }
+            try {
+                $process = new Process($command, base_path(), $this->processEnvironment($db), $input);
+                $process->setTimeout(null);
+                $process->run();
+            } finally {
+                fclose($input);
+            }
 
             if (! $process->isSuccessful()) {
                 throw new \RuntimeException('mysql geri yüklemesi başarısız: '.$process->getErrorOutput());

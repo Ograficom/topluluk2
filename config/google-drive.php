@@ -15,5 +15,7 @@ return [
     'prune_enabled' => (bool) env('GOOGLE_DRIVE_PRUNE_ENABLED', false),
     'mysqldump_path' => env('MYSQLDUMP_PATH', 'mysqldump'),
     'mysql_path' => env('MYSQL_PATH', 'mysql'),
+    'restore_username' => env('GOOGLE_DRIVE_RESTORE_USERNAME'),
+    'restore_password' => env('GOOGLE_DRIVE_RESTORE_PASSWORD'),
     'backup_retention' => (int) env('GOOGLE_DRIVE_BACKUP_RETENTION', 30),
 ];
