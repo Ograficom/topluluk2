@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
+{{-- Shop ana sayfası da ürün sayfasının genişliğinde (Enes, 2026-12-08: "shop sayfası da ürün detay sayfası genişliğinde
+     olsun"): sitenin geniş düzeni (menü ve 1010 px içerik, sağ sütun yok), bilgisayarda dört sütun ürün (shop.css). --}}
 @section('r6', '1')
+@section('r6-duzen', 'genis')
 @section('r6-fab-yok', '1')
 @section('r6-shop-alt-menu', '1')
 @section('title', 'Shop')
@@ -24,7 +27,7 @@
 @endphp
 
 @section('content')
-<div class="shp" data-shop data-shop-kullanici="{{ auth()->id() ?? 'guest' }}" aria-labelledby="shop-title">
+<div class="shp shp-genis" data-shop data-shop-kullanici="{{ auth()->id() ?? 'guest' }}" aria-labelledby="shop-title">
     <div class="shp-k shp-ust-kap">@include('pages.shop._ust', ['h1' => true])</div>
     <section class="shp-k shp-ust-alt" aria-label="Mağaza tanıtımı">
         <form class="girdi shp-ara shp-ara-tel" method="GET" action="{{ route('shop') }}" role="search">
