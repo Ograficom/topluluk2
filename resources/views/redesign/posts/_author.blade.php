@@ -4,17 +4,30 @@
     $r6Channel = $post->channel;
     $r6Time = $post->published_at ?? $post->created_at;
 @endphp
+@php
+    $coauthorList = $post->advertisement_id ? collect() : $post->coauthors;
+    if (auth()->check() && $coauthorList->isNotEmpty()) {
+        $coauthorList = $coauthorList->reject(fn ($coauthor) => \App\Services\PostCollaboration::blocked(auth()->user(), $coauthor));
+    }
+@endphp
 <div class="yazar">
+    @if ($coauthorList->isNotEmpty())
+                    <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
+                @endif
     <a class="yavk" href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" aria-label="{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}">
         <x-redesign.avatar :user="$r6Author" :size="40" :name="$r6Author ? null : 'OgraFi yazarı'" />
         @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="mini" />@endif
     </a>
+    @if ($coauthorList->isNotEmpty())
+                    @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList, 'avatarsOnly' => true])
+                    </span>
+                @endif
     <div class="ad">
-        <b>
+        <b @if ($coauthorList->isNotEmpty()) style="flex-wrap:wrap" @endif>
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
             @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             <x-redesign.dogrulama :user="$r6Author" />
-            @include('posts._coauthors', ['post' => $post])
+            @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList])
         </b>
         <span>
             @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif

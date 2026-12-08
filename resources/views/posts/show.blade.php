@@ -88,10 +88,23 @@
     <article class="card card-body">
         <header class="post__header">
             <div class="user-box">
+                @php
+    $coauthorList = $post->advertisement_id ? collect() : $post->coauthors;
+    if (auth()->check() && $coauthorList->isNotEmpty()) {
+        $coauthorList = $coauthorList->reject(fn ($coauthor) => \App\Services\PostCollaboration::blocked(auth()->user(), $coauthor));
+    }
+@endphp
+                @if ($coauthorList->isNotEmpty())
+                    <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
+                @endif
                 @if ($post->user)
                     <a href="{{ route('profiles.show', $post->user) }}" class="avatar"><img src="{{ $post->user->avatarUrl() }}" alt="" width="40" height="40"></a>
                 @else
                     <span class="avatar"><img src="{{ asset('assets/img/noavatar.png') }}" alt="" width="40" height="40"></span>
+                @endif
+                @if ($coauthorList->isNotEmpty())
+                    @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList, 'avatarsOnly' => true])
+                    </span>
                 @endif
                 <div class="user-box-content">
                     <span class="name">
@@ -105,7 +118,7 @@
                 @endif
                 @if ($post->user?->hasVerifiedBadge())<span class="verify" role="img" aria-label="Doğrulanmış hesap"><x-repost-icon name="verify" size="14" /></span>@endif
                     </span>
-                    @include('posts._coauthors', ['post' => $post])
+                    @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList])
                     <div class="meta">
                         @if ($post->channel)<a href="{{ route('channels.show', $post->channel) }}">{{ $post->channel->name }}</a>@endif
                         <span class="post-publication-meta">
