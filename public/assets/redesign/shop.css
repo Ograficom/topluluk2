@@ -464,3 +464,11 @@ dialog.shp-modal.dar{width:400px}
 
 /* Geniş sayfalarda (ürün) üst satırla mağaza yolu arası, öteki Shop sayfalarındaki gibi */
 .shp-genis .shp-ust-kap + .shp-ust-alt{padding-top:12px}
+
+/* Shop ana sayfası geniş düzende (2026-12-08): üst satırla vitrin arası ürün sayfasındaki gibi, kategori şeridi kartın
+   kenarına kadar kayar (kart 24 px iç boşluklu), bilgisayarda ürünler dört sütun */
+@media (min-width: 761px){
+  .shp-genis .shp-ara-tel + .shp-vitrin{margin-top:0}
+  .shp-genis .shp-kategoriler{margin-left:-24px;margin-right:-24px;padding:0 24px}
+}
+@media (min-width: 1101px){.shp-genis .shp-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}}
