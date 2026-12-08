@@ -66,6 +66,7 @@
                         <summary class="hap r6-sub-more" aria-label="Abonelik seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
                         <div class="r6-card-sub-options">
                             <button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
+                            <a href="{{ route('posts.show', $post) }}#comments"><x-redesign.icon name="bell" /><span>Yorumlar</span></a>
                             <button type="button" data-card-dialog="reactions"><x-redesign.icon name="heart" /><span>Tepki verenler</span></button>
                             <button type="button" data-card-dialog="report"><x-redesign.icon name="flag" /><span>Şikâyet et</span></button>
                             <button type="button" data-card-dialog="hide"><x-redesign.icon name="eye-off" /><span>Gizle</span></button>
