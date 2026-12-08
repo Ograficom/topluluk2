@@ -17,6 +17,8 @@ class PageSpeedCheck extends Command
     {
         $key = trim((string) config('services.pagespeed.key'));
         if ($key === '') {
+            Cache::forget('seo.pagespeed.requested');
+            $this->status('failed', ['report' => 'PAGESPEED_API_KEY eksik.']);
             $this->error('PAGESPEED_API_KEY eksik.');
             return self::FAILURE;
         }
@@ -27,8 +29,8 @@ class PageSpeedCheck extends Command
         }
         $errors = [];
         try {
-            Cache::forget('seo.pagespeed.requested');
             $this->status('running');
+            Cache::forget('seo.pagespeed.requested');
             $disk = Storage::disk('local');
             $path = 'seo/pagespeed-history.json';
             $history = $disk->exists($path) ? json_decode($disk->get($path), true) : [];

@@ -1,5 +1,5 @@
 <x-filament-panels::page>
-    <div wire:poll.10s class="space-y-6" style="display:grid;gap:1rem">
+    <div wire:poll.5s class="space-y-6" style="display:grid;gap:1rem">
         <x-filament::section>
             <x-slot name="heading">Google PageSpeed Insights</x-slot>
             <p>Her gün 05.00 (Türkiye saati) ana sayfa mobil ve masaüstü olarak test edilir. Bunlar Lighthouse laboratuvar ölçümleridir; Search Console gerçek kullanıcı verileri değildir.</p>
@@ -7,9 +7,11 @@
                 <p class="mt-3 text-warning-600">API anahtarı yapılandırılmamış.</p>
             @endunless
             @if ($requested)
-                <p class="mt-3">Test isteği bekliyor. Bir dakika içinde başlamazsa sunucudaki Laravel zamanlayıcısını kontrol edin.</p>
+                <p class="mt-3">Test başlatılıyor…</p>
             @elseif ($running)
                 <p class="mt-3">Mobil ve masaüstü ölçümleri çalışıyor…</p>
+            @elseif ($launchFailed)
+                <p class="mt-3 text-danger-600">Test işlemi başlamadı. PHP CLI ve sunucu işlem izinlerini kontrol edin. Yeniden test edebilirsiniz.</p>
             @elseif (($status['state'] ?? null) === 'running')
                 <p class="mt-3 text-warning-600">Önceki test tamamlanamadı. Yeniden test edebilirsiniz.</p>
             @elseif (($status['state'] ?? null) === 'completed')
