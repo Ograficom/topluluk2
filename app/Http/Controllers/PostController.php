@@ -201,10 +201,15 @@ class PostController extends Controller
             'is_adult' => ['sometimes', 'boolean'],
             'show_toc' => ['sometimes', 'boolean'],
             'is_panorama' => ['sometimes', 'boolean'],
+            'audience' => ['sometimes', 'required', 'in:public,friends'],
             'collaborators' => ['nullable', 'string', 'max:300'],
         ]);
         $collaboration = app(\App\Services\PostCollaboration::class);
         $invitees = $quoteSource ? collect() : $collaboration->resolve($request->user(), $validated['collaborators'] ?? null);
+
+        if (($validated['audience'] ?? 'public') === 'friends' && $invitees->isNotEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['collaborators' => 'Ortak yazarlı gönderiler herkese açık olmalıdır.']);
+        }
 
         if ($request->boolean('is_panorama') && ! $request->hasFile('cover_image') && ! $request->hasFile('media')) {
             throw \Illuminate\Validation\ValidationException::withMessages(['cover_image' => '280° panorama için bir fotoğraf yükleyin.']);
@@ -262,6 +267,7 @@ class PostController extends Controller
                 'video_url' => $validated['video_url'] ?? null,
                 'video_path' => $videoPath,
                 'tags' => $tags,
+                'audience' => $validated['audience'] ?? 'public',
                 'is_published' => true,
                 'is_spam' => false,
                 'published_at' => now(),
@@ -274,6 +280,8 @@ class PostController extends Controller
             return [$post, $invitedIds];
         });
         $collaboration->notify($post, $invitedIds);
+        // Do not send private post titles through persistent public-style notifications.
+        if ($post->audience === 'friends') return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı.');
 
         // The Post model already awards publication reputation on creation.
         $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
@@ -339,6 +347,7 @@ class PostController extends Controller
             'is_adult' => ['sometimes', 'boolean'],
             'show_toc' => ['sometimes', 'boolean'],
             'is_panorama' => ['sometimes', 'boolean'],
+            'audience' => ['sometimes', 'required', 'in:public,friends'],
             'remove_cover' => ['sometimes', 'boolean'],
         ]);
 
@@ -346,6 +355,14 @@ class PostController extends Controller
         $slug = $slugBase;
         for ($suffix = 1; Post::query()->where('slug', $slug)->where('id', '<>', $post->id)->exists(); $suffix++) {
             $slug = Str::limit($slugBase, 240 - strlen((string) $suffix), '').'-'.$suffix;
+        }
+
+        $audience = $validated['audience'] ?? $post->audience ?? 'public';
+        if ($audience !== $post->audience && (int) $post->user_id !== (int) $request->user()->id) {
+            abort(403);
+        }
+        if ($audience === 'friends' && $post->collaborators()->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['audience' => 'Ortak yazarlı gönderiler herkese açık olmalıdır.']);
         }
 
         $hasPanoramaCover = $request->hasFile('cover_image') || (! $request->boolean('remove_cover') && $post->coverImageUrl())
@@ -380,6 +397,7 @@ class PostController extends Controller
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths->all(), $newMediaPaths);
 
         $post->fill([
+            'audience' => $audience,
             'media' => $mediaPaths->all(),
             'video_url' => $validated['video_url'] ?? null,
             'channel_id' => $validated['channel_id'] ?? null,

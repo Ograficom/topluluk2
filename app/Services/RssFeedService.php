@@ -21,7 +21,7 @@ class RssFeedService
 
         $entity = null;
         $query = Post::query()
-            ->published()
+            ->published()->where('posts.audience', 'public')
             ->where('is_adult', false)
             ->whereNotNull('slug')
             ->with(['user', 'channel', 'tagRecords'])

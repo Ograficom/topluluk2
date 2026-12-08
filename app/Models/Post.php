@@ -26,7 +26,7 @@ class Post extends Model
             $editor = auth()->user();
             if ($editor && ($post->getOriginal('is_published') || $post->getOriginal('published_at'))
                 && $post->wasChanged(['title', 'body', 'excerpt', 'channel_id', 'cover_image', 'media',
-                    'video_url', 'video_path', 'tags', 'location', 'meta_description', 'content_source', 'is_adult', 'show_toc', 'is_panorama'])) {
+                    'video_url', 'video_path', 'tags', 'location', 'meta_description', 'content_source', 'is_adult', 'show_toc', 'is_panorama', 'audience'])) {
                 \Illuminate\Support\Facades\DB::table('post_edit_histories')->insert([
                     'post_id' => $post->id,
                     'editor_id' => $editor->getAuthIdentifier(),
@@ -61,7 +61,7 @@ class Post extends Model
     protected $fillable = [
         'user_id', 'channel_id', 'advertisement_id', 'title', 'slug', 'excerpt', 'body',
         'cover_image', 'media', 'video_url', 'video_path', 'meta_description', 'content_source', 'location', 'tags', 'is_published',
-        'published_at', 'views', 'is_adult', 'is_spam', 'show_toc', 'quoted_post_id', 'is_panorama',
+        'published_at', 'views', 'is_adult', 'is_spam', 'show_toc', 'quoted_post_id', 'is_panorama', 'audience',
     ];
 
     protected function casts(): array
@@ -207,9 +207,31 @@ class Post extends Model
      * public feed, teaser, comment widget, tag list and channel query using
      * the published scope.
      */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
+    {
+        return $query->where(function (Builder $audience) use ($viewer): void {
+            $audience->where('posts.audience', 'public');
+            if (!$viewer) return;
+            $audience->orWhere('posts.user_id', $viewer->id)
+                ->orWhere(function (Builder $friends) use ($viewer): void {
+                    $friends->where('posts.audience', 'friends')
+                        ->whereIn('posts.user_id', $viewer->following()->select('users.id'))
+                        ->whereIn('posts.user_id', $viewer->followers()->select('users.id'))
+                        ->whereNotIn('posts.user_id', $viewer->blockedUsers()->select('users.id'))
+                        ->whereNotIn('posts.user_id', $viewer->blockedByUsers()->select('users.id'));
+                });
+        });
+    }
+
+    // Direct links and interaction routes must enforce the same audience as the feed.
+    public function resolveRouteBindingQuery($query, $value, $field = null)
+    {
+        return parent::resolveRouteBindingQuery($query, $value, $field)->visibleTo(auth()->user());
+    }
+
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('is_published', true)
+        return $query->visibleTo(auth()->user())->where('is_published', true)
             ->where('is_spam', false)
             ->where(fn (Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
             ->where(function (Builder $query): void {
