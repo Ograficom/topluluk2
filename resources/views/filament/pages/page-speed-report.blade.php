@@ -1,11 +1,31 @@
 <x-filament-panels::page>
-    <div class="space-y-6">
+    <div wire:poll.10s class="space-y-6" style="display:grid;gap:1rem">
         <x-filament::section>
             <x-slot name="heading">Google PageSpeed Insights</x-slot>
             <p>Her gün 05.00 (Türkiye saati) ana sayfa mobil ve masaüstü olarak test edilir. Bunlar Lighthouse laboratuvar ölçümleridir; Search Console gerçek kullanıcı verileri değildir.</p>
             @unless ($configured)
                 <p class="mt-3 text-warning-600">API anahtarı yapılandırılmamış.</p>
             @endunless
+            @if ($requested)
+                <p class="mt-3">Test isteği bekliyor. Bir dakika içinde başlamazsa sunucudaki Laravel zamanlayıcısını kontrol edin.</p>
+            @elseif ($running)
+                <p class="mt-3">Mobil ve masaüstü ölçümleri çalışıyor…</p>
+            @elseif (($status['state'] ?? null) === 'running')
+                <p class="mt-3 text-warning-600">Önceki test tamamlanamadı. Yeniden test edebilirsiniz.</p>
+            @elseif (($status['state'] ?? null) === 'completed')
+                <p class="mt-3">Son test tamamlandı.</p>
+            @elseif (($status['state'] ?? null) === 'failed')
+                <p class="mt-3 text-danger-600">Son test tamamen veya kısmen başarısız oldu.</p>
+                @foreach ($status['errors'] ?? [] as $device => $error)
+                    <p class="text-sm">{{ ['mobile' => 'Mobil', 'desktop' => 'Masaüstü', 'report' => 'Rapor'][$device] ?? 'Test' }}: {{ $error }}</p>
+                @endforeach
+            @endif
+            @if (!empty($status['at']))
+                <p class="text-sm">Son durum: {{ \Illuminate\Support\Carbon::parse($status['at'])->timezone('Europe/Istanbul')->format('d.m.Y H:i:s') }}</p>
+            @endif
+            @if ($historyError)
+                <p class="text-danger-600">Ölçüm geçmişi okunamadı. Dosya izinlerini veya JSON kaydını kontrol edin.</p>
+            @endif
             @if ($latest->isEmpty())
                 <p class="mt-3">Henüz ölçüm kaydı yok.</p>
             @endif
@@ -42,12 +62,12 @@
             <x-slot name="heading">Son 30 ölçüm</x-slot>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
-                    <thead><tr><th class="p-2">Tarih</th><th class="p-2">Cihaz</th><th class="p-2">Puan</th><th class="p-2">LCP (sn)</th><th class="p-2">CLS</th><th class="p-2">TBT (ms)</th></tr></thead>
+                    <thead><tr><th class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">Tarih</th><th class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">Cihaz</th><th class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">Puan</th><th class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">LCP (sn)</th><th class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">CLS</th><th class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">TBT (ms)</th></tr></thead>
                     <tbody>
                         @forelse ($history as $row)
                             <tr class="border-t border-gray-200 dark:border-gray-700">
-                                <td class="p-2">{{ $row['at'] }}</td><td class="p-2">{{ $row['strategy'] === 'mobile' ? 'Mobil' : 'Masaüstü' }}</td><td class="p-2">{{ $row['score'] }}</td>
-                                <td class="p-2">{{ is_numeric($row['lcp'] ?? null) ? round($row['lcp'] / 1000, 2) : '—' }}</td><td class="p-2">{{ $row['cls'] ?? '—' }}</td><td class="p-2">{{ $row['tbt'] ?? '—' }}</td>
+                                <td class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">{{ $row['at'] }}</td><td class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">{{ $row['strategy'] === 'mobile' ? 'Mobil' : 'Masaüstü' }}</td><td class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">{{ $row['score'] }}</td>
+                                <td class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">{{ is_numeric($row['lcp'] ?? null) ? round($row['lcp'] / 1000, 2) : '—' }}</td><td class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">{{ $row['cls'] ?? '—' }}</td><td class="p-2" style="padding:0.5rem 0.75rem;white-space:nowrap">{{ $row['tbt'] ?? '—' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="p-3">Kayıt bulunamadı.</td></tr>

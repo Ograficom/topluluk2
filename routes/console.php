@@ -68,7 +68,17 @@ Schedule::command('seo:pagespeed')
     ->dailyAt('05:00')
     ->timezone('Europe/Istanbul')
     ->when(fn () => filled(config('services.pagespeed.key')))
+    ->name('pagespeed-daily')
     ->withoutOverlapping(15)
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/pagespeed.log'));
+
+Schedule::command('seo:pagespeed')
+    ->everyMinute()
+    ->when(fn () => filled(config('services.pagespeed.key')) && \Illuminate\Support\Facades\Cache::has('seo.pagespeed.requested'))
+    ->name('pagespeed-manual')
+    ->withoutOverlapping(15)
+    ->runInBackground()
     ->appendOutputTo(storage_path('logs/pagespeed.log'));
 
 Schedule::command('google-drive:backup')

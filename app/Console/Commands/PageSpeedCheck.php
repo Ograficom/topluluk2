@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class PageSpeedCheck extends Command
@@ -24,7 +25,10 @@ class PageSpeedCheck extends Command
             $this->warn('Performans testi zaten çalışıyor.');
             return self::FAILURE;
         }
+        $errors = [];
         try {
+            Cache::forget('seo.pagespeed.requested');
+            $this->status('running');
             $disk = Storage::disk('local');
             $path = 'seo/pagespeed-history.json';
             $history = $disk->exists($path) ? json_decode($disk->get($path), true) : [];
@@ -40,13 +44,17 @@ class PageSpeedCheck extends Command
                         'locale' => 'tr',
                     ]);
                     if (!$response->successful()) {
-                        $this->error($strategy.': Google API HTTP '.$response->status());
+                        $reason = $response->json('error.status');
+                        $reason = is_string($reason) && preg_match('/^[A-Z_]{1,60}$/', $reason) ? ' ('.$reason.')' : '';
+                        $errors[$strategy] = 'Google API HTTP '.$response->status().$reason;
+                        $this->error($strategy.': '.$errors[$strategy]);
                         $failed = true;
                         continue;
                     }
                     $data = $response->json('lighthouseResult');
                     if (!is_array($data) || !is_numeric(data_get($data, 'categories.performance.score'))) {
-                        $this->error($strategy.': Google ölçüm sonucu döndürmedi.');
+                        $errors[$strategy] = 'Google geçerli ölçüm sonucu döndürmedi.';
+                        $this->error($strategy.': '.$errors[$strategy]);
                         $failed = true;
                         continue;
                     }
@@ -73,12 +81,30 @@ class PageSpeedCheck extends Command
                     $this->info($strategy.': '.$row['score'].'/100');
                 } catch (\Throwable $e) {
                     $failed = true;
-                    $this->error($strategy.': ölçüm veya kayıt başarısız; ağ ve dosya izinlerini kontrol edin.');
+                    $errors[$strategy] = 'Ölçüm veya kayıt başarısız; ağ ve dosya izinlerini kontrol edin.';
+                    // HTTP exception messages may contain the API key; log only the type.
+                    Log::warning('PageSpeed measurement failed', ['strategy' => $strategy, 'exception' => get_class($e)]);
+                    $this->error($strategy.': '.$errors[$strategy]);
                 }
             }
+            $this->status($failed ? 'failed' : 'completed', $errors);
             return $failed ? self::FAILURE : self::SUCCESS;
+        } catch (\Throwable $e) {
+            Log::warning('PageSpeed report failed', ['exception' => get_class($e)]);
+            $this->status('failed', ['report' => 'Ölçüm geçmişi okunamadı veya kaydedilemedi.']);
+            $this->error('Ölçüm geçmişi okunamadı veya kaydedilemedi.');
+            return self::FAILURE;
         } finally {
             $lock->release();
         }
+    }
+
+    private function status(string $state, array $errors = []): void
+    {
+        Cache::put('seo.pagespeed.status', [
+            'state' => $state,
+            'at' => now()->toIso8601String(),
+            'errors' => $errors,
+        ], now()->addDays(7));
     }
 }
