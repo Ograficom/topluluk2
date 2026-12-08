@@ -14,7 +14,7 @@
     <dialog id="{{ $r6StatisticsId }}" class="post-statistics-dialog" aria-labelledby="{{ $r6StatisticsId }}-title" aria-describedby="{{ $r6StatisticsId }}-heading">
         <div class="post-statistics__header">
             <div>
-                <h2 class="post-statistics-title" id="{{ $r6StatisticsId }}-title">Gönderi istatistikleri@if(auth()->user()?->is_admin && !empty($r6TestViews)) · Önizleme@endif</h2>
+                <h2 class="post-statistics-title" id="{{ $r6StatisticsId }}-title">{{ 'Gönderi istatistikleri'.((auth()->user()?->is_admin && !empty($r6TestViews)) ? ' · Önizleme' : '') }}</h2>
                 <p class="post-statistics-heading" id="{{ $r6StatisticsId }}-heading">{!! \App\Support\SpamWordMask::render($post->title) !!}</p>
             </div>
             <button class="post-statistics__close" type="button" data-post-statistics-close aria-label="İstatistik penceresini kapat" autofocus>
