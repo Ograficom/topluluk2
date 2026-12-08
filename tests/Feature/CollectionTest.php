@@ -137,15 +137,17 @@ class CollectionTest extends TestCase
             ->assertSee('id="r6BadgeData"', false)
             ->assertDontSee('kol-o soluk', false);
 
+        // 5 Aralık 2026'dan beri (9026d328) kişisel koleksiyon sayfası yalnız kazanılan rozetleri gösterir; sayaç hepsini sayar.
         $mine = $this->actingAs($user)->get(route('collection.index'))->assertOk();
-        $mine->assertSee('1 / 15');
-        $this->assertSame(14, substr_count($mine->getContent(), 'kol-o soluk'));
+        $mine->assertSee('1 / 15')->assertSee('1 rozet kazandın.');
+        $this->assertSame(1, substr_count($mine->getContent(), 'class="kol-o"'));
+        $this->assertSame(0, substr_count($mine->getContent(), 'kol-o soluk'));
 
         $other = User::factory()->create();
         $page = $this->actingAs($other)->get(route('collection.user', $user))->assertOk()->assertSee('Koleksiyoncu Üye');
         preg_match('~<script type="application/json" id="r6BadgeData">(.*?)</script>~s', $page->getContent(), $match);
         $dialog = collect(json_decode($match[1] ?? '[]', true));
-        $this->assertCount(15, $dialog);
+        $this->assertCount(1, $dialog);
         $this->assertStringEndsWith('tarihinde kazandı.', $dialog->firstWhere('name', '1 yıl')['description']);
         $this->assertSame(\Illuminate\Support\Facades\Storage::disk('public')->url('koleksiyon/yil-1.png'), $dialog->firstWhere('name', '1 yıl')['image']);
 
@@ -159,12 +161,21 @@ class CollectionTest extends TestCase
         $user = User::factory()->create(['username' => 'rozetli']);
         $this->give($user, 'seri-5');
 
+        // Profil en çok dört rozet gösterir; koleksiyon bağlantısı yalnız fazlası olunca "+N" olarak çıkar (2b77079f, 3f7cc5f8).
         $this->get(route('profiles.show', 'rozetli'))
             ->assertOk()
             ->assertSee('koleksiyon/seri-5.png', false)
             ->assertSee('5 günlük seri')
-            ->assertSee('href="'.route('collection.user', $user).'"', false)
+            ->assertDontSee('href="'.route('collection.user', $user).'"', false)
             ->assertSee('id="r6BadgeDialog"', false);
+
+        foreach (['seri-10', 'seri-30', 'yil-1', 'yil-5'] as $key) {
+            $this->give($user, $key);
+        }
+        $this->get(route('profiles.show', 'rozetli'))
+            ->assertOk()
+            ->assertSee('href="'.route('collection.user', $user).'"', false)
+            ->assertSee('+1</a>', false);
     }
 
     public function test_admin_page_and_nightly_command(): void

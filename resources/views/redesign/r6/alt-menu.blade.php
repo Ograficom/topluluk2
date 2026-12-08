@@ -5,6 +5,22 @@
 @if ($r6Me && ! $__env->hasSection('r6-fab-yok'))
     <a class="fab" href="{{ route('posts.create') }}" data-post-composer-trigger aria-label="Yeni yazı"><x-redesign.icon name="pencil" /></a>
 @endif
+@if ($__env->hasSection('r6-shop-alt-menu'))
+{{-- Shop sayfalarında (Enes, 2026-12-08, 13:39 "header değilde sub menüye eklesen"; 14:06 "Favori iconu orada olmasın ...
+     favoriye eklenince profil resminde nokta belirsin favoriler profilde dursun ... tam ortada ana sayfa iconu yer alsın"):
+     sepet (çekmece, public/assets/redesign/shop.js), tam ortada ana sayfa, Shop profilim. Yeni favori eklenince fotoğrafta
+     nokta çıkar ve fotoğraf profilin Favoriler sekmesine gider; sekme açılınca nokta kalkar. Shop'a dönüş her Shop sayfasının
+     üstündeki bağlantıda. Telefonda Shop'un üst satırı bunun yerine gizlenir. --}}
+<nav class="alt-menu shp-alt-menu" aria-label="Shop gezinme">
+    <button type="button" data-shop-tool="cart" aria-haspopup="dialog" aria-label="Sepetim">@include('pages.shop._ikon', ['ad' => 'sepet'])<i class="shp-alt-sayi" data-shop-cart-count hidden>0</i></button>
+    <a href="{{ route('posts.index') }}" aria-label="Ana sayfa"><x-redesign.icon name="house" /></a>
+    @if ($r6Me)
+        <a href="{{ route('shop.profile') }}" @class(['ben-h', 'aktif' => request()->routeIs('shop.profile', 'shop.orders.*')]) aria-label="Shop profilim" data-shop-profil-link data-profil-url="{{ route('shop.profile') }}" data-favori-url="{{ route('shop.profile', ['bolum' => 'favoriler']) }}"><x-redesign.avatar :user="$r6Me" :size="28" class="kav" /><i class="nokta" data-shop-favori-nokta hidden></i></a>
+    @else
+        <a href="{{ route('login') }}" aria-label="Giriş yap"><x-redesign.icon name="user-round" /></a>
+    @endif
+</nav>
+@else
 <nav class="alt-menu" aria-label="Ana gezinme">
     <a href="{{ route('posts.index') }}" @class(['aktif' => request()->routeIs('posts.index', 'legacy.home')]) aria-label="Ana sayfa"><x-redesign.icon name="house" /></a>
     <a href="{{ route('channels.index') }}" @class(['aktif' => request()->routeIs('channels.*', 'tags.*', 'members.index')]) aria-label="Keşfet"><x-redesign.icon name="search" /></a>
@@ -19,6 +35,7 @@
         <a href="{{ route('login') }}" aria-label="Hesap menüsü" aria-haspopup="dialog" aria-controls="r6HesapSayfa" aria-expanded="false" data-r6-hesap-ac><x-redesign.icon name="user-round" /></a>
     @endif
 </nav>
+@endif
 
     <div class="hesap-s" id="r6HesapSayfa" role="dialog" aria-modal="true" aria-label="Hesap" hidden>
         <div class="hesap-s-ust">

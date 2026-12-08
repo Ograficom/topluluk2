@@ -194,6 +194,7 @@ return [
     'attributes' => [
         'accent' => 'vurgu rengi',
         'action' => 'yapılacak işlem',
+        'advertiser_company_name' => 'resmi şirket adı',
         'agree_rules' => 'site kuralları',
         'attachment' => 'ek dosya',
         'attachments' => 'ek dosyalar',

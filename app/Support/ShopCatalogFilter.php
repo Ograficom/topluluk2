@@ -21,7 +21,16 @@ final class ShopCatalogFilter
         if (($query['discount'] ?? null) === '1' || ($query['discount'] ?? null) === 1) $result['discount'] = '1';
         if (in_array($query['stock'] ?? null, ['in', 'out', 'unknown'], true)) $result['stock'] = $query['stock'];
         if (in_array($query['sort'] ?? null, ['price_asc', 'price_desc', 'discount_desc', 'name'], true)) $result['sort'] = $query['sort'];
+        if (is_string($query['q'] ?? null) && trim($query['q']) !== '') $result['q'] = mb_substr(trim($query['q']), 0, 80);
         return $result;
+    }
+
+    /** Türkçe büyük-küçük harf ve şapkalı harflerden bağımsız arama için. */
+    public static function fold(string $text): string
+    {
+        $text = mb_strtolower(strtr($text, ['I' => 'ı', 'İ' => 'i']), 'UTF-8');
+
+        return strtr($text, ['ı' => 'i', 'ğ' => 'g', 'ü' => 'u', 'ş' => 's', 'ö' => 'o', 'ç' => 'c', 'â' => 'a', 'î' => 'i', 'û' => 'u']);
     }
 
     public static function discount(array $product): int
@@ -36,6 +45,7 @@ final class ShopCatalogFilter
     {
         $items = collect($products)->filter(static function (array $item) use ($category, $filters): bool {
             if ($category !== '' && ($item['category'] ?? '') !== $category) return false;
+            if (isset($filters['q']) && ! str_contains(self::fold(($item['name'] ?? '').' '.($item['short_description'] ?? '')), self::fold($filters['q']))) return false;
             $price = is_numeric($item['price'] ?? null) ? (float) $item['price'] : null;
             if (isset($filters['min_price']) && ($price === null || $price < $filters['min_price'])) return false;
             if (isset($filters['max_price']) && ($price === null || $price > $filters['max_price'])) return false;

@@ -51,6 +51,8 @@ class RegistrationProtectionTest extends TestCase
             return true;
         });
         $this->post(route('register.store'), $this->data())->assertRedirect(route('register.confirm'));
+        // Bekleyen kayıt oturum kimliğine bağlı (PendingRegistration); tarayıcı gibi oturum çerezini sonraki isteklere taşı.
+        $this->withCookie(config('session.cookie'), session()->getId());
         $this->assertGuest();
         $this->assertDatabaseCount('users', 0);
         $this->from(route('register.confirm'))->post(route('register.confirm.store'), ['verification_code' => '000000'])->assertSessionHasErrors('verification_code');

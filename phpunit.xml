@@ -29,5 +29,8 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <!-- Tasarım seçimi testlerde sabit: canlıdaki gibi yeni tasarım varsayılan, önizleme açık; yerel .env bunu değiştirmez. -->
+        <env name="OGRAFI_REDESIGN" value="true" force="true"/>
+        <env name="OGRAFI_REDESIGN_PREVIEW" value="true" force="true"/>
     </php>
 </phpunit>

@@ -10,6 +10,13 @@ class SettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Bu sınıf eski tasarımın ayarlar sayfasını denetler; 4 Aralık 2026'dan beri varsayılan yeni tasarım.
+        config(['redesign.enabled' => false]);
+    }
+
     private function registerWithCode(array $data): void
     {
         config(['registration.require_turnstile' => false, 'services.turnstile.site_key' => null, 'services.turnstile.secret_key' => null]);
@@ -20,6 +27,8 @@ class SettingsTest extends TestCase
             return $code !== '';
         });
         $this->post('/signup', $data)->assertRedirect(route('register.confirm'));
+        // Bekleyen kayıt oturum kimliğine bağlı (PendingRegistration); tarayıcı gibi oturum çerezini sonraki isteğe taşı.
+        $this->withCookie(config('session.cookie'), session()->getId());
         $this->assertDatabaseMissing('users', ['email' => $data['email']]);
         $this->post(route('register.confirm.store'), ['verification_code' => $code])->assertRedirect(route('posts.index'));
     }
@@ -139,7 +148,8 @@ class SettingsTest extends TestCase
 
     public function test_user_can_choose_and_change_their_own_username_from_settings(): void
     {
-        $user = User::factory()->create(['username' => 'email-prefix']);
+        // Kullanıcı adı değiştirmek PRO üyelerine özel (SettingsController).
+        $user = User::factory()->create(['username' => 'email-prefix', 'pro_until' => now()->addMonth()]);
 
         $this->actingAs($user)
             ->patch('/settings/username', ['username' => 'my.own_handle'])
@@ -149,6 +159,22 @@ class SettingsTest extends TestCase
             'id' => $user->id,
             'username' => 'my.own_handle',
         ]);
+    }
+
+    public function test_only_pro_members_can_change_their_username(): void
+    {
+        $user = User::factory()->create(['username' => 'email-prefix']);
+
+        $this->actingAs($user)
+            ->from('/settings?tab=profile')
+            ->patch('/settings/username', ['username' => 'my.own_handle'])
+            ->assertSessionHasErrors(['username' => 'Kullanıcı adı değiştirme PRO üyelerine özeldir.']);
+
+        $this->from('/settings')
+            ->patch('/settings/profile', ['activeTab' => 'profile', 'username' => 'my.own_handle', 'full_name' => 'Aylin'])
+            ->assertSessionHasErrors('username');
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'username' => 'email-prefix']);
     }
 
     public function test_profile_settings_update_saved_fields(): void
@@ -182,7 +208,7 @@ class SettingsTest extends TestCase
 
     public function test_profile_settings_accept_turkish_letters_and_dots_in_username(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['pro_until' => now()->addMonth()]);
 
         $this->actingAs($user)
             ->from('/settings')
@@ -203,7 +229,7 @@ class SettingsTest extends TestCase
 
     public function test_profile_settings_accept_other_username_characters(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['pro_until' => now()->addMonth()]);
         $username = 'doğrulama+alfa!@';
 
         $this->actingAs($user)

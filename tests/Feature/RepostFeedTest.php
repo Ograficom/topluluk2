@@ -21,6 +21,13 @@ class RepostFeedTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Bu sınıf eski (Repost) tasarımı denetler; 4 Aralık 2026'dan beri varsayılan yeni tasarım (config/redesign.php).
+        config(['redesign.enabled' => false]);
+    }
+
     public function test_feed_lists_published_posts_and_searches_them(): void
     {
         $channel = Channel::create([
@@ -728,7 +735,8 @@ class RepostFeedTest extends TestCase
             ->assertSee('class="post-source-card"', false)
             ->assertSee('href="'.$source.'"', false)
             ->assertSee('<strong>facebook.com</strong>', false);
-        $this->get(route('posts.edit', $post))->assertOk()->assertSee('value="'.$source.'"', false);
+        // Kaynak alanı çok satırlı ("Kaynak adı | https://..."), değer textarea'nın içinde.
+        $this->get(route('posts.edit', $post))->assertOk()->assertSee('name="content_source"', false)->assertSee('>'.$source.'</textarea>', false);
 
         $this->patch(route('posts.update', $post), $fields + ['content_source' => 'https://www.aa.com.tr/'])->assertRedirect();
         $this->assertSame('https://www.aa.com.tr/', $post->refresh()->content_source);
@@ -1208,7 +1216,9 @@ class RepostFeedTest extends TestCase
             ->assertDontSee('Gizli bekleyen reklam')
             ->assertSee('Onaylı reklam görünür');
 
-        $this->get('/last-posts.html')
+        // Eski adres 5 Aralık 2026'dan beri (f09c3374) son yazılar sayfasına kalıcı yönlenir.
+        $this->get('/last-posts.html')->assertStatus(301)->assertRedirect(route('posts.latest'));
+        $this->get(route('posts.latest'))
             ->assertOk()
             ->assertDontSee('Gizli bekleyen reklam')
             ->assertSee('Onaylı reklam görünür');

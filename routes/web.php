@@ -275,19 +275,21 @@ Route::get('/shop', function () {
     abort_unless(\App\Models\ShopSetting::isPublicEnabled(), 404);
     return response()->view('pages.shop')->header('Cache-Control', 'private, no-store');
 })->name('shop');
-Route::middleware(['auth', 'throttle:30,1,shop-customer-profile'])->group(function (): void {
-    Route::get('/shop/customer/addresses', [\App\Http\Controllers\ShopCustomerProfileController::class, 'addresses'])->name('shop.customer.addresses');
-    Route::get('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'show'])->name('shop.customer.show');
-    Route::patch('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'update'])->name('shop.customer.update');
-    Route::delete('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'destroy'])->name('shop.customer.destroy');
+// Her yolun kendi sayacı var: il, ilçe, mahalle seçerken yapılan adres istekleri kaydetmenin sınırını tüketmesin.
+Route::middleware('auth')->group(function (): void {
+    Route::get('/shop/customer/addresses', [\App\Http\Controllers\ShopCustomerProfileController::class, 'addresses'])->middleware('throttle:30,1,shop-customer-addresses')->name('shop.customer.addresses');
+    Route::get('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'show'])->middleware('throttle:30,1,shop-customer-profile-show')->name('shop.customer.show');
+    Route::patch('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'update'])->middleware('throttle:30,1,shop-customer-profile-update')->name('shop.customer.update');
+    Route::delete('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'destroy'])->middleware('throttle:30,1,shop-customer-profile-destroy')->name('shop.customer.destroy');
 });
-Route::get('/shop/sepet/odeme', function () {
-    abort_unless(\App\Models\ShopSetting::isPublicEnabled(), 404);
-    $products = \App\Models\ShopSetting::productsForDisplay();
-
-    return response()->view('pages.shop-checkout', compact('products'))
-        ->header('Cache-Control', 'private, no-store');
-})->name('shop.checkout');
+// Shop siparişleri (havale/EFT, Pro gibi ödeme kodu). PRO'nun ödeme sayfası pages.shop-checkout'u kullanmaya devam eder.
+Route::get('/shop/sepet/odeme', [\App\Http\Controllers\ShopOrderController::class, 'checkout'])->name('shop.checkout');
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::post('/shop/siparis/onizleme', [\App\Http\Controllers\ShopOrderController::class, 'preview'])->middleware('throttle:60,1,shop-order-preview')->name('shop.orders.preview');
+    Route::post('/shop/siparis', [\App\Http\Controllers\ShopOrderController::class, 'store'])->middleware('throttle:10,1,shop-order-store')->name('shop.orders.store');
+    Route::get('/shop/siparis/{reference}', [\App\Http\Controllers\ShopOrderController::class, 'show'])->where('reference', 'SHP-[A-Z0-9]{6}')->name('shop.orders.show');
+    Route::get('/shop/profil', [\App\Http\Controllers\ShopOrderController::class, 'profile'])->name('shop.profile');
+});
 Route::get('/shop/{slug}', function (string $slug) {
     abort_unless(\App\Models\ShopSetting::isPublicEnabled(), 404);
     $products = collect(\App\Models\ShopSetting::productsForDisplay());
@@ -298,7 +300,7 @@ Route::get('/shop/{slug}', function (string $slug) {
     $category = $categories[$product['category']];
     $related = $products->except([$slug])
         ->sortByDesc(fn (array $item) => $item['category'] === $product['category'])
-        ->take(3);
+        ->take(4);
 
     return view('pages.shop-product', compact('slug', 'product', 'category', 'related'));
 })->where('slug', '[a-z0-9-]+')->name('shop.product');
@@ -348,10 +350,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/accounts/avatar', [AuthController::class, 'otherAccountAvatar'])->name('accounts.avatar');
     Route::get('/accounts/signin', [AuthController::class, 'showAccountLogin'])->name('accounts.login');
-    Route::get('/accounts/auth/{provider}', [SocialAuthController::class, 'accountRedirect'])->middleware('throttle:10,1,oauth-redirect')->name('accounts.oauth');
-    Route::post('/accounts/signin', [AuthController::class, 'addAccount'])->middleware('throttle:10,1,signin')->name('accounts.signin');
-    Route::post('/accounts/switch', [AuthController::class, 'switchAccount'])->middleware('throttle:30,1')->name('accounts.switch');
-    Route::post('/accounts/remove', [AuthController::class, 'removeAccount'])->middleware('throttle:30,1')->name('accounts.remove');
+    Route::get('/accounts/auth/{provider}', [SocialAuthController::class, 'accountRedirect'])->middleware('throttle:10,1,oauth-account-redirect')->name('accounts.oauth');
+    Route::post('/accounts/signin', [AuthController::class, 'addAccount'])->middleware('throttle:10,1,account-signin')->name('accounts.signin');
+    Route::post('/accounts/switch', [AuthController::class, 'switchAccount'])->middleware('throttle:30,1,account-switch')->name('accounts.switch');
+    Route::post('/accounts/remove', [AuthController::class, 'removeAccount'])->middleware('throttle:30,1,account-remove')->name('accounts.remove');
 
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
@@ -423,7 +425,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/posts/{post:slug}/bookmark', [CommunityController::class, 'toggleBookmark'])->middleware('throttle:30,1,bookmarks')->name('posts.bookmarks.toggle');
     Route::get('/posts/{post:slug}/repost', [PostInteractionController::class, 'quoteForm'])->name('posts.reposts.create');
     Route::post('/posts/{post:slug}/repost', [PostInteractionController::class, 'repost'])->middleware('throttle:20,1,reposts')->name('posts.reposts.toggle');
-    Route::post('/posts/{post:slug}/hide', [PostReportController::class, 'hide'])->middleware('throttle:30,1')->name('posts.hide');
+    Route::post('/posts/{post:slug}/hide', [PostReportController::class, 'hide'])->middleware('throttle:30,1,post-hide')->name('posts.hide');
     Route::post('/posts/{post:slug}/report', [PostReportController::class, 'store'])->middleware('throttle:5,10,posts-report')->name('posts.report');
     Route::get('/advertisements', [AdvertisementController::class, 'index'])->name('advertisements.index');
     Route::get('/advertisements/create', [AdvertisementController::class, 'create'])->name('advertisements.create');
@@ -453,7 +455,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/setting.html', [SettingsController::class, 'edit'])->name('settings.legacy');
     Route::patch('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile.update');
     Route::post('/settings/profile/note', [ProfileController::class, 'updateNote'])->middleware('throttle:10,1,profile-note')->name('profiles.note.update');
-    Route::delete('/settings/profile/note', [ProfileController::class, 'deleteNote'])->middleware('throttle:10,1,profile-note')->name('profiles.note.delete');
+    Route::delete('/settings/profile/note', [ProfileController::class, 'deleteNote'])->middleware('throttle:10,1,profile-note-delete')->name('profiles.note.delete');
     Route::patch('/settings/username', [SettingsController::class, 'updateUsername'])->name('settings.username.update');
     Route::patch('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences.update');
     Route::patch('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
@@ -474,7 +476,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/posts/{post:slug}/comments/{comment}/reactions/like', [PostInteractionController::class, 'reactToComment'])->middleware('throttle:30,1,comment-reactions')->name('posts.comments.reactions.like');
     Route::post('/posts/{post:slug}/summary', \App\Http\Controllers\PostSummaryController::class)->middleware('throttle:6,1,post-summary')->name('posts.summary');
     Route::get('/posts/{post:slug}/reaction-viewers', [\App\Http\Controllers\ReactionViewerController::class, 'index'])->middleware('throttle:60,1,reaction-viewers')->name('posts.reaction-viewers');
-    Route::get('/posts/{post:slug}/comments/{comment}/reaction-viewers', [\App\Http\Controllers\ReactionViewerController::class, 'index'])->middleware('throttle:60,1,reaction-viewers')->name('comments.reaction-viewers');
+    Route::get('/posts/{post:slug}/comments/{comment}/reaction-viewers', [\App\Http\Controllers\ReactionViewerController::class, 'index'])->middleware('throttle:60,1,comment-reaction-viewers')->name('comments.reaction-viewers');
     Route::post('/posts/{post:slug}/reactions/{type}', [PostInteractionController::class, 'react'])->whereIn('type', ['like', 'dislike'])->middleware('throttle:30,1,post-reactions')->name('posts.reactions.store');
 
     Route::post('/admin/site-branding/logo', [SiteBrandingController::class, 'updateLogo'])->middleware('throttle:10,1,branding-logo')->name('admin.site-branding.logo.update');

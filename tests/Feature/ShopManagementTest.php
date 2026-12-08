@@ -94,7 +94,7 @@ class ShopManagementTest extends TestCase
         $this->assertNotNull(ShopSetting::imageUrl('shop/products/product.webp', 'products'));
     }
 
-    public function test_checkout_shows_catalog_prices_without_accepting_payment(): void
+    public function test_checkout_gives_the_cart_script_only_shown_products_and_asks_guests_to_log_in(): void
     {
         $settings = ShopSetting::defaults();
         $settings['products'][0]['enabled'] = false;
@@ -106,22 +106,23 @@ class ShopManagementTest extends TestCase
         $this->get(route('shop'))
             ->assertOk()->assertSee(route('shop.checkout'));
 
+        // Siparişler açıldı (2026-12-08): ödeme sayfası sepeti tarayıcıdaki betikle kurar, fiyat ve stoku sunucu denetler.
         $this->get(route('shop.checkout'))
             ->assertOk()
-            ->assertSee('data-checkout-row="gunluk-giyim"', false)
-            ->assertSee('data-price-cents="150000"', false)
-            ->assertDontSee('data-checkout-row="kablosuz-kulaklik"', false)
-            ->assertSee('Ödeme henüz aktif değil');
+            ->assertSee('id="shop-urunler"', false)
+            ->assertSee('"gunluk-giyim":{', false)
+            ->assertSee('"fiyat":1500', false)
+            ->assertDontSee('"kablosuz-kulaklik":{', false)
+            ->assertSee('Sipariş için giriş yap');
     }
 
 
-    public function test_shop_checkout_cannot_enable_google_pay_test(): void
+    public function test_shop_checkout_has_no_google_pay_test(): void
     {
         $this->get(route('shop.checkout', ['google-pay' => 'test']))
             ->assertOk()
-            ->assertSee('data-google-pay-test="0"', false)
-            ->assertDontSee('data-google-pay-result hidden', false)
-            ->assertDontSee('data-google-pay-button hidden', false);
+            ->assertDontSee('data-google-pay', false)
+            ->assertDontSee('pay.google.com', false);
     }
 
     public function test_pro_payment_form_redirects_google_pay_without_creating_subscription(): void
