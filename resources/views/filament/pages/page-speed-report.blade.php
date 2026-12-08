@@ -2,7 +2,7 @@
     <div wire:poll.5s class="space-y-6" style="display:grid;gap:1rem">
         <x-filament::section>
             <x-slot name="heading">Google PageSpeed Insights</x-slot>
-            <p>Her gün 05.00 (Türkiye saati) ana sayfa mobil ve masaüstü olarak test edilir. Gerçek kullanıcı deneyimleri Chrome UX Report (CrUX), laboratuvar ölçümleri Lighthouse üzerinden ayrı ayrı gösterilir.</p>
+            <p>Her gün 08.00 (Türkiye saati) ana sayfa mobil ve masaüstü olarak test edilir. Gerçek kullanıcı deneyimleri Chrome UX Report (CrUX), laboratuvar ölçümleri Lighthouse üzerinden ayrı ayrı gösterilir.</p>
             @unless ($configured)
                 <p class="mt-3 text-warning-600">API anahtarı yapılandırılmamış.</p>
             @endunless
