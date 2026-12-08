@@ -8,7 +8,7 @@
     @endphp
     <x-filament::section>
         <x-slot name="heading">Test verisi — gerçek ziyaretçi değildir</x-slot>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Sentetik sayaçlar üretir. Post kartında toplam sayı “test dahil” etiketiyle gösterilir; gerçek görüntüleme kaydı, sıralamalar, reklam ve ziyaretçi istatistikleri değişmez. Her çalışmada en fazla 100 gönderi işlenir; sistem varsayılan olarak kapalıdır.</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Sentetik sayaçlar üretir. Post kartındaki toplam sayı yıldız işaretiyle belirtilir; simülasyon ayrıntıları istatistik penceresinde gösterilir; gerçek görüntüleme kaydı, sıralamalar, reklam ve ziyaretçi istatistikleri değişmez. Her çalışmada en fazla 100 gönderi işlenir; sistem varsayılan olarak kapalıdır.</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div><p class="text-sm text-gray-500">Toplam test görüntülemesi</p><p class="text-2xl font-semibold">{{ number_format((clone $totals)->sum('simulated_views'), 0, ',', '.') }}</p></div>
             <div><p class="text-sm text-gray-500">Otomatik çalışma</p><p class="font-semibold">{{ $settings->enabled ? 'Açık' : 'Kapalı' }}</p><p class="text-sm text-gray-500">Son işlem: {{ $settings->last_run_at ?? 'Henüz çalışmadı' }}</p></div>
