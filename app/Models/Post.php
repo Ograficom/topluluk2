@@ -166,9 +166,39 @@ class Post extends Model
         return array_values(array_unique($urls));
     }
 
+    /** Author-provided descriptions keyed by the rendered image URL. */
+    public function imageSeoDescriptions(): array
+    {
+        $data = json_decode((string) $this->body, true);
+        $images = $this->galleryImageMap();
+        $descriptions = [];
+        foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
+            if (! is_array($block) || ($block['type'] ?? '') !== 'postImage') continue;
+            $path = data_get($block, 'data.path');
+            $alt = data_get($block, 'data.alt');
+            if (! is_string($path) || ! isset($images[$path]) || ! is_string($alt)) continue;
+            $alt = self::normalizeImageAlt($alt);
+            if ($alt !== '') $descriptions[$images[$path]] = $alt;
+        }
+
+        return $descriptions;
+    }
+
+    public static function normalizeImageAlt(string $value): string
+    {
+        $text = strip_tags(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        return \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', $text) ?? ''), 250, '');
+    }
+
+    public function imageAltText(string $url, array $descriptions): string
+    {
+        return $descriptions[$url] ?? self::normalizeImageAlt((string) $this->title);
+    }
+
     public function socialPreviewImageUrl(): ?string
     {
-        if ($cover = $this->coverImageUrl()) return $cover;
+        if ($this->is_adult) return null;
+        if (($cover = $this->coverImageUrl()) && ! in_array($cover, $this->adultImageUrls(), true)) return $cover;
 
         $images = array_diff($this->galleryImageMap(), $this->adultImageUrls());
         if ($images === []) return null;
