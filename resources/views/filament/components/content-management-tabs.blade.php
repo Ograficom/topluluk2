@@ -31,6 +31,10 @@
         <x-filament::icon icon="heroicon-o-rss" />
         <span>Dış Bağlantılar</span>
     </a>
+    <a href="{{ \App\Filament\Pages\PostViewTests::getUrl() }}" @class(['cm-tab', 'is-active' => request()->is('admin/post-view-tests')])>
+        <x-filament::icon icon="heroicon-o-eye" />
+        <span>Test görüntülemeleri</span>
+    </a>
 </nav>
 
 <style>
