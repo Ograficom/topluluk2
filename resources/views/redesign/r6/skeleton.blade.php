@@ -218,7 +218,7 @@
             watchdog = setTimeout(reveal, timeout);
         }
         function trackMedia() {
-            document.querySelectorAll('.akis article.kart.yazi[data-post-id]:not(.sponsor) img.post__media-image').forEach(img => {
+            document.querySelectorAll('.akis article.kart.yazi[data-post-id]:not(.sponsor) img.post__media-image, [data-shop-featured-skeleton] .sf-image img').forEach(img => {
                 if (img.complete) return;
                 const finish = () => {
                     img.removeAttribute('data-r6-skeleton-image');

@@ -27,9 +27,36 @@
             .shop-feed-featured .sf-item:focus-visible { outline:2px solid var(--accent,#0b5dd7); outline-offset:2px }
             @media(hover:hover) { .shop-feed-featured .sf-item:hover .sf-name { color:var(--accent,#0b5dd7) } }
             @media(max-width:700px) { .shop-feed-featured { padding:12px } .shop-feed-featured header { margin-bottom:8px } .shop-feed-featured .sf-item { grid-template-columns:40px minmax(0,1fr) auto; gap:9px; min-height:60px; padding:6px 0 } .shop-feed-featured .sf-image { width:40px; height:40px; border-radius:9px } .shop-feed-featured .sf-name { font-size:13px } .shop-feed-featured .sf-category,.shop-feed-featured .sf-price { font-size:11px } .shop-feed-featured .sf-price { max-width:85px } }
+
+            /* Home feed: use the existing skeleton lifecycle, keeping every actual product row in place. */
+            [data-shop-featured-skeleton] { --sf-sk-base: var(--r6-sk-base,var(--home-sk-base,#e3e3e3)); --sf-sk-shine: var(--r6-sk-shine,var(--home-sk-glint,rgba(255,255,255,.58))); }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] > * { visibility:hidden; pointer-events:none }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] :is(h2,.sf-shop-link,.sf-image,.sf-name,.sf-category,.sf-price),
+            [data-shop-featured-skeleton] .sf-image:has(img:is([data-r6-skeleton-image],[data-home-image-loading])) { position:relative }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] :is(h2,.sf-shop-link,.sf-image,.sf-name,.sf-category,.sf-price)::after,
+            [data-shop-featured-skeleton] .sf-image:has(img:is([data-r6-skeleton-image],[data-home-image-loading]))::after {
+                content:""; position:absolute; inset:0; visibility:visible; pointer-events:none; z-index:1;
+                border-radius:999px; background-color:var(--sf-sk-base);
+                background-image:linear-gradient(90deg,transparent 30%,var(--sf-sk-shine) 50%,transparent 70%);
+                background-size:220% 100%; animation:sf-feed-shimmer 1.7s linear infinite;
+            }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] h2::after { top:50%; bottom:auto; height:13px; transform:translateY(-50%); width:95%; max-width:150px }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] .sf-image::after,
+            [data-shop-featured-skeleton] .sf-image:has(img:is([data-r6-skeleton-image],[data-home-image-loading]))::after { border-radius:inherit }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] .sf-name::after { top:50%; bottom:auto; transform:translateY(-50%); height:11px; width:76%; max-width:152px }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] .sf-item:nth-child(even) .sf-name::after { width:62%; max-width:126px }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] .sf-category::after { top:50%; bottom:auto; transform:translateY(-50%); height:9px; width:44%; max-width:75px }
+            :is(.r6-skeleton-loading,.home-feed-loading) [data-shop-featured-skeleton] .sf-price::after { top:50%; bottom:auto; transform:translateY(-50%); height:9px; left:auto; width:100%; max-width:96px }
+            [data-shop-featured-skeleton] img:is([data-r6-skeleton-image],[data-home-image-loading]) { visibility:hidden }
+            :is(.r6-skeleton-ready,.home-feed-ready) [data-shop-featured-skeleton] { animation:sf-feed-reveal .18s ease-out both }
+            @keyframes sf-feed-shimmer { from { background-position:150% 0 } to { background-position:-150% 0 } }
+            @keyframes sf-feed-reveal { from { opacity:.8 } to { opacity:1 } }
+            @media(prefers-reduced-motion:reduce) {
+                [data-shop-featured-skeleton], [data-shop-featured-skeleton] *::after { animation:none !important }
+            }
         </style>
     @endonce
-    <section class="kart card shop-feed-featured" aria-label="Öne çıkan ürünler">
+    <section class="kart card shop-feed-featured" @if (request()->routeIs('posts.index') && ! request()->filled('q')) data-shop-featured-skeleton @endif aria-label="Öne çıkan ürünler">
         <header><h2>Öne çıkan ürünler</h2><a class="sf-shop-link" href="{{ route('shop') }}"><x-redesign.icon name="shopping-bag" />Dükkan</a></header>
         <div class="sf-track">
             @foreach ($featuredShopProducts as $featuredSlug => $featuredProduct)
