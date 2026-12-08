@@ -341,33 +341,41 @@ async function initPlayerjs() {
   players.forEach((el) => {
     const url = (el.dataset.playerUrl || "").trim();
 
-    if (!url || el.dataset.playerInit || el.querySelector("[data-censored]")) return;
+    if (!url || !el.isConnected || el.dataset.playerInit || el.querySelector("[data-censored]")) return;
 
     if (!el.id) {
       el.id = `playerjs-${Math.random().toString(36).slice(2)}`;
     }
 
+    // Keep the original PlayerJS playback path; a poster is optional.
     const options = { id: el.id, file: url, width: "100%", height: "100%" };
     if (el.dataset.playerPoster) options.poster = el.dataset.playerPoster;
-    new Playerjs(options);
+    el.dataset.playerInit = "true";
+    try {
+      new Playerjs(options);
+    } catch (error) {
+      delete el.dataset.playerInit;
+      hideMediaLoader(el);
+      console.error("PlayerJS initialization failed", error);
+      return;
+    }
     fitPlayerjsElement(el);
     requestAnimationFrame(() => fitPlayerjsElement(el));
     window.setTimeout(() => {
       fitPlayerjsElement(el);
       hideMediaLoader(el);
     }, 300);
-    el.dataset.playerInit = "true";
   });
 }
 
 function startPostPlayers() {
   initPlayerjs();
   let pending = false;
-  // Initialize newly appended posts and videos whose adult-content cover was dismissed.
   new MutationObserver(records => {
     if (pending || !records.some(record =>
       [...record.addedNodes].some(node => node instanceof Element &&
-        (node.matches("[data-player-url]") || node.querySelector("[data-player-url]"))) ||
+        (node.matches("[data-player-url]:not([data-player-init])") ||
+         node.querySelector("[data-player-url]:not([data-player-init])"))) ||
       [...record.removedNodes].some(node => node instanceof Element && node.matches("[data-censored]"))
     )) return;
     pending = true;
@@ -397,74 +405,43 @@ document.addEventListener("change", event => {
   if (status) status.textContent = input.files?.[0]?.name || "İsteğe bağlı · JPG, PNG, WebP veya GIF";
 });
 
-// Only real landscape videos on touch devices. Preserve desktop and portrait playback.
+// Respect the player's existing fullscreen button. Never request fullscreen on play.
 (() => {
   const mobile = window.matchMedia("(pointer: coarse) and (hover: none)");
-  const attempted = new WeakSet();
-  let locked = false;
-  let lockPending = false;
+  const selector = ".post-uploaded-video, .medya.video, [data-player-url]";
+  let lockedFor = null;
+  let pendingFor = null;
   const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const landscape = video => video.videoWidth > video.videoHeight && video.videoHeight > 0;
-  const isPostVideo = video => video instanceof HTMLVideoElement &&
-    !!video.closest(".post-uploaded-video, .medya.video, [data-player-url]") &&
-    !video.closest("[data-sansur-gizli]") &&
-    !video.closest(".post-uploaded-video, .medya.video, [data-player-url]")?.querySelector("[data-censored]");
-  async function lockLandscape() {
-    if (!mobile.matches || !fullscreen() || !screen.orientation?.lock || locked || lockPending) return;
+  function unlock() {
+    if (!lockedFor) return;
+    lockedFor = null;
+    try { screen.orientation?.unlock?.(); } catch (_) {}
+  }
+  async function fullscreenChanged() {
     const target = fullscreen();
-    lockPending = true;
+    if (lockedFor && lockedFor !== target) unlock();
+    if (!target || !mobile.matches || !screen.orientation?.lock ||
+        lockedFor === target || pendingFor === target) return;
+    const video = target instanceof HTMLVideoElement ? target : target.querySelector("video");
+    if (!video || !video.closest(selector) || video.videoHeight <= 0 ||
+        video.videoWidth <= video.videoHeight || video.closest("[data-sansur-gizli]")) return;
+    pendingFor = target;
     try {
       await screen.orientation.lock("landscape");
-      if (fullscreen() === target) locked = true;
-      else screen.orientation.unlock?.();
+      if (fullscreen() === target) lockedFor = target;
+      else if (!fullscreen()) screen.orientation.unlock?.();
     } catch (_) {
-      // Browsers may reject orientation locks; leave normal playback available.
+      // Unsupported browsers continue using their native fullscreen player.
     } finally {
-      lockPending = false;
+      if (pendingFor === target) pendingFor = null;
     }
-  }
-  function fullscreenChanged() {
-    const target = fullscreen();
-    if (!target) {
-      if (locked) {
-        try { screen.orientation.unlock?.(); } catch (_) {}
-        locked = false;
-      }
-      return;
-    }
-    const video = target instanceof HTMLVideoElement ? target : target.querySelector("video");
-    if (isPostVideo(video) && landscape(video)) lockLandscape();
   }
   document.addEventListener("fullscreenchange", fullscreenChanged);
   document.addEventListener("webkitfullscreenchange", fullscreenChanged);
-  async function expand(video) {
-    if (!mobile.matches || !isPostVideo(video) || !landscape(video) || attempted.has(video)) return;
-    if (fullscreen()) {
-      fullscreenChanged();
-      return;
-    }
-    // A browser may require an active user gesture to enter fullscreen.
-    if (navigator.userActivation && !navigator.userActivation.isActive) return;
-    attempted.add(video);
-    const target = video.closest("[data-player-url]") || video;
-    try {
-      if (target.requestFullscreen) {
-        await target.requestFullscreen();
-        await lockLandscape();
-      } else if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      }
-    } catch (_) {
-      // Keep inline playback if fullscreen is denied.
-    }
-  }
-  document.addEventListener("play", event => expand(event.target), true);
+  // Metadata may arrive after the user presses fullscreen.
   document.addEventListener("loadedmetadata", event => {
-    const video = event.target;
-    if (isPostVideo(video) && !video.paused) expand(video);
-  }, true);
-  document.addEventListener("ended", event => {
-    if (event.target instanceof HTMLVideoElement) attempted.delete(event.target);
+    const target = fullscreen();
+    if (target && (target === event.target || target.contains(event.target))) fullscreenChanged();
   }, true);
 })();
 
