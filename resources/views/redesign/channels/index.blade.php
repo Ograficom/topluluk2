@@ -24,7 +24,7 @@
         $sidebarAuthors = \App\Support\RedesignData::popularAuthors(5);
     @endphp
     {{-- Keşfet (tasarım 6): arama, popüler etiketler, kanallar, popüler yazarlar. Kanal listesi sitenin kanallar sayfasının verisi. --}}
-    <section class="kart">
+    <section class="kart" data-r6-directory-skeleton="discover">
         <div class="sayfa-bas"><h1>Keşfet</h1></div>
         <form action="{{ route('posts.index') }}" method="GET" role="search">
             <label class="ara-k girdi" style="width:auto"><x-redesign.icon name="search" /><input type="search" name="q" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" required></label>
@@ -42,7 +42,7 @@
         @endif
     </section>
 
-    <section class="kart">
+    <section class="kart" data-r6-directory-skeleton="channels">
         <div class="sayfa-bas"><h1>Kanallar</h1>@if (auth()->user()?->is_admin)<a href="{{ route('channels.create') }}">Kanal oluştur</a>@endif</div>
         <div class="liste">
             @forelse ($channels as $channel)
@@ -70,13 +70,13 @@
     @include('layouts._pagination', ['paginator' => $channels])
 
     @if ($sidebarAuthors->isNotEmpty())
-        <section class="kart">
+        <section class="kart" data-r6-directory-skeleton="authors">
             <div class="sayfa-bas"><h1>Popüler yazarlar</h1><a href="{{ route('members.index') }}">Üye sıralaması</a></div>
             <div class="liste">
                 @foreach ($sidebarAuthors as $author)
                     <a class="kanal-s" href="{{ route('profiles.show', $author) }}">
                         <span class="no">{{ $loop->iteration }}</span>
-                        <x-redesign.avatar :user="$author" :size="40" class="kav" />
+                        <span class="r6-directory-avatar"><x-redesign.avatar :user="$author" :size="40" class="kav" /></span>
                         <div><b>{{ $author->displayName() }}</b><span>{{ number_format($author->posts_count, 0, ',', '.') }} yazı</span></div>
                     </a>
                 @endforeach

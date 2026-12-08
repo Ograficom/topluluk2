@@ -164,7 +164,7 @@
     @auth
         @vite('resources/js/app.js')
     @endauth
-    @if ((request()->routeIs('posts.index') && ! request()->filled('q')) || request()->routeIs('profiles.show', 'profiles.legacy', 'channels.show'))
+    @if ((request()->routeIs('posts.index') && ! request()->filled('q')) || request()->routeIs('profiles.show', 'profiles.legacy', 'channels.show', 'channels.index'))
         @include('redesign.r6.skeleton')
     @endif
     @stack('head')
