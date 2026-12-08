@@ -145,7 +145,7 @@
         }
 
         function trackImages() {
-            document.querySelectorAll('[data-home-skeleton] img.post__media-image').forEach(image => {
+            document.querySelectorAll('[data-home-skeleton] img.post__media-image, [data-shop-featured-skeleton] .sf-image img').forEach(image => {
                 if (image.complete) return;
                 const finish = () => {
                     image.removeAttribute('data-home-image-loading');
