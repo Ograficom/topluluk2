@@ -70,3 +70,18 @@ Schedule::command('seo:pagespeed')
     ->when(fn () => filled(config('services.pagespeed.key')))
     ->withoutOverlapping(15)
     ->appendOutputTo(storage_path('logs/pagespeed.log'));
+
+Schedule::command('google-drive:backup')
+    ->dailyAt('02:00')
+    ->timezone('Europe/Istanbul')
+    ->when(fn () => config('google-drive.enabled') && config('google-drive.backup_enabled'))
+    ->name('google-drive-daily-encrypted-backup')
+    ->withoutOverlapping()
+    ->onFailure(fn () => logger()->error('Google Drive daily backup failed.'));
+
+Schedule::command('google-drive:prune --execute')
+    ->dailyAt('02:30')
+    ->timezone('Europe/Istanbul')
+    ->when(fn () => config('google-drive.enabled') && config('google-drive.backup_enabled') && config('google-drive.prune_enabled'))
+    ->name('google-drive-backup-retention-cleanup')
+    ->withoutOverlapping();
