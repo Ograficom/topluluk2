@@ -4,7 +4,7 @@ return [
     'enabled' => (bool) env('GOOGLE_DRIVE_ENABLED', false),
     'client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
     'client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
-    'redirect_uri' => env('GOOGLE_DRIVE_REDIRECT_URI', rtrim((string) env('APP_URL'), '/').'/auth/google-drive/callback'),
+    'redirect_uri' => env('GOOGLE_DRIVE_REDIRECT_URI', rtrim((string) env('APP_URL'), '/').'/admin/google-drive/callback'),
     'scopes' => [
         'openid',
         'email',
