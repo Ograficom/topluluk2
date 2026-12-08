@@ -74,13 +74,21 @@ class PostViewTests extends Page
             'maximum' => ['required', 'integer', 'gte:minimum', 'max:1000'],
             'interval_minutes' => ['required', 'integer', 'min:5', 'max:1440'],
         ])->validate();
-        DB::table('post_view_test_settings')->where('id', 1)->update([
-            'enabled' => $data['enabled'], 'target' => $data['target'],
-            'post_ids' => json_encode($data['target'] === 'selected' ? array_values($data['post_ids'] ?? []) : []),
-            'minimum' => $data['minimum'], 'maximum' => $data['maximum'],
-            'interval_minutes' => $data['interval_minutes'],
-            'cursor' => 0, 'next_run_at' => now()->addMinutes((int) $data['interval_minutes']),
-        ]);
+        $ids = $data['target'] === 'selected' ? array_map('intval', $data['post_ids'] ?? []) : [];
+        sort($ids);
+        DB::transaction(function () use ($data, $ids): void {
+            $settings = DB::table('post_view_test_settings')->where('id', 1)->lockForUpdate()->first();
+            $previousIds = array_map('intval', json_decode($settings->post_ids ?? '[]', true) ?: []);
+            sort($previousIds);
+            DB::table('post_view_test_settings')->where('id', 1)->update([
+                'enabled' => $data['enabled'], 'target' => $data['target'],
+                'post_ids' => json_encode($ids),
+                'minimum' => $data['minimum'], 'maximum' => $data['maximum'],
+                'interval_minutes' => $data['interval_minutes'],
+                'cursor' => $settings->target !== $data['target'] || $previousIds !== $ids ? 0 : $settings->cursor,
+                'next_run_at' => now()->addMinutes((int) $data['interval_minutes']),
+            ]);
+        });
         Notification::make()->title('Test ayarları kaydedildi')->success()->send();
     }
 
