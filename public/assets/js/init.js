@@ -341,13 +341,15 @@ async function initPlayerjs() {
   players.forEach((el) => {
     const url = (el.dataset.playerUrl || "").trim();
 
-    if (!url || el.dataset.playerInit) return;
+    if (!url || el.dataset.playerInit || el.querySelector("[data-censored]")) return;
 
     if (!el.id) {
       el.id = `playerjs-${Math.random().toString(36).slice(2)}`;
     }
 
-    new Playerjs({ id: el.id, file: url, width: "100%", height: "100%" });
+    const options = { id: el.id, file: url, width: "100%", height: "100%" };
+    if (el.dataset.playerPoster) options.poster = el.dataset.playerPoster;
+    new Playerjs(options);
     fitPlayerjsElement(el);
     requestAnimationFrame(() => fitPlayerjsElement(el));
     window.setTimeout(() => {
@@ -358,11 +360,113 @@ async function initPlayerjs() {
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initPlayerjs);
-} else {
+function startPostPlayers() {
   initPlayerjs();
+  let pending = false;
+  // Initialize newly appended posts and videos whose adult-content cover was dismissed.
+  new MutationObserver(records => {
+    if (pending || !records.some(record =>
+      [...record.addedNodes].some(node => node instanceof Element &&
+        (node.matches("[data-player-url]") || node.querySelector("[data-player-url]"))) ||
+      [...record.removedNodes].some(node => node instanceof Element && node.matches("[data-censored]"))
+    )) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      initPlayerjs();
+    });
+  }).observe(document.body, {childList: true, subtree: true});
 }
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startPostPlayers, {once: true});
+} else {
+  startPostPlayers();
+}
+
+// Reuse the existing validated post-cover upload, including dynamically opened composers.
+document.addEventListener("click", event => {
+  const button = event.target.closest?.("[data-video-cover-pick]");
+  if (!button) return;
+  const composer = button.closest(".post-create-simple");
+  composer?.querySelector("[data-post-cover-input]")?.click();
+});
+document.addEventListener("change", event => {
+  const input = event.target;
+  if (!input.matches?.("[data-post-cover-input]")) return;
+  const status = input.closest(".post-create-simple")?.querySelector("[data-video-cover-status]");
+  if (status) status.textContent = input.files?.[0]?.name || "İsteğe bağlı · JPG, PNG, WebP veya GIF";
+});
+
+// Only real landscape videos on touch devices. Preserve desktop and portrait playback.
+(() => {
+  const mobile = window.matchMedia("(pointer: coarse) and (hover: none)");
+  const attempted = new WeakSet();
+  let locked = false;
+  let lockPending = false;
+  const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const landscape = video => video.videoWidth > video.videoHeight && video.videoHeight > 0;
+  const isPostVideo = video => video instanceof HTMLVideoElement &&
+    !!video.closest(".post-uploaded-video, .medya.video, [data-player-url]") &&
+    !video.closest("[data-sansur-gizli]") &&
+    !video.closest(".post-uploaded-video, .medya.video, [data-player-url]")?.querySelector("[data-censored]");
+  async function lockLandscape() {
+    if (!mobile.matches || !fullscreen() || !screen.orientation?.lock || locked || lockPending) return;
+    const target = fullscreen();
+    lockPending = true;
+    try {
+      await screen.orientation.lock("landscape");
+      if (fullscreen() === target) locked = true;
+      else screen.orientation.unlock?.();
+    } catch (_) {
+      // Browsers may reject orientation locks; leave normal playback available.
+    } finally {
+      lockPending = false;
+    }
+  }
+  function fullscreenChanged() {
+    const target = fullscreen();
+    if (!target) {
+      if (locked) {
+        try { screen.orientation.unlock?.(); } catch (_) {}
+        locked = false;
+      }
+      return;
+    }
+    const video = target instanceof HTMLVideoElement ? target : target.querySelector("video");
+    if (isPostVideo(video) && landscape(video)) lockLandscape();
+  }
+  document.addEventListener("fullscreenchange", fullscreenChanged);
+  document.addEventListener("webkitfullscreenchange", fullscreenChanged);
+  async function expand(video) {
+    if (!mobile.matches || !isPostVideo(video) || !landscape(video) || attempted.has(video)) return;
+    if (fullscreen()) {
+      fullscreenChanged();
+      return;
+    }
+    // A browser may require an active user gesture to enter fullscreen.
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    attempted.add(video);
+    const target = video.closest("[data-player-url]") || video;
+    try {
+      if (target.requestFullscreen) {
+        await target.requestFullscreen();
+        await lockLandscape();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    } catch (_) {
+      // Keep inline playback if fullscreen is denied.
+    }
+  }
+  document.addEventListener("play", event => expand(event.target), true);
+  document.addEventListener("loadedmetadata", event => {
+    const video = event.target;
+    if (isPostVideo(video) && !video.paused) expand(video);
+  }, true);
+  document.addEventListener("ended", event => {
+    if (event.target instanceof HTMLVideoElement) attempted.delete(event.target);
+  }, true);
+})();
 
 // Select2
 if (typeof jQuery !== "undefined" && jQuery.fn?.select2) {
