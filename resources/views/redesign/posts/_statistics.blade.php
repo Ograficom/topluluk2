@@ -3,23 +3,18 @@
         $statisticsDislikes = (int) ($post->dislikes_count ?? $post->reactions()->where('type', \App\Models\PostReaction::DISLIKE)->count());
         $statisticsDate = $post->published_at ?? $post->created_at;
         $statistics = [
-            'views' => ['Gerçek görüntülenme', (int) $post->views],
+            'views' => ['Görüntülenme', (int) $post->views + (auth()->user()?->is_admin ? (int) ($r6TestViews ?? 0) : 0)],
             'comments' => ['Yorumlar', (int) ($post->comments_count ?? $post->comments()->count())],
             'ratings' => ['Değerlendirme', $statisticsLikes + $statisticsDislikes],
             'likes' => ['Beğeniler', $statisticsLikes],
             'dislikes' => ['Beğenmeme', $statisticsDislikes],
             'score' => ['Toplam puan', $statisticsLikes - $statisticsDislikes],
         ];
-        $statisticsTestViews = \App\Support\ViewerState::testViewCount($post);
-        if ($statisticsTestViews > 0) {
-            $statistics['test_views'] = ['Simüle edilen görüntülenme', $statisticsTestViews];
-            $statistics['views_with_test'] = ['Toplam (simülasyon dahil)', (int) $post->views + $statisticsTestViews];
-        }
     @endphp
     <dialog id="{{ $r6StatisticsId }}" class="post-statistics-dialog" aria-labelledby="{{ $r6StatisticsId }}-title" aria-describedby="{{ $r6StatisticsId }}-heading">
         <div class="post-statistics__header">
             <div>
-                <h2 class="post-statistics-title" id="{{ $r6StatisticsId }}-title">Gönderi istatistikleri</h2>
+                <h2 class="post-statistics-title" id="{{ $r6StatisticsId }}-title">Gönderi istatistikleri@if(auth()->user()?->is_admin && !empty($r6TestViews)) · Önizleme@endif</h2>
                 <p class="post-statistics-heading" id="{{ $r6StatisticsId }}-heading">{!! \App\Support\SpamWordMask::render($post->title) !!}</p>
             </div>
             <button class="post-statistics__close" type="button" data-post-statistics-close aria-label="İstatistik penceresini kapat" autofocus>
