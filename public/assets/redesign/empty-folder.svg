@@ -1,67 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="360 78 850 708.333" fill="none">
   <defs>
-    <linearGradient id="rear" x1="39" y1="8" x2="61" y2="91" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#f8f9fb"/>
-      <stop offset=".42" stop-color="#e8eaef"/>
-      <stop offset="1" stop-color="#c5cbd5"/>
+    <linearGradient id="rear" x1="750" y1="148" x2="750" y2="636" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d6d7d8"/>
+      <stop offset="1" stop-color="#d1d3d5"/>
     </linearGradient>
-    <linearGradient id="middle" x1="51" y1="20" x2="67" y2="91" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fafbfc"/>
-      <stop offset=".46" stop-color="#e8ebf0"/>
-      <stop offset="1" stop-color="#c8cdd6"/>
-    </linearGradient>
-    <linearGradient id="face" x1="59" y1="29" x2="78" y2="94" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffffff"/>
-      <stop offset=".46" stop-color="#f8f9fb"/>
-      <stop offset="1" stop-color="#e3e6ed"/>
-    </linearGradient>
-    <linearGradient id="bevel" x1="58" y1="27" x2="76" y2="94" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffffff"/>
-      <stop offset=".45" stop-color="#eff1f5"/>
-      <stop offset="1" stop-color="#cbd1da"/>
-    </linearGradient>
-    <linearGradient id="rearEdge" x1="32" y1="13" x2="47" y2="88" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffffff" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#bfc6d1" stop-opacity=".55"/>
-    </linearGradient>
-    <linearGradient id="middleEdge" x1="43" y1="24" x2="56" y2="89" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffffff" stop-opacity=".95"/>
-      <stop offset="1" stop-color="#bfc6d1" stop-opacity=".55"/>
+    <linearGradient id="front" x1="790" y1="312" x2="790" y2="718" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#eff0f2"/>
+      <stop offset="1" stop-color="#edeef0"/>
     </linearGradient>
   </defs>
-  <!-- Smooth, closed silhouettes with rounded shoulders and continuous curves. -->
-  <path d="M11.4 35.2
-           C9.5 27.1 14.2 21.6 22.3 19.8
-           L33.4 17.3
-           C37.3 16.4 38.9 14.8 40.2 11.8
-           C41.6 8.6 44.1 6.9 48.1 6
-           L59.4 3.6
-           C64.2 2.6 67.7 4.7 69.4 9.2
-           C71 13.2 74.3 14.6 78.6 13.7
-           L88.9 11.4
-           C97 9.7 102.4 14.2 104 22.3
-           L109.4 49
-           C111 57.1 106.7 63.9 99 67.2
-           L43.7 90.3
-           C33.4 94.4 25.1 89.5 22.6 80.1
-           Z" fill="url(#rear)" stroke="url(#rearEdge)" stroke-width=".7" stroke-linejoin="round"/>
-  <path d="M23.5 42.9
-           C21.8 34.8 26.7 28.6 34.7 26.9
-           L95.1 13.9
-           C103.2 12.2 109.4 16.6 110.8 24.7
-           L114 45.1
-           C115.4 53.6 110.8 60.2 103.5 64.2
-           L45.4 89.6
-           C36.4 93.6 28.6 89.2 26.8 79.7
-           Z" fill="url(#middle)" stroke="url(#middleEdge)" stroke-width=".8" stroke-linejoin="round"/>
-  <path d="M29.2 77.3
-           L39.4 44.7
-           C41.4 38.3 45.9 34.1 52.4 32.7
-           L104.3 21.6
-           C112.2 19.9 117.1 25.3 114.8 33.1
-           L102.5 72.2
-           C100.7 78.1 96.3 82.1 90.3 83.4
-           L43 93.5
-           C33.1 95.6 26.1 87.2 29.2 77.3
-           Z" fill="url(#face)" stroke="url(#bevel)" stroke-width="1" stroke-linejoin="round"/>
+  <path fill="url(#rear)" d="M386 636V234C386 187 426 148 475 148H695C715 148 728 159 741 178L750 191C759 205 771 211 787 211H1052C1086 211 1114 237 1114 270V295H540C507 295 480 316 470 350L386 636Z"/>
+  <path fill="url(#front)" d="M540 312H1156C1179 312 1194 330 1186 353L1087 663C1078 695 1051 718 1018 718H440C409 718 386 696 395 670L487 353C494 329 515 312 540 312Z"/>
 </svg>
