@@ -3,7 +3,7 @@
         $statisticsDislikes = (int) ($post->dislikes_count ?? $post->reactions()->where('type', \App\Models\PostReaction::DISLIKE)->count());
         $statisticsDate = $post->published_at ?? $post->created_at;
         $statistics = [
-            'views' => ['Görüntülenme', (int) $post->views],
+            'views' => ['Gerçek görüntülenme', (int) $post->views],
             'comments' => ['Yorumlar', (int) ($post->comments_count ?? $post->comments()->count())],
             'ratings' => ['Değerlendirme', $statisticsLikes + $statisticsDislikes],
             'likes' => ['Beğeniler', $statisticsLikes],
@@ -12,8 +12,8 @@
         ];
         $statisticsTestViews = \App\Support\ViewerState::testViewCount($post);
         if ($statisticsTestViews > 0) {
-            $statistics['test_views'] = ['Test görüntülenmesi', $statisticsTestViews];
-            $statistics['views_with_test'] = ['Toplam (test dahil)', (int) $post->views + $statisticsTestViews];
+            $statistics['test_views'] = ['Simüle edilen görüntülenme', $statisticsTestViews];
+            $statistics['views_with_test'] = ['Toplam (simülasyon dahil)', (int) $post->views + $statisticsTestViews];
         }
     @endphp
     <dialog id="{{ $r6StatisticsId }}" class="post-statistics-dialog" aria-labelledby="{{ $r6StatisticsId }}-title" aria-describedby="{{ $r6StatisticsId }}-heading">
