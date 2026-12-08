@@ -65,7 +65,7 @@ Schedule::command('seo:google-sync --inspect')
     ->appendOutputTo(storage_path('logs/search-console-inspection.log'));
 
 Schedule::command('seo:pagespeed')
-    ->dailyAt('05:00')
+    ->dailyAt('08:00')
     ->timezone('Europe/Istanbul')
     ->when(fn () => filled(config('services.pagespeed.key')))
     ->name('pagespeed-daily')
