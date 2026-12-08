@@ -38,6 +38,22 @@ class SitePageFeedbackTest extends TestCase
             ->assertSee('form="site-feedback-form"', false);
     }
 
+    public function test_site_page_skeleton_keeps_real_content_in_server_rendered_html(): void
+    {
+        $page = SitePage::query()->create([
+            'title' => 'Bilgi sayfası',
+            'slug' => 'skeleton-test',
+            'content' => '<p>Gerçek sayfa içeriği.</p>',
+            'is_published' => true,
+        ]);
+
+        $this->get(route('pages.show', $page->slug))
+            ->assertOk()
+            ->assertSee('data-site-page-skeleton>', false)
+            ->assertSee('site-page-sk-shimmer', false)
+            ->assertSee('<p>Gerçek sayfa içeriği.</p>', false);
+    }
+
     public function test_unpublished_page_and_invalid_feedback_are_rejected(): void
     {
         $page = SitePage::query()->create(['title' => 'Taslak', 'slug' => 'feedback-draft', 'is_published' => false]);

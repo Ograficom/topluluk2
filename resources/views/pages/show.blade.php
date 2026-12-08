@@ -6,6 +6,7 @@
 @section('robots', ($page->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
 @section('og_type', 'article')
 @push('head')
+    @include('pages._skeleton')
     <script type="application/ld+json">
         {!! json_encode([
             '@@context' => 'https://schema.org',
@@ -33,7 +34,7 @@
 @endpush
 
 @section('content')
-    <article class="card card-body">
+    <article class="card card-body" data-site-page-skeleton>
         <h1>{{ $page->title }}</h1>
 
         <div class="editor">

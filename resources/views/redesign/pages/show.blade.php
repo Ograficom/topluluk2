@@ -8,6 +8,7 @@
 @section('robots', ($page->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
 @section('og_type', 'article')
 @push('head')
+    @include('pages._skeleton')
     <script type="application/ld+json">
         {!! json_encode([
             '@@context' => 'https://schema.org',
@@ -40,7 +41,7 @@
             ->orderByRaw("CASE WHEN slug = ? THEN 0 ELSE 1 END", ['rules'])
             ->orderBy('footer_sort_order')->orderBy('id')->get(['title', 'slug']);
     @endphp
-    <div class="r6-site-page-tabs-wrap">
+    <div class="r6-site-page-tabs-wrap" data-site-page-tabs>
     <div class="r6-site-page-tabs-scroll">
     <nav class="r6-site-page-tabs" aria-label="Site sayfaları">
         @foreach ($r6SitePages as $siteTab)
@@ -183,7 +184,7 @@
             });
         })();
     </script>
-    <article class="kart makale sayfa-m">
+    <article class="kart makale sayfa-m" data-site-page-skeleton>
         <h1>{{ $page->title }}</h1>
         <div class="metin editor">
             {!! $page->content !!}
