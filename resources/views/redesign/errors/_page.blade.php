@@ -25,7 +25,7 @@
 </head>
 <body class="r6">
     <header class="ust"><div class="ust-ic" style="display:flex;justify-content:center">
-        <a href="{{ url('/') }}" class="logo" style="margin:0" aria-label="OgraFi ana sayfa"><img src="{{ asset('assets/img/meta/logo.svg') }}" alt="" width="27" height="27"><span class="logo-text">OgraFi</span></a>
+        <a href="{{ url('/') }}" class="logo" style="margin:0" aria-label="OgraFi ana sayfa"><img src="{{ url('/site-branding/logo') }}" alt="" width="27" height="27" style="object-fit:contain" onerror="this.onerror=null;this.src='{{ asset('assets/img/meta/logo.svg') }}';"><span class="logo-text">OgraFi</span></a>
     </div></header>
     <div class="duzen tek orta">
         <main class="akis">

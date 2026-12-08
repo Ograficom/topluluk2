@@ -64,7 +64,7 @@
 <body>
     <main class="error-page">
         <a class="error-brand" href="{{ url('/') }}" aria-label="OgraFi ana sayfa">
-            <img src="{{ asset('assets/img/meta/logo.svg') }}" alt="">
+            <img src="{{ url('/site-branding/logo') }}" alt="" onerror="this.onerror=null;this.src='{{ asset('assets/img/meta/logo.svg') }}';">
             <span>OgraFi</span>
         </a>
         <div class="error-visual" aria-hidden="true">
