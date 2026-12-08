@@ -909,7 +909,7 @@
                 </article>
             @endif
         @empty
-            <section class="kart bos"><x-redesign.icon name="file-text" /><b>Henüz yazı yok</b><p>{{ $r6Me ? 'İlk yazını yazdığında burada görünecek.' : 'Yazdığında burada görünecek.' }}</p>@if ($r6Me)<a class="mavi" href="{{ route('posts.create') }}" data-post-composer-trigger>Yazı yaz</a>@endif</section>
+            <section class="kart bos"><img src="{{ asset('assets/redesign/empty-posts.svg') }}" width="34" height="34" alt="" aria-hidden="true" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;" /><b>Henüz yazı yok</b><p>{{ $r6Me ? 'İlk yazını yazdığında burada görünecek.' : 'Yazdığında burada görünecek.' }}</p>@if ($r6Me)<a class="mavi" href="{{ route('posts.create') }}" data-post-composer-trigger>Yazı yaz</a>@endif</section>
         @endforelse
         @include('layouts._pagination', ['paginator' => $posts])
     </div>
