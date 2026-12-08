@@ -550,3 +550,46 @@ if (tagsInput && typeof Tagify !== "undefined") {
       valuesArr.map((item) => item.value).join(","),
   });
 }
+
+
+// Post audience: the same icon-only control works in full-page and live composers.
+(() => {
+  const control = "[data-post-audience-control]";
+  const close = (root, restoreFocus = false) => {
+    root.querySelector(".post-audience-menu").hidden = true;
+    const trigger = root.querySelector("[data-post-audience-trigger]");
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus();
+  };
+  document.addEventListener("click", event => {
+    const root = event.target.closest?.(control);
+    document.querySelectorAll(control).forEach(other => { if (other !== root) close(other); });
+    if (!root) return;
+    const trigger = root.querySelector("[data-post-audience-trigger]");
+    const menu = root.querySelector(".post-audience-menu");
+    const choice = event.target.closest("[data-post-audience-choice]");
+    if (choice) {
+      const value = choice.dataset.postAudienceChoice;
+      if (!["public", "friends"].includes(value)) return;
+      root.querySelector('input[name="audience"]').value = value;
+      root.querySelectorAll("[data-audience-icon]").forEach(icon => icon.toggleAttribute("hidden", icon.dataset.audienceIcon !== value));
+      root.querySelectorAll("[data-post-audience-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.postAudienceChoice === value)));
+      const label = value === "friends" ? "Arkadaşlar" : "Herkese açık";
+      trigger.setAttribute("aria-label", "Görünürlük: " + label);
+      trigger.title = label;
+      close(root, true);
+    } else if (event.target.closest("[data-post-audience-trigger]")) {
+      menu.hidden = !menu.hidden;
+      trigger.setAttribute("aria-expanded", String(!menu.hidden));
+      if (!menu.hidden && event.detail === 0) menu.querySelector('[aria-pressed="true"]')?.focus();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    const root = event.target.closest?.(control);
+    if (root && event.key === "Escape" && !root.querySelector(".post-audience-menu").hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      close(root, true);
+    }
+  }, true);
+})();
