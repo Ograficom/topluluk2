@@ -114,7 +114,7 @@ class PostInteractionController extends Controller
 
     private function ensureQuoteSource(Request $request, Post $post): void
     {
-        abort_unless(Post::query()->published()->whereKey($post->id)->exists() && ! $post->advertisement_id, 404);
+        abort_unless(Post::query()->published()->whereKey($post->id)->exists() && ! $post->advertisement_id && $post->audience !== 'friends', 404);
         abort_if($post->is_adult && ! $request->user()->show_adult_content, 404);
         abort_if($request->user()->blockedUsers()->whereKey($post->user_id)->exists()
             || $request->user()->blockedByUsers()->whereKey($post->user_id)->exists(), 404);
