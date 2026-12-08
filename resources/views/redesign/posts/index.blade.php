@@ -155,7 +155,7 @@
             @endif
         @else
             <section class="kart bos">
-                <x-redesign.icon name="newspaper" />
+                <img src="{{ asset('assets/redesign/empty-folder.webp') }}" alt="" width="120" height="100" decoding="async" style="display:block;width:120px;max-width:100%;height:auto;object-fit:contain;border-radius:12px;margin-inline:auto;">
                 <b>Henüz yayınlanmış yazı yok</b>
                 <p>İlk yazılar yayınlandığında burada görünecek.</p>
             </section>
