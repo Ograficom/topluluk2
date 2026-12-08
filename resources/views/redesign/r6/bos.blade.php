@@ -1,7 +1,7 @@
 {{-- Boş durum kartı. --}}
 <section class="kart bos">
     @if (filled($gorsel ?? null))
-        <img src="{{ asset($gorsel) }}" alt="" width="104" height="104" decoding="async" draggable="false" style="display:block;width:104px;height:104px;max-width:100%;object-fit:contain;border-radius:50%;margin-bottom:4px">
+        <img src="{{ asset($gorsel) }}" alt="" width="96" height="96" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:96px;height:96px;max-width:100%;object-fit:contain;flex-shrink:0;border-radius:50%;margin:0 auto 4px;">
     @else
         <x-redesign.icon :name="$ikon ?? 'inbox'" />
     @endif
