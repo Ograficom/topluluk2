@@ -10,8 +10,7 @@
     $r6ShareId = 'r6Paylas'.$post->id.($r6ShareSuffix ?? '');
     $r6StatisticsId = 'r6Stats-'.\Illuminate\Support\Str::uuid();
     $r6PostUrl = route('posts.show', $post);
-    $r6TestViews = \App\Support\ViewerState::testViewCount($post);
-    $r6DisplayViews = (int) $post->views + $r6TestViews;
+    $r6DisplayViews = (int) $post->views;
 @endphp
 <div class="alt">
     <a class="adug" href="{{ $r6PostUrl }}#comments" aria-label="Yorumlar, {{ $post->comments_count ?? 0 }}"><i><x-redesign.icon name="message-circle" /></i>{{ ($post->comments_count ?? 0) ? \App\Support\CompactNumber::format($post->comments_count) : '' }}</a>
@@ -42,8 +41,8 @@
         </span>
     </span>
     <span class="sag-g">
-        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" @if($r6TestViews) title="Test görüntülenmeleri dahil" @endif aria-label="{{ number_format($r6DisplayViews, 0, ',', '.') }} görüntülenme{{ $r6TestViews ? ', test görüntülenmeleri dahil' : '' }}, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i><span>{{ \App\Support\CompactNumber::format($r6DisplayViews) }}@if($r6TestViews)<small style="font-size:10px;color:var(--muted);margin-left:3px">Test dahil</small>@endif</span></button>
+        <button class="adug post-statistics-trigger" type="button" data-post-statistics-open aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ $r6StatisticsId }}" aria-label="{{ number_format($r6DisplayViews, 0, ',', '.') }} görüntülenme, gönderi istatistiklerini göster"><i><x-redesign.icon name="eye" /></i><span>{{ \App\Support\CompactNumber::format($r6DisplayViews) }}</span></button>
     </span>
 </div>
 
-@include('posts._statistics', ['post' => $post, 'r6StatisticsId' => $r6StatisticsId, 'r6TestViews' => $r6TestViews])
+@include('posts._statistics', ['post' => $post, 'r6StatisticsId' => $r6StatisticsId])

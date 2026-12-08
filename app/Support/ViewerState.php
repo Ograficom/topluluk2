@@ -49,7 +49,7 @@ final class ViewerState
             return;
         }
 
-        $known = request()->attributes->get('r6.counts', ['bookmarks' => [], 'reposts' => [], 'reactions' => [], 'test_views' => []]);
+        $known = request()->attributes->get('r6.counts', ['bookmarks' => [], 'reposts' => [], 'reactions' => []]);
         $missing = $ids->reject(fn ($id) => array_key_exists($id, $known['bookmarks']))->values();
         if ($missing->isEmpty()) {
             return;
@@ -58,15 +58,11 @@ final class ViewerState
         $bookmarks = DB::table('post_bookmarks')->whereIn('post_id', $missing)->groupBy('post_id')->selectRaw('post_id, count(*) as aggregate')->pluck('aggregate', 'post_id');
         $reposts = DB::table('post_reposts')->whereIn('post_id', $missing)->groupBy('post_id')->selectRaw('post_id, count(*) as aggregate')->pluck('aggregate', 'post_id');
         $reactions = Reactions::forPosts($missing);
-        $testViews = self::remember('r6.test_views_table', fn () => \Illuminate\Support\Facades\Schema::hasTable('post_view_test_counts'))
-            ? DB::table('post_view_test_counts')->whereIn('post_id', $missing)->pluck('simulated_views', 'post_id')
-            : collect();
 
         foreach ($missing as $id) {
             $known['bookmarks'][$id] = (int) ($bookmarks[$id] ?? 0);
             $known['reposts'][$id] = (int) ($reposts[$id] ?? 0);
             $known['reactions'][$id] = $reactions[$id] ?? [];
-            $known['test_views'][$id] = (int) ($testViews[$id] ?? 0);
         }
 
         request()->attributes->set('r6.counts', $known);
@@ -92,13 +88,6 @@ final class ViewerState
         self::prime([$postId]);
 
         return request()->attributes->get('r6.counts')['reactions'][$postId] ?? [];
-    }
-
-    public static function testViewCount(\App\Models\Post $post): int
-    {
-        if ($post->advertisement_id || $post->audience !== 'public' || !$post->is_published || $post->is_spam) return 0;
-        self::prime([(int) $post->id]);
-        return request()->attributes->get('r6.counts')['test_views'][$post->id] ?? 0;
     }
 
     private static function remember(string $key, callable $resolve): mixed
