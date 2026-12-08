@@ -77,4 +77,36 @@ class PostCollaborationTest extends TestCase
         $this->getJson(route('collaborations.suggestions', ['q' => 'sample']))
             ->assertOk()->assertJsonCount(1)->assertJsonPath('0.avatar', asset('storage/avatars/sample.png'));
     }
+
+    public function test_avatar_stack_uses_visible_accepted_coauthors_and_real_overflow_count(): void
+    {
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+        $visible = User::factory()->count(3)->create();
+        $blocked = User::factory()->create(['name' => 'Hidden coauthor']);
+        $pending = User::factory()->create(['name' => 'Pending coauthor']);
+        $post = $this->postFor($owner);
+
+        foreach ($visible->concat([$blocked]) as $coauthor) {
+            $post->collaborators()->attach($coauthor->id, ['accepted_at' => now()]);
+        }
+        $post->collaborators()->attach($pending->id);
+        $viewer->blockedUsers()->attach($blocked->id);
+        $this->actingAs($viewer);
+
+        $html = view('posts._coauthors', ['post' => $post, 'avatarsOnly' => true])->render();
+
+        $this->assertSame(2, substr_count($html, 'class="post-coauthor-avatar"'));
+        $this->assertStringContainsString('class="post-coauthor-avatar-count"', $html);
+        $this->assertStringContainsString('+1</span>', $html);
+        $this->assertStringNotContainsString('Hidden coauthor', $html);
+        $this->assertStringNotContainsString('Pending coauthor', $html);
+
+        $labels = view('posts._coauthors', ['post' => $post])->render();
+        foreach ($visible as $coauthor) {
+            $this->assertStringContainsString(route('profiles.show', $coauthor), $labels);
+        }
+        $this->assertStringContainsString('Ortak gönderi', $labels);
+        $this->assertStringNotContainsString('<img', $labels);
+    }
 }
