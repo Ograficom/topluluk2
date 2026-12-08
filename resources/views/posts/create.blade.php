@@ -377,6 +377,9 @@
         <button type="button" class="repost-tool-btn" title="Video dosyası yükle" aria-label="Video dosyası yükle" data-repost-file>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6M9 17h4"></path></svg>
         </button>
+        <button type="button" class="repost-tool-btn" title="Video kapak fotoğrafı" aria-label="Video kapak fotoğrafı ekle" data-video-cover-pick>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m10 9 5 3-5 3z" stroke-linejoin="round"/></svg>
+        </button>
         <button type="button" class="repost-tool-btn" title="Etiket" aria-label="Etiket" data-composer-tags-toggle aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h15M3.5 15h15"></path></svg>
         </button>
@@ -520,6 +523,11 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
                     <span>Video servislerinden bir video bağlantısı ekleyebilirsiniz.</span>
                 </p>
+                <button type="button" class="repost-tool-btn" data-video-cover-pick style="width:auto;gap:8px;margin-top:12px;padding:0 12px">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m10 9 5 3-5 3z" stroke-linejoin="round"/></svg>
+                    Kapak fotoğrafı seç
+                </button>
+                <p class="post-video-hint" data-video-cover-status aria-live="polite">İsteğe bağlı · JPG, PNG, WebP veya GIF</p>
             </div>
         </div>
     </div>

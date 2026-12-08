@@ -5,8 +5,13 @@
     çizer; kapağa ya da Göster'e basınca açılır. Kapak kalkana dek altındaki bağlantılar klavyeyle açılmaz.
 --}}
 @php
+    $hasVideo = filled($post->video_path) || filled($post->video_url);
+    $videoPoster = ($hideCover ?? false) ? null : $post->coverImageUrl();
+    if ($videoPoster && ! auth()->user()?->show_adult_content && in_array($videoPoster, (array) $post->adultImageUrls(), true)) {
+        $videoPoster = null;
+    }
     $mediaUrls = collect(array_merge(
-        ($hideCover ?? false) ? [] : array_filter([$post->coverImageUrl()]),
+        (($hideCover ?? false) || $hasVideo) ? [] : array_filter([$post->coverImageUrl()]),
         ($coverOnly ?? false) ? [] : $post->galleryImageUrls(),
     ))->unique()->values();
     $individualAdultUrls = ! auth()->user()?->show_adult_content ? $mediaUrls->intersect($post->adultImageUrls())->values() : collect();
@@ -24,7 +29,7 @@
                 <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-upload"><x-redesign.icon name="eye" />Göster</button>
             </div>
         @endif
-        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if (! ($hideCover ?? false) && $post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
+        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if ($videoPoster) poster="{{ $videoPoster }}" @endif>
             <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
             Tarayıcınız video oynatmayı desteklemiyor.
         </video>
@@ -32,7 +37,7 @@
 @endif
 
 @if (filled($post->video_url))
-    <div class="medya video post__media post__media-video is-media-loading" data-player-url="{{ $post->video_url }}" data-player-script="{{ asset('assets/libs/playerjs/playerjs.js') }}">
+    <div class="medya video post__media post__media-video is-media-loading" data-player-url="{{ $post->video_url }}" data-player-script="{{ asset('assets/libs/playerjs/playerjs.js') }}" @if ($videoPoster) data-player-poster="{{ $videoPoster }}" @endif>
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-video">
                 <span>18+ içerik</span>
