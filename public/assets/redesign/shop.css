@@ -426,7 +426,7 @@ dialog.shp-modal.dar{width:400px}
 .shp-urun-metin h2{margin:0 0 8px;font:600 18px/24px var(--font);color:var(--ink)}
 .shp-galeri.sigdir .shp-galeri-serit img,.shp-galeri.sigdir .shp-galeri-kucuk img{object-fit:contain;padding:6%}
 
-/* Bilgisayarda: fotoğraflar solda ızgarada (ilki büyük, sonra ikişer; tek kalan son da büyük), kutu sağda yapışkan,
+/* Bilgisayarda: fotoğraflar solda ızgarada (ilki büyük, diğerleri dörder küçük fotoğraf), kutu sağda yapışkan,
    açıklama ve özellikler fotoğrafların altında */
 @media (min-width: 1101px){
   .shp-urun-sayfa .shp-urun-ana{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"galeri bilgi" "metin bilgi";column-gap:36px;row-gap:34px}
@@ -435,9 +435,10 @@ dialog.shp-modal.dar{width:400px}
   .shp-urun-sayfa .shp-urun-metin{grid-area:metin}
   .shp-urun-sayfa .shp-galeri-ana{aspect-ratio:auto;overflow:visible;border-radius:0;background:none}
   .shp-urun-sayfa .shp-galeri-ana.tek-simge{aspect-ratio:1;border-radius:var(--shp-r);background:var(--shp-zemin)}
-  .shp-urun-sayfa .shp-galeri-serit{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:auto;overflow:visible;scroll-snap-type:none}
+  .shp-urun-sayfa .shp-galeri-serit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;height:auto;overflow:visible;scroll-snap-type:none}
   .shp-urun-sayfa .shp-galeri-serit > a{display:block;aspect-ratio:1;height:auto;border-radius:var(--shp-r);overflow:hidden;background:var(--shp-zemin);cursor:zoom-in}
-  .shp-urun-sayfa .shp-galeri-serit > a:first-child,.shp-urun-sayfa .shp-galeri-serit > a:last-child:nth-child(even){grid-column:span 2}
+  .shp-urun-sayfa .shp-galeri-serit > a:first-child{grid-column:1 / -1}
+  .shp-urun-sayfa .shp-galeri-serit > a:not(:first-child){border-radius:12px}
   .shp-urun-sayfa .shp-galeri-serit > a img{transition:transform .35s ease}
   .shp-urun-sayfa .shp-galeri-serit > a:hover img{transform:scale(1.03)}
   .shp-urun-sayfa .shp-galeri-serit > a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
