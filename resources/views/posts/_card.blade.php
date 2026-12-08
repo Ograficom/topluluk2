@@ -2,6 +2,15 @@
     <section class="card-body">
         <header class="post__header">
             <div class="user-box">
+                @php
+    $coauthorList = $post->advertisement_id ? collect() : $post->coauthors;
+    if (auth()->check() && $coauthorList->isNotEmpty()) {
+        $coauthorList = $coauthorList->reject(fn ($coauthor) => \App\Services\PostCollaboration::blocked(auth()->user(), $coauthor));
+    }
+@endphp
+                @if ($coauthorList->isNotEmpty())
+                    <span class="post-coauthor-avatar-stack" style="display:inline-flex;align-items:center;flex:none;isolation:isolate;vertical-align:middle">
+                @endif
                 @if ($post->user)
                     <a href="{{ route('profiles.show', $post->user) }}" class="avatar">
                         <img src="{{ $post->user->avatarUrl() }}" alt="" width="40" height="40" loading="lazy">
@@ -11,7 +20,10 @@
                         <img src="{{ asset('assets/img/noavatar.png') }}" alt="" width="40" height="40">
                     </span>
                 @endif
-
+                @if ($coauthorList->isNotEmpty())
+                    @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList, 'avatarsOnly' => true])
+                    </span>
+                @endif
                 <div class="user-box-content">
                     <a href="{{ $post->user ? route('profiles.show', $post->user) : route('posts.index') }}" class="name">
                         <span class="name-text">{{ $post->user?->displayName() ?? 'OgraFi yazarı' }}</span>
@@ -25,7 +37,7 @@
                         @endif
                     </a>
 
-                    @include('posts._coauthors', ['post' => $post])
+                    @include('posts._coauthors', ['post' => $post, 'coauthorList' => $coauthorList])
                     <div class="meta">
                         @if ($post->channel)
                             <a href="{{ route('channels.show', $post->channel) }}">{{ $post->channel->name }}</a>
