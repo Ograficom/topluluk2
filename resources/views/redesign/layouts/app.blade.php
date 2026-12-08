@@ -164,6 +164,9 @@
     @auth
         @vite('resources/js/app.js')
     @endauth
+    @if ((request()->routeIs('posts.index') && ! request()->filled('q')) || request()->routeIs('profiles.show', 'profiles.legacy', 'channels.show'))
+        @include('redesign.r6.skeleton')
+    @endif
     @stack('head')
     <script type="application/ld+json">
         {!! json_encode([
