@@ -495,3 +495,5 @@ Route::get('/channels/{channel:slug}', [ChannelController::class, 'show'])->name
 Route::get('/@{identifier}/koleksiyon', [CollectionController::class, 'show'])->name('collection.user');
 Route::get('/@{identifier}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/users/{identifier}', [ProfileController::class, 'show'])->name('profiles.legacy');
+
+require __DIR__.'/google-drive.php';
