@@ -8,12 +8,16 @@
 .nav.hizmetler a > span{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .nav.hizmetler a small{font:400 13px/16px var(--font);color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav.hizmetler a small.gri-n{color:var(--muted)}
-/* Shop açılış kampanyası: yalnızca alt yazıda yumuşak RGB renk döngüsü. */
-.nav.hizmetler a small.shop-opening-note{--shop-rgb-red:#b91c1c;--shop-rgb-green:#047857;--shop-rgb-blue:#1554c5;--shop-rgb-purple:#9333b5;font:600 12px/16px var(--font);white-space:normal;overflow:visible;text-overflow:clip;color:var(--shop-rgb-blue);animation:shop-opening-rgb 5s linear infinite}
-html[data-theme=dark] .nav.hizmetler a small.shop-opening-note{--shop-rgb-red:#fca5a5;--shop-rgb-green:#6ee7b7;--shop-rgb-blue:#93c5fd;--shop-rgb-purple:#e9b6ff}
+/* Shop açılış kampanyası: harflerin üzerinden soldan sağa akan kesintisiz RGB dalgası. */
+.nav.hizmetler a small.shop-opening-note{--shop-rgb-red:#c52239;--shop-rgb-orange:#a94c00;--shop-rgb-green:#087a45;--shop-rgb-cyan:#00788e;--shop-rgb-blue:#1554c5;--shop-rgb-purple:#9333b5;font:600 12px/16px var(--font);white-space:normal;overflow:visible;text-overflow:clip;color:var(--shop-rgb-blue);width:fit-content;max-width:100%}
+html[data-theme=dark] .nav.hizmetler a small.shop-opening-note{--shop-rgb-red:#ff7188;--shop-rgb-orange:#ffb567;--shop-rgb-green:#73f2a5;--shop-rgb-cyan:#70e7ff;--shop-rgb-blue:#93b8ff;--shop-rgb-purple:#e6a0ff}
 .nav.hizmetler a:has(.shop-opening-note){min-height:46px;height:auto;padding-block:5px}
-@keyframes shop-opening-rgb{0%,100%{color:var(--shop-rgb-red)}25%{color:var(--shop-rgb-green)}50%{color:var(--shop-rgb-blue)}75%{color:var(--shop-rgb-purple)}}
-@media(prefers-reduced-motion:reduce){.nav.hizmetler a small.shop-opening-note{animation:none;color:var(--shop-rgb-blue)}}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  .nav.hizmetler a small.shop-opening-note{background-image:linear-gradient(90deg,var(--shop-rgb-red) 0%,var(--shop-rgb-orange) 8.333%,var(--shop-rgb-green) 16.667%,var(--shop-rgb-cyan) 25%,var(--shop-rgb-blue) 33.333%,var(--shop-rgb-purple) 41.667%,var(--shop-rgb-red) 50%,var(--shop-rgb-orange) 58.333%,var(--shop-rgb-green) 66.667%,var(--shop-rgb-cyan) 75%,var(--shop-rgb-blue) 83.333%,var(--shop-rgb-purple) 91.667%,var(--shop-rgb-red) 100%);background-size:200% 100%;background-repeat:no-repeat;background-position:100% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shop-opening-rgb-wave 3s linear infinite}
+}
+@keyframes shop-opening-rgb-wave{from{background-position:100% 50%}to{background-position:0% 50%}}
+@media(prefers-reduced-motion:reduce){.nav.hizmetler a small.shop-opening-note{animation:none}}
+@media(forced-colors:active){.nav.hizmetler a small.shop-opening-note{background:none;color:LinkText;-webkit-text-fill-color:currentColor;animation:none}}
 /* alt kisim: QR 72 px, not 15/22, magaza simgeleri 32 px kutuda 24 px (dtf) */
 .sol-alt.footer{margin:22px 0 0;padding:0 10px;font:400 15px/22px var(--font);color:var(--muted)}
 .sol-alt.footer a::after{content:none}
