@@ -662,7 +662,6 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .r6-card-sub-menu{order:3;position:relative;flex:none}
 .r6-card-sub-menu summary{list-style:none}
 .r6-card-sub-menu summary::-webkit-details-marker{display:none}
-.r6-card-subscription>form[data-r6-durum="0"]~.r6-card-sub-menu{display:none}
 .r6-card-sub-options{position:absolute;right:0;top:36px;z-index:40;width:190px;max-width:calc(100vw - 32px);box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 5px 18px #0002}
 .r6-card-sub-options a{display:flex;align-items:center;gap:9px;min-height:34px;box-sizing:border-box;padding:7px 9px;color:var(--ink);font:400 13px/18px var(--font);white-space:nowrap;border-radius:7px}
 .r6-card-sub-options a svg{width:16px;height:16px;flex:none;color:var(--muted)}
@@ -728,10 +727,9 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
   .yazar .r6-card-subscription .abone,.yazar .r6-card-subscription .r6-sub-more,.yazar .r6-card-subscription .r6-sub-bell{width:28px;min-width:28px;height:28px;padding:0;justify-content:center}
 }
 
-/* Mobile: subscribed authors use the bell and overflow menu; unsubscribe stays in the menu. */
+/* Mobile: subscribed authors use the bell; the independent post menu remains visible. */
 @media(max-width:700px){
   .yazar .r6-card-subscription>form[data-r6-durum="1"]{display:none}
-  .yazar .r6-card-subscription>form[data-r6-durum="1"]~.r6-card-sub-menu{display:block}
 }
 
 /* Identical owner post actions in cards and detail views. */
@@ -785,4 +783,19 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 @media(max-width:700px) {
     .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions] { gap:5px; }
     .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>:is(.r6-summary-trigger,.r6-guest-subscribe) { padding:0 8px;font-size:12px; }
+}
+
+/* Signed-in readers always retain the overflow control, regardless of follow state. */
+.r6-post-header-actions[data-member-post-actions]>[data-member-post-menu] {
+    display:block!important;visibility:visible;flex-shrink:0;
+}
+@media(max-width:700px) {
+    .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-member-post-actions]>.r6-summary-trigger {
+        width:auto;min-width:0;padding:0 8px;gap:4px!important;font-size:12px;
+    }
+    .r6-post-header-actions[data-member-post-actions]>.r6-summary-trigger .r6-summary-trigger-label { display:inline; }
+    .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-member-post-actions]>.r6-card-subscription>form[data-r6-durum="0"]>.abone {
+        width:auto;min-width:0;padding:0 8px;gap:4px;font-size:12px;
+    }
+    .r6-post-header-actions[data-member-post-actions]>.r6-card-subscription>form[data-r6-durum="0"]>.abone>.yazi-t { display:inline; }
 }
