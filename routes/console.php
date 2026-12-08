@@ -96,3 +96,7 @@ Schedule::command('google-drive:system-backup')
     ->withoutOverlapping(1440)
     ->runInBackground()
     ->onFailure(fn () => logger()->error('Google Drive daily system backup failed.'));
+
+// Synthetic counters are isolated from live traffic and advertising metrics.
+Schedule::call(fn () => app(\App\Services\PostViewTestSimulator::class)->run())
+    ->everyFiveMinutes()->name('post-view-test-simulator')->withoutOverlapping();
