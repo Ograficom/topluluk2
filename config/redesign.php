@@ -75,7 +75,7 @@ return [
     */
     'services' => [
         ['name' => 'Santral', 'route' => 'santral', 'path' => '/santral', 'icon' => 'radio-tower', 'note' => null],
-        ['name' => 'Shop', 'route' => 'shop', 'path' => '/shop', 'icon' => 'shopping-bag', 'note' => null],
+        ['name' => 'Shop', 'route' => 'shop', 'path' => '/shop', 'icon' => 'shopping-bag', 'note' => 'Açılışa Özel %10 indirim'],
     ],
 
     /*
