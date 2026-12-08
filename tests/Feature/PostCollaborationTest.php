@@ -115,7 +115,9 @@ class PostCollaborationTest extends TestCase
         foreach ($visible as $coauthor) {
             $this->assertStringContainsString(route('profiles.show', $coauthor), $labels);
         }
-        $this->assertStringContainsString('Ortak gönderi', $labels);
+        $this->assertStringNotContainsString('Ortak gönderi', $labels);
+        $this->assertStringNotContainsString('>ve<', $labels);
+        $this->assertSame(3, substr_count($labels, 'class="post-coauthor-divider"'));
         $this->assertStringNotContainsString('<img', $labels);
     }
 }
