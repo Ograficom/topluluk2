@@ -2,19 +2,26 @@
         $statisticsLikes = (int) ($post->likes_count ?? $post->reactions()->where('type', \App\Models\PostReaction::LIKE)->count());
         $statisticsDislikes = (int) ($post->dislikes_count ?? $post->reactions()->where('type', \App\Models\PostReaction::DISLIKE)->count());
         $statisticsDate = $post->published_at ?? $post->created_at;
+        $r6TestViews = (int) ($r6TestViews ?? \App\Support\ViewerState::testViewCount($post));
         $statistics = [
-            'views' => ['Görüntülenme', (int) $post->views + (auth()->user()?->is_admin ? (int) ($r6TestViews ?? 0) : 0)],
+            'views' => [$r6TestViews ? 'Görüntülenme (test dahil)' : 'Görüntülenme', (int) $post->views + $r6TestViews],
             'comments' => ['Yorumlar', (int) ($post->comments_count ?? $post->comments()->count())],
             'ratings' => ['Değerlendirme', $statisticsLikes + $statisticsDislikes],
             'likes' => ['Beğeniler', $statisticsLikes],
             'dislikes' => ['Beğenmeme', $statisticsDislikes],
             'score' => ['Toplam puan', $statisticsLikes - $statisticsDislikes],
         ];
+        if ($r6TestViews > 0) {
+            $statistics = array_slice($statistics, 0, 1, true) + [
+                'real_views' => ['Gerçek görüntülenme', (int) $post->views],
+                'test_views' => ['Test görüntülenmeleri', $r6TestViews],
+            ] + array_slice($statistics, 1, null, true);
+        }
     @endphp
     <dialog id="{{ $r6StatisticsId }}" class="post-statistics-dialog" aria-labelledby="{{ $r6StatisticsId }}-title" aria-describedby="{{ $r6StatisticsId }}-heading">
         <div class="post-statistics__header">
             <div>
-                <h2 class="post-statistics-title" id="{{ $r6StatisticsId }}-title">{{ 'Gönderi istatistikleri'.((auth()->user()?->is_admin && !empty($r6TestViews)) ? ' · Önizleme' : '') }}</h2>
+                <h2 class="post-statistics-title" id="{{ $r6StatisticsId }}-title">{{ 'Gönderi istatistikleri'.($r6TestViews > 0 ? ' · Test dahil' : '') }}</h2>
                 <p class="post-statistics-heading" id="{{ $r6StatisticsId }}-heading">{!! \App\Support\SpamWordMask::render($post->title) !!}</p>
             </div>
             <button class="post-statistics__close" type="button" data-post-statistics-close aria-label="İstatistik penceresini kapat" autofocus>

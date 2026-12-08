@@ -13,6 +13,34 @@ class PostViewTestSimulatorTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_labeled_test_views_are_visible_to_every_reader_without_changing_real_views(): void
+    {
+        $author = User::factory()->create();
+        $reader = User::factory()->create();
+        $post = Post::create([
+            'user_id' => $author->id, 'title' => 'Public test preview', 'slug' => 'public-test-preview',
+            'excerpt' => 'Text', 'body' => 'Text', 'views' => 330,
+            'is_published' => true, 'published_at' => now()->subMinute(),
+            'audience' => 'public',
+        ]);
+        DB::table('post_view_test_counts')->insert([
+            'post_id' => $post->id, 'simulated_views' => 14000, 'updated_at' => now(),
+        ]);
+
+        $assertPreview = function ($response): void {
+            $response->assertOk()
+                ->assertSee('Test dahil')
+                ->assertSee('data-post-stat="views">14.330</dd>', false)
+                ->assertSee('data-post-stat="real_views">330</dd>', false)
+                ->assertSee('data-post-stat="test_views">14.000</dd>', false);
+        };
+
+        $assertPreview($this->get(route('posts.index')));
+        $assertPreview($this->actingAs($reader)->get(route('posts.index')));
+        $assertPreview($this->actingAs($author)->get(route('posts.index')));
+        $this->assertSame(330, (int) $post->fresh()->views);
+    }
+
     public function test_synthetic_views_are_isolated_and_disabled_by_default(): void
     {
         $author = User::factory()->create();
