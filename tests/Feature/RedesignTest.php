@@ -73,30 +73,37 @@ class RedesignTest extends TestCase
         $this->getJson(route('notifications.feed'))->assertOk();
     }
 
-    public function test_post_menu_is_visible_to_members_independent_of_author_follow_state(): void
+    public function test_post_menu_follows_subscription_state_for_readers(): void
     {
         config(['redesign.enabled' => true]);
         [$author, , $post] = $this->content();
         $reader = User::factory()->create();
-
-        foreach (['/', route('posts.show', $post)] as $url) {
-            $this->get($url)->assertOk()
-                ->assertSee('r6-guest-subscribe', false)
-                ->assertDontSee('data-member-post-menu="true"', false);
+        $urls = ['/', route('posts.show', $post)];
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertDontSee('data-member-post-menu="true"', false);
         }
 
         $this->actingAs($reader);
-        $assertMenu = function () use ($post): void {
-            foreach (['/', route('posts.show', $post)] as $url) {
-                $this->get($url)->assertOk()
-                    ->assertSee('data-member-post-menu="true"', false);
+        $assertMenu = function (bool $visible) use ($urls): void {
+            foreach ($urls as $url) {
+                $response = $this->get($url)->assertOk();
+                $this->assertMatchesRegularExpression('/data-member-post-menu="true"\\s+data-follow-only/', $response->getContent());
+                $hidden = preg_match('/data-member-post-menu="true"\\s+data-follow-only\\s+hidden/', $response->getContent()) === 1;
+                $this->assertSame(! $visible, $hidden);
             }
         };
-        $assertMenu();
+        $assertMenu(false);
         $this->postJson(route('users.follow', $author))->assertOk()->assertJsonPath('following', true);
-        $assertMenu();
+        $assertMenu(true);
         $this->postJson(route('users.follow', $author))->assertOk()->assertJsonPath('following', false);
-        $assertMenu();
+        $assertMenu(false);
+
+        // Owners must retain edit, pin and delete access on their own posts.
+        $this->actingAs($author);
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertSee('data-member-post-menu="true"', false)
+                ->assertDontSee('data-follow-only', false);
+        }
     }
 
     public function test_emoji_reactions_are_stored_switched_and_removed(): void

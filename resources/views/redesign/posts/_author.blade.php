@@ -70,17 +70,19 @@
         @endif
     @endauth
     @auth
+    @php
+        $r6FollowOnly = ! auth()->user()->is_admin && ! ($r6Author && auth()->user()->is($r6Author)) && ! $post->canEdit(auth()->user());
+        $r6MenuHidden = $r6FollowOnly && ! ($r6Sub ?? false);
+    @endphp
     @if ($r6Menu ?? false)
-        @include('posts._post-menu', ['post' => $post])
+        @include('posts._post-menu', ['post' => $post, 'r6FollowOnly' => $r6FollowOnly, 'r6MenuHidden' => $r6MenuHidden])
     @else
-        <details class="r6-card-sub-menu r6-owner-post-menu r6-post-card-menu" data-member-post-menu="true">
+        <details class="r6-card-sub-menu r6-owner-post-menu r6-post-card-menu" data-member-post-menu="true" @if ($r6FollowOnly) data-follow-only @endif @if ($r6MenuHidden) hidden @endif>
             <summary class="idug" aria-label="Gönderi seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
             <ul class="r6-card-sub-options r6-owner-post-options">
                 @include('redesign.posts._post-menu-items', ['post' => $post, 'r6Menu' => false])
                 @if (auth()->check() && $r6Author && !auth()->user()->is($r6Author))
-                    @if ($r6Sub ?? false)
-                        <li><button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" />Abonelikten çık</button></li>
-                    @endif
+                    <li data-card-unsubscribe-item @unless ($r6Sub ?? false) hidden @endunless><button type="button" data-card-unsubscribe><x-redesign.icon name="user-minus" />Abonelikten çık</button></li>
                     <li><button type="button" data-card-dialog="report"><x-redesign.icon name="flag" />Şikâyet et</button></li>
                     <li><button type="button" data-card-dialog="hide"><x-redesign.icon name="eye-off" />Gizle</button></li>
                 @endif
