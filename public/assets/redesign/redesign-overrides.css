@@ -750,7 +750,7 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug svg{width:18px;height:18px}
 .kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>.r6-card-sub-options{right:0;left:auto;top:calc(100% + 6px);width:208px;max-width:calc(100vw - 32px);max-height:min(350px,60dvh);z-index:60}
 .kart:is(.yazi,.makale)>.yazar:has(>.r6-post-card-menu){overflow:visible}
-.kart:is(.yazi,.makale):has(>.yazar>.r6-post-card-menu:is([open],:has(>[data-post-actions-list]:not([hidden])))){position:relative;z-index:5;overflow:visible}
+.kart.yazi:has(>.yazar>.r6-post-card-menu[open]),.kart.makale:has(>.yazar>.r6-post-card-menu>[data-post-actions-list]:not([hidden])){position:relative;z-index:5;overflow:visible}
 @media(max-width:700px){.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu{flex-basis:28px;width:28px}.kart:is(.yazi,.makale)>.yazar>.r6-post-card-menu>:is(summary,button).idug{width:28px;height:28px;min-width:28px}}
 
 /* Keep article detail menus on the exact same geometry and item styling as feed cards. */
