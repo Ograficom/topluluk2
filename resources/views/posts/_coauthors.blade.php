@@ -29,7 +29,11 @@
         <span class="post-coauthor-label" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;vertical-align:middle;font:inherit;color:inherit;white-space:normal;overflow:visible;min-width:0">
             @foreach ($coauthorList as $coauthor)
                 <span class="post-coauthor-divider" aria-hidden="true" style="display:inline-block;flex:none;width:1px;height:0.9em;background:currentColor;opacity:0.35;margin-inline:2px;border-radius:1px"></span>
-                <a href="{{ route('profiles.show', $coauthor) }}" style="font:inherit;color:inherit;overflow-wrap:anywhere">{{ $coauthor->displayName() }}</a>
+                <span class="post-coauthor-name" style="display:inline-flex;align-items:center;gap:4px;min-width:0;overflow:visible;white-space:normal;font:inherit;color:inherit">
+                    <a href="{{ route('profiles.show', $coauthor) }}" style="font:inherit;color:inherit;overflow-wrap:anywhere">{{ $coauthor->displayName() }}</a>
+                    @if ($coauthor->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
+                    <x-redesign.dogrulama :user="$coauthor" />
+                </span>
             @endforeach
         </span>
     @endif
