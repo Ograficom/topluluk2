@@ -743,3 +743,12 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .r6-owner-post-options li>a:hover,.r6-owner-post-options li>button:hover,.r6-owner-post-options li>form>button:hover{background:var(--chip)}
 .r6-owner-post-options li svg{width:18px;height:18px;flex:none;color:inherit}
 .r6-owner-post-options .post-delete-trigger{color:var(--red,#dc2626)}
+
+/* The card menu is independent of subscription state and stays inside the card header. */
+.kart.yazi>.yazar>.r6-post-card-menu{display:block!important;position:relative;align-self:flex-start;flex:0 0 30px;width:30px;margin-inline-start:0;order:10}
+.kart.yazi>.yazar>.r6-post-card-menu>summary.idug{display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;min-width:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
+.kart.yazi>.yazar>.r6-post-card-menu>summary.idug svg{width:18px;height:18px}
+.kart.yazi>.yazar>.r6-post-card-menu>.r6-card-sub-options{right:0;left:auto;top:calc(100% + 6px);width:208px;max-width:calc(100vw - 32px);max-height:min(350px,60dvh);z-index:60}
+.kart.yazi>.yazar:has(>.r6-post-card-menu){overflow:visible}
+.kart.yazi:has(>.yazar>.r6-post-card-menu[open]){position:relative;z-index:5;overflow:visible}
+@media(max-width:700px){.kart.yazi>.yazar>.r6-post-card-menu{flex-basis:28px;width:28px}.kart.yazi>.yazar>.r6-post-card-menu>summary.idug{width:28px;height:28px;min-width:28px}}
