@@ -87,6 +87,7 @@ class ProfileController extends Controller
             ->when($viewer, function (Builder $query) use ($viewer): void {
                 $query->with(['reactions' => fn (Relation $reactions) => $reactions->where('user_id', $viewer->id)]);
             })
+            ->orderByRaw('CASE WHEN posts.user_id = ? AND posts.pinned_at IS NOT NULL THEN 0 ELSE 1 END', [$user->id])
             ->latest('published_at')
             ->paginate(10, ['*'], 'posts');
         $posts->getCollection()->each(function (Post $post): void {
