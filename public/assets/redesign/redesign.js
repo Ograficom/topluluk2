@@ -795,10 +795,6 @@
       if (!targets.includes(form)) targets.push(form);
       targets.forEach(target => {
         target.dataset.r6Durum = on ? '1' : '0';
-        if (!on) {
-          const menu = target.closest('[data-card-subscription]')?.querySelector('details');
-          if (menu) menu.open = false;
-        }
       const button = target.querySelector('button');
       if (!button) return;
       button.classList.toggle('oldu', on);

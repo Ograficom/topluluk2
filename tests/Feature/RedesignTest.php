@@ -73,6 +73,32 @@ class RedesignTest extends TestCase
         $this->getJson(route('notifications.feed'))->assertOk();
     }
 
+    public function test_post_menu_is_visible_to_members_independent_of_author_follow_state(): void
+    {
+        config(['redesign.enabled' => true]);
+        [$author, , $post] = $this->content();
+        $reader = User::factory()->create();
+
+        foreach (['/', route('posts.show', $post)] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('r6-guest-subscribe', false)
+                ->assertDontSee('data-member-post-menu="true"', false);
+        }
+
+        $this->actingAs($reader);
+        $assertMenu = function () use ($post): void {
+            foreach (['/', route('posts.show', $post)] as $url) {
+                $this->get($url)->assertOk()
+                    ->assertSee('data-member-post-menu="true"', false);
+            }
+        };
+        $assertMenu();
+        $this->postJson(route('users.follow', $author))->assertOk()->assertJsonPath('following', true);
+        $assertMenu();
+        $this->postJson(route('users.follow', $author))->assertOk()->assertJsonPath('following', false);
+        $assertMenu();
+    }
+
     public function test_emoji_reactions_are_stored_switched_and_removed(): void
     {
         [$user, , $post] = $this->content();
