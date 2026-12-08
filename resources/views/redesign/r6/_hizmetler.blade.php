@@ -13,7 +13,7 @@
         @foreach ($r6Hizmetler as $r6Hizmet)
             <a @if ($r6Hizmet['exists']) href="{{ route($r6Hizmet['route']) }}" @elseif (($r6Hizmet['route'] ?? null) === 'shop') aria-disabled="true" title="Shop yakında açılacak" @else href="{{ url($r6Hizmet['path']) }}" @endif @class(['aktif' => $r6Hizmet['exists'] && request()->routeIs($r6Hizmet['route'], $r6Hizmet['route'].'.*')])>
                 <x-redesign.icon :name="$r6Hizmet['icon']" />
-                <span>{{ $r6Hizmet['name'] }}@if (! $r6Hizmet['exists'])<small class="gri-n" title="Hizmet yakında açılacak">Yakında</small>@elseif (filled($r6Hizmet['note'] ?? null))<small>{{ $r6Hizmet['note'] }}</small>@endif</span>
+                <span>{{ $r6Hizmet['name'] }}@if (! $r6Hizmet['exists'])<small class="gri-n" title="Hizmet yakında açılacak">Yakında</small>@elseif (filled($r6Hizmet['note'] ?? null))<small @class(['shop-opening-note' => ($r6Hizmet['route'] ?? null) === 'shop'])>{{ $r6Hizmet['note'] }}</small>@endif</span>
             </a>
         @endforeach
     </nav>

@@ -8,6 +8,12 @@
 .nav.hizmetler a > span{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .nav.hizmetler a small{font:400 13px/16px var(--font);color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav.hizmetler a small.gri-n{color:var(--muted)}
+/* Shop açılış kampanyası: yalnızca alt yazıda yumuşak RGB renk döngüsü. */
+.nav.hizmetler a small.shop-opening-note{--shop-rgb-red:#b91c1c;--shop-rgb-green:#047857;--shop-rgb-blue:#1554c5;--shop-rgb-purple:#9333b5;font:600 12px/16px var(--font);white-space:normal;overflow:visible;text-overflow:clip;color:var(--shop-rgb-blue);animation:shop-opening-rgb 5s linear infinite}
+html[data-theme=dark] .nav.hizmetler a small.shop-opening-note{--shop-rgb-red:#fca5a5;--shop-rgb-green:#6ee7b7;--shop-rgb-blue:#93c5fd;--shop-rgb-purple:#e9b6ff}
+.nav.hizmetler a:has(.shop-opening-note){min-height:46px;height:auto;padding-block:5px}
+@keyframes shop-opening-rgb{0%,100%{color:var(--shop-rgb-red)}25%{color:var(--shop-rgb-green)}50%{color:var(--shop-rgb-blue)}75%{color:var(--shop-rgb-purple)}}
+@media(prefers-reduced-motion:reduce){.nav.hizmetler a small.shop-opening-note{animation:none;color:var(--shop-rgb-blue)}}
 /* alt kisim: QR 72 px, not 15/22, magaza simgeleri 32 px kutuda 24 px (dtf) */
 .sol-alt.footer{margin:22px 0 0;padding:0 10px;font:400 15px/22px var(--font);color:var(--muted)}
 .sol-alt.footer a::after{content:none}
