@@ -103,7 +103,7 @@ class SitemapService
         }
 
         if (in_array('posts', $included, true)) {
-            Post::query()->published()
+            Post::query()->published()->where('posts.audience', 'public')
                 ->whereNull('advertisement_id')
                 ->where('is_adult', false)
                 ->whereNotNull('slug')
@@ -138,7 +138,7 @@ class SitemapService
         if (in_array('channels', $included, true)) {
             Channel::query()->active()
                 ->where(fn ($q) => $q->whereNull('robots_index')->orWhere('robots_index', true))
-                ->whereHas('posts', fn ($q) => $q->published()->whereNull('advertisement_id')->where('is_adult', false))
+                ->whereHas('posts', fn ($q) => $q->published()->where('posts.audience', 'public')->whereNull('advertisement_id')->where('is_adult', false))
                 ->whereNotNull('slug')
                 ->orderBy('id')
                 ->limit(50000)
@@ -150,7 +150,7 @@ class SitemapService
         }
 
         if (in_array('tags', $included, true)) {
-            Tag::query()->whereHas('posts', fn ($query) => $query->published()->whereNull('advertisement_id')->where('is_adult', false))
+            Tag::query()->whereHas('posts', fn ($query) => $query->published()->where('posts.audience', 'public')->whereNull('advertisement_id')->where('is_adult', false))
                 ->whereNotNull('slug')
                 ->orderBy('id')
                 ->limit(50000)
