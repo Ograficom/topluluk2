@@ -742,7 +742,7 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
 .r6-owner-post-options li svg{width:18px;height:18px;flex:none;color:inherit}
 .r6-owner-post-options .post-delete-trigger{color:var(--red,#dc2626)}
 
-/* The card menu is independent of subscription state and stays inside the card header. */
+/* Keep the card menu inside the card header. */
 .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu{display:block!important;position:relative;align-self:center;flex:0 0 30px;width:30px;margin:0;order:10}
 .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu>:is(summary,button).idug{display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;min-width:30px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer}
 .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions>.r6-post-card-menu>:is(summary,button).idug svg{width:18px;height:18px}
@@ -785,7 +785,7 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
     .kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-guest-post-actions]>:is(.r6-summary-trigger,.r6-guest-subscribe) { padding:0 8px;font-size:12px; }
 }
 
-/* Signed-in readers always retain the overflow control, regardless of follow state. */
+/* The overflow control remains available to authors/editors/admins and subscribed readers. */
 .r6-post-header-actions[data-member-post-actions]>[data-member-post-menu] {
     display:block!important;visibility:visible;flex-shrink:0;
 }
@@ -799,3 +799,6 @@ html:has(.r6-card-action-dialog[open]),html:has(.r6-card-action-dialog[open]) bo
     }
     .r6-post-header-actions[data-member-post-actions]>.r6-card-subscription>form[data-r6-durum="0"]>.abone>.yazi-t { display:inline; }
 }
+
+.kart:is(.yazi,.makale)>.yazar>.r6-post-header-actions[data-member-post-actions]>[data-member-post-menu][hidden],
+.r6-post-header-actions [data-card-unsubscribe-item][hidden] { display:none!important; }

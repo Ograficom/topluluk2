@@ -795,6 +795,21 @@
       if (!targets.includes(form)) targets.push(form);
       targets.forEach(target => {
         target.dataset.r6Durum = on ? '1' : '0';
+        const header = target.closest('[data-card-subscription]')?.closest('[data-member-post-actions]');
+        const postMenu = header?.querySelector('[data-member-post-menu]');
+        if (postMenu) {
+          const unsubscribeItem = postMenu.querySelector('[data-card-unsubscribe-item]');
+          if (unsubscribeItem) unsubscribeItem.hidden = !on;
+          if (postMenu.hasAttribute('data-follow-only')) {
+            postMenu.hidden = !on;
+            if (!on) {
+              if (postMenu.matches('details')) postMenu.open = false;
+              const list = postMenu.querySelector('[data-post-actions-list]');
+              if (list) list.hidden = true;
+              postMenu.querySelector('[data-post-actions-toggle]')?.setAttribute('aria-expanded','false');
+            }
+          }
+        }
       const button = target.querySelector('button');
       if (!button) return;
       button.classList.toggle('oldu', on);
@@ -1424,7 +1439,13 @@ document.addEventListener('click', async event => {
     const unsub = event.target.closest?.('[data-card-unsubscribe]');
     if (unsub) {
       const group = unsub.closest('[data-card-subscription]') || unsub.closest('.yazar')?.querySelector('[data-card-subscription]');
-      unsub.closest('details').open = false;
+      const menu = unsub.closest('details, [data-post-actions-menu]');
+      if (menu?.matches('details')) menu.open = false;
+      else if (menu) {
+        const list = menu.querySelector('[data-post-actions-list]');
+        if (list) list.hidden = true;
+        menu.querySelector('[data-post-actions-toggle]')?.setAttribute('aria-expanded','false');
+      }
       group?.querySelector('form')?.requestSubmit();
       return;
     }
