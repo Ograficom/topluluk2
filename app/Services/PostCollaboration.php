@@ -18,7 +18,7 @@ final class PostCollaboration
 
     public static function eligible(Post $post): bool
     {
-        return !$post->advertisement_id && !$post->quoted_post_id && $post->is_published
+        return $post->audience !== 'friends' && !$post->advertisement_id && !$post->quoted_post_id && $post->is_published
             && !$post->is_spam && (!$post->published_at || $post->published_at->lte(now()));
     }
 
