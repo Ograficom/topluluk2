@@ -9,7 +9,7 @@
 
 Authorized JavaScript origin: https://ografi.com
 
-Authorized redirect URI: https://ografi.com/auth/google-drive/callback
+Authorized redirect URI: https://ografi.com/admin/google-drive/callback
 
 Scope: https://www.googleapis.com/auth/drive.file
 
@@ -27,7 +27,7 @@ Sunucu .env dosyasına ekleyin (değerleri Git'e göndermeyin):
 GOOGLE_DRIVE_ENABLED=true
 GOOGLE_DRIVE_CLIENT_ID=
 GOOGLE_DRIVE_CLIENT_SECRET=
-GOOGLE_DRIVE_REDIRECT_URI=https://ografi.com/auth/google-drive/callback
+GOOGLE_DRIVE_REDIRECT_URI=https://ografi.com/admin/google-drive/callback
 GOOGLE_DRIVE_ROOT_FOLDER=OGRAFI_STORAGE
 GOOGLE_DRIVE_BACKUP_ENABLED=false
 GOOGLE_DRIVE_PRUNE_ENABLED=false
