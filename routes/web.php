@@ -155,7 +155,7 @@ Route::get('/manifest.webmanifest', function (\Illuminate\Http\Request $request)
 // Device-local notes and public widget data do not use authenticated content.
 Route::view('/pwa/notes', 'pwa.notes')->name('pwa.notes');
 Route::get('/pwa/widget-data', function () {
-    $headlines = \App\Models\Post::query()->published()->whereNull('advertisement_id')
+    $headlines = \App\Models\Post::query()->published()->where('posts.audience', 'public')->whereNull('advertisement_id')
         ->where('is_adult', false)->where('is_spam', false)
         ->latest('published_at')->limit(3)->pluck('title')->map(fn ($title) => \Illuminate\Support\Str::limit(strip_tags($title), 100))->values();
     return response()->json([
