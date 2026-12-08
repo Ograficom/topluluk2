@@ -11,6 +11,11 @@ class GoogleDriveSystemArchiveTest extends TestCase
 {
     public function test_archive_includes_media_source_env_and_nginx_without_scratch_files(): void
     {
+        if (PHP_OS_FAMILY === 'Windows') {
+            // Arşiv Linux sunucusu içindir (GNU tar, "/" ile başlayan yollar); Windows'ta sembolik bağlantı da yetki ister.
+            $this->markTestSkipped('Sistem arşivi testi Linux üzerinde çalışır.');
+        }
+
         $root = sys_get_temp_dir().'/ografi-archive-'.bin2hex(random_bytes(8));
         $project = $root.'/project';
         mkdir($project.'/storage/app/public', 0700, true);

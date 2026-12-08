@@ -13,7 +13,7 @@ class ShopSetting extends Model
 
     protected function casts(): array
     {
-        return ['products' => 'array', 'slides' => 'array', 'public_enabled' => 'boolean'];
+        return ['products' => 'array', 'slides' => 'array', 'public_enabled' => 'boolean', 'legal' => 'array'];
     }
 
     public static function defaults(): array

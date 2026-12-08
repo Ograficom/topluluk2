@@ -218,11 +218,12 @@ class AccountSettingsTest extends TestCase
         [$author, $post] = $this->authorWithPost();
         $reader = User::factory()->create();
 
-        $this->actingAs($reader)->get(route('posts.index'))->assertOk()->assertSee('data-r6-reklam-bos', false)->assertDontSee('class="pro-r"', false);
+        // Yan sütundaki reklam kutusu (redesign/r6/sag: sidebar-ad-widget; 6 Aralık'tan beri boş "reklam ver" kutusu yok).
+        $this->actingAs($reader)->get(route('posts.index'))->assertOk()->assertSee('sidebar-ad-widget', false)->assertDontSee('class="pro-r"', false);
 
         $author->forceFill(['pro_until' => now()->addMonth()])->save();
         $reader->forceFill(['pro_until' => now()->addMonth()])->save();
-        $this->actingAs($reader)->get(route('posts.index'))->assertOk()->assertDontSee('data-r6-reklam-bos', false)->assertSee('class="pro-r"', false);
+        $this->actingAs($reader)->get(route('posts.index'))->assertOk()->assertDontSee('sidebar-ad-widget', false)->assertSee('class="pro-r"', false);
         $this->get(route('profiles.show', $author->username))->assertOk()->assertSee('class="pro-r"', false);
     }
 

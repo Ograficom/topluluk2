@@ -49,9 +49,11 @@ class TurkishTranslationTest extends TestCase
             ])
             ->assertRedirect(route('advertisements.create'))
             ->assertSessionHasErrors([
-                'title' => 'Başlık alanı zorunludur.',
+                // Başlık artık isteğe bağlı; resmi şirket adı zorunlu (AdvertisementController).
+                'advertiser_company_name' => 'Resmi şirket adı alanı zorunludur.',
                 'target_url' => 'Hedef bağlantı şunlardan biriyle başlamalıdır: https://.',
-            ]);
+            ])
+            ->assertSessionDoesntHaveErrors('title');
 
         $advertisement = Advertisement::create([
             'user_id' => $user->id,

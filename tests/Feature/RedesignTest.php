@@ -19,8 +19,12 @@ class RedesignTest extends TestCase
 
     private const MARKER = 'data-tasarim="yeni"';
 
-    public function test_old_design_is_the_default(): void
+    public function test_new_design_is_the_default(): void
     {
+        // 4 Aralık 2026'dan beri (a27fbb52) yeni tasarım varsayılan; OGRAFI_REDESIGN=false eskisine döndürür.
+        $this->get('/')->assertOk()->assertSee(self::MARKER, false);
+
+        config(['redesign.enabled' => false]);
         $this->get('/')->assertOk()->assertDontSee(self::MARKER, false);
     }
 
@@ -41,7 +45,7 @@ class RedesignTest extends TestCase
 
     public function test_preview_can_be_turned_off(): void
     {
-        config(['redesign.preview' => false]);
+        config(['redesign.enabled' => false, 'redesign.preview' => false]);
 
         $this->get('/?tasarim=yeni')->assertOk()->assertDontSee(self::MARKER, false)->assertCookieMissing('ografi_tasarim');
     }
@@ -106,19 +110,32 @@ class RedesignTest extends TestCase
         }
     }
 
+    /** 4 Aralık 2026'dan beri tepkiler katalogdaki kalıcı kimlikleriyle (r:12 gibi) saklanır ve döner (CustomReactions). */
+    private function reactionToken(string $emoji): string
+    {
+        $token = \App\Support\CustomReactions::tokenFor($emoji);
+        $this->assertStringStartsWith('r:', $token, "{$emoji} tepki kataloğunda yok.");
+
+        return $token;
+    }
+
     public function test_emoji_reactions_are_stored_switched_and_removed(): void
     {
         [$user, , $post] = $this->content();
         $reader = User::factory()->create();
         $url = route('posts.reactions.store', ['post' => $post, 'type' => 'like']);
+        $fire = $this->reactionToken('🔥');
 
         $this->actingAs($reader)->postJson($url, ['emoji' => '🔥'])
             ->assertOk()
-            ->assertJsonPath('emoji', '🔥')
+            ->assertJsonPath('emoji', $fire)
             ->assertJsonPath('reaction', PostReaction::LIKE)
             ->assertJsonPath('likes', 1)
-            ->assertJsonPath('reactions.0.emoji', '🔥');
-        $this->assertDatabaseHas('post_reactions', ['post_id' => $post->id, 'user_id' => $reader->id, 'type' => 'like', 'emoji' => '🔥']);
+            ->assertJsonPath('reactions.0.emoji', $fire);
+        $this->assertDatabaseHas('post_reactions', ['post_id' => $post->id, 'user_id' => $reader->id, 'type' => 'like', 'emoji' => $fire]);
+        // Seçici kimlikle de gönderebilir.
+        $this->postJson($url, ['emoji' => $fire])->assertOk()->assertJsonPath('emoji', null);
+        $this->postJson($url, ['emoji' => '🔥'])->assertOk()->assertJsonPath('emoji', $fire);
 
         $this->postJson($url, ['emoji' => '👎'])
             ->assertOk()
@@ -129,7 +146,9 @@ class RedesignTest extends TestCase
         $this->postJson($url, ['emoji' => '👎'])->assertOk()->assertJsonPath('emoji', null)->assertJsonPath('reactions', []);
         $this->assertDatabaseMissing('post_reactions', ['post_id' => $post->id, 'user_id' => $reader->id]);
 
-        $this->postJson($url, ['emoji' => '<script>'])->assertStatus(422);
+        // Katalogda olmayan tepki kabul edilmez (PostInteractionController: izin yok, 403).
+        $this->postJson($url, ['emoji' => '<script>'])->assertForbidden();
+        $this->assertDatabaseMissing('post_reactions', ['post_id' => $post->id, 'user_id' => $reader->id]);
     }
 
     public function test_old_like_buttons_keep_working(): void
@@ -138,7 +157,7 @@ class RedesignTest extends TestCase
         $reader = User::factory()->create();
 
         $this->actingAs($reader)->postJson(route('posts.reactions.store', ['post' => $post, 'type' => 'like']))
-            ->assertOk()->assertJsonPath('reaction', 'like')->assertJsonPath('emoji', '❤️');
+            ->assertOk()->assertJsonPath('reaction', 'like')->assertJsonPath('emoji', $this->reactionToken('❤️'));
         $this->postJson(route('posts.reactions.store', ['post' => $post, 'type' => 'like']))
             ->assertOk()->assertJsonPath('reaction', null);
     }
@@ -147,7 +166,10 @@ class RedesignTest extends TestCase
     {
         [, , $post] = $this->content();
         $reader = User::factory()->create();
+        // Göçlerden önceki hâl (kod sunucuya göçlerden birkaç saniye önce gelir): emoji sütunu ve tepki kataloğu yok.
         \Illuminate\Support\Facades\Schema::table('post_reactions', fn ($table) => $table->dropColumn('emoji'));
+        \Illuminate\Support\Facades\DB::table('custom_reactions')->delete();
+        \Illuminate\Support\Facades\DB::table('reaction_picker_settings')->delete();
         $cache = new \ReflectionProperty(\App\Support\Reactions::class, 'emojiColumns');
         $cache->setValue(null, []);
 
@@ -166,10 +188,13 @@ class RedesignTest extends TestCase
         $reader = User::factory()->create();
         $url = route('posts.comments.reactions.like', ['post' => $post, 'comment' => $comment]);
 
-        $this->actingAs($reader)->postJson($url, ['emoji' => '😂'])->assertOk()->assertJsonPath('emoji', '😂')->assertJsonPath('reactions.0.count', 1);
-        $this->postJson($url, ['emoji' => '❤️'])->assertOk()->assertJsonPath('emoji', '❤️');
+        $laugh = $this->reactionToken('😂');
+        $heart = $this->reactionToken('❤️');
+
+        $this->actingAs($reader)->postJson($url, ['emoji' => '😂'])->assertOk()->assertJsonPath('emoji', $laugh)->assertJsonPath('reactions.0.count', 1);
+        $this->postJson($url, ['emoji' => '❤️'])->assertOk()->assertJsonPath('emoji', $heart);
         $this->postJson($url, ['emoji' => '❤️'])->assertOk()->assertJsonPath('emoji', null);
-        $this->postJson($url)->assertOk()->assertJsonPath('emoji', '❤️');
+        $this->postJson($url)->assertOk()->assertJsonPath('emoji', $heart);
     }
 
     public function test_channel_subscription_answers_json(): void
