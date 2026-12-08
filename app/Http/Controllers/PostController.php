@@ -60,16 +60,7 @@ class PostController extends Controller
             }))
             ->when($sort === 'popular', fn (Builder $query) => $query->orderByDesc('likes_count'))
             ->when($sort === 'views', fn (Builder $query) => $query->orderByDesc('views'))
-            // Default feed: give recent, substantial non-imported posts a bounded editorial boost.
-            // Explicit latest/popular/views and searches keep their existing ordering.
-            ->when($sort === 'latest' && ! isset($validated['sort']) && $search === '' && ! $period,
-                fn (Builder $query) => $query->orderByRaw(
-                    'CASE WHEN posts.published_at >= ? AND posts.quoted_post_id IS NULL
-                        AND LENGTH(COALESCE(posts.body, ?)) >= ?
-                        AND NOT EXISTS (SELECT 1 FROM rss_items WHERE rss_items.published_post_id = posts.id)
-                        THEN 0 ELSE 1 END',
-                    [now()->subDays(30)->toDateTimeString(), '', 1500]
-                ))
+            // Latest includes every eligible author's posts in chronological order.
             ->when($sort === 'latest', fn (Builder $query) => $query->orderByDesc('published_at')->orderByDesc('id'))
             ->paginate(10)->withQueryString();
 

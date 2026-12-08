@@ -71,6 +71,33 @@ class AccountSettingsTest extends TestCase
         $this->assertDatabaseMissing('comments', ['post_id' => $post->id, 'body' => 'Kapalıyken yorum']);
     }
 
+    public function test_default_home_feed_keeps_recent_short_posts_from_other_authors_on_first_page(): void
+    {
+        $viewer = User::factory()->create();
+        $otherAuthor = User::factory()->create();
+        $channel = Channel::create(['name' => 'Akış', 'slug' => 'akis-kronolojik', 'is_active' => true]);
+
+        // Ten older long articles used to fill the entire first page.
+        for ($i = 0; $i < 10; $i++) {
+            $older = $this->makePost($viewer, $channel, 'Uzun yazı '.$i, now()->subDays(2)->subMinutes($i));
+            $older->update(['body' => json_encode(['blocks' => [['type' => 'paragraph', 'data' => ['text' => str_repeat('Uzun içerik. ', 150)]]]])]);
+        }
+
+        $recent = $this->makePost($otherAuthor, $channel, 'Başka üyeden yeni kısa gönderi', now()->subMinute());
+        $draft = $this->makePost($otherAuthor, $channel, 'Yayınlanmamış gönderi', now());
+        $draft->update(['is_published' => false]);
+
+        $guest = $this->get(route('posts.index'))->assertOk();
+        $this->assertSame($recent->id, $guest->viewData('posts')->first()->id);
+
+        $home = $this->actingAs($viewer)->get(route('posts.index'))->assertOk();
+        $this->assertSame($recent->id, $home->viewData('posts')->first()->id);
+        $this->assertNotContains($draft->id, $home->viewData('posts')->pluck('id')->all());
+
+        $explicit = $this->get(route('posts.index', ['sort' => 'latest']))->assertOk();
+        $this->assertSame($home->viewData('posts')->pluck('id')->all(), $explicit->viewData('posts')->pluck('id')->all());
+    }
+
     public function test_feed_settings_filter_and_order_the_home_feed(): void
     {
         $viewer = User::factory()->create();
