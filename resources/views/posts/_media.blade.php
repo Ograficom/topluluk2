@@ -1,6 +1,11 @@
 @php
+    $hasVideo = filled($post->video_path) || filled($post->video_url);
+    $videoPoster = ($hideCover ?? false) ? null : $post->coverImageUrl();
+    if ($videoPoster && ! auth()->user()?->show_adult_content && in_array($videoPoster, (array) $post->adultImageUrls(), true)) {
+        $videoPoster = null;
+    }
     $mediaUrls = collect(array_merge(
-        ($hideCover ?? false) ? [] : array_filter([$post->coverImageUrl()]),
+        (($hideCover ?? false) || $hasVideo) ? [] : array_filter([$post->coverImageUrl()]),
         ($coverOnly ?? false) ? [] : $post->galleryImageUrls(),
     ))->unique()->values();
     $individualAdultUrls = ! auth()->user()?->show_adult_content ? $mediaUrls->intersect($post->adultImageUrls())->values() : collect();
@@ -13,7 +18,7 @@
 
 @if (filled($post->video_path))
     <div class="post__media post__media-video post-uploaded-video">
-        <video controls playsinline preload="metadata" @if (! ($hideCover ?? false) && $post->coverImageUrl()) poster="{{ $post->coverImageUrl() }}" @endif>
+        <video controls playsinline preload="metadata" @if ($videoPoster) poster="{{ $videoPoster }}" @endif>
             <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
             Tarayıcınız video oynatmayı desteklemiyor.
         </video>
@@ -25,6 +30,7 @@
         class="post__media post__media-video is-media-loading"
         data-player-url="{{ $post->video_url }}"
         data-player-script="{{ asset('assets/libs/playerjs/playerjs.js') }}"
+        @if ($videoPoster) data-player-poster="{{ $videoPoster }}" @endif
     >
         @if ($censored)
             <div class="post__censored" data-censored="{{ $videoCensoredKey }}">
