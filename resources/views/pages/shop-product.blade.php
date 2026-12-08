@@ -29,7 +29,6 @@
 
 @section('content')
 <div class="shp shp-genis" data-shop data-shop-kullanici="{{ auth()->id() ?? 'guest' }}">
-    <div class="shp-k shp-ust-kap">@include('pages.shop._ust')</div>
     <section class="shp-k shp-ust-alt shp-urun-sayfa" aria-labelledby="product-title">
         <nav class="shp-yol" aria-label="Mağaza yolu">
             <a href="{{ route('shop') }}">Shop</a><x-redesign.icon name="chevron-right" />
