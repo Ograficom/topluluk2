@@ -36,6 +36,7 @@
             @if ($post->pinned_at && request()->routeIs('profiles.show'))<span title="Profile sabitlendi" aria-label="Profile sabitlendi"><x-redesign.icon name="pin" /> Sabitlendi</span>@endif
         </span>
     </div>
+    <div class="r6-post-header-actions">
     @if (! $post->advertisement_id && ! $post->is_spam && $post->is_published && (! $post->is_adult || auth()->user()?->show_adult_content) && \App\Support\PostSummaryText::isLong(\App\Support\PostSummaryText::plain((string) $post->body)))
         @if (auth()->user()?->isPro())
             <button type="button" class="hap r6-summary-trigger" aria-label="Kısaca" data-post-summary="{{ route('posts.summary', $post) }}" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0" aria-haspopup="dialog" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L7.5 7.5L12 9L7.5 10.5L6 15L4.5 10.5L0 9L4.5 7.5Z"/><path d="M13 4H23V6H13ZM13 10H23V12H13ZM7 17H23V19H7Z"/><path d="M1 17H4V19H1Z"/></svg><span class="r6-summary-trigger-label">Kısaca</span></button>
@@ -107,4 +108,5 @@
             @endif
         </details>
     @endif
+    </div>
 </div>
