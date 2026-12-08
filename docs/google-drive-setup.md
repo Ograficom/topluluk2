@@ -93,3 +93,30 @@ Komut hedef veritabanı adının canlı veritabanından farklı olduğunu doğru
 Bu ilk aşama bağlantı temelidir. Mevcut uygulamada bazı dosyalar public URL, local path ve doğrudan Storage::path() ile kullanılıyor. Bu yüzden tüm medyayı taşımadan önce her özellik için Drive file ID tabanlı erişim, yetkilendirme, CDN/cache ve resumable upload katmanı eklenmelidir. Büyük dosyalar PHP belleğine bütünüyle alınmamalıdır. Yedekler Drive'a yüklenmeden önce şifrelenmeli ve geri yükleme testi yapılmalıdır.
 
 Access/refresh tokenları Eloquent encrypted casts ile şifrelenir. APP_KEY kaybedilirse tokenlar çözülemez.
+
+
+## Şifreli sistem ve medya yedeği
+
+Veritabanı yedeğinden ayrı bir tar.gz.enc arşivi oluşturulur. Proje dizinindeki kaynak kodları, .env, public ve storage/app içindeki medya ve belgeler dahil edilir. Vendor, node_modules, .git, loglar, önbellekler ve geçici yedek/geri yükleme dosyaları hariç tutulur. Sembolik bağlantılar arşivlenir ancak hedefleri takip edilmez; proje dışındaki medya veya harici diskler dahil değildir.
+
+Varsayılan Nginx kapsamı: aaPanel ana nginx.conf, ografi.com sanal sunucu, rewrite, extension ve well-known yapılandırmaları. Eksik veya okunamayan bir yol yedeklemeyi başarısız yapar; GOOGLE_DRIVE_NGINX_PATHS ile virgülle ayrılmış mutlak yollar belirlenebilir. TLS özel anahtarları ve diğer siteler yedeklenmez. Diğer sunucu yapılandırmaları ve veritabanı bu arşivin parçası değildir.
+
+Sunucuda GNU tar, gzip, sodium ve arşivleme + şifreleme için yeterli boş disk alanı gerekir (geçici olarak sıkıştırılmış arşivin yaklaşık iki katı). Manuel komut ve scheduler aynı, gerekli dosyalara okuma izni olan kullanıcıyla çalıştırılmalıdır. Dosyalar canlı değişirse tar hata verebilir; başarısız arşiv yüklenmez. Bu işlem anlık, atomik bir sunucu snapshot'ı değildir.
+
+.env dosyasında GOOGLE_DRIVE_SYSTEM_BACKUP_ENABLED=true yapın, ardından:
+
+```bash
+php artisan optimize:clear
+php artisan google-drive:system-backup
+php artisan schedule:list
+```
+
+Türkiye saatiyle 03:00'te her gün çalışır. Dosya adı ografi-system-*.tar.gz.enc biçimindedir; veritabanı yedekleri eskisi gibi 02:00'de alınır. Sistem arşivleri otomatik silinmez. Drive kotasını ve arşiv boyutunu takip edin.
+
+APP_KEY'i Drive dışında güvenli ve bağımsız bir yerde saklayın. .env arşivin içinde şifreli olsa da arşivi açmak için eski APP_KEY gereklidir. Google Drive hesabından indirilen sistem yedeğini izole test ortamında, aynı APP_KEY ile doğrulayın:
+
+```bash
+php artisan google-drive:system-decrypt /private/path/ografi-system-EXAMPLE.tar.gz.enc
+```
+
+Komut şifreyi doğrular ve yeni özel bir dizinde tar.gz dosyası oluşturur; canlı projeye dosya açmaz veya üzerine yazmaz. Çıktıdaki yolu kullanarak tar -tzf ile içeriği inceleyin; yalnızca ayrı test dizinine açın ve açık arşivi işlem sonunda güvenli şekilde silin. Tam felaket kurtarma provasında ayrı SQL yedeğini de geri yükleyin.

@@ -85,3 +85,12 @@ Schedule::command('google-drive:prune --execute')
     ->when(fn () => config('google-drive.enabled') && config('google-drive.backup_enabled') && config('google-drive.prune_enabled'))
     ->name('google-drive-backup-retention-cleanup')
     ->withoutOverlapping();
+
+Schedule::command('google-drive:system-backup')
+    ->dailyAt('03:00')
+    ->timezone('Europe/Istanbul')
+    ->when(fn () => config('google-drive.enabled') && config('google-drive.system_backup_enabled'))
+    ->name('google-drive-system-backup')
+    ->withoutOverlapping(1440)
+    ->runInBackground()
+    ->onFailure(fn () => logger()->error('Google Drive daily system backup failed.'));

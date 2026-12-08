@@ -12,6 +12,10 @@ return [
     ],
     'root_folder_name' => env('GOOGLE_DRIVE_ROOT_FOLDER', 'OGRAFI_STORAGE'),
     'backup_enabled' => (bool) env('GOOGLE_DRIVE_BACKUP_ENABLED', false),
+    'system_backup_enabled' => (bool) env('GOOGLE_DRIVE_SYSTEM_BACKUP_ENABLED', false),
+    'nginx_paths' => array_values(array_filter(array_map('trim', explode(',', (string) env('GOOGLE_DRIVE_NGINX_PATHS',
+        '/www/server/nginx/conf/nginx.conf,/www/server/panel/vhost/nginx/ografi.com.conf,/www/server/panel/vhost/rewrite/ografi.com.conf,/www/server/panel/vhost/nginx/extension/ografi.com,/www/server/panel/vhost/nginx/well-known/ografi.com.conf'
+    ))))),
     'prune_enabled' => (bool) env('GOOGLE_DRIVE_PRUNE_ENABLED', false),
     'mysqldump_path' => env('MYSQLDUMP_PATH', 'mysqldump'),
     'mysql_path' => env('MYSQL_PATH', 'mysql'),
