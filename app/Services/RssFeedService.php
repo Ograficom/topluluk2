@@ -53,7 +53,7 @@ class RssFeedService
 
         $contentVersion = Post::query()->max('updated_at') ?: 'empty';
         $entityVersion = $entity?->updated_at?->getTimestamp() ?? 'none';
-        $cacheKey = 'ografi.rss.v2.'.sha1(implode('|', [
+        $cacheKey = 'ografi.rss.v3.'.sha1(implode('|', [
             $type,
             (string) $slug,
             (string) $settings->updated_at?->getTimestamp(),
@@ -89,7 +89,7 @@ class RssFeedService
                     $xml .= "<item>\n";
                     $xml .= $this->element('title', (string) $post->title);
                     $xml .= $this->element('link', $link);
-                    $xml .= $this->element('guid', $link, ['isPermaLink' => 'true'], true);
+                    $xml .= $this->element('guid', $link, ['isPermaLink' => 'true']);
                     $xml .= $this->cdataElement('description', $fullContent);
                     $xml .= $this->cdataElement('content:encoded', $fullContent);
                     $xml .= $this->element('dc:creator', $post->user?->displayName() ?: 'OgraFi');
