@@ -73,13 +73,24 @@ class AppServiceProvider extends ServiceProvider
         Tag::observe(SitemapObserver::class);
         SitePage::observe(SitemapObserver::class);
 
+        // Run before any feed, header or sidebar ad markup is rendered.
+        View::composer(['posts.index', 'posts.show'], function ($view): void {
+            $data = $view->getData();
+            $posts = isset($data['post']) ? [$data['post']] : ($data['posts'] ?? []);
+            \App\Support\AdContentSafety::prepare($posts, $data['similarPosts'] ?? []);
+            if (! \App\Support\AdContentSafety::allows()) {
+                $view->with('ads', collect());
+            }
+        });
+
         View::composer('layouts.app', function ($view): void {
             $viewer = auth()->user();
             $siteSettings = SiteSetting::current();
 
             // Use the same current campaign on every public page with a sidebar.
             $allowSidebarAds = ! $viewer?->isPro()
-                && ! request()->is('admin', 'admin/*');
+                && ! request()->is('admin', 'admin/*')
+                && \App\Support\AdContentSafety::allows();
 
             $view->with([
                 'brandName' => $siteSettings?->brand_name ?? SiteSetting::DEFAULT_BRAND_NAME,
@@ -121,31 +132,8 @@ class AppServiceProvider extends ServiceProvider
                     ->countBy()
                     ->sortDesc()
                     ->take(8),
-                'sidebarPosts' => Post::query()
-                    ->published()
-                    ->with('user')
-                    ->when(! $viewer?->show_adult_content, fn ($query) => $query->where('is_adult', false))
-                    ->withCount('comments')
-                    ->withCount([
-                        'reactions as likes_count' => fn ($query) => $query->where('type', PostReaction::LIKE),
-                    ])
-                    ->orderByDesc('views')
-                    ->limit(4)
-                    ->get(),
-                'sidebarComments' => Comment::query()
-                    ->with(['user', 'post'])
-                    ->whereHas('post', fn (Builder $query) => $query
-                        ->published()
-                        ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('is_adult', false))
-                        ->when($viewer, fn (Builder $query) => $query
-                            ->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
-                            ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id'))))
-                    ->orderByDesc(Post::query()
-                        ->selectRaw('count(*)')
-                        ->whereColumn('posts.id', 'comments.post_id'))
-                    ->latest('comments.created_at')
-                    ->limit(5)
-                    ->get(),
+                'sidebarPosts' => \App\Support\AdContentSafety::sidebarPosts(),
+                'sidebarComments' => \App\Support\AdContentSafety::sidebarComments(),
             ]);
         });
 
