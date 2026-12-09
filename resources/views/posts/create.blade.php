@@ -144,7 +144,7 @@
 #createPostBox .post-image-seo-dialog::backdrop {background:#0006;backdrop-filter:blur(3px);}
 #createPostBox .post-image-seo-dialog h2 {font-size:18px;font-weight:600;margin:0;}
 #createPostBox .post-image-seo-dialog .seo-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
-#createPostBox .post-image-seo-dialog .seo-head button {width:32px;height:32px;border:0;border-radius:50%;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font:22px/1 inherit;cursor:pointer;}
+#createPostBox .post-image-seo-dialog .seo-head button {width:32px;height:32px;border:0;border-radius:50%;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;}
 #createPostBox .post-image-seo-dialog .seo-preview {display:block;width:100%;height:120px;object-fit:contain;border-radius:12px;background:var(--chip,var(--gray-100,#f0f0f0));margin-bottom:16px;}
 #createPostBox .post-image-seo-dialog label {display:block;margin:12px 0 6px;font-weight:500;font-size:14px;}
 #createPostBox .post-image-seo-dialog textarea {display:block;width:100%;height:74px;resize:vertical;border:0;border-radius:12px;padding:12px;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font:inherit;box-shadow:none;}
@@ -1144,7 +1144,7 @@
     const coverAlt = form.querySelector('[name="cover_alt"]');
     const coverCaption = form.querySelector('[name="cover_caption"]');
     const coverFile = form.querySelector('[data-post-cover-input]');
-    const originalCoverSeo = {alt: coverAlt.value, caption: coverCaption.value};
+    let originalCoverSeo = {alt: coverAlt.value, caption: coverCaption.value};
     let selectedSeo = null;
     let selectedCoverFile = null;
     const seoKeyFor = img => {
@@ -1159,6 +1159,12 @@
     const openSeo = img => {
       const key = seoKeyFor(img);
       if (!key || seoDialog.open || submitting) return;
+      if (key !== 'cover' && !activeEditor) {
+        const message = 'Görsel SEO ayarları için editörün yüklenmesi gerekiyor. Gerekirse sayfayı yenileyin.';
+        if (window.ografiToast?.error) window.ografiToast.error(message);
+        else window.alert(message);
+        return;
+      }
       // A newly chosen cover replaces the old one; don't attach the old image's description to it.
       if (key === 'cover' && coverFile?.files?.length && img.closest('[data-existing-image]')) return;
       const values = key === 'cover' ? {alt: coverAlt.value, caption: coverCaption.value} : imageSeo.get(key) || {};
@@ -1196,10 +1202,13 @@
       const values = {alt: seoAlt.value.trim(), caption: seoCaption.value.trim()};
       if (selectedSeo.key === 'cover') {
         coverAlt.value = values.alt; coverCaption.value = values.caption;
+        if (!coverFile?.files?.length) originalCoverSeo = {...values};
       } else {
         imageSeo.set(selectedSeo.key, values);
       }
-      selectedSeo.img.alt = values.alt || 'Gönderi görseli';
+      form.querySelectorAll('img[data-image-seo-edit]').forEach(img => {
+        if (seoKeyFor(img) === selectedSeo.key && (selectedSeo.key !== 'cover' || img === selectedSeo.img)) img.alt = values.alt || 'Gönderi görseli';
+      });
       seoDialog.close();
     });
     coverFile?.addEventListener('change', () => {
@@ -1930,7 +1939,6 @@
                 image.dataset.imageSeoEdit = 'cover';
                 image.tabIndex = 0; image.setAttribute('role','button'); image.setAttribute('aria-label','Kapak görseli SEO ayarları');
                 // Keep the object URL usable for the SEO dialog until the next selection or composer close.
-                if (coverPreview.dataset.objectUrl) URL.revokeObjectURL(coverPreview.dataset.objectUrl);
                 coverPreview.dataset.objectUrl = image.src;
                 const name = document.createElement('span');
                 name.textContent = file.name;
