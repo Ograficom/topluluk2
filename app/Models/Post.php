@@ -124,6 +124,21 @@ class Post extends Model
             && !\App\Services\PostCollaboration::blocked($this->user, $viewer);
     }
 
+    public function canPin(?User $viewer): bool
+    {
+        if (! $viewer || ! $this->user_id || ! $this->user || $this->user->trashed()) {
+            return false;
+        }
+        if (! $this->is_published || $this->is_spam || $this->advertisement_id
+            || ($this->published_at && $this->published_at->isFuture())) {
+            return false;
+        }
+
+        return $viewer->is_admin
+            || in_array($viewer->editorial_role, ['moderator', 'editor', 'chief_editor'], true)
+            || $this->canEdit($viewer);
+    }
+
     public function tagRecords(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->withTimestamps();
