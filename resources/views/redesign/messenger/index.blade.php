@@ -33,6 +33,34 @@
         }
         [data-messenger-skeleton] .konusma .avk { width: 48px; height: 48px; }
         [data-messenger-skeleton] .konusma .kon-ac { min-width: 0; }
+        /* Keep the hover surface inside the card without moving the row or its hit area. */
+        [data-messenger-skeleton] .kon-liste > .konusma {
+            isolation: isolate;
+        }
+        [data-messenger-skeleton] .kon-liste > .konusma:is(:hover, :focus-within, :has(.kon-menu [aria-expanded="true"])) {
+            background: transparent;
+        }
+        [data-messenger-skeleton] .kon-liste > .konusma::before {
+            content: "";
+            position: absolute;
+            inset: 3px 8px;
+            z-index: -1;
+            pointer-events: none;
+            border-radius: 14px;
+            background-color: transparent;
+            transition: background-color .15s ease;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            html:not(.ografi-messenger-loading) [data-messenger-skeleton] .kon-liste > .konusma:hover::before {
+                background-color: var(--chip);
+            }
+        }
+        html:not(.ografi-messenger-loading) [data-messenger-skeleton] .kon-liste > .konusma:has(:focus-visible, .kon-menu [aria-expanded="true"])::before {
+            background-color: var(--chip);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            [data-messenger-skeleton] .kon-liste > .konusma::before { transition: none; }
+        }
         [data-messenger-skeleton] .kon-liste:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: -2px;
