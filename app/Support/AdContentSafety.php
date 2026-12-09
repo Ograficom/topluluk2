@@ -58,6 +58,7 @@ final class AdContentSafety
             'feed' => 'show_in_feed',
             'sidebar' => 'show_in_sidebar_widget',
             'header' => 'show_above_header',
+            'recommendations' => 'show_above_recommendations',
             default => null,
         };
         if ($field && ! $ad->{$field}) return 'placement_disabled';
@@ -110,6 +111,7 @@ final class AdContentSafety
             'feed' => 'show_in_feed',
             'sidebar' => 'show_in_sidebar_widget',
             'header' => 'show_above_header',
+            'recommendations' => 'show_above_recommendations',
             default => null,
         };
         if ($column === null) return collect();
