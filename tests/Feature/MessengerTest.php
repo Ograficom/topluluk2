@@ -36,6 +36,8 @@ class MessengerTest extends TestCase
         $response = $this->get(route('messenger.index'))->assertOk()
             ->assertSee('data-messenger-scroll tabindex="0"', false)
             ->assertSee('ografi-messenger-shimmer', false)
+            ->assertSee('inset: 3px 8px;', false)
+            ->assertSee('border-radius: 14px;', false)
             ->assertSee('prefers-reduced-motion: reduce', false)
             ->assertSee('Sadece okunmamışlar')
             ->assertSee('Günlük mesaj kullanımı')
