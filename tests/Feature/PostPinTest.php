@@ -57,4 +57,33 @@ class PostPinTest extends TestCase
         $this->assertSame(1, Post::query()->where('user_id', $owner->id)->whereNotNull('pinned_at')->count());
         $this->assertNotNull($posts[0]->fresh()->pinned_at);
     }
+
+    public function test_profile_pins_are_grouped_and_coauthor_pins_do_not_count(): void
+    {
+        $owner = User::factory()->create();
+        $owner->forceFill(['pro_until' => now()->addMonth()])->save();
+        $other = User::factory()->create();
+
+        $create = function (User $author, string $slug, int $days): Post {
+            return Post::create([
+                'user_id' => $author->id, 'title' => $slug, 'slug' => $slug,
+                'excerpt' => 'Text', 'body' => 'Text', 'is_published' => true,
+                'published_at' => now()->subDays($days), 'audience' => 'public',
+            ]);
+        };
+        $first = $create($owner, 'profile-pin-first', 5);
+        $second = $create($owner, 'profile-pin-second', 4);
+        $normal = $create($owner, 'profile-pin-normal', 1);
+        $shared = $create($other, 'profile-pin-shared', 2);
+        $shared->collaborators()->attach($owner->id, ['accepted_at' => now()]);
+        $first->forceFill(['pinned_at' => now()->subMinute()])->save();
+        $second->forceFill(['pinned_at' => now()])->save();
+        $shared->forceFill(['pinned_at' => now()])->save();
+
+        $this->get(route('profiles.show', $owner))->assertOk()
+            ->assertViewHas('posts', function ($posts) use ($first, $second, $normal, $shared): bool {
+                return $posts->pluck('id')->all() === [$second->id, $first->id, $normal->id, $shared->id]
+                    && $posts->pluck('profile_is_pinned')->all() === [true, true, false, false];
+            });
+    }
 }
