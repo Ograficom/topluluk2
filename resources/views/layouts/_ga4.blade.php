@@ -34,6 +34,13 @@
             page_title: 'OgraFi',
             page_referrer: ''
         });
+        // Count only this real homepage visit, once, with no search terms or user identifiers.
+        window.gtag('event', 'page_view', {
+            send_to: measurementId,
+            page_location: location.origin + '/',
+            page_title: 'OgraFi',
+            page_referrer: ''
+        });
         const tag = document.createElement('script');
         tag.async = true;
         tag.referrerPolicy = 'no-referrer';
