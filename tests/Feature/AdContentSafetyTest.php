@@ -49,7 +49,11 @@ class AdContentSafetyTest extends TestCase
         $script = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=';
         $slot = '<ins class="adsbygoogle"';
 
-        $this->get('/')->assertOk()->assertDontSee($script, false);
+        config(['redesign.enabled' => true]);
+        $this->get('/')->assertOk()->assertDontSee($script, false)
+            ->assertSee('id="r6HeaderAd"', false)
+            ->assertSee('class="kutu reklam sidebar-ad-widget"', false)
+            ->assertSee('aria-label="Reklam alanı"', false);
         config(['advertising.google_cmp_configured' => true]);
         $this->get('/')->assertOk()->assertDontSee($script, false);
         $this->withUnencryptedCookie('ografi_cookie_consent', json_encode([
