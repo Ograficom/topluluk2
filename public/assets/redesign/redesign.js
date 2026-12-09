@@ -1921,3 +1921,15 @@ document.addEventListener('click', async event => {
     }
   });
 })();
+
+
+// Keep single landscape feed images at their natural aspect ratio across the card.
+(() => {
+  const selector = '.yazi .medya-k:not(.galeri) > a.medya > img.post__media-image';
+  const orient = image => {
+    if (!image.matches?.(selector) || !image.naturalWidth || !image.naturalHeight) return;
+    image.classList.toggle('r6-feed-landscape', image.naturalWidth >= image.naturalHeight);
+  };
+  document.addEventListener('load', event => orient(event.target), true);
+  document.querySelectorAll(selector).forEach(orient);
+})();
