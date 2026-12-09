@@ -75,6 +75,8 @@ class ProSubscription extends Model
     public function approve(?User $admin = null): void
     {
         DB::transaction(function () use ($admin): void {
+            $locked = static::query()->lockForUpdate()->findOrFail($this->id);
+            if (! $locked->isPending()) return;
             $user = $this->user()->lockForUpdate()->first();
             $start = $user->pro_until && $user->pro_until->isFuture() ? $user->pro_until->copy() : now();
             $end = $this->plan === 'yearly' ? $start->copy()->addYear() : $start->copy()->addMonth();
@@ -84,6 +86,7 @@ class ProSubscription extends Model
                 'starts_at' => $start,
                 'ends_at' => $end,
                 'approved_by' => $admin?->id,
+                'ga4_activation_pending_at' => now(),
             ])->save();
 
             $user->forceFill(['pro_until' => $end])->save();

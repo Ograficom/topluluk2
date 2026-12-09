@@ -1,5 +1,10 @@
-{{-- Public homepage visits, including Tag Assistant debug URLs. Query data is not sent. --}}
-@if (request()->isMethod('GET') && request()->routeIs('posts.index') && ! request()->filled('q')
+{{-- Measure eligible public post details as well as homepage visits, without sending titles or slugs. --}}
+@php
+    $ga4Post = request()->routeIs('posts.show') ? request()->route('post') : null;
+    $ga4PostView = $ga4Post instanceof \App\Models\Post
+        && app(\App\Services\GoogleAnalyticsMeasurement::class)->eligiblePost($ga4Post);
+@endphp
+@if (request()->isMethod('GET') && ((request()->routeIs('posts.index') && !request()->filled('q')) || $ga4PostView)
     && app(\App\Services\GoogleAnalyticsMeasurement::class)->tagConfigured())
     @once
     <script>
@@ -7,6 +12,9 @@
         if (window.ografiGa4Initialized) return;
         window.ografiGa4Initialized = true;
         const measurementId = @js(config('services.ga4.measurement_id'));
+        const postView = @js($ga4PostView);
+        const pageLocation = location.origin + (postView ? '/posts' : '/');
+        const pageTitle = postView ? 'OgraFi – Gönderi' : 'OgraFi';
         const allowed = () => {
             try {
                 const raw = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('ografi_cookie_consent='));
@@ -36,14 +44,20 @@
                 allow_ad_personalization_signals: false,
                 cookie_domain: 'none',
                 cookie_flags: 'SameSite=Lax;Secure',
-                page_location: location.origin + '/',
-                page_title: 'OgraFi',
+                page_location: pageLocation,
+                page_title: pageTitle,
                 page_referrer: ''
             });
             window.gtag('event', 'page_view', {
                 send_to: measurementId,
-                page_location: location.origin + '/',
-                page_title: 'OgraFi',
+                page_location: pageLocation,
+                page_title: pageTitle,
+                page_referrer: ''
+            });
+            if (postView) window.gtag('event', 'post_view', {
+                send_to: measurementId,
+                page_location: pageLocation,
+                page_title: pageTitle,
                 page_referrer: ''
             });
             const tag = document.createElement('script');

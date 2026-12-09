@@ -40,8 +40,9 @@ class PostInteractionController extends Controller
 
         $notifyLike = false;
         $likeRemoved = false;
+        $reactionAdded = false;
 
-        DB::transaction(function () use ($request, $post, $type, $emoji, $storesEmoji, &$notifyLike, &$likeRemoved): void {
+        DB::transaction(function () use ($request, $post, $type, $emoji, $storesEmoji, &$notifyLike, &$likeRemoved, &$reactionAdded): void {
             $reaction = PostReaction::query()
                 ->where('post_id', $post->id)
                 ->where('user_id', $request->user()->id)
@@ -75,7 +76,10 @@ class PostInteractionController extends Controller
             ] + ($storesEmoji ? ['emoji' => $emoji] : []));
 
             $notifyLike = $type === PostReaction::LIKE;
+            $reactionAdded = true;
         });
+
+        if ($reactionAdded) app(\App\Services\GoogleAnalyticsMeasurement::class)->recordForPost($request, $post, 'post_reaction_added');
 
         if ($post->user && ! $post->user->is($request->user())) {
             $reputation = app(\App\Services\ReputationService::class);
@@ -193,6 +197,8 @@ class PostInteractionController extends Controller
             'images' => $imagePaths,
             'is_spam' => $isSpam,
         ]);
+
+        if (! $isSpam) app(\App\Services\GoogleAnalyticsMeasurement::class)->recordForPost($request, $post, 'comment_published');
 
         AdminNotificationService::sendToAdmins(
             $isSpam ? 'İncelenecek spam yorum' : 'Yeni yorum',
@@ -324,6 +330,8 @@ class PostInteractionController extends Controller
                 'user_id' => $request->user()->id,
             ] + ($emoji !== null ? ['emoji' => $emoji] : []));
         });
+
+        if (! $removed && ! $changed && ! $comment->is_spam) app(\App\Services\GoogleAnalyticsMeasurement::class)->recordForPost($request, $post, 'comment_reaction_added');
 
         if (! $changed && $comment->user && ! $comment->user->is($request->user())) {
             $reputation = app(\App\Services\ReputationService::class);

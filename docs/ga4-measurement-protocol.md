@@ -33,3 +33,7 @@ Resmi belgeler:
 - https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events
 
 Google tag varsayılan ölçüm kimliği `G-W4KXGJNQJ4` ile analitik izni sonrasında çalışır. Tarayıcı etiketi için API gizli anahtarı gerekmez. `GA4_TAG_ENABLED=false` etiketi kapatır; `GA4_ENABLED` yalnızca Measurement Protocol sunucu olaylarını kontrol eder.
+
+## Topluluk etkinlikleri
+
+Tarayıcı etiketi uygun herkese açık gönderi detaylarında `page_view` ve `post_view` gönderir; gönderi başlığı, slug ve sorgu parametreleri gönderilmez. `post_view` gerçek tarayıcı yüklemesidir; kart önizlemeleri dahil değildir. Sunucu API etkinse `sign_up` (doğrulanmış yeni e-posta veya sosyal kayıt), `comment_published`, `post_reaction_added`, `comment_reaction_added`, `pro_subscription_requested` ve `pro_subscription_activated` olayları gönderilir. Yalnız yeni tepkiler sayılır, değiştirme/kaldırma sayılmaz. Test ödeme yolu dahil değildir. PRO onayı, onaydan sonraki üç gün içinde müşterinin kendi izinli ana sayfa veya gönderi ziyaretinde en fazla bir kez kuyruğa alınır; önceki abonelikler geriye dönük gönderilmez. Bu olay satın alma geliri veya ödeme tutarı değildir; API anahtarı ve gerçek GA istemci kimliği gerekir. Kuyruk hatasında tekrar gönderim yapılmaz. Yeni migration gereklidir.

@@ -416,6 +416,7 @@ class SocialAuthController extends Controller
         $request->session()->regenerate();
 
         if ($createdNewUser) {
+            app(\App\Services\GoogleAnalyticsMeasurement::class)->record($request, 'sign_up');
             return redirect()->route('settings.edit', ['tab' => 'profile', 'choose_username' => 1])
                 ->with('status', 'Hesabın oluşturuldu. Profilinde kullanacağın kullanıcı adını şimdi kendin belirle.');
         }

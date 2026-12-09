@@ -32,6 +32,7 @@ class PostController extends Controller
             'period' => ['nullable', 'in:day,week,month'],
         ]);
         $search = trim($validated['q'] ?? '');
+        if ($search === '' && $request->routeIs('posts.index')) app(\App\Services\GoogleAnalyticsMeasurement::class)->recordApprovedSubscriptions($request);
         $viewer = $request->user();
         // Ayarlar > Akış: ana sayfa kullanıcının seçtiği akışla açılır (sıralama verilmemişse).
         if ($viewer?->feed_default === 'following' && ! isset($validated['sort']) && $search === '' && ! $request->has('page')
@@ -545,6 +546,7 @@ class PostController extends Controller
                 ->limit(4 - $similarPosts->count())->get());
         }
 
+        app(\App\Services\GoogleAnalyticsMeasurement::class)->recordApprovedSubscriptions($request);
         return view('posts.show', compact('post', 'replyTo', 'rssItem', 'similarPosts'));
     }
 
