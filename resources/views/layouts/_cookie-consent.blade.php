@@ -3,7 +3,7 @@
         <p>Zorunlu çerezler dışında reklam ve analiz çerezleri isteğe bağlıdır. <a href="{{ url('/page/privacy-policy') }}">Detaylar</a></p>
         <div class="cookie-consent__notice-actions" role="group" aria-label="Çerez işlemleri">
             <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-reject aria-label="Reddet" title="Reddet"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-details-open aria-label="Tercihler" title="Tercihler"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--cookie-chip)"/><circle cx="15" cy="17" r="2.5" fill="var(--cookie-chip)"/></svg></button>
+            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-details-open aria-label="Tercihler" title="Tercihler"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3m5 0h8M4 17h8m5 0h3M9.5 4.5v5M14.5 14.5v5"/></svg></button>
             <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept aria-label="Kabul et" title="Kabul et"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button>
         </div>
     </div>
@@ -188,28 +188,64 @@ html.ografi-cookie-modal-open body{position:fixed!important;top:var(--ografi-coo
 @media(prefers-reduced-transparency:reduce){
     [data-theme="dark"] .cookie-consent__details::backdrop{background-color:rgba(0,0,0,.75)}
 }
-/* Keep the compact notice text on the left and icon actions on the right. */
-.cookie-consent .cookie-consent__notice{
-    display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;
+/* A single balanced notice row: readable text, compact equal-weight actions. */
+.cookie-consent[data-cookie-consent],
+body.r6 .cookie-consent[data-cookie-consent]{
+    width:min(420px,calc(100vw - 32px));
+    max-width:calc(100vw - 32px);
 }
-.cookie-consent .cookie-consent__notice p{flex:1 1 0;min-width:0;margin:0}
-.cookie-consent__notice-actions{display:flex;flex:0 0 auto;align-items:center;gap:4px;white-space:nowrap}
-.cookie-consent .cookie-consent__notice .cookie-consent__notice-actions .cookie-consent__button{
-    display:inline-flex;align-items:center;justify-content:center;
+.cookie-consent[data-cookie-consent] .cookie-consent__notice{
+    box-sizing:border-box;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px;
+    padding:11px 12px 11px 14px;
+    border:1px solid var(--cookie-line);
+    border-radius:14px;
+    background:var(--cookie-card);
+    box-shadow:0 4px 18px rgba(0,0,0,.07);
+}
+.cookie-consent[data-cookie-consent] .cookie-consent__notice p{
+    min-width:0;margin:0;font-size:12px;line-height:1.5;
+    color:var(--cookie-ink);overflow-wrap:normal;
+}
+.cookie-consent .cookie-consent__notice p a{white-space:nowrap}
+.cookie-consent__notice-actions{
+    display:flex;align-items:center;justify-content:flex-end;gap:5px;white-space:nowrap;
+}
+.cookie-consent[data-cookie-consent] .cookie-consent__notice .cookie-consent__notice-actions .cookie-consent__button{
+    display:grid;place-items:center;
     width:28px;height:28px;min-width:28px;min-height:28px;
-    box-sizing:border-box;flex:0 0 28px;padding:0;border-radius:50%;
-    background-color:var(--cookie-chip);color:var(--cookie-accent);
+    box-sizing:border-box;flex:0 0 28px;padding:0;border:0;border-radius:50%;
+    background:var(--cookie-chip);color:var(--cookie-accent);
+    line-height:1;
 }
-.cookie-consent .cookie-consent__notice .cookie-consent__button svg{display:block;width:14px;height:14px;flex:none;pointer-events:none}
+.cookie-consent .cookie-consent__notice .cookie-consent__button svg{
+    display:block;width:15px;height:15px;flex:none;pointer-events:none;
+}
+.cookie-consent .cookie-consent__notice .cookie-consent__button svg circle{fill:var(--cookie-chip)}
 @media(hover:hover) and (pointer:fine){
-    .cookie-consent .cookie-consent__notice .cookie-consent__notice-actions .cookie-consent__button:hover{
-        background-color:color-mix(in srgb,var(--cookie-chip) 86%,var(--cookie-accent));
+    .cookie-consent[data-cookie-consent] .cookie-consent__notice .cookie-consent__notice-actions .cookie-consent__button:hover{
+        background:color-mix(in srgb,var(--cookie-chip) 85%,var(--cookie-accent));
     }
 }
 @media(max-width:700px){
-    .cookie-consent .cookie-consent__notice .cookie-consent__notice-actions .cookie-consent__button{
+    body.r6 .cookie-consent[data-cookie-consent],body.r6:has(a.fab) .cookie-consent[data-cookie-consent]{
+        width:auto;max-width:none;
+    }
+    .cookie-consent[data-cookie-consent] .cookie-consent__notice{
+        gap:8px;padding:10px 10px 10px 12px;
+    }
+    .cookie-consent__notice-actions{gap:3px}
+    .cookie-consent[data-cookie-consent] .cookie-consent__notice .cookie-consent__notice-actions .cookie-consent__button{
         width:30px;height:30px;min-width:30px;min-height:30px;flex-basis:30px;
     }
+}
+@media(max-width:360px){
+    .cookie-consent[data-cookie-consent] .cookie-consent__notice{gap:6px;padding:9px}
+    .cookie-consent[data-cookie-consent] .cookie-consent__notice p{font-size:11px}
+    .cookie-consent__notice-actions{gap:2px}
 }
 </style>
 
