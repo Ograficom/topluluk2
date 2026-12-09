@@ -19,7 +19,9 @@
         ['smile', 'Özel tepkiler', 'Gönderi ve yorumlarda özel emoji ve GIF tepkilerini kullan, tepki veren kullanıcıları gör.'],
         ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir kullanıcı adı seçerek profil adresini kişiselleştir.'],
         ['sparkles', 'Ografi’ye destek', 'Topluluğun gelişimine ve sunucu giderlerine katkıda bulun.'],
-        ['users', 'Çoklu hesap desteği', 'İki hesabını aynı tarayıcıda sakla ve yeniden şifre girmeden profiller arasında geçiş yap.'],
+        ['users', 'Çoklu hesap kullanımı', 'İki hesabını aynı tarayıcıda sakla, yeniden şifre girmeden profiller arasında geçiş yap. Ücretsiz ve PRO üyelerde kullanılabilir.'],
+        ['pin', '3 gönderi sabitleme', 'Profilinde en fazla 3 gönderiyi sabitle ve öne çıkar. Ücretsiz üyelerde bu sınır 1 gönderidir.'],
+        ['coauthors', 'Çoklu yazar desteği', 'Bir gönderiye 4 ortak yazar ekle ve birlikte yayınla. Ücretsiz üyelerde 1 ortak yazar eklenebilir.'],
         ['volume-2', 'Premium sesler', 'Gönderileri premium ses seçenekleriyle dinle ve okuma deneyimini kişiselleştir.'],
         ['file-text', 'Gönderi özetleme', 'Uzun gönderileri yapay zekâ ile özetle, önemli noktaları hızla keşfet ve dilersen özeti sesli dinle.'],
         ['unlimited-messages', 'Sınırsız mesajlaşma', 'Günlük 50 mesaj kotasına takılmadan sohbetlerine devam et.'],
@@ -81,6 +83,21 @@
                                 @break
                             @case('users')
                                 <div class="ogpro-mini-accounts"><span><x-redesign.icon name="user-round" /></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg><span><x-redesign.icon name="user-round" /></span></div>
+                                @break
+                            @case('pin')
+                                <div class="ogpro-pin-preview">
+                                    @for ($i = 0; $i < 3; $i++)
+                                        <span><x-redesign.icon name="pin" /><i></i><i></i></span>
+                                    @endfor
+                                </div>
+                                @break
+                            @case('coauthors')
+                                <div class="ogpro-coauthors-preview">
+                                    @for ($i = 0; $i < 5; $i++)
+                                        <span><x-redesign.icon name="user-round" /></span>
+                                    @endfor
+                                    <small class="ogpro-mini-pro">PRO</small>
+                                </div>
                                 @break
                             @case('volume-2')
                                 <div class="ogpro-mini-audio"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z"/></svg></span><div class="ogpro-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small class="ogpro-mini-pro">PRO</small></div>
@@ -161,8 +178,14 @@
                 @foreach ($features as [$icon,$title,$desc])
                     @if ($icon === 'unlimited-messages')
                         <tr><td>Günlük mesaj hakkı</td><td>50</td><td>Sınırsız</td></tr>
+                    @elseif ($icon === 'pin')
+                        <tr><td>Profilde sabitlenen gönderi</td><td>1</td><td>3</td></tr>
+                    @elseif ($icon === 'users')
+                        <tr><td>Çoklu hesap kullanımı</td><td>2 hesap</td><td>2 hesap</td></tr>
+                    @elseif ($icon === 'coauthors')
+                        <tr><td>Gönderi başına ortak yazar</td><td>1</td><td>4</td></tr>
                     @else
-                        <tr><td>{{ $title }}</td><td>{{ $icon === 'users' ? '✓' : '—' }}</td><td>✓</td></tr>
+                        <tr><td>{{ $title }}</td><td>—</td><td>✓</td></tr>
                     @endif
                 @endforeach
             </tbody></table>
@@ -398,6 +421,21 @@
 .ogpro-message-infinity svg{width:19px;height:19px}
 .ogpro-message-preview>small{position:absolute;bottom:6px;left:11px}
 @media(max-width:540px){.ogpro-message-preview{transform:scale(.88)}}
+.ogpro-art-kind-pin{background:color-mix(in srgb,#1673ef 8%,var(--p-card))}
+.ogpro-pin-preview{width:134px;display:grid;gap:5px}
+.ogpro-pin-preview>span{display:flex;align-items:center;gap:6px;background:var(--p-card);border-radius:7px;padding:5px 7px;box-shadow:0 3px 9px #142a5010}
+.ogpro-pin-preview svg{width:15px;height:15px;color:var(--p-blue,#0866ef);flex:none}
+.ogpro-pin-preview i{height:5px;border-radius:5px;background:color-mix(in srgb,var(--p-muted) 23%,transparent);width:44px}
+.ogpro-pin-preview i:last-child{width:22px}
+.ogpro-art-kind-coauthors{background:color-mix(in srgb,#36a990 8%,var(--p-card))}
+.ogpro-coauthors-preview{position:relative;display:flex;align-items:center;padding:14px 13px;background:var(--p-card);border-radius:12px;box-shadow:0 5px 16px #142a5010}
+.ogpro-coauthors-preview>span{width:32px;height:32px;border:2px solid var(--p-card);border-radius:50%;display:grid;place-items:center;background:#dceaff;color:#1965d5}
+.ogpro-coauthors-preview>span+span{margin-left:-8px}
+.ogpro-coauthors-preview>span:nth-child(even){background:#e9e0ff;color:#8759dc}
+.ogpro-coauthors-preview>span:last-of-type{background:#d7f2e9;color:#23866e}
+.ogpro-coauthors-preview svg{width:17px;height:17px}
+.ogpro-coauthors-preview .ogpro-mini-pro{position:absolute;right:4px;bottom:3px}
+@media(max-width:540px){.ogpro-pin-preview{width:110px;gap:3px}.ogpro-pin-preview>span{padding:3px 6px}.ogpro-coauthors-preview{padding:10px 7px}.ogpro-coauthors-preview>span{width:26px;height:26px}.ogpro-coauthors-preview svg{width:14px;height:14px}}
 </style>
 
 @endsection
