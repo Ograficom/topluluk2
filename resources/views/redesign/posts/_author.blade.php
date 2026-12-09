@@ -95,7 +95,7 @@
     @endauth
     @auth
     @php
-        $r6FollowOnly = ! auth()->user()->is_admin && ! ($r6Author && auth()->user()->is($r6Author)) && ! $post->canEdit(auth()->user());
+        $r6FollowOnly = ! auth()->user()->is_admin && ! ($r6Author && auth()->user()->is($r6Author)) && ! $post->canEdit(auth()->user()) && ! $post->canPin(auth()->user());
         $r6MenuHidden = $r6FollowOnly && ! ($r6Sub ?? false);
     @endphp
     @if ($r6Menu ?? false)
