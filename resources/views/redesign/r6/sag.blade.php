@@ -13,7 +13,7 @@
         {{-- Sayfanın kendi sağ sütunu (@section('r6-sag')), ör. reklam oluştur ve düzenle: önizleme ve "Nasıl işler?". --}}
         @yield('r6-sag')
     @else
-    @if (! $sidebarAdvertisement || ! \App\Support\AdContentSafety::allows() || ! $widgetStates['advertisement'] || auth()->user()?->isPro())
+    @if (! ($sidebarPlacement ?? $sidebarAdvertisement) || ! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @else
         <section class="kutu reklam sidebar-ad-widget" @if ($sidebarAdvertisement) data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}" @endif>
@@ -48,6 +48,8 @@
                 <a class="mavi tam" href="{{ route('advertisements.click', $sidebarAdvertisement) }}" rel="sponsored nofollow">{{ $sidebarAdvertisement->button_text }}</a>
             @endif
             </div>
+            @else
+                <div aria-hidden="true" style="min-height:110px"></div>
             @endif
         </section>
     @endif
@@ -126,13 +128,13 @@
     @endif
 </aside>
 
-@unless (! $sidebarAdvertisement || ! \App\Support\AdContentSafety::allows() || ! $widgetStates['advertisement'] || auth()->user()?->isPro() || $__env->hasSection('r6-sag'))
+@unless (! ($sidebarPlacement ?? $sidebarAdvertisement) || ! $widgetStates['advertisement'] || auth()->user()?->isPro() || $__env->hasSection('r6-sag'))
     <dialog id="r6AdvertiserDialog" class="r6-advertiser-dialog" aria-labelledby="r6AdvertiserTitle" onclick="if(event.target===this)this.close()">
         <div class="r6-advertiser-header">
             <h2 id="r6AdvertiserTitle">Reklamveren hakkında</h2>
             <button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><x-redesign.icon name="x" /></button>
         </div>
-        <p>{{ $sidebarAdvertisement ? ($sidebarAdvertisement->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.') : $brandName }}</p>
+        <p>{{ ($sidebarPlacement ?? $sidebarAdvertisement)?->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.' }}</p>
     </dialog>
 @endunless
 
@@ -149,7 +151,7 @@
                 const unfilled = units.length > 0 && units.every(unit => unit.getAttribute('data-ad-status') === 'unfilled');
                 const empty = units.length === 0 && !hasText && !hasMedia;
                 if ((unfilled || empty) && !hasText && !hasMedia) {
-                    creative.hidden = true;
+                    creative.style.minHeight = '110px';
                     card.removeAttribute('data-ad-impression');
                 }
             };

@@ -146,7 +146,12 @@
         @endif
 
         @if (isset($adPositions[$loop->iteration]))
-            @include('advertisements._card', ['ad' => $feedAds->get($adPositions[$loop->iteration])])
+            @php($placementAd = $feedAds->get($adPositions[$loop->iteration]))
+            @if (\App\Support\AdContentSafety::allowsCampaign($placementAd, 'feed'))
+                @include('advertisements._card', ['ad' => $placementAd])
+            @else
+                <article class="kart yazi sponsor r6-promotion" aria-label="Reklam alanı"><div class="yazar"><span>Tanıtım</span></div><div aria-hidden="true" style="min-height:110px"></div></article>
+            @endif
         @endif
     @empty
         @if (filled($search))

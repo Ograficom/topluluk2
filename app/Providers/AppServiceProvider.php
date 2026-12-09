@@ -79,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
             $posts = isset($data['post']) ? [$data['post']] : ($data['posts'] ?? []);
             \App\Support\AdContentSafety::prepare($posts, $data['similarPosts'] ?? []);
             $view->with('ads', request()->routeIs('posts.index')
-                ? \App\Support\AdContentSafety::campaigns('feed', 2) : collect());
+                ? \App\Support\AdContentSafety::placementCampaigns('feed', 2) : collect());
         });
 
         View::composer('layouts.app', function ($view): void {
@@ -99,6 +99,7 @@ class AppServiceProvider extends ServiceProvider
                 'seoSettings' => $siteSettings,
                 'navigationChannels' => Channel::query()->active()->orderBy('name')->limit(8)->get(),
                 'sidebarAdvertisement' => $allowSidebarAds ? \App\Support\AdContentSafety::campaigns('sidebar')->first() : null,
+                'sidebarPlacement' => \App\Support\AdContentSafety::placementCampaigns('sidebar')->first(),
                 'sidebarAdvertisementNextStartAt' => ! $allowSidebarAds ? null : Advertisement::query()
                     ->where('status', 'approved')
                     ->where('show_in_sidebar_widget', true)

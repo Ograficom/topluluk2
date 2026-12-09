@@ -61,13 +61,16 @@
                     <footer class="widget__footer"> <a href="{{ route('members.index') }}" class="link-accent">Üye sıralaması</a></footer>
                 </section>
 
+                @if (\App\Support\SidebarWidgets::states($seoSettings ?? null)['advertisement'] && !auth()->user()?->isPro())
                 @if ($sidebarAdvertisement)
                     <section class="widget card card-body sidebar-ad-widget" data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-ad-refresh-at="{{ $sidebarAdvertisement->ends_at->timestamp * 1000 }}">
                         <header class="sidebar-ad-widget__header">
                             <h2 class="widget__title h6">Sponsorlu içerik</h2>
                             <span class="sidebar-ad-widget__label">Reklam</span>
                         </header>
-                        @if ($sidebarAdvertisement->imageUrl())
+                        @if (filled($sidebarAdvertisement->html_code))
+                            @include('advertisements._html-creative', ['creativeAd' => $sidebarAdvertisement, 'creativeHeight' => 110])
+                        @elseif ($sidebarAdvertisement->imageUrl())
                             <a class="sidebar-ad-widget__image" href="{{ route('advertisements.show', ['advertisement' => $sidebarAdvertisement, 'source' => 'sidebar']) }}" aria-label="{{ $sidebarAdvertisement->title }}">
                                 <img src="{{ $sidebarAdvertisement->imageUrl() }}" alt="{{ $sidebarAdvertisement->title }}" loading="lazy">
                             </a>
@@ -80,6 +83,8 @@
                             @endif
                         </div>
                     </section>
+                @elseif ($sidebarPlacement ?? null)
+                    <section class="widget card card-body sidebar-ad-widget" aria-label="Reklam alanı"><header class="sidebar-ad-widget__header"><h2 class="widget__title h6">Reklam</h2></header><div aria-hidden="true" style="min-height:110px"></div></section>
                 @elseif (\App\Models\SiteSetting::advertisementCreationEnabled())
                     <section class="widget card card-body sidebar-ad-widget sidebar-ad-widget--empty" @if ($sidebarAdvertisementNextStartAt) data-ad-refresh-at="{{ \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp * 1000 }}" @endif>
                         <header class="sidebar-ad-widget__header">
@@ -92,6 +97,7 @@
                             <a class="btn btn-primary sidebar-ad-widget__button" href="{{ route('advertisements.create') }}">Reklam ver</a>
                         </div>
                     </section>
+                @endif
                 @endif
 
                 <section class="widget card card-body">
