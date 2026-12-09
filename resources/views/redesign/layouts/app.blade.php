@@ -70,6 +70,18 @@
                     : \Illuminate\Support\Facades\Storage::disk('public')->url($defaultSeoImage))
                 : ($brandLogoUrl ?? asset('assets/img/meta/logo.svg'));
         }
+        // Public post previews must be usable by crawlers without JavaScript or cookies.
+        $seoPostPreview = request()->routeIs('posts.show') && trim($__env->yieldContent('og_type')) === 'article';
+        $seoImageDetails = [];
+        if ($seoPostPreview) {
+            // SVG is not a supported Facebook preview image. Keep the article's real
+            // photo first; use our existing raster icon only for an SVG fallback.
+            if (blank(trim($__env->yieldContent('seo_image'))) && preg_match('/\.svg(?:\?|$)/i', $seoImage)) {
+                $seoImage = asset('assets/img/meta/pwa-icon-512.png');
+            }
+            $seoImageDetails = \App\Support\SocialPreviewImage::describe($seoImage);
+            $seoImage = $seoImageDetails['url'];
+        }
         $seoRobotsOverride = trim($__env->yieldContent('robots'));
         $seoKeywords = trim($__env->yieldContent('seo_keywords', $seoSettings?->seo_default_keywords ?? ''));
         $seoNoindex = $seoRobotsOverride === 'noindex,follow'
@@ -108,6 +120,16 @@
     <meta property="og:description" content="{{ $seoDescription }}">
     <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="{{ $seoImage }}">
+    @if ($seoPostPreview)
+        @if (str_starts_with($seoImage, 'https://'))
+            <meta property="og:image:secure_url" content="{{ $seoImage }}">
+        @endif
+        @if (isset($seoImageDetails['type'], $seoImageDetails['width'], $seoImageDetails['height']))
+            <meta property="og:image:type" content="{{ $seoImageDetails['type'] }}">
+            <meta property="og:image:width" content="{{ $seoImageDetails['width'] }}">
+            <meta property="og:image:height" content="{{ $seoImageDetails['height'] }}">
+        @endif
+    @endif
     @if (filled(trim($__env->yieldContent('seo_image_alt'))))
         <meta property="og:image:alt" content="{{ trim($__env->yieldContent('seo_image_alt')) }}">
         <meta name="twitter:image:alt" content="{{ trim($__env->yieldContent('seo_image_alt')) }}">

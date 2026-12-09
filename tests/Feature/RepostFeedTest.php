@@ -916,6 +916,27 @@ class RepostFeedTest extends TestCase
             ->assertDontSee('editorXss()', false);
     }
 
+    public function test_public_post_open_graph_contains_real_cover_dimensions_in_both_layouts(): void
+    {
+        Storage::fake('public');
+        $channel = Channel::create(['name' => 'Paylaşım', 'slug' => 'paylasim', 'is_active' => true]);
+        $cover = 'posts/share-cover.png';
+        Storage::disk('public')->put($cover, file_get_contents(UploadedFile::fake()->image('cover.png', 1200, 630)->getPathname()));
+        $post = $this->createPost($channel, ['cover_image' => $cover, 'audience' => 'public']);
+
+        foreach ([false, true] as $redesign) {
+            config(['redesign.enabled' => $redesign]);
+            $response = $this->withHeaders(['User-Agent' => 'facebookexternalhit/1.1'])
+                ->get(route('posts.show', $post))->assertOk()
+                ->assertSee('<meta property="og:image" content="'.asset('storage/'.$cover).'">', false)
+                ->assertSee('<meta property="og:image:width" content="1200">', false)
+                ->assertSee('<meta property="og:image:height" content="630">', false)
+                ->assertSee('<meta property="og:image:type" content="image/png">', false);
+            $this->assertSame(1, substr_count($response->getContent(), '<meta property="og:image"'));
+            $this->assertLessThan(strpos($response->getContent(), '</head>'), strpos($response->getContent(), '<meta property="og:image"'));
+        }
+    }
+
     public function test_post_social_preview_prefers_cover_then_first_article_image(): void
     {
         Storage::fake('public');
