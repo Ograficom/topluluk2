@@ -44,6 +44,9 @@ class PostForm
                 ])->getKey()),
             DateTimePicker::make('published_at')->label('Yayın tarihi'),
             Toggle::make('is_published')->label('Yayında')->default(false),
+            Toggle::make('ads_blocked')->label('Reklam gösterimini engelle')
+                ->helperText('AdSense veya reklam politikalarına uygun olmayan içeriklerde tüm sayfa reklamlarını kapatır.')
+                ->default(false),
             Toggle::make('is_adult')->label('18+ içerik')
                 ->helperText('Yetişkinlere yönelik içerikler, yaş filtresi kapalı kullanıcılara gizlenir.')
                 ->default(false),
