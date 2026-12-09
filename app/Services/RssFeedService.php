@@ -9,6 +9,8 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use App\Support\EditorInlineHtml;
 
 class RssFeedService
 {
@@ -21,12 +23,12 @@ class RssFeedService
 
         $entity = null;
         $query = Post::query()
-            ->published()->where('posts.audience', 'public')
+            ->published()->where('posts.audience', 'public')->whereNull('advertisement_id')
             ->where('is_adult', false)
             ->whereNotNull('slug')
             ->with(['user', 'channel', 'tagRecords'])
             ->orderByDesc('published_at')
-            ->orderByDesc('created_at');
+            ->orderByDesc('created_at')->orderByDesc('id');
 
         $title = 'OgraFi';
         $description = 'OgraFi üzerinde yayınlanan yazılar.';
@@ -51,28 +53,30 @@ class RssFeedService
             $description = 'OgraFi üzerinde yayınlanan en yeni yazılar.';
         }
 
-        $contentVersion = Post::query()->max('updated_at') ?: 'empty';
-        $entityVersion = $entity?->updated_at?->getTimestamp() ?? 'none';
-        $cacheKey = 'ografi.rss.v3.'.sha1(implode('|', [
-            $type,
-            (string) $slug,
-            (string) $settings->updated_at?->getTimestamp(),
-            (string) $contentVersion,
-            (string) $entityVersion,
+        // Fingerprint the actual feed membership and content, not unrelated post timestamps.
+        // Deletions, same-second edits, tags and image path changes produce new XML immediately.
+        $items = $query->limit(max(1, min(100, (int) $settings->item_limit)))->get();
+        $version = $items->map(fn (Post $post) => [
+            $post->only(['id', 'slug', 'title', 'body', 'excerpt', 'cover_image', 'media', 'published_at', 'created_at', 'tags']),
+            $post->user?->displayName(), $post->channel?->name, $post->tagRecords->pluck('name')->all(),
+        ])->all();
+        $cacheKey = 'ografi.rss.v4.'.hash('sha256', serialize([
+            $type, $slug, $title, $description, $settings->content_mode, $settings->item_limit, $version,
         ]));
 
         return Cache::remember(
             $cacheKey,
             now()->addMinutes(max(1, min(1440, (int) $settings->cache_minutes))),
-            function () use ($query, $settings, $title, $description, $type, $slug): string {
-                $items = $query->limit(max(1, min(100, (int) $settings->item_limit)))->get();
+            function () use ($items, $settings, $title, $description, $type, $slug): string {
                 $selfUrl = $this->feedUrl($type, $slug);
                 $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-                $xml .= '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'."\n";
+                $xml .= '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel>'."\n";
                 $xml .= $this->element('title', $title);
                 $xml .= $this->element('link', url('/'));
                 $xml .= $this->element('description', $description);
                 $xml .= $this->element('language', 'tr-TR');
+                $lastBuild = $items->map(fn (Post $post) => $post->updated_at ?: $post->published_at ?: $post->created_at)->filter()->max();
+                if ($lastBuild) $xml .= $this->element('lastBuildDate', $lastBuild->toRssString());
                 $xml .= $this->element('atom:link', '', [
                     'href' => $selfUrl,
                     'rel' => 'self',
@@ -81,17 +85,57 @@ class RssFeedService
 
                 foreach ($items as $post) {
                     $link = route('posts.show', ['post' => $post->slug]);
-                    $body = trim((string) ($post->body ?: $post->excerpt ?: ''));
-                    // RSS description and content:encoded both receive the complete
-                    // article body. CDATA preserves HTML and avoids truncating long posts.
-                    $fullContent = $body;
+                    $gallery = $post->galleryImageMap();
+                    $cover = $post->coverImageUrl();
+                    $adultUrls = [];
+                    $alt = [];
+                    $captions = [];
+                    $data = json_decode((string) $post->body, true);
+                    foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
+                        if (! is_array($block) || ($block['type'] ?? '') !== 'postImage') continue;
+                        $path = data_get($block, 'data.path');
+                        if (! is_string($path) || ! isset($gallery[$path])) continue;
+                        $url = $gallery[$path];
+                        if (data_get($block, 'data.isAdult') === true) $adultUrls[] = $url;
+                        $description = data_get($block, 'data.alt');
+                        $caption = data_get($block, 'data.caption');
+                        if (is_string($description) && ($description = Post::normalizeImageAlt($description)) !== '') $alt[$url] = $description;
+                        if (is_string($caption) && ($caption = Post::normalizeImageAlt($caption)) !== '') $captions[$url] = $caption;
+                    }
+                    $gallery = array_diff($gallery, $adultUrls);
+                    if (in_array($cover, $adultUrls, true)) $cover = null;
+                    if ($cover) {
+                        if (($value = $post->coverSeoValue('alt')) !== '') $alt[$cover] = $value;
+                        if (($value = $post->coverSeoValue('caption')) !== '') $captions[$cover] = $value;
+                    }
+                    $images = array_values(array_unique(array_filter([$cover, ...array_values($gallery)])));
+                    $fullContent = $settings->content_mode === 'full'
+                        ? $this->articleHtml($post, $gallery, $cover, $alt, $captions)
+                        : '';
+                    $summary = $this->plainSummary((string) $post->excerpt);
+                    if ($summary === '') {
+                        $summary = $this->plainSummary($fullContent ?: $this->articleHtml($post, [], null, [], []));
+                    }
 
                     $xml .= "<item>\n";
                     $xml .= $this->element('title', (string) $post->title);
                     $xml .= $this->element('link', $link);
                     $xml .= $this->element('guid', $link, ['isPermaLink' => 'true']);
-                    $xml .= $this->cdataElement('description', $fullContent);
-                    $xml .= $this->cdataElement('content:encoded', $fullContent);
+                    $xml .= $this->cdataElement('description', e($summary));
+                    if ($fullContent !== '') {
+                        $xml .= $this->cdataElement('content:encoded', $fullContent);
+                    }
+                    if ($images !== []) {
+                        $xml .= $this->element('media:thumbnail', '', ['url' => $images[0]], true);
+                    }
+                    foreach ($images as $image) {
+                        $xml .= '<media:content url="'.e($image).'" medium="image">'."\n";
+                        $xml .= $this->element('media:title', $post->imageAltText($image, $alt), ['type' => 'plain']);
+                        if (filled($captions[$image] ?? null)) {
+                            $xml .= $this->element('media:description', $captions[$image], ['type' => 'plain']);
+                        }
+                        $xml .= "</media:content>\n";
+                    }
                     $xml .= $this->element('dc:creator', $post->user?->displayName() ?: 'OgraFi');
                     $publishedAt = $post->published_at ?: $post->created_at;
                     if ($publishedAt) {
@@ -100,8 +144,9 @@ class RssFeedService
                     if ($post->channel) {
                         $xml .= $this->element('category', (string) $post->channel->name);
                     }
-                    foreach ($post->tagRecords as $tag) {
-                        $xml .= $this->element('category', (string) $tag->name);
+                    $tags = $post->tagRecords->pluck('name')->all() ?: ($post->tags ?? []);
+                    foreach (array_unique(array_filter($tags, 'is_string')) as $tag) {
+                        if ($tag !== $post->channel?->name) $xml .= $this->element('category', $tag);
                     }
                     $xml .= "</item>\n";
                 }
@@ -113,8 +158,87 @@ class RssFeedService
 
     public function invalidate(): void
     {
-        // Cache keys are versioned from settings and the latest post update.
+        // Cache keys are versioned from settings and actual selected feed content.
         // Old entries expire naturally; no broad Cache::flush() is needed.
+    }
+
+    private function plainSummary(string $html): string
+    {
+        $safe = EditorInlineHtml::render($html);
+        $text = html_entity_decode(strip_tags(str_replace('<br>', ' ', $safe)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', $text) ?? ''), 500);
+    }
+
+    private function articleHtml(Post $post, array $gallery, ?string $cover, array $alt, array $captions): string
+    {
+        $html = '';
+        $shown = [];
+        $imageHtml = function (?string $url) use ($post, $alt, $captions, &$shown): string {
+            if (! $url || isset($shown[$url])) return '';
+            $shown[$url] = true;
+            return '<figure><img src="'.e($url).'" alt="'.e($post->imageAltText($url, $alt)).'">'
+                .(filled($captions[$url] ?? null) ? '<figcaption>'.e($captions[$url]).'</figcaption>' : '').'</figure>';
+        };
+        $html .= $imageHtml($cover);
+        $body = (string) ($post->body ?: $post->excerpt ?: '');
+        $data = json_decode($body, true);
+        $inline = static fn ($value): string => EditorInlineHtml::render($value);
+        if (is_array($data['blocks'] ?? null)) {
+            foreach ($data['blocks'] as $block) {
+                if (! is_array($block) || ! is_array($block['data'] ?? null)) continue;
+                $d = $block['data'];
+                $text = $inline($d['text'] ?? '');
+                switch ($block['type'] ?? '') {
+                    case 'header':
+                        $level = min(4, max(2, (int) ($d['level'] ?? 2)));
+                        $html .= '<h'.$level.'>'.$text.'</h'.$level.'>';
+                        break;
+                    case 'paragraph':
+                        if ($text !== '') $html .= '<p>'.$text.'</p>';
+                        break;
+                    case 'quote':
+                        $html .= '<blockquote><p>'.$text.'</p><cite>'.$inline($d['caption'] ?? '').'</cite></blockquote>';
+                        break;
+                    case 'list':
+                        $tag = ($d['style'] ?? '') === 'ordered' ? 'ol' : 'ul';
+                        $html .= '<'.$tag.'>';
+                        foreach ((array) ($d['items'] ?? []) as $item) {
+                            $html .= '<li>'.$inline(is_array($item) ? ($item['content'] ?? '') : $item).'</li>';
+                        }
+                        $html .= '</'.$tag.'>';
+                        break;
+                    case 'code':
+                        $html .= '<pre><code>'.e(is_string($d['code'] ?? null) ? $d['code'] : '').'</code></pre>';
+                        break;
+                    case 'delimiter':
+                        $html .= '<hr>';
+                        break;
+                    case 'table':
+                        $html .= '<table>';
+                        foreach ((array) ($d['content'] ?? []) as $row) {
+                            if (! is_array($row)) continue;
+                            $html .= '<tr>';
+                            foreach ($row as $cell) $html .= '<td>'.$inline($cell).'</td>';
+                            $html .= '</tr>';
+                        }
+                        $html .= '</table>';
+                        break;
+                    case 'postImage':
+                        $path = $d['path'] ?? null;
+                        if (is_string($path)) $html .= $imageHtml($gallery[$path] ?? null);
+                        break;
+                    case 'postGallery':
+                        foreach ($gallery as $url) $html .= $imageHtml($url);
+                        break;
+                }
+            }
+        } else {
+            foreach (preg_split('/\R{2,}/', trim($body)) ?: [] as $paragraph) {
+                if ($paragraph !== '') $html .= '<p>'.nl2br(e($paragraph), false).'</p>';
+            }
+        }
+        foreach ($gallery as $url) $html .= $imageHtml($url);
+        return $html;
     }
 
     private function typeEnabled(RssSetting $settings, string $type): bool
@@ -143,20 +267,25 @@ class RssFeedService
     private function cdataElement(string $name, string $value): string
     {
         // A CDATA section cannot contain its closing delimiter; split it safely.
-        return '<'.$name.'><![CDATA['.str_replace(']]>', ']]]]><![CDATA[>', $value).']]></'.$name.'>'."\n";
+        return '<'.$name.'><![CDATA['.str_replace(']]>', ']]]]><![CDATA[>', $this->xmlText($value)).']]></'.$name.'>'."\n";
+    }
+
+    private function xmlText(string $value): string
+    {
+        return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $value) ?? '';
     }
 
     private function element(string $name, string $value, array $attributes = [], bool $selfClosing = false): string
     {
         $attrs = '';
         foreach ($attributes as $key => $attribute) {
-            $attrs .= ' '.$key.'="'.htmlspecialchars((string) $attribute, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"';
+            $attrs .= ' '.$key.'="'.htmlspecialchars($this->xmlText((string) $attribute), ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"';
         }
 
         if ($selfClosing) {
             return '<'.$name.$attrs.' />'."\n";
         }
 
-        return '<'.$name.$attrs.'>'.htmlspecialchars($value, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</'.$name.'>'."\n";
+        return '<'.$name.$attrs.'>'.htmlspecialchars($this->xmlText($value), ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</'.$name.'>'."\n";
     }
 }
