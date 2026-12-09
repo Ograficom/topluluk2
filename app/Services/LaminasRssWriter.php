@@ -10,6 +10,7 @@ use Laminas\Feed\Writer\Feed;
 final class LaminasRssWriter
 {
     private const MEDIA = 'http://search.yahoo.com/mrss/';
+    private const DC = 'http://purl.org/dc/elements/1.1/';
 
     public function render(string $title, string $description, string $siteUrl, string $feedUrl, int $builtAt, array $items): string
     {
@@ -22,7 +23,7 @@ final class LaminasRssWriter
         $feed->setDateModified($builtAt);
         $feed->setLastBuildDate($builtAt);
 
-        $mediaByLink = [];
+        $itemsByLink = [];
         foreach ($items as $item) {
             $entry = $feed->createEntry();
             $entry->setTitle($this->text($item['title']) ?: 'OgraFi');
@@ -37,7 +38,7 @@ final class LaminasRssWriter
                 if (($label = $this->text($category)) !== '') $entry->addCategory(['label' => $label, 'term' => $label]);
             }
             $feed->addEntry($entry);
-            $mediaByLink[$item['link']] = $item['media'];
+            $itemsByLink[$item['link']] = $item;
         }
 
         // Extend the standards writer with Media RSS, using DOM rather than XML concatenation.
@@ -46,11 +47,46 @@ final class LaminasRssWriter
             throw new \RuntimeException('Laminas RSS export could not be parsed.');
         }
         $document->documentElement->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:media', self::MEDIA);
+        $document->documentElement->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:dc', self::DC);
         $xpath = new DOMXPath($document);
+        $xpath->registerNamespace('dc', self::DC);
         foreach ($xpath->query('/rss/channel/item') as $node) {
             if (! $node instanceof DOMElement) continue;
             $link = $xpath->evaluate('string(link)', $node);
-            $images = $mediaByLink[$link] ?? [];
+            $item = $itemsByLink[$link] ?? null;
+            if ($item === null) continue;
+
+            // Explicitly normalize writer output, including items without images.
+            $guid = $xpath->query('guid', $node)->item(0);
+            if (! $guid instanceof DOMElement) {
+                $guid = $document->createElement('guid');
+                $node->appendChild($guid);
+            }
+            $guid->setAttribute('isPermaLink', 'true');
+            $this->replaceText($document, $guid, $link);
+
+            $summary = $xpath->query('description', $node)->item(0);
+            if (! $summary instanceof DOMElement) {
+                $summary = $document->createElement('description');
+                $node->appendChild($summary);
+            }
+            while ($summary->firstChild) $summary->removeChild($summary->firstChild);
+            // The service has already escaped HTML markup without encoding quotes.
+            // Use a CDATA node directly rather than letting the writer escape twice.
+            $value = $this->text($item['description']);
+            foreach (explode(']]>', $value) as $index => $part) {
+                if ($index > 0) $summary->appendChild($document->createTextNode(']]>'));
+                $summary->appendChild($document->createCDATASection($part));
+            }
+
+            foreach (iterator_to_array($xpath->query('author | dc:creator', $node)) as $oldAuthor) {
+                $node->removeChild($oldAuthor);
+            }
+            $creator = $document->createElementNS(self::DC, 'dc:creator');
+            $this->replaceText($document, $creator, $item['author']);
+            $node->appendChild($creator);
+
+            $images = $item['media'];
             if ($images === []) continue;
             $thumbnail = $document->createElementNS(self::MEDIA, 'media:thumbnail');
             $thumbnail->setAttribute('url', $images[0]['url']);
@@ -68,6 +104,12 @@ final class LaminasRssWriter
         $xml = $document->saveXML();
         if ($xml === false) throw new \RuntimeException('RSS serialization failed.');
         return $xml;
+    }
+
+    private function replaceText(DOMDocument $document, DOMElement $node, string $value): void
+    {
+        while ($node->firstChild) $node->removeChild($node->firstChild);
+        $node->appendChild($document->createTextNode($this->text($value)));
     }
 
     private function mediaText(DOMDocument $document, DOMElement $parent, string $name, string $value): void
