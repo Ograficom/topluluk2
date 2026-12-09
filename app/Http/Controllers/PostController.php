@@ -203,7 +203,7 @@ class PostController extends Controller
             'is_panorama' => ['sometimes', 'boolean'],
             'audience' => ['sometimes', 'required', 'in:public,friends'],
             'collaborators' => ['nullable', 'string', 'max:300'],
-        ]);
+        ], $this->postUploadMessages());
         $collaboration = app(\App\Services\PostCollaboration::class);
         $invitees = $quoteSource ? collect() : $collaboration->resolve($request->user(), $validated['collaborators'] ?? null);
 
@@ -235,18 +235,7 @@ class PostController extends Controller
             $slug = Str::limit($slugBase, 240 - strlen((string) $suffix), '').'-'.$suffix;
         }
 
-        $videoPath = $request->file('video_file')?->store('posts/videos', 'public');
-        if ($request->hasFile('video_file') && ! $videoPath) throw new \RuntimeException('The post video could not be stored.');
-
-        $coverImage = $request->hasFile('cover_image') ? $this->storePostImage($request->file('cover_image'), 'posts') : null;
-        if ($request->hasFile('cover_image') && ! $coverImage) throw new \RuntimeException('The post cover image could not be stored.');
-
-        $mediaPaths = [];
-        foreach (array_values($request->file('media', [])) as $mediaFile) {
-            $path = $this->storePostImage($mediaFile, 'posts/gallery');
-            if (! $path) throw new \RuntimeException('A gallery image could not be stored.');
-            $mediaPaths[] = $path;
-        }
+        [$videoPath, $coverImage, $mediaPaths] = $this->storePostUploads($request);
 
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths, $mediaPaths);
         $tags = $this->parseTags($validated['tags'] ?? '');
@@ -322,7 +311,7 @@ class PostController extends Controller
         return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı.');
     }
 
-    public function update(Request $request, Post $post): RedirectResponse
+    public function update(Request $request, Post $post): RedirectResponse|JsonResponse
     {
         abort_unless($post->canEdit($request->user()), 403);
         $wasSpam = (bool) $post->is_spam;
@@ -349,7 +338,7 @@ class PostController extends Controller
             'is_panorama' => ['sometimes', 'boolean'],
             'audience' => ['sometimes', 'required', 'in:public,friends'],
             'remove_cover' => ['sometimes', 'boolean'],
-        ]);
+        ], $this->postUploadMessages());
 
         $slugBase = Str::limit(Str::slug($validated['title']) ?: 'post', 240, '');
         $slug = $slugBase;
@@ -374,11 +363,7 @@ class PostController extends Controller
             throw \Illuminate\Validation\ValidationException::withMessages(['cover_image' => '280° panorama için bir fotoğraf seçin veya panorama ayarını kapatın.']);
         }
 
-        $newVideo = $request->file('video_file')?->store('posts/videos', 'public');
-        if ($request->hasFile('video_file') && ! $newVideo) throw new \RuntimeException('The post video could not be stored.');
-
-        $newCover = $request->hasFile('cover_image') ? $this->storePostImage($request->file('cover_image'), 'posts') : null;
-        if ($request->hasFile('cover_image') && ! $newCover) throw new \RuntimeException('The post cover image could not be stored.');
+        [$newVideo, $newCover, $newMediaPaths] = $this->storePostUploads($request);
 
         $tags = $this->parseTags($validated['tags'] ?? '');
         $oldCover = $post->cover_image;
@@ -387,11 +372,7 @@ class PostController extends Controller
         $removeMedia = collect($validated['remove_media'] ?? []);
         $removedMediaPaths = $existingMedia->filter(fn (string $path) => $removeMedia->contains($path));
         $mediaPaths = $existingMedia->reject(fn (string $path) => $removeMedia->contains($path))->values();
-        $newMediaPaths = [];
-        foreach (array_values($request->file('media', [])) as $mediaFile) {
-            $path = $this->storePostImage($mediaFile, 'posts/gallery');
-            if (! $path) throw new \RuntimeException('A gallery image could not be stored.');
-            $newMediaPaths[] = $path;
+        foreach ($newMediaPaths as $path) {
             $mediaPaths->push($path);
         }
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths->all(), $newMediaPaths);
@@ -430,11 +411,17 @@ class PostController extends Controller
         foreach ($removedMediaPaths->unique() as $path) $this->deleteUnusedPostImage($path);
         if ($oldVideo && $oldVideo !== $post->video_path) Storage::disk('public')->delete($oldVideo);
 
-        if ($wasSpam) {
-            return redirect()->route('posts.index')->with('status', 'Post spam incelemesinde. Yayına alınması için yönetici onayı bekliyor.');
+        $message = $wasSpam
+            ? 'Gönderiniz spam incelemesinde. Yayına alınması için yönetici onayı bekleniyor.'
+            : 'Gönderiniz güncellendi.';
+        $target = $wasSpam ? route('posts.index') : route('posts.show', $post);
+
+        if ($request->expectsJson()) {
+            return response()->json(['saved' => true, 'message' => $message, 'redirect' => $target])
+                ->header('Cache-Control', 'no-store');
         }
 
-        return redirect()->route('posts.show', $post)->with('status', 'Yazınız güncellendi.');
+        return redirect()->to($target)->with('status', $message);
     }
 
     public function togglePin(Request $request, Post $post): RedirectResponse
@@ -581,6 +568,87 @@ class PostController extends Controller
         $data['blocks'] = $blocks;
 
         return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    private function postUploadMessages(): array
+    {
+        return [
+            'title.required' => 'Gönderi başlığını yazın.',
+            'title.max' => 'Başlık en fazla 255 karakter olabilir.',
+            'body.required' => 'Gönderi içeriğini yazın.',
+            'body.max' => 'Gönderi çok uzun. İçeriği kısaltıp tekrar deneyin.',
+            'excerpt.required' => 'Gönderinin kısa açıklaması oluşturulamadı. İçeriği kontrol edin.',
+            'cover_image.uploaded' => 'Kapak görseli yüklenemedi. Dosyayı ve boyutunu (en fazla 5 MB) kontrol edin.',
+            'cover_image.image' => 'Kapak için geçerli bir görsel seçin.',
+            'cover_image.mimes' => 'Kapak görseli JPG, PNG, GIF veya WEBP biçiminde olmalıdır.',
+            'cover_image.max' => 'Kapak görseli en fazla 5 MB olabilir.',
+            'media.max' => 'Bir seferde en fazla 10 görsel yükleyebilirsiniz.',
+            'media.*.uploaded' => 'Galeriye eklenen :position. görsel yüklenemedi. Dosyayı ve boyutunu kontrol edin.',
+            'media.*.image' => 'Galeriye eklenen :position. dosya geçerli bir görsel değil.',
+            'media.*.mimes' => 'Galeriye eklenen :position. görsel JPG, PNG, GIF veya WEBP olmalıdır.',
+            'media.*.max' => 'Galeriye eklenen :position. görsel en fazla 5 MB olabilir.',
+            'video_file.uploaded' => 'Video yüklenemedi. Dosyayı ve sunucunun yükleme sınırını kontrol edin.',
+            'video_file.file' => 'Geçerli bir video dosyası seçin.',
+            'video_file.mimetypes' => 'Video MP4, WEBM, MOV veya MKV biçiminde olmalıdır.',
+            'video_file.max' => 'Video en fazla 100 MB olabilir.',
+            'video_url.url' => 'Geçerli bir video bağlantısı girin.',
+        ];
+    }
+
+    /**
+     * Upload all new files or reject the submission with a field-specific error.
+     * Remove only files created during this attempt if a later upload fails.
+     */
+    private function storePostUploads(Request $request): array
+    {
+        $stored = [];
+        $field = 'video_file';
+        try {
+            $video = $request->file('video_file');
+            $videoPath = $video ? $video->store('posts/videos', 'public') : null;
+            if ($video && ! $videoPath) {
+                throw new \RuntimeException('Post video storage failed.');
+            }
+            if ($videoPath) $stored[] = $videoPath;
+
+            $field = 'cover_image';
+            $cover = $request->file('cover_image');
+            $coverPath = $cover ? $this->storePostImage($cover, 'posts') : null;
+            if ($cover && ! $coverPath) {
+                throw new \RuntimeException('Post cover storage failed.');
+            }
+            if ($coverPath) $stored[] = $coverPath;
+
+            $mediaPaths = [];
+            foreach (array_values($request->file('media', [])) as $index => $file) {
+                $field = 'media.'.$index;
+                $path = $this->storePostImage($file, 'posts/gallery');
+                if (! $path) {
+                    throw new \RuntimeException('Post gallery storage failed.');
+                }
+                $stored[] = $path;
+                $mediaPaths[] = $path;
+            }
+
+            return [$videoPath, $coverPath, $mediaPaths];
+        } catch (\Throwable $exception) {
+            report($exception);
+            foreach ($stored as $path) {
+                try {
+                    Storage::disk('public')->delete($path);
+                } catch (\Throwable $cleanupException) {
+                    report($cleanupException);
+                }
+            }
+            $label = match ($field) {
+                'video_file' => 'Video',
+                'cover_image' => 'Kapak görseli',
+                default => ((int) substr($field, 6) + 1).'. galeri görseli',
+            };
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                $field => $label.' sunucuya kaydedilemedi. Bir süre sonra yeniden deneyin.',
+            ]);
+        }
     }
 
     private function storePostImage(\Illuminate\Http\UploadedFile $file, string $directory): string|false
