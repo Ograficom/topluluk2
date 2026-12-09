@@ -238,6 +238,7 @@
         @include('layouts._new-year-styles')
     @endif
     @include('layouts._toast-assets')
+    @include('layouts._google-analytics')
 </head>
 <body data-authenticated="{{ auth()->check() ? 'true' : 'false' }}" @class(['is-messenger-conversation' => request()->routeIs('messenger.show')])>
     <div id="repost-icon-sprite" class="sprite" aria-hidden="true">

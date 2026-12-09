@@ -196,6 +196,7 @@
         @include('layouts._new-year-styles')
     @endif
     @include('layouts._toast-assets')
+    @include('layouts._google-analytics')
 </head>
 <body @class(['r6', 'eski-sayfa' => ! $r6Page, 'is-messenger-conversation' => request()->routeIs('messenger.show')]) data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
     @unless ($r6Single)

@@ -346,7 +346,7 @@
                                 <span class="setting__list-value"><input type="checkbox" data-settings-cookie-category="preferences"></span>
                             </label>
                             <label class="setting__list-item setting__list-item--center">
-                                <span class="setting__list-label"><strong>Analitik çerezler</strong><small class="d-block color-gray">Site kullanımını ölçerek OgraFi'yi geliştirmemize yardımcı olur.</small></span>
+                                <span class="setting__list-label"><strong>Analitik çerezler</strong><small class="d-block color-gray">Google Analytics ile site kullanımını ölçerek OgraFi'yi geliştirmemize yardımcı olur.</small></span>
                                 <span class="setting__list-value"><input type="checkbox" data-settings-cookie-category="analytics"></span>
                             </label>
                             <label class="setting__list-item setting__list-item--center">

@@ -27,7 +27,7 @@
                 <label class="cookie-consent__toggle"><input type="checkbox" data-cookie-category="preferences"><span></span><em class="sr-only">Tercih çerezlerine izin ver</em></label>
             </div>
             <div class="cookie-consent__option">
-                <div><strong>Analitik çerezler</strong><small>Site kullanımını ölçerek OgraFi'yi geliştirmemize yardımcı olur.</small></div>
+                <div><strong>Analitik çerezler</strong><small>Google Analytics ile site kullanımını ölçerek OgraFi'yi geliştirmemize yardımcı olur.</small></div>
                 <label class="cookie-consent__toggle"><input type="checkbox" data-cookie-category="analytics"><span></span><em class="sr-only">Analitik çerezlere izin ver</em></label>
             </div>
             <div class="cookie-consent__option">

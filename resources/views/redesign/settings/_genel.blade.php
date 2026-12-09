@@ -138,7 +138,7 @@
     <div class="alan">
         <label class="anah"><div class="g"><b>Zorunlu çerezler</b><span>Oturum ve güvenlik için her zaman açık</span></div><input type="checkbox" checked disabled><i class="anahtar"></i></label>
         <label class="anah"><div class="g"><b>Tercih çerezleri</b><span>Tema ve görünüş gibi seçimlerin hatırlanır</span></div><input type="checkbox" data-settings-cookie-category="preferences"><i class="anahtar"></i></label>
-        <label class="anah"><div class="g"><b>Analiz çerezleri</b><span>Hangi sayfaların okunduğunu adsız olarak ölçer</span></div><input type="checkbox" data-settings-cookie-category="analytics"><i class="anahtar"></i></label>
+        <label class="anah"><div class="g"><b>Analiz çerezleri</b><span>Google Analytics ile site kullanımını ölçer; isteğe bağlıdır</span></div><input type="checkbox" data-settings-cookie-category="analytics"><i class="anahtar"></i></label>
         <label class="anah"><div class="g"><b>Reklam çerezleri</b><span>İlgi alanına göre reklam gösterir</span></div><input type="checkbox" data-settings-cookie-category="marketing"><i class="anahtar"></i></label>
     </div>
     <div class="dug-sira">
