@@ -9,8 +9,8 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use App\Support\EditorInlineHtml;
+use App\Support\RssTextCleaner;
 
 class RssFeedService
 {
@@ -61,7 +61,7 @@ class RssFeedService
             $post->user?->displayName(), $post->channel?->name, $post->tagRecords->pluck('name')->all(),
         ])->all();
         $useLaminas = class_exists(\Laminas\Feed\Writer\Feed::class);
-        $cacheKey = 'ografi.rss.v6.'.hash('sha256', serialize([
+        $cacheKey = 'ografi.rss.v7.'.hash('sha256', serialize([
             $useLaminas, $this->feedUrl($type, $slug),
             $type, $slug, $title, $description, $settings->content_mode, $settings->item_limit, $version,
         ]));
@@ -121,22 +121,34 @@ class RssFeedService
                     $fullContent = $settings->content_mode === 'full'
                         ? $this->articleHtml($post, $gallery, $cover, $alt, $captions)
                         : '';
-                    $summary = $this->plainSummary((string) $post->excerpt);
-                    if ($summary === '') {
-                        $summary = $this->plainSummary($fullContent ?: $this->articleHtml($post, [], null, [], []));
+                    $excerpt = RssTextCleaner::toPlainText((string) $post->excerpt);
+                    // Older excerpts may already be cut mid-word. Recover the original
+                    // text when the excerpt is an unfinished prefix of the article.
+                    if ($excerpt === '' || ! preg_match('/[.!?]["\x27”’»)\]]*$/u', $excerpt)) {
+                        $bodyText = RssTextCleaner::toPlainText($this->articleHtml($post, [], null, [], []));
+                        $prefix = rtrim($excerpt, " \t\n\r.");
+                        $prefix = preg_replace('/…$/u', '', $prefix) ?? $prefix;
+                        if ($excerpt === '' || ($prefix !== '' && str_starts_with($bodyText, $prefix))) {
+                            $excerpt = $bodyText ?: $excerpt;
+                        }
                     }
+                    $summary = RssTextCleaner::descriptionHtml(RssTextCleaner::summarize($excerpt));
+                    $itemTitle = RssTextCleaner::toPlainText((string) $post->title) ?: 'OgraFi';
+                    $author = RssTextCleaner::toPlainText($post->user?->displayName()) ?: 'OgraFi';
+                    $categories = RssTextCleaner::categories(
+                        $post->channel?->name,
+                        $post->tagRecords->pluck('name')->all() ?: ($post->tags ?? []),
+                    );
 
                     if ($useLaminas) {
-                        $categories = $post->tagRecords->pluck('name')->all() ?: ($post->tags ?? []);
-                        if ($post->channel) array_unshift($categories, $post->channel->name);
                         $structuredItems[] = [
-                            'title' => (string) $post->title,
+                            'title' => $itemTitle,
                             'link' => $link,
-                            'description' => e($summary),
+                            'description' => $summary,
                             'content' => $fullContent,
-                            'author' => $post->user?->displayName() ?: 'OgraFi',
+                            'author' => $author,
                             'published' => ($post->published_at ?: $post->created_at)?->getTimestamp() ?? 1,
-                            'categories' => array_values(array_unique(array_filter($categories, 'is_string'))),
+                            'categories' => $categories,
                             'media' => array_map(fn (string $image) => [
                                 'url' => $image,
                                 'alt' => $post->imageAltText($image, $alt),
@@ -146,10 +158,10 @@ class RssFeedService
                     }
 
                     $xml .= "<item>\n";
-                    $xml .= $this->element('title', (string) $post->title);
+                    $xml .= $this->element('title', $itemTitle);
                     $xml .= $this->element('link', $link);
                     $xml .= $this->element('guid', $link, ['isPermaLink' => 'true']);
-                    $xml .= $this->cdataElement('description', e($summary));
+                    $xml .= $this->cdataElement('description', $summary);
                     if ($fullContent !== '') {
                         $xml .= $this->cdataElement('content:encoded', $fullContent);
                     }
@@ -164,17 +176,13 @@ class RssFeedService
                         }
                         $xml .= "</media:content>\n";
                     }
-                    $xml .= $this->element('dc:creator', $post->user?->displayName() ?: 'OgraFi');
+                    $xml .= $this->element('dc:creator', $author);
                     $publishedAt = $post->published_at ?: $post->created_at;
                     if ($publishedAt) {
                         $xml .= $this->element('pubDate', $publishedAt->toRssString());
                     }
-                    if ($post->channel) {
-                        $xml .= $this->element('category', (string) $post->channel->name);
-                    }
-                    $tags = $post->tagRecords->pluck('name')->all() ?: ($post->tags ?? []);
-                    foreach (array_unique(array_filter($tags, 'is_string')) as $tag) {
-                        if ($tag !== $post->channel?->name) $xml .= $this->element('category', $tag);
+                    foreach ($categories as $category) {
+                        $xml .= $this->element('category', $category);
                     }
                     $xml .= "</item>\n";
                 }
@@ -205,13 +213,6 @@ class RssFeedService
     {
         // Cache keys are versioned from settings and actual selected feed content.
         // Old entries expire naturally; no broad Cache::flush() is needed.
-    }
-
-    private function plainSummary(string $html): string
-    {
-        $safe = EditorInlineHtml::render($html);
-        $text = html_entity_decode(strip_tags(str_replace('<br>', ' ', $safe)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        return Str::limit(trim(preg_replace('/\s+/u', ' ', $text) ?? ''), 500);
     }
 
     private function articleHtml(Post $post, array $gallery, ?string $cover, array $alt, array $captions): string
