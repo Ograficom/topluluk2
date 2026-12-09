@@ -1,29 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="205 205 820 820" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <title>Gülümseyen sohbet balonu</title>
   <defs>
-    <path id="bubble" d="M616 225C813 225 971 386 971 589C971 793 821 954 618 955C566 955 515 945 471 957C429 968 402 989 373 1000C321 1019 278 990 269 939C260 892 277 837 277 787C278 729 259 679 256 615C244 407 408 225 616 225Z"/>
-    <clipPath id="clip"><use href="#bubble"/></clipPath>
-    <radialGradient id="surface" cx=".35" cy=".27" r=".83">
-      <stop stop-color="#f5f5f6"/><stop offset=".43" stop-color="#eeeeef"/><stop offset=".72" stop-color="#e5e5e7"/><stop offset="1" stop-color="#c2c3c6"/>
-    </radialGradient>
-    <linearGradient id="rim" x1=".18" y1=".06" x2=".85" y2=".96">
-      <stop stop-color="#ffffff"/><stop offset=".28" stop-color="#f4f4f5"/><stop offset=".6" stop-color="#dedee0"/><stop offset="1" stop-color="#b0b1b4"/>
-    </linearGradient>
-    <linearGradient id="smile" x1=".1" y1="0" x2=".9" y2="1">
-      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#f7f7f8"/>
-    </linearGradient>
-    <filter id="blur" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="18"/></filter>
-    <filter id="mouthBlur" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="17"/></filter>
-    <filter id="edgeSoft" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="11"/></filter>
+    <path id="shape" d="M50 4C74 4 94 23 94 48C94 73 75 90 51 90C39 90 31 88 23 93C18 96 13 98 9 94C5 90 7 83 8 76C9 68 5 59 5 49C5 24 25 4 50 4Z"/>
+    <clipPath id="clip"><use href="#shape"/></clipPath>
+    <radialGradient id="body" cx=".32" cy=".24" r=".88"><stop stop-color="#fafafa"/><stop offset=".48" stop-color="#ededee"/><stop offset=".76" stop-color="#dedfe1"/><stop offset="1" stop-color="#b9bbbf"/></radialGradient>
+    <linearGradient id="edge" x1="12" y1="6" x2="89" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#e4e5e7"/><stop offset=".28" stop-color="#fafafa"/><stop offset=".61" stop-color="#d7d8da"/><stop offset="1" stop-color="#a9acb1"/></linearGradient>
+    <linearGradient id="mouth" x1="50" y1="48" x2="50" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#a1a4aa"/><stop offset=".5" stop-color="#bec0c5"/><stop offset="1" stop-color="#e5e6e8"/></linearGradient>
+    <linearGradient id="teeth" x1="50" y1="54" x2="50" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#f7f7f8"/></linearGradient>
+    <filter id="soft" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.6"/></filter>
   </defs>
-  <use href="#bubble" fill="url(#surface)"/>
+  <use href="#shape" fill="url(#body)" stroke="#d5d6d9" stroke-width=".65"/>
   <g clip-path="url(#clip)">
-    <use href="#bubble" stroke="url(#rim)" stroke-width="52" filter="url(#blur)"/>
-    <path d="M291 530C319 368 446 254 616 251C770 251 892 355 938 497" stroke="#fff" stroke-opacity=".73" stroke-width="21" stroke-linecap="round" filter="url(#blur)"/>
-    <path d="M298 919C304 969 331 982 369 963C420 938 471 925 517 926C712 945 862 873 930 729" stroke="#a8a9ad" stroke-opacity=".34" stroke-width="35" stroke-linecap="round" filter="url(#blur)"/>
-    <path d="M397 620Q422 584 456 610Q615 735 773 610Q803 585 829 619Q842 637 815 670Q722 779 611 780Q493 778 409 675Q381 640 397 620Z" fill="#a9aaad" opacity=".64" filter="url(#mouthBlur)"/>
-    <path d="M390 615Q418 577 456 602M772 602Q808 577 837 615" stroke="#fff" stroke-opacity=".65" stroke-width="13" stroke-linecap="round" filter="url(#edgeSoft)"/>
-    <path d="M417 629C425 619 438 620 449 630C538 708 688 708 774 631C786 620 800 619 808 630C815 639 811 651 802 662C750 722 684 757 613 757C539 757 473 723 422 662C411 650 409 638 417 629Z" fill="url(#smile)"/>
-    <path d="M432 676Q612 845 795 676" stroke="#fff" stroke-width="20" stroke-opacity=".57" stroke-linecap="round" filter="url(#blur)"/>
+    <use href="#shape" stroke="url(#edge)" stroke-width="5" filter="url(#soft)"/>
+    <path d="M10 42C13 22 30 8 50 8C70 8 86 21 90 41" stroke="#fff" stroke-opacity=".76" stroke-width="2.6" stroke-linecap="round" filter="url(#soft)"/>
+    <path d="M13 88C17 94 23 89 30 87C40 83 46 87 55 86C73 85 85 76 90 61" stroke="#a6a9ae" stroke-opacity=".35" stroke-width="3.2" stroke-linecap="round" filter="url(#soft)"/>
+    <path d="M22 51C25 46 29 46 34 50C43 58 56 58 66 50C70 46 76 46 79 51C82 56 76 64 70 69C58 81 42 81 29 69C23 64 19 57 22 51Z" fill="url(#mouth)" filter="url(#soft)"/>
+    <path d="M25 55C26.5 52.7 29.3 52.7 31.5 54.6C42.3 64.5 57.7 64.5 68.5 54.6C70.7 52.7 73.5 52.7 75 55C76.6 57.3 74.4 60.1 72.4 62.3C66.4 69.4 58.5 73 50 73C41.5 73 33.6 69.4 27.6 62.3C25.6 60.1 23.4 57.3 25 55Z" fill="url(#teeth)"/>
   </g>
 </svg>
