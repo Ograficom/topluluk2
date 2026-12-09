@@ -87,10 +87,15 @@ class ProfileController extends Controller
             ->when($viewer, function (Builder $query) use ($viewer): void {
                 $query->with(['reactions' => fn (Relation $reactions) => $reactions->where('user_id', $viewer->id)]);
             })
+            ->reorder()
             ->orderByRaw('CASE WHEN posts.user_id = ? AND posts.pinned_at IS NOT NULL THEN 0 ELSE 1 END', [$user->id])
+            ->orderByRaw('CASE WHEN posts.user_id = ? THEN posts.pinned_at ELSE NULL END DESC', [$user->id])
             ->latest('published_at')
+            ->orderByDesc('posts.id')
             ->paginate(10, ['*'], 'posts');
-        $posts->getCollection()->each(function (Post $post): void {
+        $posts->getCollection()->each(function (Post $post) use ($user): void {
+            // A pin belongs to the profile of the actual post owner, not its coauthors.
+            $post->setAttribute('profile_is_pinned', (int) $post->user_id === (int) $user->id && $post->pinned_at !== null);
             if ($post->relationLoaded('reactions')) {
                 $post->setAttribute('viewer_reaction', $post->reactions->first()?->type);
             }
