@@ -23,8 +23,10 @@ Schedule::call(fn () => app(SitemapService::class)->rebuild())
 Schedule::command('rss:fetch')
     ->everyFiveMinutes()
     ->name('external-rss-fetch')
-    ->withoutOverlapping()
-    ->appendOutputTo(storage_path('logs/rss-schedule.log'));
+    ->withoutOverlapping(60)
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/rss-schedule.log'))
+    ->onFailure(fn () => logger()->warning('RSS scheduled refresh failed; see rss-schedule.log.'));
 
 // Koleksiyon: biten ayın yazar ve yorumcu rozetleri (bir kez), yıl rozetleri ve seriler.
 Schedule::command('koleksiyon:dagit')
