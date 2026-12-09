@@ -935,6 +935,8 @@
                                         @endif
                                     </div>
                                 </section>
+                            @elseif ($sidebarPlacement ?? null)
+                                <section class="widget card card-body sidebar-ad-widget" aria-label="Reklam alanı"><header class="sidebar-ad-widget__header"><h2 class="widget__title h6">Reklam</h2></header><div aria-hidden="true" style="min-height:110px"></div></section>
                             @elseif (\App\Models\SiteSetting::advertisementCreationEnabled())
                                 <section class="widget card card-body sidebar-ad-widget sidebar-ad-widget--empty" @if ($sidebarAdvertisementNextStartAt) data-ad-refresh-at="{{ \Illuminate\Support\Carbon::parse($sidebarAdvertisementNextStartAt)->timestamp * 1000 }}" @endif>
                                     <header class="sidebar-ad-widget__header">
