@@ -89,7 +89,23 @@ final class AdContentSafety
 
     public static function campaigns(string $placement, int $limit = 1): Collection
     {
-        if (! self::allows()) return collect();
+        return self::selectCampaigns($placement, $limit, false);
+    }
+
+    /** Layout selection is distinct from delivery: an active slot can exist without loading an ad. */
+    public static function placementCampaigns(string $placement, int $limit = 1): Collection
+    {
+        if (auth()->user()?->isPro() || ! request()->routeIs(
+            'posts.index', 'posts.show', 'channels.index', 'channels.show',
+            'tags.index', 'tags.show', 'members.index', 'profiles.show', 'legacy.rating-users'
+        ) || request()->filled('q')) return collect();
+
+        return self::selectCampaigns($placement, $limit, true);
+    }
+
+    private static function selectCampaigns(string $placement, int $limit, bool $includeWaiting): Collection
+    {
+        if (! $includeWaiting && ! self::allows()) return collect();
         $column = match ($placement) {
             'feed' => 'show_in_feed',
             'sidebar' => 'show_in_sidebar_widget',
@@ -102,7 +118,17 @@ final class AdContentSafety
             if ($placement === 'sidebar') $query->latest('starts_at')->orderByDesc('id');
             else $query->inRandomOrder();
 
-            return collect($query->limit(30)->get()->filter(fn (Advertisement $ad) => self::allowsCampaign($ad, $placement))->take($limit)->values()->all());
+            $candidates = $query->limit(30)->get()->map(fn (Advertisement $ad) => [
+                'ad' => $ad, 'decision' => self::campaignDecision($ad, $placement),
+            ]);
+            $eligible = $candidates->filter(fn ($item) => $item['decision'] === 'eligible');
+            if ($includeWaiting && $eligible->count() < $limit) {
+                $eligible = $eligible->concat($candidates->filter(fn ($item) => in_array(
+                    $item['decision'], ['marketing_consent_missing', 'unreviewed_page', 'cmp_not_configured'], true
+                )));
+            }
+
+            return collect($eligible->take($limit)->pluck('ad')->values()->all());
         } catch (\Throwable $exception) {
             report($exception);
             return collect();
