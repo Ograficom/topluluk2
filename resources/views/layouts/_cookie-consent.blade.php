@@ -6,13 +6,13 @@
         <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>Kabul et</button>
     </div>
 
-    <div class="cookie-consent__details" data-cookie-details hidden>
+    <dialog class="cookie-consent__details" data-cookie-details aria-labelledby="ografi-cookie-dialog-title" aria-describedby="ografi-cookie-dialog-description" hidden>
         <div class="cookie-consent__details-head">
             <div>
-                <strong>Çerez tercihleri</strong>
-                <p>OgraFi'nin düzgün çalışması için zorunlu çerezler kullanılır. Diğer çerezleri tercihine göre açıp kapatabilirsin.</p>
+                <strong id="ografi-cookie-dialog-title">Çerez tercihleri</strong>
+                <p id="ografi-cookie-dialog-description">OgraFi'nin düzgün çalışması için zorunlu çerezler kullanılır. Diğer çerezleri tercihine göre açıp kapatabilirsin.</p>
             </div>
-            <button type="button" class="cookie-consent__close" data-cookie-details-close aria-label="Kapat">×</button>
+            <button type="button" class="cookie-consent__close" data-cookie-details-close aria-label="Kapat" autofocus><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
 
         <div class="cookie-consent__options">
@@ -40,7 +40,7 @@
             <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>Hepsini kabul et</button>
         </div>
         <p class="cookie-consent__legal"><a href="{{ url('/page/privacy-policy') }}">Gizlilik politikası</a></p>
-    </div>
+    </dialog>
 </section>
 
 <style>
@@ -56,12 +56,19 @@
 .cookie-consent__button--outline{border:1px solid #dbe2ea;background:#fff;color:#334155}
 .cookie-consent__button--primary{border:1px solid #2563eb;background:#2563eb;color:#fff}
 .cookie-consent__settings-link{border:0;background:transparent;padding:4px 2px;color:#555;font-family:inherit;font-size:12px;cursor:pointer}
-.cookie-consent__details{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-height:min(72vh,620px);overflow:auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.16)}
+.cookie-consent__details{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(620px,calc(100dvh - 32px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.16)}
+.cookie-consent__details::backdrop{background:rgba(15,23,42,.20);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.cookie-consent[data-details-open] .cookie-consent__notice{visibility:hidden}
+html.ografi-cookie-modal-open{overflow:hidden;overscroll-behavior:none}
+html.ografi-cookie-modal-open body{position:fixed!important;top:var(--ografi-cookie-scroll-top)!important;left:0!important;right:auto!important;width:var(--ografi-cookie-page-width)!important;overflow:hidden!important;overscroll-behavior:none}
+@media(prefers-reduced-transparency:reduce){.cookie-consent__details::backdrop{background:rgba(15,23,42,.65);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .cookie-consent__details-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
 .cookie-consent__details-head strong{font-size:16px}
 .cookie-consent__details-head p,.cookie-consent__option small,.cookie-consent__legal{font-size:12px;line-height:1.5;color:#64748b}
 .cookie-consent__details-head p{margin:5px 0 0}
-.cookie-consent__close{border:0;background:#f3f4f6;border-radius:50%;width:28px;height:28px;font-size:20px;line-height:1;cursor:pointer;color:#555;flex:none}
+.cookie-consent__close{display:grid;place-items:center;box-sizing:border-box;border:0;padding:0;margin:0;background:var(--chip,#f3f4f6);border-radius:50%;width:28px;height:28px;min-width:28px;min-height:28px;line-height:1;cursor:pointer;color:var(--ink,#555);flex:0 0 28px;align-self:flex-start}
+.cookie-consent__close svg{display:block;flex:none;pointer-events:none}
+.cookie-consent__close:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:3px}
 .cookie-consent__options{border-top:1px solid #edf0f4}
 .cookie-consent__option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f4}
 .cookie-consent__option strong{display:block;font-size:13px}
@@ -77,7 +84,7 @@
 .cookie-consent__actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
 .cookie-consent__legal{margin:10px 0 0}
 .cookie-consent__toggle .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:920px){.cookie-consent{bottom:calc(64px + env(safe-area-inset-bottom))}.cookie-consent__details{width:calc(100vw - 20px)}.cookie-consent__option small{max-width:190px}}
+@media(max-width:920px){.cookie-consent{bottom:calc(64px + env(safe-area-inset-bottom))}.cookie-consent__details{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px)}.cookie-consent__option small{max-width:190px}}
 @media(max-width:720px){body:has([data-scroll-menu]) .cookie-consent{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 </style>
 
@@ -124,6 +131,7 @@
             localStorage.setItem(storageKey, JSON.stringify(consent));
         } catch {}
         document.cookie = 'ografi_cookie_consent=' + encodeURIComponent(JSON.stringify(consent)) + '; Path=/; Max-Age=15552000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        closeSettings(false);
         root.hidden = true;
         document.documentElement.dataset.cookieConsent = 'saved';
         window.dispatchEvent(new CustomEvent('ografi:cookie-consent-updated', { detail: consent }));
@@ -148,29 +156,39 @@
             placeholder.after(script);
         });
     };
-    const alignDetailsPopup = () => {
-        if (details.hidden) return;
-        const popupRect = details.getBoundingClientRect();
-        const feed = window.innerWidth > 920
-            ? document.querySelector('main.container .main:not(.main__grid-full) > .feed')
-            : null;
-        const anchor = feed ? feed.getBoundingClientRect() : { left: 0, right: window.innerWidth, top: 0, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight };
-        const left = Math.min(
-            Math.max(anchor.left + (anchor.width - popupRect.width) / 2, 16),
-            Math.max(16, window.innerWidth - popupRect.width - 16)
-        );
-        const top = Math.max(16, (window.innerHeight - popupRect.height) / 2);
-        details.style.left = Math.round(left) + 'px';
-        details.style.top = Math.round(top) + 'px';
-        details.style.right = 'auto';
-        details.style.bottom = 'auto';
-        details.style.transform = 'none';
+    let lockedScroll = null;
+    let opener = null;
+    const lockPage = () => {
+        if (lockedScroll !== null) return;
+        const html = document.documentElement;
+        lockedScroll = { x: window.scrollX, y: window.scrollY };
+        html.style.setProperty('--ografi-cookie-scroll-top', -lockedScroll.y + 'px');
+        html.style.setProperty('--ografi-cookie-page-width', html.clientWidth + 'px');
+        html.classList.add('ografi-cookie-modal-open');
     };
-
-    window.addEventListener('resize', alignDetailsPopup, { passive: true });
-    window.addEventListener('scroll', alignDetailsPopup, { passive: true });
-
+    const unlockPage = () => {
+        if (lockedScroll === null) return;
+        const html = document.documentElement;
+        const position = lockedScroll;
+        lockedScroll = null;
+        html.classList.remove('ografi-cookie-modal-open');
+        html.style.removeProperty('--ografi-cookie-scroll-top');
+        html.style.removeProperty('--ografi-cookie-page-width');
+        window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
+    };
+    const closeSettings = (restoreFocus = true) => {
+        if (details.open) details.close();
+        details.hidden = true;
+        root.removeAttribute('data-details-open');
+        unlockPage();
+        root.hidden = Boolean(getConsent());
+        if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
+        opener = null;
+        if (!root.hidden) alignCookiePopup();
+    };
     const openSettings = () => {
+        if (details.open) return;
+        opener = document.activeElement;
         const consent = getConsent();
         categories.forEach((key) => {
             const input = root.querySelector('[data-cookie-category="' + key + '"]');
@@ -178,9 +196,23 @@
         });
         root.hidden = false;
         details.hidden = false;
-        alignCookiePopup();
-        requestAnimationFrame(alignDetailsPopup);
+        root.setAttribute('data-details-open', '');
+        lockPage();
+        try {
+            details.showModal();
+        } catch (_) {
+            closeSettings();
+        }
     };
+    details.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeSettings();
+    });
+    details.addEventListener('close', () => {
+        if (root.hasAttribute('data-details-open') && !details.open) closeSettings();
+    });
+    window.addEventListener('pagehide', unlockPage);
+    window.addEventListener('pageshow', () => { if (details.open) lockPage(); });
     root.querySelectorAll('[data-cookie-accept]').forEach((button) => button.addEventListener('click', () => {
         saveConsent({ preferences: true, analytics: true, marketing: true });
     }));
@@ -195,7 +227,7 @@
         saveConsent(selected);
     });
     root.querySelector('[data-cookie-details-open]')?.addEventListener('click', openSettings);
-    root.querySelector('[data-cookie-details-close]')?.addEventListener('click', () => { details.hidden = true; });
+    root.querySelector('[data-cookie-details-close]')?.addEventListener('click', () => closeSettings());
     document.querySelectorAll('[data-cookie-settings-open]').forEach((button) => button.addEventListener('click', openSettings));
 
     const existing = getConsent();
