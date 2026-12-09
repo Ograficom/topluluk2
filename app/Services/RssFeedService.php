@@ -85,12 +85,30 @@ class RssFeedService
 
                 foreach ($items as $post) {
                     $link = route('posts.show', ['post' => $post->slug]);
-                    $gallery = array_diff($post->galleryImageMap(), $post->adultImageUrls());
+                    $gallery = $post->galleryImageMap();
                     $cover = $post->coverImageUrl();
-                    if (in_array($cover, $post->adultImageUrls(), true)) $cover = null;
+                    $adultUrls = [];
+                    $alt = [];
+                    $captions = [];
+                    $data = json_decode((string) $post->body, true);
+                    foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
+                        if (! is_array($block) || ($block['type'] ?? '') !== 'postImage') continue;
+                        $path = data_get($block, 'data.path');
+                        if (! is_string($path) || ! isset($gallery[$path])) continue;
+                        $url = $gallery[$path];
+                        if (data_get($block, 'data.isAdult') === true) $adultUrls[] = $url;
+                        $description = data_get($block, 'data.alt');
+                        $caption = data_get($block, 'data.caption');
+                        if (is_string($description) && ($description = Post::normalizeImageAlt($description)) !== '') $alt[$url] = $description;
+                        if (is_string($caption) && ($caption = Post::normalizeImageAlt($caption)) !== '') $captions[$url] = $caption;
+                    }
+                    $gallery = array_diff($gallery, $adultUrls);
+                    if (in_array($cover, $adultUrls, true)) $cover = null;
+                    if ($cover) {
+                        if (($value = $post->coverSeoValue('alt')) !== '') $alt[$cover] = $value;
+                        if (($value = $post->coverSeoValue('caption')) !== '') $captions[$cover] = $value;
+                    }
                     $images = array_values(array_unique(array_filter([$cover, ...array_values($gallery)])));
-                    $alt = $post->imageSeoDescriptions();
-                    $captions = $post->imageSeoCaptions();
                     $fullContent = $settings->content_mode === 'full'
                         ? $this->articleHtml($post, $gallery, $cover, $alt, $captions)
                         : '';
