@@ -49,6 +49,13 @@ class AdContentSafetyTest extends TestCase
         $script = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=';
         $slot = '<ins class="adsbygoogle"';
 
+        $this->get('/')->assertOk()->assertDontSee($script, false);
+        config(['advertising.google_cmp_configured' => true]);
+        $this->get('/')->assertOk()->assertDontSee($script, false);
+        $this->withUnencryptedCookie('ografi_cookie_consent', json_encode([
+            'version' => 2, 'categories' => ['marketing' => true], 'updatedAt' => now()->toIso8601String(),
+        ]));
+
         foreach ([false, true] as $redesign) {
             config(['redesign.enabled' => $redesign]);
             $post->update(['is_adult' => false, 'ads_blocked' => false]);
@@ -78,6 +85,12 @@ class AdContentSafetyTest extends TestCase
         $comment->delete();
         $this->get('/')->assertOk()->assertSee($script, false);
         $this->get('/?q=örnek')->assertOk()->assertDontSee($script, false);
+        $this->withUnencryptedCookie('ografi_cookie_consent', json_encode([
+            'version' => 2, 'categories' => ['marketing' => false], 'updatedAt' => now()->toIso8601String(),
+        ]))->get('/')->assertOk()->assertDontSee($script, false);
+        $this->withUnencryptedCookie('ografi_cookie_consent', json_encode([
+            'version' => 2, 'categories' => ['marketing' => true], 'updatedAt' => now()->subDays(181)->toIso8601String(),
+        ]))->get('/')->assertOk()->assertDontSee($script, false);
     }
 
     public function test_word_matches_and_adult_flags_are_independent_of_spam_flag(): void
