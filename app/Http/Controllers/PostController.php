@@ -475,9 +475,9 @@ class PostController extends Controller
 
     public function togglePin(Request $request, Post $post): RedirectResponse
     {
-        $owner = $request->user();
-        abort_unless((int) $post->user_id === (int) $owner->id, 403);
-        abort_unless($post->is_published && !$post->is_spam && !$post->advertisement_id && (!$post->published_at || $post->published_at->lte(now())), 404);
+        abort_unless($post->canPin($request->user()), 403);
+        // Authorized staff and coauthors manage the original author's profile pins.
+        $owner = $post->user;
         $pinned = \Illuminate\Support\Facades\DB::transaction(function () use ($owner, $post): bool {
             // Serialize pin changes and read the current subscription under the owner lock.
             $lockedOwner = \App\Models\User::query()->lockForUpdate()->findOrFail($owner->id);
