@@ -1266,14 +1266,24 @@
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
       label.textContent = 'Yükleniyor…';
+      let failure = 'İçerik şu anda yüklenemedi. Tekrar deneyebilir veya gönderiyi doğrudan açabilirsiniz.';
       try {
         const url = new URL(button.dataset.postUrl, location.href);
         if (url.origin !== location.origin) throw new Error('Invalid origin');
         const response = await fetch(url.href, {credentials:'same-origin', headers:{Accept:'text/html'}});
-        if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Unable to load article');
+        if (!response.ok || new URL(response.url).origin !== location.origin) {
+          if (response.status === 404 || response.status === 410) failure = 'Bu gönderi artık bulunamıyor veya erişime kapatılmış.';
+          else if ([401, 403, 419].includes(response.status)) failure = 'Bu içeriğe erişmek için oturumunuzu veya erişim izinlerinizi kontrol edin.';
+          else if (response.status === 429) failure = 'Çok sık istek gönderdiniz. Bir süre sonra tekrar deneyin.';
+          else if (response.status >= 500) failure = 'Sunucuda geçici bir sorun oluştu. Daha sonra tekrar deneyin.';
+          throw new Error('Unable to load article');
+        }
         const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
         const body = doc.querySelector('.metin.editor.editorjs-content');
-        if (!body) throw new Error('Article not found');
+        if (!body) {
+          failure = 'İçerik bu kartta açılamıyor. Gönderi başlığına tıklayarak sayfasını açabilirsiniz.';
+          throw new Error('Article not found');
+        }
         body.querySelectorAll('script,style,link,object,embed').forEach(el => el.remove());
         body.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
         const first = body.firstElementChild;
@@ -1286,7 +1296,10 @@
         panel.replaceChildren(document.importNode(body, true));
         panel.dataset.loaded = 'true';
       } catch {
-        if (error) error.hidden = false;
+        if (error) {
+          error.textContent = navigator.onLine === false ? 'İnternet bağlantınız yok. Bağlantınızı kontrol edip tekrar deneyin.' : failure;
+          error.hidden = false;
+        }
         label.textContent = 'Devamını oku';
         return;
       } finally {
