@@ -30,6 +30,8 @@ class RedesignSecondRoundTest extends TestCase
             ->assertOk()
             ->assertSee('Hizmetler')
             ->assertSee('Santral')
+            ->assertSee('href="'.route('pro.index').'"', false)
+            ->assertSee('>PRO</span>', false)
             ->assertDontSee('>Bloglar<', false)
             ->assertSee(route('redesign.app'), false)
             ->assertSee('Uygulamamızı yüklemek için QR kod.');
