@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\UpdateLastSeenAt::class);
         // Yeni tasarım: genel ara katman, hata sayfaları da kapsansın diye (config/redesign.php).
         $middleware->append(\App\Http\Middleware\UseRedesign::class);
-        $middleware->encryptCookies(except: ['ografi_tasarim', 'ografi_cookie_consent']);
+        $middleware->encryptCookies(except: ['ografi_tasarim', 'ografi_cookie_consent', '_ga']);
         // Guests get no CSRF token on the page, so ad impressions and reads are counted without one.
         $middleware->validateCsrfTokens(except: [
             'advertisements/*/impression',

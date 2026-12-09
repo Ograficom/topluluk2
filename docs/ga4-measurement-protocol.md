@@ -1,0 +1,32 @@
+# OgraFi GA4 Measurement Protocol
+
+1. Google Analytics'te Yönetici > Veri toplama ve değiştirme > Veri akışları > ografi.com web akışı > Measurement Protocol API gizli anahtarları > Oluştur. Ad: OgraFi Server. Ölçüm kimliği (G-...) ve gizli anahtarı alın.
+2. Gizli anahtarı GitHub, tarayıcı, ekran görüntüsü veya sohbette paylaşmayın. Yalnızca üretim sunucusundaki .env dosyasına ekleyin.
+
+```dotenv
+GA4_ENABLED=true
+GA4_MEASUREMENT_ID=G-XXXXXXXXXX
+GA4_API_SECRET=GERCEK_GIZLI_ANAHTAR
+```
+
+Önce gizlilik politikasındaki Google Analytics veri işleme açıklamalarını, gerekli yasal izinleri ve Google Analytics web akışındaki gelişmiş ölçüm / Google signals ayarlarını inceleyin. İstenmeyen otomatik ölçümleri önlemek için gelişmiş ölçümü kapatın. Bu entegrasyon reklam kişiselleştirmesini kapalı tutar, Google sertifikalı CMP yerine geçmez.
+
+```bash
+sudo -u www php artisan optimize:clear
+sudo -u www php artisan queue:restart
+sudo -u www php artisan analytics:ga4-check
+```
+
+Kontrol komutu yalnızca /debug/mp/collect kullanır; raporlara test etkinliği eklemez ve anahtarın geçerli olduğunu ispatlamaz. Anahtar hatası şüphesinde Google panelinden doğrulayın.
+
+Tarayıcı etiketi yalnızca sorgu parametresi olmayan ana sayfada, geçerli analitik çerez izniyle çalışır. Bu gerçek ana sayfa ziyareti için page_view gönderilir. Measurement Protocol yalnızca yeni, herkese açık, +18 veya spam olmayan, alıntı olmayan gönderinin başarılı kaydında post_published olayı yollar; mevcut Google tag client_id gerekir. Kullanıcı kimliği, e-posta, gönderi başlığı veya içeriği gönderilmez. Tam site sayfa görüntüleme takibi değildir. Kuyrukta 5 dakikadan eski olaylar atılır, otomatik yeniden deneme yapılmaz.
+
+Gerçek doğrulama: kendi gerçek ziyaretinizde analitik izni verin, ana sayfayı açın, ardından normal bir herkese açık gönderi yayımlayın. Google Analytics'te olayları kontrol edin (rapor gecikmesi olabilir). Analitik iznini reddederek ağ isteklerinin ve çerezlerin oluşturulmadığını da doğrulayın. Yayına almadan önce testleri çalıştırın:
+
+```bash
+php artisan test --filter=GoogleAnalyticsMeasurementTest
+```
+
+Resmi belgeler:
+- https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events?hl=tr
+- https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events

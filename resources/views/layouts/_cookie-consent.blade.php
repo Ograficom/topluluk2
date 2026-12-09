@@ -249,6 +249,8 @@ body.r6 .cookie-consent[data-cookie-consent]{
 }
 </style>
 
+@include('layouts._ga4')
+
 <script>
 (() => {
     const root = document.querySelector('[data-cookie-consent]');
@@ -292,6 +294,16 @@ body.r6 .cookie-consent[data-cookie-consent]{
             localStorage.setItem(storageKey, JSON.stringify(consent));
         } catch {}
         document.cookie = 'ografi_cookie_consent=' + encodeURIComponent(JSON.stringify(consent)) + '; Path=/; Max-Age=15552000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        if (!consent.categories.analytics) {
+            // Remove Google tag cookies set by this integration on the current host.
+            for (const entry of document.cookie.split(';')) {
+                const name = entry.split('=')[0].trim();
+                if (/^_ga(?:_[A-Z0-9]+)?$/.test(name)) {
+                    document.cookie = name + '=; Path=/; Max-Age=0; SameSite=Lax';
+                    document.cookie = name + '=; Path=/; Domain=' + location.hostname + '; Max-Age=0; SameSite=Lax';
+                }
+            }
+        }
         closeSettings(false);
         root.hidden = true;
         document.documentElement.dataset.cookieConsent = 'saved';

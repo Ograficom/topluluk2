@@ -14,6 +14,12 @@ return [
     |
     */
 
+    'ga4' => [
+        'enabled' => env('GA4_ENABLED', false),
+        'measurement_id' => env('GA4_MEASUREMENT_ID'),
+        'api_secret' => env('GA4_API_SECRET'),
+    ],
+
     'ollama' => [
         'url' => env('OLLAMA_URL', 'http://127.0.0.1:11434'),
         'model' => env('OLLAMA_MODEL', ''),
