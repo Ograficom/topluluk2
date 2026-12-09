@@ -1,10 +1,18 @@
-{{-- Measure eligible public post details as well as homepage visits, without sending titles or slugs. --}}
+{{-- Measure allowlisted public pages with generic titles and paths, never user names, tag names or query data. --}}
 @php
     $ga4Post = request()->routeIs('posts.show') ? request()->route('post') : null;
     $ga4PostView = $ga4Post instanceof \App\Models\Post
         && app(\App\Services\GoogleAnalyticsMeasurement::class)->eligiblePost($ga4Post);
+    $ga4Page = match (true) {
+        $ga4PostView => ['path' => '/posts', 'title' => 'OgraFi – Gönderi', 'event' => 'post_view'],
+        request()->routeIs('tags.index') => ['path' => '/tags', 'title' => 'OgraFi – Etiketler', 'event' => 'tags_view'],
+        request()->routeIs('tags.show') => ['path' => '/tags/detail', 'title' => 'OgraFi – Etiket ayrıntısı', 'event' => 'tag_view'],
+        request()->routeIs('members.index', 'legacy.rating-users') => ['path' => '/members', 'title' => 'OgraFi – Kullanıcılar', 'event' => 'members_view'],
+        request()->routeIs('posts.index') && !request()->filled('q') => ['path' => '/', 'title' => 'OgraFi', 'event' => null],
+        default => null,
+    };
 @endphp
-@if (request()->isMethod('GET') && ((request()->routeIs('posts.index') && !request()->filled('q')) || $ga4PostView)
+@if (request()->isMethod('GET') && $ga4Page !== null
     && app(\App\Services\GoogleAnalyticsMeasurement::class)->tagConfigured())
     @once
     <script>
@@ -12,9 +20,9 @@
         if (window.ografiGa4Initialized) return;
         window.ografiGa4Initialized = true;
         const measurementId = @js(config('services.ga4.measurement_id'));
-        const postView = @js($ga4PostView);
-        const pageLocation = location.origin + (postView ? '/posts' : '/');
-        const pageTitle = postView ? 'OgraFi – Gönderi' : 'OgraFi';
+        const page = @js($ga4Page);
+        const pageLocation = location.origin + page.path;
+        const pageTitle = page.title;
         const allowed = () => {
             try {
                 const raw = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('ografi_cookie_consent='));
@@ -54,7 +62,7 @@
                 page_title: pageTitle,
                 page_referrer: ''
             });
-            if (postView) window.gtag('event', 'post_view', {
+            if (page.event) window.gtag('event', page.event, {
                 send_to: measurementId,
                 page_location: pageLocation,
                 page_title: pageTitle,

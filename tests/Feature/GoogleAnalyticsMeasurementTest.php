@@ -63,6 +63,29 @@ class GoogleAnalyticsMeasurementTest extends TestCase
         $this->assertStringNotContainsString('test-only-secret', $html);
     }
 
+    public function test_public_directory_pages_have_distinct_privacy_preserving_events(): void
+    {
+        $this->configure();
+        config(['services.ga4.tag_enabled' => true]);
+
+        foreach ([
+            ['tags.index', '/tags', 'tags_view'],
+            ['tags.show', '/tags/private-example?ref=example', 'tag_view'],
+            ['members.index', '/members?page=2', 'members_view'],
+            ['legacy.rating-users', '/rating-users.html', 'members_view'],
+        ] as [$route, $url, $event]) {
+            $request = Request::create($url, 'GET');
+            $request->setRouteResolver(fn () => (new \Illuminate\Routing\Route('GET', '/', fn () => null))->name($route));
+            $this->app->instance('request', $request);
+            $this->app['view']->flushState();
+            $html = view('layouts._ga4')->render();
+            $this->assertStringContainsString($event, $html);
+            $this->assertStringContainsString('analytics_storage', $html);
+            $this->assertStringNotContainsString('private-example', $html);
+            $this->assertStringNotContainsString('test-only-secret', $html);
+        }
+    }
+
     public function test_only_valid_consented_client_events_are_queued(): void
     {
         Bus::fake();
