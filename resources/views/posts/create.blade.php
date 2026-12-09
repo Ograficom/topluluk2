@@ -147,8 +147,23 @@
 #createPostBox .post-image-seo-dialog .seo-head button {width:32px;height:32px;border:0;border-radius:50%;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;}
 #createPostBox .post-image-seo-dialog .seo-preview {display:block;width:100%;height:120px;object-fit:contain;border-radius:12px;background:var(--chip,var(--gray-100,#f0f0f0));margin-bottom:16px;}
 #createPostBox .post-image-seo-dialog label {display:block;margin:12px 0 6px;font-weight:500;font-size:14px;}
-#createPostBox .post-image-seo-dialog textarea {display:block;width:100%;height:74px;resize:vertical;border:0;border-radius:12px;padding:12px;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font:inherit;box-shadow:none;}
-#createPostBox .post-image-seo-dialog textarea:focus {outline:2px solid var(--accent,var(--color-primary,#2878f0));outline-offset:-2px;}
+/* Isolate these fields from the composer's shared textarea sizing rules. */
+#createPostBox .post-image-seo-dialog :is(#post-image-seo-alt,#post-image-seo-caption) {
+    display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+    height:88px!important;min-height:88px!important;max-height:none!important;
+    margin:0!important;padding:12px 14px!important;flex:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;resize:none!important;field-sizing:fixed!important;
+    border:0!important;border-radius:12px!important;
+    background:var(--chip,var(--gray-100,#f0f0f0))!important;
+    color:var(--ink,var(--text-color,#172033))!important;
+    font-family:inherit!important;font-size:16px!important;font-weight:400!important;line-height:24px!important;
+    text-indent:0!important;white-space:pre-wrap!important;overflow-wrap:break-word!important;
+    outline:none!important;box-shadow:none!important;
+}
+#createPostBox .post-image-seo-dialog :is(#post-image-seo-alt,#post-image-seo-caption)::placeholder {color:var(--muted,var(--color-gray,#657084))!important;opacity:1!important;}
+#createPostBox .post-image-seo-dialog :is(#post-image-seo-alt,#post-image-seo-caption):focus {outline:2px solid var(--accent,var(--color-primary,#2878f0))!important;outline-offset:-2px!important;}
+#createPostBox .post-image-seo-dialog label {line-height:20px;}
+#createPostBox .post-image-seo-dialog small {margin-top:7px;}
 #createPostBox .post-image-seo-dialog small {display:block;color:var(--muted,var(--color-gray,#657084));font-size:12px;line-height:1.45;margin-top:5px;}
 #createPostBox .post-image-seo-dialog .seo-actions {display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
 #createPostBox .post-image-seo-dialog .seo-actions button {border:0;border-radius:999px;padding:10px 18px;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;cursor:pointer;font-weight:600;}
