@@ -63,6 +63,11 @@ class AdvertisementForm
                         ->helperText('Etkinleştirildiğinde reklam, sitenin sağ sütunundaki reklam kutusunda yayınlanır.')
                         ->default(true)
                         ->inline(false),
+                    Toggle::make('show_above_recommendations')
+                        ->label('Öneriler kutusu üstü')
+                        ->helperText('Gönderi detayında yorumların altında, Benzer yazılar başlığının hemen üstünde reklam kutusu gösterilir.')
+                        ->default(false)
+                        ->inline(false),
                 ]),
             Section::make('Ödeme ve bütçe')
                 ->description('Ücretlendirme, tahsilat ve reklam harcaması.')
