@@ -198,12 +198,12 @@ function initFancybox() {
     return;
 
   const syncPanorama = (instance) => window.ografiPanoramaToolbar?.(instance);
-  Fancybox.bind("[data-fancybox]", {
-    on: {
-      ready: syncPanorama,
-      "Carousel.ready Carousel.change Carousel.contentReady": syncPanorama
-    }
-  });
+  const on = {
+    ready: syncPanorama,
+    "Carousel.ready Carousel.change Carousel.contentReady": syncPanorama
+  };
+  Fancybox.bind("[data-fancybox]:not([data-post-image-group])", { on });
+  Fancybox.bind("[data-fancybox][data-post-image-group]", { Hash: false, on });
   document.body.dataset.fancyboxInit = "true";
 }
 
