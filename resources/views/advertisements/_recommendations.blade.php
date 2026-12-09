@@ -6,7 +6,7 @@
         && \App\Support\AdContentSafety::allowsCampaign($recommendationAd, 'recommendations');
 @endphp
 @if ($recommendationAd)
-    <section id="recommendations-ad" class="kutu reklam card sidebar-ad-widget" aria-label="Öneriler kutusu üstü reklam" style="box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:12px 0 8px;padding:16px;border:0;border-radius:var(--r-card,20px);background:var(--card,var(--card-bg,#fff));color:var(--ink,var(--text-color,#212529))">
+    <section id="recommendations-ad" class="kutu reklam card sidebar-ad-widget" aria-label="Öneriler kutusu üstü reklam" style="box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:8px 0;padding:16px;border:0;border-radius:var(--r-card,20px);background:var(--card,var(--card-bg,#fff));color:var(--ink,var(--text-color,#212529))">
         <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
             <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font,system-ui);text-transform:uppercase">
                 <span style="color:var(--muted,#777)">Reklam</span>
