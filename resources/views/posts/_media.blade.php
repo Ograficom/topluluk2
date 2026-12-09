@@ -66,7 +66,7 @@
         @endif
         @foreach ($mediaUrls as $mediaUrl)
             <div class="f-carousel__slide">
-                <a href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
+                <a href="{{ $mediaUrl }}" data-post-image-group="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
                     <img src="{{ $mediaUrl }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
                 </a>
             </div>
@@ -89,7 +89,7 @@
         @endif
         @foreach ($mediaUrls as $mediaUrl)
             <div class="f-carousel__slide">
-                <a href="{{ $mediaUrl }}" data-src="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless>
+                <a href="{{ $mediaUrl }}" data-src="{{ $mediaUrl }}" data-post-image-group="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless>
                     <img
                         src="{{ $mediaUrl }}"
                         alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}"
@@ -121,7 +121,7 @@
                 </div>
             </div>
         @endif
-        <a href="{{ $mediaUrls->first() }}" data-fancybox="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless>
+        <a href="{{ $mediaUrls->first() }}" data-post-image-group="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless>
             <img src="{{ $mediaUrls->first() }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrls->first(), $imageSeoDescriptions) }}" class="post__media-image" loading="lazy">
         </a>
     </div>
