@@ -61,7 +61,7 @@ class RssFeedService
             $post->user?->displayName(), $post->channel?->name, $post->tagRecords->pluck('name')->all(),
         ])->all();
         $useLaminas = class_exists(\Laminas\Feed\Writer\Feed::class);
-        $cacheKey = 'ografi.rss.v5.'.hash('sha256', serialize([
+        $cacheKey = 'ografi.rss.v6.'.hash('sha256', serialize([
             $useLaminas, $this->feedUrl($type, $slug),
             $type, $slug, $title, $description, $settings->content_mode, $settings->item_limit, $version,
         ]));
@@ -106,9 +106,9 @@ class RssFeedService
                         if (! is_string($path) || ! isset($gallery[$path])) continue;
                         $url = $gallery[$path];
                         if (data_get($block, 'data.isAdult') === true) $adultUrls[] = $url;
-                        $description = data_get($block, 'data.alt');
+                        $imageDescription = data_get($block, 'data.alt');
                         $caption = data_get($block, 'data.caption');
-                        if (is_string($description) && ($description = Post::normalizeImageAlt($description)) !== '') $alt[$url] = $description;
+                        if (is_string($imageDescription) && ($imageDescription = Post::normalizeImageAlt($imageDescription)) !== '') $alt[$url] = $imageDescription;
                         if (is_string($caption) && ($caption = Post::normalizeImageAlt($caption)) !== '') $captions[$url] = $caption;
                     }
                     $gallery = array_diff($gallery, $adultUrls);
@@ -190,6 +190,8 @@ class RssFeedService
                         // Preserve subscriptions during dependency or writer failures.
                         logger()->warning('Laminas RSS writer failed; using compatible legacy renderer.', [
                             'exception_type' => get_class($exception),
+                            'source_file' => basename($exception->getFile()),
+                            'source_line' => $exception->getLine(),
                         ]);
                     }
                 }
