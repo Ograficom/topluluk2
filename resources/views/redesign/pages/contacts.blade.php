@@ -17,6 +17,125 @@
     @endpush
 @endif
 
+@push('head')
+    <style id="ografi-contacts-skeleton-styles">
+        #contact-form[data-contacts-skeleton] {
+            --contact-sk-base: #e3e3e3;
+            --contact-sk-shine: rgba(255,255,255,.58);
+        }
+        html[data-theme="dark"] #contact-form[data-contacts-skeleton] {
+            --contact-sk-base: #37393c;
+            --contact-sk-shine: rgba(255,255,255,.075);
+        }
+        @keyframes ografi-contacts-shimmer {
+            from { background-position: 150% 0; }
+            to { background-position: -150% 0; }
+        }
+        @keyframes ografi-contacts-reveal {
+            from { opacity: .8; }
+            to { opacity: 1; }
+        }
+
+        /* Use the existing form's actual boxes: no duplicate form, fixed card height or layout shift. */
+        .ografi-contacts-loading [data-contacts-skeleton] :is(
+            h1, .acik, .kisa-b .g > b, .kisa-b .g > span, .kisa-b .cip-d,
+            .alan > .et, .girdi:not(textarea), .dosya .onizleme,
+            .dosya .bilgi > b, .dosya .bilgi > span, .dosya-sec,
+            [data-contact-files], .ipucu, .dug-sira > button
+        ) {
+            position: relative;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .ografi-contacts-loading [data-contacts-skeleton] :is(
+            h1, .acik, .kisa-b .g > b, .kisa-b .g > span, .kisa-b .cip-d,
+            .alan > .et, .girdi:not(textarea), .dosya .onizleme,
+            .dosya .bilgi > b, .dosya .bilgi > span, .dosya-sec,
+            [data-contact-files], .ipucu, .dug-sira > button
+        )::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            visibility: visible;
+            pointer-events: none;
+            border-radius: inherit;
+            background: var(--contact-sk-base) linear-gradient(90deg, transparent 30%, var(--contact-sk-shine) 50%, transparent 70%);
+            background-size: 220% 100%;
+            animation: ografi-contacts-shimmer 1.7s linear infinite;
+        }
+        .ografi-contacts-loading [data-contacts-skeleton] :is(
+            h1, .acik, .kisa-b .g > b, .kisa-b .g > span, .alan > .et,
+            .dosya .bilgi > b, .dosya .bilgi > span, [data-contact-files], .ipucu
+        )::after {
+            top: 50%;
+            bottom: auto;
+            right: auto;
+            width: 100%;
+            max-width: 90%;
+            height: 11px;
+            transform: translateY(-50%);
+            border-radius: 999px;
+        }
+        .ografi-contacts-loading [data-contacts-skeleton] h1::after { height: 15px; max-width: 245px; }
+        .ografi-contacts-loading [data-contacts-skeleton] .acik::after { max-width: 410px; }
+        .ografi-contacts-loading [data-contacts-skeleton] .alan > .et::after { max-width: 100px; }
+        .ografi-contacts-loading [data-contacts-skeleton] .alan:nth-child(even) > .et::after { max-width: 72px; }
+        .ografi-contacts-loading [data-contacts-skeleton] .kisa-b .g > b::after { max-width: 65px; }
+        .ografi-contacts-loading [data-contacts-skeleton] .kisa-b .g > span::after { max-width: 250px; }
+        .ografi-contacts-loading [data-contacts-skeleton] .kisa-b > svg,
+        .ografi-contacts-loading [data-contacts-skeleton] textarea.girdi {
+            color: transparent !important;
+            fill: transparent;
+            stroke: transparent;
+            caret-color: transparent;
+            pointer-events: none;
+            background: var(--contact-sk-base) linear-gradient(90deg, transparent 30%, var(--contact-sk-shine) 50%, transparent 70%);
+            background-size: 220% 100%;
+            animation: ografi-contacts-shimmer 1.7s linear infinite;
+            box-shadow: none;
+            outline: none;
+        }
+        .ografi-contacts-loading [data-contacts-skeleton] .kisa-b > svg { border-radius: 50%; }
+        .ografi-contacts-loading [data-contacts-skeleton] textarea.girdi::placeholder { color: transparent; }
+        .ografi-contacts-ready [data-contacts-skeleton] {
+            animation: ografi-contacts-reveal .18s ease-out both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ografi-contacts-loading [data-contacts-skeleton] *,
+            .ografi-contacts-loading [data-contacts-skeleton] *::after,
+            .ografi-contacts-ready [data-contacts-skeleton] { animation: none !important; }
+        }
+    </style>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const loading = 'ografi-contacts-loading';
+            const ready = 'ografi-contacts-ready';
+            let watchdog;
+            const reveal = () => {
+                clearTimeout(watchdog);
+                if (!root.classList.contains(loading)) return;
+                root.classList.remove(loading);
+                root.classList.add(ready);
+                setTimeout(() => root.classList.remove(ready), 220);
+            };
+            root.classList.add(loading);
+            watchdog = setTimeout(reveal, 3000);
+            // Do not wait for Cloudflare, email verification, or user interaction.
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', reveal, {once:true});
+            } else {
+                reveal();
+            }
+            window.addEventListener('pageshow', reveal);
+            document.addEventListener('focusin', event => {
+                if (event.target.closest?.('[data-contacts-skeleton]')) reveal();
+            });
+        })();
+    </script>
+@endpush
+
 @section('content')
     @php
         $r6Ben = auth()->user();
@@ -30,7 +149,7 @@
             'suggestion' => 'Görüş ve öneri',
         ];
     @endphp
-    <form id="contact-form" class="kart bolum-k iletisim-k" action="{{ route('contacts.send') }}" method="POST" enctype="multipart/form-data">
+    <form id="contact-form" class="kart bolum-k iletisim-k" data-contacts-skeleton action="{{ route('contacts.send') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div hidden aria-hidden="true">
             <label for="contact-company-website">Bu alanı boş bırakın</label>
