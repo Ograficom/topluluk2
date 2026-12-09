@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="none">
+  <title>Yorum boş durum illüstrasyonu</title>
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fafafb"/><stop offset=".55" stop-color="#efeff1"/><stop offset="1" stop-color="#d9d9df"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fefefe"/><stop offset=".48" stop-color="#f4f4f6"/><stop offset="1" stop-color="#e2e2e6"/></linearGradient>
+    <linearGradient id="raised" x1=".2" y1="0" x2=".7" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e8e8eb"/><stop offset="1" stop-color="#c8c9ce"/></linearGradient>
+    <linearGradient id="line" x2="1" y2="1"><stop stop-color="#ebebee"/><stop offset="1" stop-color="#d3d3d8"/></linearGradient>
+    <radialGradient id="ball" cx=".27" cy=".17" r=".85"><stop stop-color="#fff"/><stop offset=".4" stop-color="#eeeef0"/><stop offset="1" stop-color="#c8c9ce"/></radialGradient>
+    <radialGradient id="ground"><stop stop-color="#9ca0ab" stop-opacity=".18"/><stop offset="1" stop-color="#9ca0ab" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="180%" height="190%" color-interpolation-filters="sRGB"><feDropShadow dx="6" dy="17" stdDeviation="17" flood-color="#9b9da8" flood-opacity=".20"/></filter>
+    <filter id="small" x="-35%" y="-35%" width="180%" height="190%" color-interpolation-filters="sRGB"><feDropShadow dx="3" dy="8" stdDeviation="7" flood-color="#9295a0" flood-opacity=".16"/></filter>
+  </defs>
+  <ellipse cx="505" cy="932" rx="415" ry="49" fill="url(#ground)"/>
+  <rect x="111" y="103" width="660" height="696" rx="135" transform="rotate(-13 441 451)" fill="url(#back)" stroke="#eeeef0" stroke-width="1"/>
+  <path d="M275 190 751 160 Q875 152 862 284L829 720Q820 811 723 827L302 875Q198 882 179 798Q170 766 174 733L195 326Q201 198 275 190Z" fill="url(#front)" stroke="#f6f6f7" stroke-width="2"/>
+  <g filter="url(#small)">
+    <path d="M322 527 430 409Q451 385 475 409L563 502Q575 516 588 500L612 472Q634 450 654 473L700 535Q728 571 684 584L345 577Q296 575 322 527Z" fill="url(#raised)"/>
+    <circle cx="619" cy="381" r="47" fill="url(#ball)"/>
+  </g>
+  <rect x="292" y="643" width="418" height="36" rx="18" fill="url(#line)" transform="rotate(1 292 643)"/>
+  <rect x="292" y="706" width="281" height="36" rx="18" fill="url(#line)" transform="rotate(1 292 706)"/>
+  <g transform="rotate(9 840 205)" filter="url(#shadow)">
+    <rect x="722" y="106" width="232" height="198" rx="62" fill="url(#front)"/>
+    <circle cx="783" cy="204" r="14" fill="url(#ball)"/>
+    <circle cx="829" cy="204" r="14" fill="url(#ball)"/>
+    <circle cx="875" cy="204" r="14" fill="url(#ball)"/>
+  </g>
+  <g filter="url(#small)">
+    <circle cx="167" cy="791" r="108" fill="url(#front)"/>
+    <path d="M167 745V837M121 791H213" stroke="url(#raised)" stroke-width="24" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#small)">
+    <rect x="695" y="769" width="235" height="124" rx="62" fill="url(#front)"/>
+    <rect x="708" y="781" width="210" height="100" rx="50" fill="url(#back)"/>
+    <circle cx="865" cy="830" r="44" fill="url(#front)" filter="url(#small)"/>
+  </g>
+</svg>
