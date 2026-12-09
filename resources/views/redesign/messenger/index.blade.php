@@ -12,6 +12,132 @@
 @section('r6-fab-yok', '1')
 @section('title', 'Mesajlar')
 
+@push('head')
+    <style id="ografi-messenger-skeleton-styles">
+        [data-messenger-skeleton] {
+            --pm-sk-base: #e3e3e3;
+            --pm-sk-shine: rgba(255,255,255,.58);
+        }
+        html[data-theme="dark"] [data-messenger-skeleton] {
+            --pm-sk-base: #37393c;
+            --pm-sk-shine: rgba(255,255,255,.075);
+        }
+        /* Short lists stay natural; only the conversation rows scroll, not the header or quota. */
+        [data-messenger-skeleton] .kon-liste {
+            max-height: 576px;
+            max-height: clamp(216px, 58dvh, 576px);
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+            scrollbar-width: thin;
+            scrollbar-color: var(--line) transparent;
+        }
+        [data-messenger-skeleton] .konusma .avk { width: 48px; height: 48px; }
+        [data-messenger-skeleton] .konusma .kon-ac { min-width: 0; }
+        [data-messenger-skeleton] .kon-liste:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+        /* Fixed positioning keeps the action menu outside the scrolling list's clipping box. */
+        [data-messenger-skeleton] .kon-menu > .menu-k {
+            position: fixed;
+            inset: auto;
+            width: min(260px, calc(100vw - 16px));
+        }
+        [data-messenger-skeleton] .konusma:has(.kon-menu [aria-expanded="true"]) { z-index: 5; }
+        [data-messenger-skeleton] .pm-empty-art {
+            display: block; width: 96px; height: 96px; max-width: 100%;
+            flex-shrink: 0; margin: 0 auto 4px;
+        }
+        @media (max-width: 700px) {
+            [data-messenger-skeleton] .kon-liste { max-height: clamp(216px, 52dvh, 432px); }
+        }
+
+        @keyframes ografi-messenger-shimmer {
+            from { background-position: 150% 0; }
+            to { background-position: -150% 0; }
+        }
+        @keyframes ografi-messenger-reveal {
+            from { opacity: .8; }
+            to { opacity: 1; }
+        }
+        .ografi-messenger-loading [data-messenger-skeleton] :is(
+            .sayfa-bas > h1, .sayfa-bas > a, .ara-k, .suz-s > span,
+            .suz-s .anah .g > b, .suz-s .anahtar, .konusma .avk,
+            .konusma .s1 > b, .konusma .s1 > time, .konusma .s2 > p,
+            .konusma .say-r, .kon-bos > :is(.pm-empty-art,b,p,a),
+            .kullanim > :is(span,b)
+        ) {
+            position: relative;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .ografi-messenger-loading [data-messenger-skeleton] :is(
+            .sayfa-bas > h1, .sayfa-bas > a, .ara-k, .suz-s > span,
+            .suz-s .anah .g > b, .suz-s .anahtar, .konusma .avk,
+            .konusma .s1 > b, .konusma .s1 > time, .konusma .s2 > p,
+            .konusma .say-r, .kon-bos > :is(.pm-empty-art,b,p,a),
+            .kullanim > :is(span,b)
+        )::after {
+            content: ""; position: absolute; inset: 0; z-index: 2;
+            visibility: visible; pointer-events: none; border-radius: 999px;
+            background: var(--pm-sk-base) linear-gradient(90deg,transparent 30%,var(--pm-sk-shine) 50%,transparent 70%);
+            background-size: 220% 100%;
+            animation: ografi-messenger-shimmer 1.7s linear infinite;
+        }
+        .ografi-messenger-loading [data-messenger-skeleton] :is(
+            .sayfa-bas > h1, .suz-s > span, .suz-s .anah .g > b,
+            .konusma .s1 > b, .konusma .s1 > time, .konusma .s2 > p,
+            .kon-bos > :is(b,p), .kullanim > :is(span:not(.cubuk),b)
+        )::after {
+            top: 50%; bottom: auto; right: auto; width: 100%;
+            height: 11px; transform: translateY(-50%);
+        }
+        .ografi-messenger-loading [data-messenger-skeleton] .sayfa-bas > h1::after { height: 15px; }
+        .ografi-messenger-loading [data-messenger-skeleton] .konusma .s1 > b::after { width: 46%; max-width: 146px; }
+        .ografi-messenger-loading [data-messenger-skeleton] .konusma .s2 > p::after { width: 72%; max-width: 246px; }
+        .ografi-messenger-loading [data-messenger-skeleton] .konusma:nth-child(even) .s1 > b::after { width: 34%; }
+        .ografi-messenger-loading [data-messenger-skeleton] .konusma:nth-child(even) .s2 > p::after { width: 58%; }
+        .ografi-messenger-loading [data-messenger-skeleton] .kon-bos > .pm-empty-art::after { border-radius: 20px; }
+        .ografi-messenger-loading [data-messenger-skeleton] .kon-menu { visibility: hidden; pointer-events: none; }
+        .ografi-messenger-loading [data-messenger-skeleton] .konusma { box-shadow: none; pointer-events: none; }
+        .ografi-messenger-ready [data-messenger-skeleton] { animation: ografi-messenger-reveal .18s ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+            .ografi-messenger-loading [data-messenger-skeleton] *::after,
+            .ografi-messenger-ready [data-messenger-skeleton] { animation: none !important; }
+        }
+    </style>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const loading = 'ografi-messenger-loading';
+            const ready = 'ografi-messenger-ready';
+            let watchdog;
+            const reveal = () => {
+                clearTimeout(watchdog);
+                if (!root.classList.contains(loading)) return;
+                root.classList.remove(loading);
+                root.classList.add(ready);
+                setTimeout(() => root.classList.remove(ready), 220);
+            };
+            root.classList.add(loading);
+            watchdog = setTimeout(reveal, 3000);
+            const loaded = () => {
+                const art = document.querySelector('[data-messenger-skeleton] .pm-empty-art img');
+                if (!art || art.complete) return reveal();
+                art.addEventListener('load', reveal, {once:true});
+                art.addEventListener('error', reveal, {once:true});
+                if (art.complete) reveal();
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loaded, {once:true});
+            else loaded();
+            window.addEventListener('pageshow', event => { if (event.persisted) reveal(); });
+            document.addEventListener('focusin', event => {
+                if (event.target.closest?.('[data-messenger-skeleton]')) reveal();
+            });
+        })();
+    </script>
+@endpush
+
 @section('content')
     @php
         $r6Ben = auth()->user();
@@ -58,7 +184,7 @@
         };
     @endphp
 
-    <section class="kart mesaj-liste" data-konusma-liste>
+    <section class="kart mesaj-liste" data-konusma-liste data-messenger-skeleton>
         <div class="sayfa-bas">
             <h1>Mesajlar</h1>
             <a class="mavi" href="{{ route('members.index') }}"><x-redesign.icon name="square-pen" />Yeni mesaj</a>
@@ -77,7 +203,7 @@
         </div>
 
         @if ($conversations->isNotEmpty())
-            <div class="kon-liste">
+            <div class="kon-liste" data-messenger-scroll tabindex="0" role="region" aria-label="Konuşma listesi">
                 @foreach ($conversations as $conversation)
                     @php
                         $person = $conversation->participants->first();
@@ -137,7 +263,9 @@
             </div>
         @else
             <div class="bos kon-bos">
-                <img src="{{ asset('assets/redesign/empty-conversations.svg') }}?v=1" alt="" width="96" height="96" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:96px;height:96px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
+                <span class="pm-empty-art" aria-hidden="true">
+                    <img src="{{ asset('assets/redesign/empty-conversations.svg') }}?v=1" alt="" width="96" height="96" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:96px;height:96px;max-width:100%;object-fit:contain;">
+                </span>
                 <b>Henüz konuşman yok</b>
                 <p>Bir üyenin profilinden ona mesaj gönderebilirsin.</p>
                 <a class="mavi" href="{{ route('members.index') }}">Üyeleri keşfet</a>
@@ -170,6 +298,37 @@
             const box = document.querySelector('[data-konusma-liste]');
             const rows = Array.from(box?.querySelectorAll('[data-konusma]') || []);
             if (!rows.length) return;
+            const scrollList = box?.querySelector('[data-messenger-scroll]');
+            if (scrollList) {
+                const closeRowMenus = () => {
+                    scrollList.querySelectorAll('.kon-menu button[aria-expanded="true"]').forEach(button => button.click());
+                };
+                const positionMenu = (menu) => {
+                    if (menu.hidden) return;
+                    const opener = menu.parentElement.querySelector('[data-r6-ac]');
+                    if (!opener) return;
+                    const rect = opener.getBoundingClientRect();
+                    const bounds = menu.getBoundingClientRect();
+                    const header = document.querySelector('header.ust')?.getBoundingClientRect();
+                    const top = Math.max(8, (header?.bottom || 0) + 8);
+                    const bottom = window.innerHeight - 8;
+                    const down = rect.bottom + 6;
+                    const y = down + bounds.height <= bottom ? down : Math.max(top, rect.top - bounds.height - 6);
+                    menu.style.left = Math.max(8, Math.min(rect.right - bounds.width, window.innerWidth - bounds.width - 8)) + 'px';
+                    menu.style.top = y + 'px';
+                };
+                const observer = new MutationObserver(records => {
+                    records.forEach(record => positionMenu(record.target));
+                });
+                scrollList.querySelectorAll('.kon-menu > .menu-k').forEach(menu => {
+                    observer.observe(menu, {attributes:true, attributeFilter:['hidden']});
+                });
+                scrollList.addEventListener('scroll', closeRowMenus, {passive:true});
+                window.addEventListener('scroll', closeRowMenus, {passive:true});
+                window.addEventListener('resize', closeRowMenus);
+                box.querySelector('[data-mesaj-ara]')?.addEventListener('input', closeRowMenus);
+                box.querySelector('[data-pm-unread-filter]')?.addEventListener('change', closeRowMenus);
+            }
             const filter = box.querySelector('[data-pm-unread-filter]');
             const search = box.querySelector('[data-mesaj-ara]');
             const emptyUnread = box.querySelector('[data-pm-empty]');

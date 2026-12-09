@@ -14,6 +14,41 @@ class MessengerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_messenger_skeleton_matches_empty_and_populated_lists(): void
+    {
+        config(['redesign.enabled' => true, 'redesign.preview' => false]);
+        $viewer = User::factory()->create();
+
+        $this->actingAs($viewer)->get(route('messenger.index'))
+            ->assertOk()
+            ->assertSee('id="ografi-messenger-skeleton-styles"', false)
+            ->assertSee('data-konusma-liste data-messenger-skeleton', false)
+            ->assertSee('Henüz konuşman yok')
+            ->assertSee('class="pm-empty-art"', false)
+            ->assertDontSee('data-messenger-scroll tabindex=', false);
+
+        foreach (range(1, 21) as $number) {
+            $person = User::factory()->create();
+            $conversation = Conversation::create(['created_by' => $viewer->id]);
+            $conversation->participants()->attach([$viewer->id, $person->id]);
+        }
+
+        $response = $this->get(route('messenger.index'))->assertOk()
+            ->assertSee('data-messenger-scroll tabindex="0"', false)
+            ->assertSee('ografi-messenger-shimmer', false)
+            ->assertSee('prefers-reduced-motion: reduce', false)
+            ->assertSee('Sadece okunmamışlar')
+            ->assertSee('Günlük mesaj kullanımı')
+            ->assertDontSee('Henüz konuşman yok');
+        $this->assertCount(20, $response->viewData('conversations'));
+        $this->assertSame(2, $response->viewData('conversations')->lastPage());
+        $this->assertSame(20, substr_count($response->getContent(), 'data-konusma data-pm-id='));
+
+        $next = $this->get(route('messenger.index', ['page' => 2]))->assertOk();
+        $this->assertCount(1, $next->viewData('conversations'));
+        $this->get('/')->assertOk()->assertDontSee('id="ografi-messenger-skeleton-styles"', false);
+    }
+
     public function test_a_message_with_only_a_file_is_saved(): void
     {
         Storage::fake('local');
