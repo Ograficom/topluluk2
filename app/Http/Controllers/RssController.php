@@ -34,10 +34,13 @@ class RssController extends Controller
 
     private function response(string $xml): Response
     {
-        return response($xml, 200, [
-            'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=300',
+        $response = response($xml, 200, [
+            'Content-Type' => 'application/rss+xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=0, must-revalidate',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+        $response->setEtag(hash('sha256', $response->getContent()));
+        $response->isNotModified(request());
+        return $response;
     }
 }
