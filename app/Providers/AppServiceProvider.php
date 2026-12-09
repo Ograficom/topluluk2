@@ -78,9 +78,8 @@ class AppServiceProvider extends ServiceProvider
             $data = $view->getData();
             $posts = isset($data['post']) ? [$data['post']] : ($data['posts'] ?? []);
             \App\Support\AdContentSafety::prepare($posts, $data['similarPosts'] ?? []);
-            if (! \App\Support\AdContentSafety::allows()) {
-                $view->with('ads', collect());
-            }
+            $view->with('ads', request()->routeIs('posts.index')
+                ? \App\Support\AdContentSafety::campaigns('feed', 2) : collect());
         });
 
         View::composer('layouts.app', function ($view): void {
@@ -99,13 +98,7 @@ class AppServiceProvider extends ServiceProvider
                 'faviconMimeType' => $siteSettings?->faviconMimeType(),
                 'seoSettings' => $siteSettings,
                 'navigationChannels' => Channel::query()->active()->orderBy('name')->limit(8)->get(),
-                'sidebarAdvertisement' => ! $allowSidebarAds ? null : Advertisement::query()
-                    ->deliverable()
-                    ->where('show_in_sidebar_widget', true)
-                    ->with('user')
-                    ->latest('starts_at')
-                    ->orderByDesc('id')
-                    ->first(),
+                'sidebarAdvertisement' => $allowSidebarAds ? \App\Support\AdContentSafety::campaigns('sidebar')->first() : null,
                 'sidebarAdvertisementNextStartAt' => ! $allowSidebarAds ? null : Advertisement::query()
                     ->where('status', 'approved')
                     ->where('show_in_sidebar_widget', true)
