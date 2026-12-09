@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="none">
+<title>Sevimli hayalet</title>
+<defs>
+ <linearGradient id="back" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fdfdfe"/><stop offset=".45" stop-color="#e9e9ec"/><stop offset="1" stop-color="#d0d0d5"/></linearGradient>
+ <linearGradient id="card" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f0f0f2"/><stop offset="1" stop-color="#d4d4da"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1=".3" x2="1" y2=".5"><stop stop-color="#d2d2d7"/><stop offset=".18" stop-color="#f2f2f3"/><stop offset=".38" stop-color="#fff"/><stop offset=".60" stop-color="#ededf0"/><stop offset=".8" stop-color="#c8c8ce"/><stop offset="1" stop-color="#f1f1f3"/></linearGradient>
+ <radialGradient id="head" cx=".30" cy=".17" r=".95"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f3f3f4"/><stop offset="1" stop-color="#ceced3"/></radialGradient>
+ <radialGradient id="sphere" cx=".25" cy=".15" r=".9"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e5e5e8"/><stop offset="1" stop-color="#bebec4"/></radialGradient>
+ <radialGradient id="eye" cx=".33" cy=".29" r=".73"><stop stop-color="#eeeef0"/><stop offset=".24" stop-color="#77777d"/><stop offset=".62" stop-color="#303035"/><stop offset="1" stop-color="#161619"/></radialGradient>
+ <radialGradient id="ground"><stop stop-color="#82838e" stop-opacity=".24"/><stop offset="1" stop-color="#82838e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fold" x1="0" x2="1"><stop stop-color="#a5a5ad" stop-opacity="0"/><stop offset=".53" stop-color="#a5a5ad" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="drop" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="5" dy="15" stdDeviation="13" flood-color="#85858d" flood-opacity=".23"/></filter>
+ <filter id="soft" x="-30%" y="-30%" width="170%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+ <path id="ghost" d="M374 451C375 374 364 309 400 258C431 211 476 195 520 199C599 203 638 264 643 341L649 433C651 470 667 496 685 501C699 507 705 491 700 481C691 467 684 454 693 447C704 438 719 456 726 459C738 452 746 424 760 429C771 433 764 452 763 458C776 446 784 442 792 449C800 458 791 471 783 482C796 474 806 477 806 488C805 507 787 528 785 549C780 582 795 620 828 641C849 654 828 683 809 701C786 723 773 730 780 742C787 756 774 766 756 770C730 778 711 819 675 830C655 837 637 822 620 813C605 806 587 817 572 826C542 844 522 833 504 837C469 846 446 855 410 847C378 840 344 832 349 817C354 802 323 790 311 772C286 738 294 715 304 680C320 626 304 572 278 545C251 519 227 497 231 483C235 474 245 477 258 489C245 475 238 459 248 454C257 449 268 462 279 474C268 458 265 441 276 438C287 434 298 455 307 464C315 464 318 450 324 445C335 433 349 444 348 460C347 478 350 495 359 499C370 503 373 478 374 451Z"/>
+ <clipPath id="ghostClip"><use href="#ghost"/></clipPath>
+</defs>
+<ellipse cx="501" cy="958" rx="443" ry="37" fill="url(#ground)"/>
+<rect x="100" y="103" width="665" height="730" rx="145" transform="rotate(-13 432 468)" fill="url(#back)"/>
+<path d="M281 186 754 148Q884 138 875 272L854 767Q850 901 716 902L294 902Q159 901 170 769L196 327Q203 197 281 186Z" fill="url(#card)" stroke="#f8f8fa" stroke-width="2"/>
+<circle cx="276" cy="95" r="43" fill="url(#sphere)"/>
+<g filter="url(#drop)" transform="rotate(4 815 180)">
+ <path d="M755 93H894Q956 93 956 155V205Q956 270 894 270H820Q798 269 777 282Q741 301 749 272L751 262Q714 246 714 205V155Q714 93 755 93Z" fill="url(#card)"/>
+ <circle cx="776" cy="181" r="15" fill="url(#sphere)"/><circle cx="823" cy="181" r="15" fill="url(#sphere)"/><circle cx="870" cy="181" r="15" fill="url(#sphere)"/>
+</g>
+<g filter="url(#drop)">
+ <ellipse cx="445" cy="847" rx="53" ry="32" fill="url(#head)"/>
+ <ellipse cx="582" cy="847" rx="57" ry="32" fill="url(#head)"/>
+ <use href="#ghost" fill="url(#cloth)" stroke="#f7f7f8" stroke-width="1.5"/>
+ <g clip-path="url(#ghostClip)">
+  <ellipse cx="505" cy="340" rx="138" ry="156" fill="url(#head)"/>
+  <path d="M397 469C375 587 351 617 379 705S403 817 384 850L439 862C465 795 415 723 417 655S425 530 397 469Z" fill="url(#fold)" filter="url(#soft)"/>
+  <path d="M557 482C535 605 556 708 602 772S661 827 677 851L727 807C662 784 608 711 595 624S585 523 557 482Z" fill="url(#fold)" filter="url(#soft)"/>
+  <path d="M650 523C665 600 691 644 763 667S787 682 813 708L829 653C755 617 703 573 650 523Z" fill="url(#fold)" filter="url(#soft)"/>
+  <path d="M303 550C337 569 374 626 382 664S374 745 407 780" stroke="#fff" stroke-opacity=".52" stroke-width="13" stroke-linecap="round" filter="url(#soft)"/>
+  <path d="M489 475C480 593 466 690 505 826" stroke="#fff" stroke-opacity=".55" stroke-width="24" stroke-linecap="round" filter="url(#soft)"/>
+ </g>
+ <ellipse cx="474" cy="343" rx="20" ry="28" transform="rotate(8 474 343)" fill="url(#eye)" stroke="#252529" stroke-width="1.3"/>
+ <ellipse cx="555" cy="332" rx="20" ry="28" transform="rotate(-8 555 332)" fill="url(#eye)" stroke="#252529" stroke-width="1.3"/>
+ <path d="M487 405Q487 398 497 402Q527 418 552 396Q561 388 564 401C569 441 552 468 529 468C505 468 487 442 487 405Z" fill="#312b2d"/>
+ <path d="M504 455Q515 438 530 451Q545 440 553 452Q544 467 529 468Q515 467 504 455Z" fill="#b1a6a6"/>
+</g>
+<g filter="url(#drop)">
+ <circle cx="155" cy="790" r="104" fill="url(#card)"/>
+ <path d="M155 754V826M119 790H191" stroke="url(#sphere)" stroke-width="22" stroke-linecap="round"/>
+</g>
+<circle cx="897" cy="815" r="37" fill="url(#sphere)"/>
+</svg>
