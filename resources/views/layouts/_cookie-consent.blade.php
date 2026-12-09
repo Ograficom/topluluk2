@@ -1,9 +1,9 @@
 <section class="cookie-consent" data-cookie-consent hidden aria-label="Çerez tercihleri">
     <div class="cookie-consent__notice" role="status">
         <p>Zorunlu çerezler dışında reklam ve analiz çerezleri isteğe bağlıdır. <a href="{{ url('/page/privacy-policy') }}">Detaylar</a></p>
-        <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-reject>Reddet</button>
-        <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-details-open>Tercihler</button>
-        <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>Kabul et</button>
+        <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-reject aria-label="Reddet" title="Reddet"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-details-open aria-label="Tercihler" title="Tercihler"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--cookie-chip)"/><circle cx="15" cy="17" r="2.5" fill="var(--cookie-chip)"/></svg></button>
+        <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept aria-label="Kabul et" title="Kabul et"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button>
     </div>
 
     <dialog class="cookie-consent__details" data-cookie-details aria-labelledby="ografi-cookie-dialog-title" aria-describedby="ografi-cookie-dialog-description" hidden>
@@ -185,6 +185,24 @@ html.ografi-cookie-modal-open body{position:fixed!important;top:var(--ografi-coo
 }
 @media(prefers-reduced-transparency:reduce){
     [data-theme="dark"] .cookie-consent__details::backdrop{background-color:rgba(0,0,0,.75)}
+}
+/* Compact icon-only notice; the preference dialog keeps its existing labels. */
+.cookie-consent .cookie-consent__notice{justify-content:flex-start;gap:8px}
+.cookie-consent .cookie-consent__notice p{flex:1 0 100%}
+.cookie-consent .cookie-consent__notice .cookie-consent__button{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:40px;height:40px;min-width:40px;min-height:40px;
+    box-sizing:border-box;flex:0 0 40px;padding:0;border-radius:50%;
+    background-color:var(--cookie-chip);color:var(--cookie-accent);
+}
+.cookie-consent .cookie-consent__notice .cookie-consent__button svg{display:block;flex:none;pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+    .cookie-consent .cookie-consent__notice .cookie-consent__button:hover{
+        background-color:color-mix(in srgb,var(--cookie-chip) 86%,var(--cookie-accent));
+    }
+}
+@media(max-width:700px){
+    .cookie-consent .cookie-consent__notice .cookie-consent__button{width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}
 }
 </style>
 
