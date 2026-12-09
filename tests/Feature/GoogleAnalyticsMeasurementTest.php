@@ -94,6 +94,32 @@ class GoogleAnalyticsMeasurementTest extends TestCase
             && str_contains($request->url(), 'measurement_id=G-TEST123'));
     }
 
+    public function test_only_allowlisted_community_events_are_queued_and_sent(): void
+    {
+        $this->configure();
+        Bus::fake();
+        $measurement = app(GoogleAnalyticsMeasurement::class);
+        $events = ['sign_up', 'comment_published', 'post_reaction_added', 'comment_reaction_added',
+            'pro_subscription_requested', 'pro_subscription_activated'];
+        foreach ($events as $event) {
+            $measurement->record($this->consentRequest(false), $event);
+        }
+        $measurement->record($this->consentRequest(true), 'arbitrary_event');
+        Bus::assertNothingDispatched();
+        foreach ($events as $event) {
+            $measurement->record($this->consentRequest(true), $event);
+            Bus::assertDispatched(SendGoogleAnalyticsEvent::class, fn ($job) => $job->event === $event);
+        }
+        Bus::assertDispatchedTimes(SendGoogleAnalyticsEvent::class, count($events));
+
+        Http::preventStrayRequests();
+        Http::fake(['https://www.google-analytics.com/mp/collect*' => Http::response('', 204)]);
+        $measurement->sendEvent('123456789.123456789', now()->getTimestamp(), 'arbitrary_event');
+        $measurement->sendEvent('123456789.123456789', now()->getTimestamp(), 'comment_published');
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request['events'] === [['name' => 'comment_published']]);
+    }
+
     public function test_debug_command_validates_without_sending_reportable_event(): void
     {
         $this->configure();
