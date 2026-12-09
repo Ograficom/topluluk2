@@ -116,6 +116,7 @@ class AccountSettingsController extends Controller
                 'reference' => ProSubscription::newReference(),
                 'payer_name' => $validated['payer_name'] ?? null,
             ]);
+            app(\App\Services\GoogleAnalyticsMeasurement::class)->record($request, 'pro_subscription_requested');
         }
 
         return redirect()->route('settings.section', 'pro')
