@@ -193,6 +193,7 @@ class PostController extends Controller
             'body' => ['required', 'string', 'max:100000'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'cover_alt' => ['nullable', 'string', 'max:250'],
+            'cover_filename' => ['nullable', 'string', 'max:100'],
             'cover_caption' => ['nullable', 'string', 'max:250'],
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -336,6 +337,7 @@ class PostController extends Controller
             'body' => ['required', 'string', 'max:100000'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'cover_alt' => ['nullable', 'string', 'max:250'],
+            'cover_filename' => ['nullable', 'string', 'max:100'],
             'cover_caption' => ['nullable', 'string', 'max:250'],
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
@@ -385,11 +387,38 @@ class PostController extends Controller
         $removeMedia = collect($validated['remove_media'] ?? []);
         $removedMediaPaths = $existingMedia->filter(fn (string $path) => $removeMedia->contains($path));
         $mediaPaths = $existingMedia->reject(fn (string $path) => $removeMedia->contains($path))->values();
+        $renamedPaths = [];
+        $retainedOriginals = [];
+        $newCopies = [];
+        $finalCover = $newCover ?: ($request->boolean('remove_cover') ? null : $oldCover);
+        try {
+            $filenames = $this->requestedGalleryFilenames($validated['body']);
+            foreach ($mediaPaths as $path) {
+                if (! isset($filenames['path'][$path])) continue;
+                $copy = $this->copyPostImageWithSeoName($path, $filenames['path'][$path]);
+                if ($copy !== $path) {
+                    $renamedPaths[$path] = $copy;
+                    $retainedOriginals[] = $path;
+                    $newCopies[] = $copy;
+                }
+            }
+            if (! $newCover && $finalCover && filled($validated['cover_filename'] ?? null)) {
+                $copy = $this->copyPostImageWithSeoName($finalCover, $validated['cover_filename']);
+                if ($copy !== $finalCover) {
+                    $retainedOriginals[] = $finalCover;
+                    $newCopies[] = $copy;
+                    $finalCover = $copy;
+                }
+            }
+        } catch (\Throwable $exception) {
+            $this->cleanupFailedImageCopies([...$newCopies, ...$newMediaPaths, $newCover, $newVideo]);
+            throw $exception;
+        }
+        $mediaPaths = $mediaPaths->map(fn (string $path) => $renamedPaths[$path] ?? $path);
         foreach ($newMediaPaths as $path) {
             $mediaPaths->push($path);
         }
-        $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths->all(), $newMediaPaths);
-        $finalCover = $newCover ?: ($request->boolean('remove_cover') ? null : $oldCover);
+        $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths->all(), $newMediaPaths, $renamedPaths);
         $validated['body'] = $this->applyCoverSeo($validated['body'], $finalCover, $validated, $newCover ? null : $post);
 
         $post->fill([
@@ -412,18 +441,22 @@ class PostController extends Controller
         ]);
         if ($wasSpam) $post->is_published = false;
         if ($newVideo) $post->video_path = $newVideo;
-        if ($newCover) $post->cover_image = $newCover;
-        elseif ($request->boolean('remove_cover')) $post->cover_image = null;
-        \Illuminate\Support\Facades\DB::transaction(function () use ($post, $request): void {
-            $locked = Post::query()->lockForUpdate()->findOrFail($post->id);
-            abort_unless($locked->canEdit($request->user()), 403);
-            $post->save();
-        });
+        $post->cover_image = $finalCover;
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($post, $request): void {
+                $locked = Post::query()->lockForUpdate()->findOrFail($post->id);
+                abort_unless($locked->canEdit($request->user()), 403);
+                $post->save();
+            });
+        } catch (\Throwable $exception) {
+            $this->cleanupFailedImageCopies([...$newCopies, ...$newMediaPaths, $newCover, $newVideo]);
+            throw $exception;
+        }
         $this->syncTagRecords($post, $tags);
 
         // Delete only files no longer referenced by a saved post, never before saving.
         if ($oldCover && $oldCover !== $post->cover_image) $removedMediaPaths->push($oldCover);
-        foreach ($removedMediaPaths->unique() as $path) $this->deleteUnusedPostImage($path);
+        foreach ($removedMediaPaths->unique()->diff($retainedOriginals) as $path) $this->deleteUnusedPostImage($path);
         if ($oldVideo && $oldVideo !== $post->video_path) Storage::disk('public')->delete($oldVideo);
 
         $message = $wasSpam
@@ -557,7 +590,7 @@ class PostController extends Controller
         return view('posts.show', compact('post', 'replyTo', 'rssItem', 'similarPosts'));
     }
 
-    private function resolvePostImageBlocks(string $body, array $allowedPaths, array $newPaths): string
+    private function resolvePostImageBlocks(string $body, array $allowedPaths, array $newPaths, array $renamedPaths = []): string
     {
         $data = json_decode($body, true);
         if (! is_array($data) || ! is_array($data['blocks'] ?? null)) return $body;
@@ -572,6 +605,7 @@ class PostController extends Controller
             $path = $block['data']['path'] ?? null;
             $index = $block['data']['uploadIndex'] ?? null;
             if (is_int($index)) $path = $newPaths[$index] ?? null;
+            elseif (is_string($path)) $path = $renamedPaths[$path] ?? $path;
             if (! is_string($path) || ! in_array($path, $allowedPaths, true) || isset($seen[$path])) continue;
             $seen[$path] = true;
             $alt = $block['data']['alt'] ?? '';
@@ -651,6 +685,7 @@ class PostController extends Controller
     {
         $stored = [];
         $field = 'video_file';
+        $filenames = $this->requestedGalleryFilenames((string) $request->input('body', ''));
         try {
             $video = $request->file('video_file');
             $videoPath = $video ? $video->store('posts/videos', 'public') : null;
@@ -661,7 +696,7 @@ class PostController extends Controller
 
             $field = 'cover_image';
             $cover = $request->file('cover_image');
-            $coverPath = $cover ? $this->storePostImage($cover, 'posts') : null;
+            $coverPath = $cover ? $this->storePostImage($cover, 'posts', $request->input('cover_filename')) : null;
             if ($cover && ! $coverPath) {
                 throw new \RuntimeException('Post cover storage failed.');
             }
@@ -670,7 +705,7 @@ class PostController extends Controller
             $mediaPaths = [];
             foreach (array_values($request->file('media', [])) as $index => $file) {
                 $field = 'media.'.$index;
-                $path = $this->storePostImage($file, 'posts/gallery');
+                $path = $this->storePostImage($file, 'posts/gallery', $filenames['upload'][$index] ?? null);
                 if (! $path) {
                     throw new \RuntimeException('Post gallery storage failed.');
                 }
@@ -699,7 +734,7 @@ class PostController extends Controller
         }
     }
 
-    private function storePostImage(\Illuminate\Http\UploadedFile $file, string $directory): string|false
+    private function storePostImage(\Illuminate\Http\UploadedFile $file, string $directory, ?string $filename = null): string|false
     {
         $dimensions = @getimagesize($file->getPathname());
         if ($dimensions && $dimensions[1] > 0 && abs($dimensions[0] / $dimensions[1] - 2) <= 0.035) {
@@ -708,11 +743,87 @@ class PostController extends Controller
                 || (str_contains($header, 'GPano:ProjectionType') && str_contains($header, 'equirectangular')
                     && ! str_contains($header, 'GPano:CroppedAreaLeftPixels="1"'));
             if ($isSphere) {
-                return $file->storeAs($directory, 'ografi-360-'.Str::uuid().'.'.$file->extension(), 'public');
+                $name = $this->seoImageFilename($filename, $file->extension(), true);
+                return $file->storeAs($directory, $name ?: 'ografi-360-'.Str::uuid().'.'.$file->extension(), 'public');
             }
         }
 
-        return $file->store($directory, 'public');
+        $name = $this->seoImageFilename($filename, $file->extension());
+        return $name ? $file->storeAs($directory, $name, 'public') : $file->store($directory, 'public');
+    }
+
+    /** Requested names are transient: only the saved storage path is persisted. */
+    private function requestedGalleryFilenames(string $body): array
+    {
+        $names = ['upload' => [], 'path' => []];
+        $data = json_decode($body, true);
+        foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
+            if (! is_array($block) || ($block['type'] ?? '') !== 'postImage') continue;
+            $name = data_get($block, 'data.filename');
+            if (! is_string($name) || trim($name) === '') continue;
+            $index = data_get($block, 'data.uploadIndex');
+            $path = data_get($block, 'data.path');
+            if (is_int($index) && $index >= 0 && $index < 10) $names['upload'][$index] ??= $name;
+            elseif (is_string($path)) $names['path'][$path] ??= $name;
+        }
+        return $names;
+    }
+
+    private function seoImageSlug(?string $name): string
+    {
+        if (blank($name)) return '';
+        $name = preg_replace('/\.(?:jpe?g|png|gif|webp)$/i', '', trim($name));
+        $slug = trim(Str::limit(Str::slug(Str::limit($name, 100, '')), 80, ''), '-');
+        if ($slug === '') {
+            throw \Illuminate\Validation\ValidationException::withMessages(['body' => 'Görsel dosya adında en az bir harf veya rakam kullanın.']);
+        }
+        return $slug;
+    }
+
+    private function seoImageFilename(?string $name, string $extension, bool $panorama = false): ?string
+    {
+        $slug = $this->seoImageSlug($name);
+        if ($slug === '') return null;
+        if ($panorama && ! str_starts_with($slug, 'ografi-360-')) $slug = 'ografi-360-'.$slug;
+        return $slug.'-'.substr(str_replace('-', '', (string) Str::uuid()), 0, 12).'.'.$extension;
+    }
+
+    /** Copy an existing owned local upload, leaving the previous public URL intact. */
+    private function copyPostImageWithSeoName(string $value, string $name): string
+    {
+        $slug = $this->seoImageSlug($name);
+        $path = ltrim($value, '/');
+        if (str_starts_with($path, 'storage/')) $path = substr($path, 8);
+        if (! preg_match('~\Aposts/(?:gallery/)?[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:jpe?g|png|gif|webp)\z~i', $path) || str_contains($path, '..')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['body' => 'Yalnızca OgraFi’ye yüklenen görsellerin dosya adı değiştirilebilir.']);
+        }
+        $stem = pathinfo($path, PATHINFO_FILENAME);
+        $panorama = str_starts_with($stem, 'ografi-360-');
+        $expected = $panorama && ! str_starts_with($slug, 'ografi-360-') ? 'ografi-360-'.$slug : $slug;
+        if ($stem === $expected || preg_match('/^'.preg_quote($expected, '/').'-[a-f0-9]{12}$/D', $stem)) return $value;
+
+        $target = dirname($path).'/'.$this->seoImageFilename($name, pathinfo($path, PATHINFO_EXTENSION), $panorama);
+        try {
+            if (! Storage::disk('public')->exists($path) || ! Storage::disk('public')->copy($path, $target)) {
+                throw new \RuntimeException('SEO image copy failed.');
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->cleanupFailedImageCopies([$target]);
+            throw \Illuminate\Validation\ValidationException::withMessages(['body' => 'Görselin SEO dosya adı kaydedilemedi. Lütfen tekrar deneyin.']);
+        }
+        return $target;
+    }
+
+    private function cleanupFailedImageCopies(array $paths): void
+    {
+        foreach (array_filter($paths) as $path) {
+            try {
+                Storage::disk('public')->delete($path);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
     }
 
     private function deleteUnusedPostImage(string $value): void

@@ -170,6 +170,15 @@
 }
 #createPostBox .post-image-seo-dialog :is(#post-image-seo-alt,#post-image-seo-caption)::placeholder {color:var(--muted,var(--color-gray,#657084))!important;opacity:1!important;}
 #createPostBox .post-image-seo-dialog :is(#post-image-seo-alt,#post-image-seo-caption):focus {outline:2px solid var(--accent,var(--color-primary,#2878f0))!important;outline-offset:-2px!important;}
+#createPostBox .post-image-seo-dialog #post-image-seo-filename {
+    display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+    height:46px!important;min-height:46px!important;max-height:none!important;margin:0!important;
+    padding:10px 14px!important;border:0!important;border-radius:12px!important;
+    background:var(--chip,var(--gray-100,#f0f0f0))!important;color:var(--ink,var(--text-color,#172033))!important;
+    font-family:inherit!important;font-size:16px!important;line-height:24px!important;box-shadow:none!important;outline:none!important;
+}
+#createPostBox .post-image-seo-dialog #post-image-seo-filename:focus {outline:2px solid var(--accent,var(--color-primary,#2878f0))!important;outline-offset:-2px!important;}
+#createPostBox .post-image-seo-dialog [data-image-seo-current-name] {overflow-wrap:anywhere;}
 #createPostBox .post-image-seo-dialog label {line-height:20px;}
 #createPostBox .post-image-seo-dialog small {margin-top:7px;}
 #createPostBox .post-image-seo-dialog small {display:block;color:var(--muted,var(--color-gray,#657084));font-size:12px;line-height:1.45;margin-top:5px;}
@@ -359,10 +368,15 @@
       <input type="hidden" id="post-body" name="body" value="{{ old('body', $post->body ?? $sharedBody ?? '') }}">
       <textarea id="post-excerpt" name="excerpt" hidden>{{ old('excerpt', $post->excerpt ?? $sharedExcerpt ?? '') }}</textarea>
       <input type="hidden" name="cover_alt" value="{{ old('cover_alt', isset($post) ? $post->coverSeoValue('alt') : '') }}">
+      <input type="hidden" name="cover_filename" value="{{ old('cover_filename', '') }}">
       <input type="hidden" name="cover_caption" value="{{ old('cover_caption', isset($post) ? $post->coverSeoValue('caption') : '') }}">
       <dialog class="post-image-seo-dialog" data-image-seo-dialog aria-labelledby="post-image-seo-heading">
           <div class="seo-head"><h2 id="post-image-seo-heading">Görsel SEO ayarları</h2><button type="button" data-image-seo-cancel aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
           <img class="seo-preview" data-image-seo-preview alt="">
+          <label for="post-image-seo-filename">SEO uyumlu dosya adı</label>
+          <input id="post-image-seo-filename" data-image-seo-filename type="text" maxlength="100" placeholder="ografi-bilgi-ve-kesif" autocomplete="off" spellcheck="false" aria-describedby="post-image-seo-name-help">
+          <small id="post-image-seo-name-help">İsteğe bağlı. Dosya uzantısı korunur; benzersiz bir ek otomatik oluşturulur.</small>
+          <small data-image-seo-current-name></small>
           <label for="post-image-seo-alt">Alternatif metin (ALT)</label>
           <textarea id="post-image-seo-alt" data-image-seo-alt maxlength="250" rows="2" placeholder="Görselde ne olduğunu anlat"></textarea>
           <small>Arama motorları ve ekran okuyucular için görseli doğal bir dille tanımla.</small>
@@ -386,7 +400,7 @@
                         <div data-existing-image>
                             <input type="hidden" name="remove_cover" value="1" data-existing-image-remove-input @disabled(! $coverRemoved)>
                             <div class="post-existing-image-tile" data-existing-image-tile @if ($coverRemoved) hidden @endif>
-                                <img src="{{ $post->coverImageUrl() }}" alt="Mevcut kapak görseli" data-image-seo-edit="cover" tabindex="0" role="button" aria-label="Kapak görseli SEO ayarları">
+                                <img src="{{ $post->coverImageUrl() }}" alt="Mevcut kapak görseli" data-image-seo-path="{{ $post->cover_image }}" data-image-seo-edit="cover" tabindex="0" role="button" aria-label="Kapak görseli SEO ayarları">
                                 <button type="button" class="post-gallery-remove" data-existing-image-remove aria-label="Kapak görselini kaldır" title="Kapak görselini kaldır">×</button>
                             </div>
                             <div class="post-existing-image-undo" data-existing-image-undo @unless ($coverRemoved) hidden @endunless>
@@ -1156,18 +1170,21 @@
       const stored = JSON.parse(input.value);
       for (const block of stored.blocks || []) {
         if (block.type === 'postImage' && imageKey(block.data)) {
-          imageSeo.set(imageKey(block.data), {alt: block.data.alt || '', caption: block.data.caption || ''});
+          imageSeo.set(imageKey(block.data), {alt: block.data.alt || '', caption: block.data.caption || '', filename: block.data.filename || ''});
         }
       }
     } catch (_) {}
     const seoDialog = form.querySelector('[data-image-seo-dialog]');
+    const seoFilename = seoDialog.querySelector('[data-image-seo-filename]');
+    const seoCurrentName = seoDialog.querySelector('[data-image-seo-current-name]');
+    const coverFilename = form.querySelector('[name="cover_filename"]');
     const seoAlt = seoDialog.querySelector('[data-image-seo-alt]');
     const seoCaption = seoDialog.querySelector('[data-image-seo-caption]');
     const seoPreview = seoDialog.querySelector('[data-image-seo-preview]');
     const coverAlt = form.querySelector('[name="cover_alt"]');
     const coverCaption = form.querySelector('[name="cover_caption"]');
     const coverFile = form.querySelector('[data-post-cover-input]');
-    let originalCoverSeo = {alt: coverAlt.value, caption: coverCaption.value};
+    let originalCoverSeo = {alt: coverAlt.value, caption: coverCaption.value, filename: coverFilename.value};
     let selectedSeo = null;
     let selectedCoverFile = null;
     const seoKeyFor = img => {
@@ -1190,7 +1207,17 @@
       }
       // A newly chosen cover replaces the old one; don't attach the old image's description to it.
       if (key === 'cover' && coverFile?.files?.length && img.closest('[data-existing-image]')) return;
-      const values = key === 'cover' ? {alt: coverAlt.value, caption: coverCaption.value} : imageSeo.get(key) || {};
+      const values = key === 'cover' ? {alt: coverAlt.value, caption: coverCaption.value, filename: coverFilename.value} : imageSeo.get(key) || {};
+      const existingPath = key === 'cover' ? img.dataset.imageSeoPath : key.startsWith('path:') ? key.slice(5) : null;
+      const isRemote = existingPath && !/^(?:\/?storage\/)?\/?posts\/(?:gallery\/)?[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:jpe?g|png|gif|webp)$/i.test(existingPath);
+      let currentName = existingPath?.split('/').pop() || '';
+      if (key === 'cover' && !existingPath) currentName = coverFile?.files?.[0]?.name || '';
+      if (key.startsWith('upload:')) {
+        try { currentName = JSON.parse(key.slice(7))[0] || ''; } catch (_) {}
+      }
+      seoFilename.disabled = Boolean(isRemote);
+      seoFilename.value = isRemote ? '' : values.filename || '';
+      seoCurrentName.textContent = isRemote ? 'Harici görselin dosya adı değiştirilemez.' : currentName ? 'Mevcut dosya: ' + currentName : '';
       selectedSeo = {key, img};
       seoPreview.src = img.currentSrc || img.src;
       seoAlt.value = values.alt || '';
@@ -1222,9 +1249,9 @@
     });
     seoDialog.querySelector('[data-image-seo-save]').addEventListener('click', () => {
       if (!selectedSeo) return;
-      const values = {alt: seoAlt.value.trim(), caption: seoCaption.value.trim()};
+      const values = {alt: seoAlt.value.trim(), caption: seoCaption.value.trim(), filename: seoFilename.disabled ? '' : seoFilename.value.trim()};
       if (selectedSeo.key === 'cover') {
-        coverAlt.value = values.alt; coverCaption.value = values.caption;
+        coverAlt.value = values.alt; coverCaption.value = values.caption; coverFilename.value = values.filename;
         if (!coverFile?.files?.length) originalCoverSeo = {...values};
       } else {
         imageSeo.set(selectedSeo.key, values);
@@ -1240,6 +1267,7 @@
       selectedCoverFile = next;
       coverAlt.value = next ? '' : originalCoverSeo.alt;
       coverCaption.value = next ? '' : originalCoverSeo.caption;
+      coverFilename.value = next ? '' : originalCoverSeo.filename;
     });
     form.addEventListener('ografi:composer-close', () => { if (seoDialog.open) seoDialog.close(); }, {once:true});
 
@@ -1746,10 +1774,11 @@
               const meta = imageSeo.get(imageKey(block.data)) || block.data;
               const alt = typeof meta.alt === 'string' ? meta.alt : '';
               const caption = typeof meta.caption === 'string' ? meta.caption : '';
+              const filename = typeof meta.filename === 'string' ? meta.filename : '';
               if (typeof block.data.uploadKey === 'string') {
-                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true, alt, caption };
+                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true, alt, caption, filename };
               } else {
-                block.data = {...block.data, alt, caption};
+                block.data = {...block.data, alt, caption, filename};
               }
             }
             if (!savedData.blocks.length) {
