@@ -84,7 +84,7 @@
 #createPostBox #post-editorjs .ce-paragraph {font-size:15px;line-height:1.6;padding:2px 0;min-height:24px;overflow-wrap:anywhere;}
 #createPostBox #post-editorjs .ce-block:not(:only-of-type) .ce-paragraph::before {content:none!important;}
 #createPostBox #post-editorjs .ce-toolbar__content {position:relative;}
-#createPostBox [data-editor-error] {margin:4px 0;color:#b91c1c;font-size:13px;line-height:1.45;}
+#createPostBox [data-editor-error] {margin:4px 0;color:var(--color-red,#b91c1c);font-size:13px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;}
 #createPostBox #post-editorjs [contenteditable="true"] {outline:0;overflow-wrap:anywhere;}
 #createPostBox #post-editorjs .ce-toolbar__plus {display:none!important;}
 #createPostBox #post-editorjs .ce-inline-toolbar {z-index:45;overflow:visible;}
@@ -190,7 +190,7 @@
 #createPostModal .post-gallery-actions [data-gallery-selected] {font-size:14px;color:#64748b!important;}
 #createPostModal .post-gallery-apply {border:0;border-radius:22px;background:#2878f0;color:#fff;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;padding:11px 17px;cursor:pointer;white-space:nowrap;}
 #createPostModal .post-gallery-apply:hover {background:#1769dc;}
-#createPostModal [data-gallery-error] {margin:8px 0 0;color:#b91c1c;font-size:14px;}
+#createPostModal [data-gallery-error] {margin:8px 0 0;color:var(--color-red,#b91c1c);font-size:14px;white-space:pre-line;overflow-wrap:anywhere;}
 @media(max-width:360px){#createPostModal .post-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
 @media(max-width:640px){#createPostModal.repost-modal-backdrop{padding:12px!important;}#createPostBox :is(.repost-modal-topbar,.repost-modal-userbar,.repost-modal-body,.repost-modal-footer){padding-inline:16px;}#createPostBox .repost-toolbar{gap:10px;}#createPostBox .repost-settings-popover{max-width:calc(100vw - 58px);}}
@@ -261,7 +261,7 @@
 #createPostBox .repost-channel-option[aria-pressed="true"]::after {content:"✓";color:var(--color-primary,#0d6efd);font-size:13px;}
 #createPostBox .repost-channel-empty {margin:5px 0;text-align:center;font-size:12px;color:var(--color-gray,#64748b);}
         </style>
-        <form class="repost-modal-box" id="createPostBox" @if(isset($quoteSource)) data-quote-composer @elseif(!isset($post)) data-async-publish @endif action="{{ isset($quoteSource) ? route('posts.reposts.toggle', $quoteSource) : (isset($post) ? route('posts.update', $post) : route('posts.store')) }}" method="POST" enctype="multipart/form-data">
+        <form class="repost-modal-box" id="createPostBox" @if(isset($quoteSource)) data-quote-composer @else data-async-publish @if(isset($post)) data-async-edit @endif @endif action="{{ isset($quoteSource) ? route('posts.reposts.toggle', $quoteSource) : (isset($post) ? route('posts.update', $post) : route('posts.store')) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @if (isset($post))
         @method('PATCH')
@@ -1278,13 +1278,13 @@
         errorField.hidden = !isError;
       }
     };
-    if (form.hasAttribute('data-quote-composer')) {
-      form.addEventListener('invalid', event => {
-        const field = event.target;
-        setStatus(field.validationMessage || 'Lütfen gönderi alanlarını kontrol edin.', true);
-        errorField?.scrollIntoView({block:'nearest'});
-      }, true);
-    }
+    form.addEventListener('invalid', event => {
+      const field = event.target;
+      setStatus(field.name === 'title' && field.validity.valueMissing
+        ? 'Gönderi başlığını yazın.'
+        : field.validity.typeMismatch ? 'Geçerli bir bağlantı girin.' : 'Lütfen işaretlenen alanı kontrol edin.', true);
+      errorField?.scrollIntoView({block:'nearest'});
+    }, true);
     const escapeText = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const plainTextBlocks = text => String(text).replace(/\r\n?/g, '\n').split(/\n{2,}/)
       .filter(part => part.trim()).map(part => ({
@@ -1315,6 +1315,7 @@
         .join(' ').replace(/\s+/g, ' ').trim().slice(0, 500);
     };
     const asyncPublish = form.hasAttribute('data-async-publish');
+    const asyncEdit = form.hasAttribute('data-async-edit');
     const beginSubmit = () => {
       if (submitting) return false;
       submitting = true;
@@ -1322,10 +1323,10 @@
       if (publishBtn) {
         publishBtn.dataset.originalText = publishBtn.textContent;
         publishBtn.disabled = true;
-        publishBtn.textContent = asyncPublish ? 'Yayınlanıyor…' : 'Kaydediliyor…';
+        publishBtn.textContent = asyncPublish && !asyncEdit ? 'Yayınlanıyor…' : 'Kaydediliyor…';
       }
       if (asyncPublish && closeBtn) closeBtn.disabled = true;
-      setStatus(asyncPublish ? 'Gönderi hazırlanıyor…' : 'İçerik kaydediliyor…');
+      setStatus(asyncPublish && !asyncEdit ? 'Gönderi hazırlanıyor…' : 'İçerik kaydediliyor…');
       return true;
     };
     const resetSubmit = () => {
@@ -1343,37 +1344,89 @@
         event.stopImmediatePropagation();
       }
     }, true);
+    const validateAttachments = () => {
+      const images = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+      const videos = new Set(['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska']);
+      const check = (file, label, allowed, extensions, max) => {
+        if (!file) return '';
+        if (!file.size) return label + ' boş veya okunamıyor. Başka bir dosya seçin.';
+        if (!(allowed.has(file.type) || (!file.type && extensions.test(file.name)))) {
+          return label + ' desteklenmeyen dosya biçiminde. ' + (max === 5 ? 'JPG, PNG, GIF veya WEBP' : 'MP4, WEBM, MOV veya MKV') + ' seçin.';
+        }
+        if (file.size > max * 1024 * 1024) return label + ' en fazla ' + max + ' MB olabilir.';
+        return '';
+      };
+      const cover = form.querySelector('[name="cover_image"]')?.files?.[0];
+      const video = form.querySelector('[name="video_file"]')?.files?.[0];
+      const gallery = Array.from(form.querySelector('[data-post-gallery-input]')?.files || []);
+      if (gallery.length > 10) return 'Bir seferde en fazla 10 görsel yükleyebilirsiniz.';
+      return check(cover, 'Kapak görseli', images, /\.(jpe?g|png|gif|webp)$/i, 5)
+        || check(video, 'Video', videos, /\.(mp4|webm|mov|mkv)$/i, 100)
+        || gallery.map((file, i) => check(file, (i + 1) + '. galeri görseli', images, /\.(jpe?g|png|gif|webp)$/i, 5)).find(Boolean)
+        || '';
+    };
+    const uploadError = (response, result) => {
+      if (response.status === 422) {
+        const messages = Object.values(result?.errors || {}).flat().filter(value => typeof value === 'string');
+        return [...new Set(messages)].join('\n') || 'Gönderi alanlarını ve dosya biçimlerini kontrol edin.';
+      }
+      if (response.status === 401 || response.status === 419 || (response.redirected && /\/login\/?$/.test(new URL(response.url).pathname))) {
+        return 'Oturumunuz sona erdi. İçeriğinizi kaybetmemek için bu sayfayı açık bırakıp başka bir sekmede yeniden giriş yapın.';
+      }
+      if (response.status === 403) return 'Bu gönderiyi kaydetme veya düzenleme yetkiniz yok.';
+      if (response.status === 404) return 'Gönderi veya işlem artık bulunamıyor.';
+      if (response.status === 413) return 'Dosyaların toplam boyutu sunucunun yükleme sınırını aşıyor. Dosya sayısını veya boyutunu azaltın.';
+      if (response.status === 429) return 'Çok sık işlem yaptınız. Bir süre sonra tekrar deneyin.';
+      if (response.status === 408 || response.status === 504) return 'Sunucu zamanında yanıt vermedi. Tekrar göndermeden önce gönderilerinizi kontrol edin.';
+      if (response.status >= 500) return 'Sunucuda geçici bir sorun oluştu. İçeriğin kaydedilip kaydedilmediğini kontrol etmeden tekrar göndermeyin.';
+      return 'Gönderinin kaydedildiği doğrulanamadı. Tekrar göndermeden önce gönderilerinizi kontrol edin.';
+    };
     const submitPrepared = async () => {
+      const attachmentError = validateAttachments();
+      if (attachmentError) {
+        setStatus(attachmentError, true);
+        errorField?.scrollIntoView({block:'nearest'});
+        resetSubmit();
+        return;
+      }
       if (!asyncPublish) {
         HTMLFormElement.prototype.submit.call(form);
         return;
       }
 
       setStatus('Gönderi sunucuya iletiliyor…');
+      let response;
       try {
-        const response = await fetch(form.action, {
+        response = await fetch(form.action, {
           method: 'POST',
           body: new FormData(form),
           credentials: 'same-origin',
           headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
         });
+      } catch (_) {
+        setStatus(navigator.onLine === false
+          ? 'İnternet bağlantınız yok. Bağlantınızı kontrol edin; tekrar göndermeden önce gönderilerinizi kontrol edin.'
+          : 'Sunucuya ulaşılamadı. Tekrar göndermeden önce gönderilerinizi kontrol edin.', true);
+        errorField?.scrollIntoView({block:'nearest'});
+        resetSubmit();
+        return;
+      }
+      try {
         const result = await response.json().catch(() => null);
-        if (response.status !== 201 || result?.saved !== true || typeof result.redirect !== 'string') {
-          const detail = result?.errors ? Object.values(result.errors).flat()[0] : null;
-          throw new Error(detail || (response.status === 413
-            ? 'Yüklediğin dosyalar sunucunun boyut sınırını aşıyor.'
-            : response.status === 419
-              ? 'Oturum süren doldu. Gönderi içeriğini kopyalayıp yeniden giriş yap.'
-              : 'Gönderinin kaydedildiği doğrulanamadı. Tekrar göndermeden önce gönderilerini kontrol et.'));
+        if (response.status !== (asyncEdit ? 200 : 201) || result?.saved !== true || typeof result.redirect !== 'string') {
+          setStatus(uploadError(response, result), true);
+          errorField?.scrollIntoView({block:'nearest'});
+          resetSubmit();
+          return;
         }
 
         const target = new URL(result.redirect, window.location.href);
-        if (target.origin !== window.location.origin) throw new Error('Gönderi kaydedildi, ancak yönlendirme adresi doğrulanamadı.');
+        if (target.origin !== window.location.origin) throw new Error('Invalid redirect');
         if (publishBtn) publishBtn.textContent = 'Kaydedildi';
         setStatus(result.message || 'Gönderi kaydedildi.');
         window.location.assign(target.href);
-      } catch (error) {
-        setStatus(error instanceof Error ? error.message : 'Gönderinin kaydedildiği doğrulanamadı.', true);
+      } catch (_) {
+        setStatus('Kaydetme yanıtı doğrulanamadı. Tekrar göndermeden önce gönderilerinizi kontrol edin.', true);
         errorField?.scrollIntoView({block:'nearest'});
         resetSubmit();
       }
@@ -1902,18 +1955,20 @@
             composerForm?.dispatchEvent(new Event('ografi:gallery-changed'));
         };
         const addGalleryCandidates = files => {
-            let skipped = false;
+            const errors = new Set();
             const known = new Set(stagedGallery.map(entry => fileKey(entry.file)));
             for (const file of files) {
                 if (known.has(fileKey(file))) continue;
-                if (!allowedImages.has(file.type) || file.size > 5 * 1024 * 1024 || file.size === 0 || stagedGallery.length >= 10) {
-                    skipped = true;
-                    continue;
+                if (!file.size) { errors.add(file.name + ': dosya boş veya okunamıyor.'); continue; }
+                if (!allowedImages.has(file.type) && !(!file.type && /\.(jpe?g|png|gif|webp)$/i.test(file.name))) {
+                    errors.add(file.name + ': JPG, PNG, GIF veya WEBP seçin.'); continue;
                 }
+                if (file.size > 5 * 1024 * 1024) { errors.add(file.name + ': görsel en fazla 5 MB olabilir.'); continue; }
+                if (stagedGallery.length >= 10) { errors.add('Bir seferde en fazla 10 görsel seçebilirsiniz.'); continue; }
                 stagedGallery.push({ file, selected: true });
                 known.add(fileKey(file));
             }
-            showGalleryError(skipped ? 'En fazla 10 görsel seçebilirsiniz. JPG, PNG, GIF veya WEBP; her biri en fazla 5 MB olmalıdır.' : '');
+            showGalleryError([...errors].join('\n'));
             renderGallery();
         };
         const openGallery = () => {
