@@ -385,7 +385,7 @@
             @forelse ($post->comments as $comment)
                 @include('posts._comment', ['comment' => $comment, 'post' => $post])
             @empty
-                <div class="bos" style="padding:28px 0 12px"><x-redesign.icon name="messages-square" /><b>Henüz yorum yok</b><p>İlk yorumu sen yaz.</p></div>
+                <div class="bos" style="padding:28px 0 12px"><img src="{{ asset('assets/redesign/empty-comments.svg') }}" width="96" height="96" alt="" aria-hidden="true" decoding="async" style="display:block;width:96px;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;flex-shrink:0;margin:0 auto 4px;" /><b>Henüz yorum yok</b><p>İlk yorumu sen yaz.</p></div>
             @endforelse
         </div>
         @if (auth()->user()?->is_admin)
