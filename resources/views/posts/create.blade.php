@@ -137,6 +137,23 @@
 #createPostBox [data-existing-image] {display:flex;align-items:center;}
 #createPostBox .post-existing-image-tile {position:relative;width:76px;height:76px;border-radius:9px;overflow:hidden;}
 #createPostBox .post-existing-image-tile img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+#createPostBox img[data-image-seo-edit] {cursor:pointer;}
+#createPostBox img[data-image-seo-edit]:focus-visible {outline:2px solid var(--accent,var(--color-primary,#2878f0));outline-offset:2px;}
+#createPostBox .post-image-seo-dialog {position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:0;border-radius:22px;background:var(--card,var(--card-bg,#fff));color:var(--ink,var(--text-color,#172033));box-shadow:0 8px 40px #0002;font:inherit;}
+#createPostBox .post-image-seo-dialog:not([open]) {display:none!important;}
+#createPostBox .post-image-seo-dialog::backdrop {background:#0006;backdrop-filter:blur(3px);}
+#createPostBox .post-image-seo-dialog h2 {font-size:18px;font-weight:600;margin:0;}
+#createPostBox .post-image-seo-dialog .seo-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+#createPostBox .post-image-seo-dialog .seo-head button {width:32px;height:32px;border:0;border-radius:50%;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font:22px/1 inherit;cursor:pointer;}
+#createPostBox .post-image-seo-dialog .seo-preview {display:block;width:100%;height:120px;object-fit:contain;border-radius:12px;background:var(--chip,var(--gray-100,#f0f0f0));margin-bottom:16px;}
+#createPostBox .post-image-seo-dialog label {display:block;margin:12px 0 6px;font-weight:500;font-size:14px;}
+#createPostBox .post-image-seo-dialog textarea {display:block;width:100%;height:74px;resize:vertical;border:0;border-radius:12px;padding:12px;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font:inherit;box-shadow:none;}
+#createPostBox .post-image-seo-dialog textarea:focus {outline:2px solid var(--accent,var(--color-primary,#2878f0));outline-offset:-2px;}
+#createPostBox .post-image-seo-dialog small {display:block;color:var(--muted,var(--color-gray,#657084));font-size:12px;line-height:1.45;margin-top:5px;}
+#createPostBox .post-image-seo-dialog .seo-actions {display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+#createPostBox .post-image-seo-dialog .seo-actions button {border:0;border-radius:999px;padding:10px 18px;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;cursor:pointer;font-weight:600;}
+#createPostBox .post-image-seo-dialog .seo-actions [data-image-seo-save] {background:var(--accent,var(--color-primary,#2878f0));color:#fff;}
+@media(max-width:600px){#createPostBox .post-image-seo-dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:calc(100dvh - 16px);border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}}
 #createPostBox .post-existing-image-undo {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#64748b;}
 #createPostBox .post-existing-image-undo button {border:0;padding:4px;background:transparent;color:#2878f0;font:inherit;cursor:pointer;}
 #createPostModal > .post-gallery-modal:not([hidden]) > .post-gallery-dialog {width:min(480px,calc(100vw - 24px))!important;min-width:0!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;}
@@ -318,6 +335,19 @@
       <input type="text" class="repost-title-input" id="post-title" name="title" value="{{ old('title', $post->title ?? $sharedTitle ?? '') }}" maxlength="255" placeholder="Başlık" aria-label="Başlık" @if(!isset($quoteSource)) required @endif>
       <input type="hidden" id="post-body" name="body" value="{{ old('body', $post->body ?? $sharedBody ?? '') }}">
       <textarea id="post-excerpt" name="excerpt" hidden>{{ old('excerpt', $post->excerpt ?? $sharedExcerpt ?? '') }}</textarea>
+      <input type="hidden" name="cover_alt" value="{{ old('cover_alt', isset($post) ? $post->coverSeoValue('alt') : '') }}">
+      <input type="hidden" name="cover_caption" value="{{ old('cover_caption', isset($post) ? $post->coverSeoValue('caption') : '') }}">
+      <dialog class="post-image-seo-dialog" data-image-seo-dialog aria-labelledby="post-image-seo-heading">
+          <div class="seo-head"><h2 id="post-image-seo-heading">Görsel SEO ayarları</h2><button type="button" data-image-seo-cancel aria-label="Kapat">×</button></div>
+          <img class="seo-preview" data-image-seo-preview alt="">
+          <label for="post-image-seo-alt">Alternatif metin (ALT)</label>
+          <textarea id="post-image-seo-alt" data-image-seo-alt maxlength="250" rows="2" placeholder="Görselde ne olduğunu anlat"></textarea>
+          <small>Arama motorları ve ekran okuyucular için görseli doğal bir dille tanımla.</small>
+          <label for="post-image-seo-caption">Görsel açıklaması (isteğe bağlı)</label>
+          <textarea id="post-image-seo-caption" data-image-seo-caption maxlength="250" rows="2" placeholder="Görselle ilgili kısa bilgi"></textarea>
+          <small>Yazı içi görsel açıklaması ve yapılandırılmış veri için kullanılır.</small>
+          <div class="seo-actions"><button type="button" data-image-seo-cancel>Vazgeç</button><button type="button" data-image-seo-save>Kaydet</button></div>
+      </dialog>
       <div class="repost-editor-wrap">
         <span class="repost-sr-only" data-editor-status role="status" aria-live="polite"></span>
         <p data-editor-error role="alert" hidden></p>
@@ -333,7 +363,7 @@
                         <div data-existing-image>
                             <input type="hidden" name="remove_cover" value="1" data-existing-image-remove-input @disabled(! $coverRemoved)>
                             <div class="post-existing-image-tile" data-existing-image-tile @if ($coverRemoved) hidden @endif>
-                                <img src="{{ $post->coverImageUrl() }}" alt="Mevcut kapak görseli">
+                                <img src="{{ $post->coverImageUrl() }}" alt="Mevcut kapak görseli" data-image-seo-edit="cover" tabindex="0" role="button" aria-label="Kapak görseli SEO ayarları">
                                 <button type="button" class="post-gallery-remove" data-existing-image-remove aria-label="Kapak görselini kaldır" title="Kapak görselini kaldır">×</button>
                             </div>
                             <div class="post-existing-image-undo" data-existing-image-undo @unless ($coverRemoved) hidden @endunless>
@@ -352,7 +382,7 @@
                                 <div data-existing-image>
                                     <input type="hidden" name="remove_media[]" value="{{ $mediaPath }}" data-existing-image-remove-input @disabled(! $mediaRemoved)>
                                     <div class="post-existing-image-tile" data-existing-image-tile @if ($mediaRemoved) hidden @endif>
-                                        <img src="{{ $mediaUrl }}" alt="Mevcut gönderi görseli">
+                                        <img src="{{ $mediaUrl }}" alt="Mevcut gönderi görseli" data-image-seo-edit="gallery" tabindex="0" role="button" aria-label="Görsel SEO ayarları">
                                         <button type="button" class="post-gallery-remove" data-existing-image-remove aria-label="Görseli kaldır" title="Görseli kaldır">×</button>
                                     </div>
                                     <div class="post-existing-image-undo" data-existing-image-undo @unless ($mediaRemoved) hidden @endunless>
@@ -1098,6 +1128,88 @@
       : typeof data?.uploadKey === 'string' ? 'upload:' + data.uploadKey : '';
     const blockData = source => source.path !== undefined ? { path: source.path } : { uploadKey: source.uploadKey };
     let knownImages = new Set();
+    const imageSeo = new Map();
+    try {
+      const stored = JSON.parse(input.value);
+      for (const block of stored.blocks || []) {
+        if (block.type === 'postImage' && imageKey(block.data)) {
+          imageSeo.set(imageKey(block.data), {alt: block.data.alt || '', caption: block.data.caption || ''});
+        }
+      }
+    } catch (_) {}
+    const seoDialog = form.querySelector('[data-image-seo-dialog]');
+    const seoAlt = seoDialog.querySelector('[data-image-seo-alt]');
+    const seoCaption = seoDialog.querySelector('[data-image-seo-caption]');
+    const seoPreview = seoDialog.querySelector('[data-image-seo-preview]');
+    const coverAlt = form.querySelector('[name="cover_alt"]');
+    const coverCaption = form.querySelector('[name="cover_caption"]');
+    const coverFile = form.querySelector('[data-post-cover-input]');
+    const originalCoverSeo = {alt: coverAlt.value, caption: coverCaption.value};
+    let selectedSeo = null;
+    let selectedCoverFile = null;
+    const seoKeyFor = img => {
+      if (img.dataset.imageSeoEdit === 'cover') return 'cover';
+      const inline = img.closest('[data-inline-image-key]');
+      if (inline) return inline.dataset.inlineImageKey;
+      const tile = img.closest('[data-gallery-file-key]');
+      if (tile) return 'upload:' + tile.dataset.galleryFileKey;
+      const existing = img.closest('[data-existing-image]')?.querySelector('[name="remove_media[]"]');
+      return existing ? 'path:' + existing.value : '';
+    };
+    const openSeo = img => {
+      const key = seoKeyFor(img);
+      if (!key || seoDialog.open || submitting) return;
+      // A newly chosen cover replaces the old one; don't attach the old image's description to it.
+      if (key === 'cover' && coverFile?.files?.length && img.closest('[data-existing-image]')) return;
+      const values = key === 'cover' ? {alt: coverAlt.value, caption: coverCaption.value} : imageSeo.get(key) || {};
+      selectedSeo = {key, img};
+      seoPreview.src = img.currentSrc || img.src;
+      seoAlt.value = values.alt || '';
+      seoCaption.value = values.caption || '';
+      seoDialog.showModal();
+      seoAlt.focus({preventScroll:true});
+    };
+    form.addEventListener('click', event => {
+      const img = event.target.closest?.('img[data-image-seo-edit]');
+      if (!img) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openSeo(img);
+    }, true);
+    form.addEventListener('keydown', event => {
+      if (seoDialog.open && event.key === 'Escape') {
+        event.preventDefault(); event.stopImmediatePropagation(); seoDialog.close(); return;
+      }
+      const img = event.target.closest?.('img[data-image-seo-edit]');
+      if (img && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault(); event.stopPropagation(); openSeo(img);
+      }
+    }, true);
+    seoDialog.querySelectorAll('[data-image-seo-cancel]').forEach(button => button.addEventListener('click', () => seoDialog.close()));
+    seoDialog.addEventListener('close', () => {
+      seoPreview.removeAttribute('src');
+      if (selectedSeo?.img.isConnected) selectedSeo.img.focus({preventScroll:true});
+      selectedSeo = null;
+    });
+    seoDialog.querySelector('[data-image-seo-save]').addEventListener('click', () => {
+      if (!selectedSeo) return;
+      const values = {alt: seoAlt.value.trim(), caption: seoCaption.value.trim()};
+      if (selectedSeo.key === 'cover') {
+        coverAlt.value = values.alt; coverCaption.value = values.caption;
+      } else {
+        imageSeo.set(selectedSeo.key, values);
+      }
+      selectedSeo.img.alt = values.alt || 'Gönderi görseli';
+      seoDialog.close();
+    });
+    coverFile?.addEventListener('change', () => {
+      const next = coverFile.files?.[0] || null;
+      if (next === selectedCoverFile) return;
+      selectedCoverFile = next;
+      coverAlt.value = next ? '' : originalCoverSeo.alt;
+      coverCaption.value = next ? '' : originalCoverSeo.caption;
+    });
+    form.addEventListener('ografi:composer-close', () => { if (seoDialog.open) seoDialog.close(); }, {once:true});
 
     class ComposerImageTool {
       static get isReadOnlySupported() { return true; }
@@ -1114,7 +1226,13 @@
           const image = document.createElement('img');
           image.src = source.src;
           if (source.photo360) image.dataset.ografiPhoto360 = '1';
-          image.alt = this.data.alt || 'Gönderi görseli';
+          image.alt = imageSeo.get(imageKey(this.data))?.alt || this.data.alt || 'Gönderi görseli';
+          if (!this.readOnly) {
+            image.dataset.imageSeoEdit = 'gallery';
+            image.tabIndex = 0;
+            image.setAttribute('role', 'button');
+            image.setAttribute('aria-label', 'Görsel SEO ayarları');
+          }
           tile.append(image);
           const adultBadge = document.createElement('span');
           adultBadge.dataset.imageAdultBadge = '1';
@@ -1136,21 +1254,7 @@
             tile.append(button);
           }
           element.append(tile);
-          if (!this.readOnly) {
-            const alt = document.createElement('input');
-            alt.type = 'text';
-            alt.className = 'form-control';
-            alt.maxLength = 250;
-            alt.placeholder = 'Görsel açıklaması (ALT / SEO)';
-            alt.setAttribute('aria-label', 'Görsel açıklaması (ALT / SEO)');
-            alt.value = this.data.alt || '';
-            alt.style.cssText = 'display:block;width:100%;margin-top:8px;box-sizing:border-box';
-            alt.addEventListener('input', () => {
-              this.data.alt = alt.value;
-              image.alt = alt.value || 'Gönderi görseli';
-            });
-            element.append(alt);
-          }
+
         } else {
           element.textContent = 'Görsel artık mevcut değil.';
         }
@@ -1606,8 +1710,14 @@
             const files = Array.from(fileInput?.files || []).filter(file => seen.has('upload:' + fileKey(file)));
             const indices = new Map(files.map((file, index) => [fileKey(file), index]));
             for (const block of savedData.blocks) {
-              if (block.type === 'postImage' && typeof block.data.uploadKey === 'string') {
-                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true, alt: typeof block.data.alt === 'string' ? block.data.alt : '' };
+              if (block.type !== 'postImage') continue;
+              const meta = imageSeo.get(imageKey(block.data)) || block.data;
+              const alt = typeof meta.alt === 'string' ? meta.alt : '';
+              const caption = typeof meta.caption === 'string' ? meta.caption : '';
+              if (typeof block.data.uploadKey === 'string') {
+                block.data = { uploadIndex: indices.get(block.data.uploadKey), isAdult: block.data.isAdult === true, alt, caption };
+              } else {
+                block.data = {...block.data, alt, caption};
               }
             }
             if (!savedData.blocks.length) {
@@ -1810,13 +1920,18 @@
         const coverPreview = document.querySelector('[data-post-cover-preview]');
         if (coverInput && coverPreview) {
             coverInput.addEventListener('change', () => {
+                if (coverPreview.dataset.objectUrl) { URL.revokeObjectURL(coverPreview.dataset.objectUrl); delete coverPreview.dataset.objectUrl; }
                 coverPreview.replaceChildren();
                 const file = coverInput.files?.[0];
                 if (!file) return;
                 const image = document.createElement('img');
                 image.src = URL.createObjectURL(file);
                 image.alt = 'Seçilen kapak görseli';
-                image.onload = () => URL.revokeObjectURL(image.src);
+                image.dataset.imageSeoEdit = 'cover';
+                image.tabIndex = 0; image.setAttribute('role','button'); image.setAttribute('aria-label','Kapak görseli SEO ayarları');
+                // Keep the object URL usable for the SEO dialog until the next selection or composer close.
+                if (coverPreview.dataset.objectUrl) URL.revokeObjectURL(coverPreview.dataset.objectUrl);
+                coverPreview.dataset.objectUrl = image.src;
                 const name = document.createElement('span');
                 name.textContent = file.name;
                 const tile = document.createElement('span');
@@ -1828,6 +1943,9 @@
 
         const composerOverlay = document.querySelector('.addpost.post-create-simple.post-create-modal-page');
         const composerForm = composerOverlay?.querySelector('#createPostBox');
+        composerForm?.addEventListener('ografi:composer-close', () => {
+            if (coverPreview?.dataset.objectUrl) URL.revokeObjectURL(coverPreview.dataset.objectUrl);
+        }, {once:true});
         composerForm?.querySelectorAll('[data-existing-image]').forEach(item => {
             const input = item.querySelector('[data-existing-image-remove-input]');
             const tile = item.querySelector('[data-existing-image-tile]');
@@ -1938,6 +2056,8 @@
                 image.src = previewUrl(file);
                  if (file.name.startsWith('ografi-360-')) image.dataset.ografiPhoto360 = '1';
                 image.alt = file.name;
+                image.dataset.imageSeoEdit = 'gallery';
+                image.tabIndex = 0; image.setAttribute('role','button'); image.setAttribute('aria-label','Görsel SEO ayarları');
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'post-gallery-remove';
