@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="454 0 836 836" fill="none">
+  <title>Beyaz çift onay işareti</title>
+  <defs>
+    <path id="first" d="M576 381L706 498 1055 191"/>
+    <path id="second" d="M875 433L936 530 1175 297"/>
+    <linearGradient id="surface1" x1="795" y1="234" x2="929" y2="419" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fafafa"/><stop offset=".43" stop-color="#f5f5f6"/><stop offset=".72" stop-color="#e9eaec"/><stop offset="1" stop-color="#c4c6ca"/>
+    </linearGradient>
+    <linearGradient id="surface2" x1="969" y1="340" x2="1090" y2="489" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset=".45" stop-color="#f2f2f4"/><stop offset=".75" stop-color="#e2e3e6"/><stop offset="1" stop-color="#c3c5ca"/>
+    </linearGradient>
+    <linearGradient id="bevel1" x1="770" y1="225" x2="925" y2="455" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7f7f8"/><stop offset=".43" stop-color="#e7e8eb"/><stop offset="1" stop-color="#adafb5"/>
+    </linearGradient>
+    <linearGradient id="bevel2" x1="950" y1="305" x2="1110" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7f7f8"/><stop offset=".48" stop-color="#e5e6e9"/><stop offset="1" stop-color="#b1b3b9"/>
+    </linearGradient>
+    <radialGradient id="ground"><stop stop-color="#92949b" stop-opacity=".23"/><stop offset=".6" stop-color="#a0a2a8" stop-opacity=".11"/><stop offset="1" stop-color="#a0a2a8" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-20%" y="-30%" width="150%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <ellipse cx="870" cy="644" rx="329" ry="46" fill="url(#ground)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#first" stroke="url(#bevel1)" stroke-width="132"/>
+    <use href="#first" stroke="url(#surface1)" stroke-width="112" transform="translate(-3 -5)"/>
+    <path d="M564 351L705 469 1039 166" stroke="#fff" stroke-opacity=".65" stroke-width="13" filter="url(#soft)"/>
+    <use href="#second" stroke="#85878d" stroke-opacity=".13" stroke-width="125" transform="translate(2 9)" filter="url(#soft)"/>
+    <use href="#second" stroke="url(#bevel2)" stroke-width="118"/>
+    <use href="#second" stroke="url(#surface2)" stroke-width="100" transform="translate(-3 -5)"/>
+    <path d="M864 409L934 501 1159 276" stroke="#fff" stroke-opacity=".63" stroke-width="12" filter="url(#soft)"/>
+  </g>
+</svg>
