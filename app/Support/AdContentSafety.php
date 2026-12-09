@@ -134,7 +134,22 @@ final class AdContentSafety
             $settings = SiteSetting::current();
             $words = (array) $settings?->post_spam_words;
             $commentWords = (array) $settings?->comment_spam_words;
-            $allPosts = $primary->concat($similarPosts)->concat(self::sidebarPosts())->unique('id');
+            $sidebarPosts = self::sidebarPosts();
+            $sidebarComments = self::sidebarComments();
+
+            // The redesigned sidebar renders at most two comments and obeys widget switches.
+            // Review the same visible records; hidden widgets must not suppress unrelated ads.
+            // The legacy mobile panel still renders the full collections, so keep its checks.
+            if (\Illuminate\Support\Facades\View::shared('redesign', false)) {
+                $widgets = SidebarWidgets::states($settings);
+                $sidebarPosts = $widgets['posts'] ? $sidebarPosts : collect();
+                if (auth()->check()) {
+                    $sidebarPosts = $sidebarPosts->reject(fn (Post $post) => FeedFilters::hides($post, auth()->user()));
+                }
+                $sidebarComments = $widgets['comments'] ? $sidebarComments->take(2) : collect();
+            }
+
+            $allPosts = $primary->concat($similarPosts)->concat($sidebarPosts)->unique('id');
             foreach ($allPosts as $post) {
                 if (! $post instanceof Post || self::postBlocked($post, $words, $commentWords)) {
                     $attributes->set(self::ALLOWED, 'restricted_post');
@@ -142,7 +157,7 @@ final class AdContentSafety
                 }
             }
 
-            foreach (self::sidebarComments() as $comment) {
+            foreach ($sidebarComments as $comment) {
                 if (self::commentBlocked($comment, $commentWords)
                     || ! $comment->post || self::postBlocked($comment->post, $words, $commentWords)) {
                     $attributes->set(self::ALLOWED, 'restricted_comment');

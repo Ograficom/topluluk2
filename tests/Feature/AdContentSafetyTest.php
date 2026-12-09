@@ -93,6 +93,28 @@ class AdContentSafetyTest extends TestCase
         ]))->get('/')->assertOk()->assertDontSee($script, false);
     }
 
+    public function test_redesign_only_checks_the_two_comments_that_the_sidebar_renders(): void
+    {
+        $owner = User::factory()->create();
+        $post = Post::create([
+            'user_id' => $owner->id, 'title' => 'Normal yazı', 'slug' => 'sidebar-safety-test',
+            'excerpt' => 'Özet', 'body' => 'Normal içerik', 'audience' => 'public',
+            'is_published' => true, 'is_spam' => false, 'is_adult' => false, 'published_at' => now()->subHour(),
+        ]);
+        foreach ([true, false, false] as $index => $spam) {
+            $comment = Comment::create(['user_id' => $owner->id, 'post_id' => $post->id, 'body' => 'Yorum', 'is_spam' => $spam]);
+            $comment->forceFill(['created_at' => now()->subMinutes(3 - $index)])->saveQuietly();
+        }
+        request()->setRouteResolver(fn () => (new \Illuminate\Routing\Route('GET', '/', fn () => null))->name('posts.index'));
+        \Illuminate\Support\Facades\View::share('redesign', false);
+        AdContentSafety::prepare([$post]);
+        $this->assertSame('restricted_comment', AdContentSafety::decision());
+
+        \Illuminate\Support\Facades\View::share('redesign', true);
+        AdContentSafety::prepare([$post]);
+        $this->assertSame('eligible', AdContentSafety::decision());
+    }
+
     public function test_word_matches_and_adult_flags_are_independent_of_spam_flag(): void
     {
         $post = new Post([
