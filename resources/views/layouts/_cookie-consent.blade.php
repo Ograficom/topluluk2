@@ -249,8 +249,6 @@ body.r6 .cookie-consent[data-cookie-consent]{
 }
 </style>
 
-@include('layouts._ga4')
-
 <script>
 (() => {
     const root = document.querySelector('[data-cookie-consent]');
@@ -274,8 +272,8 @@ body.r6 .cookie-consent[data-cookie-consent]{
     const details = root.querySelector('[data-cookie-details]');
     const readConsent = () => {
         try {
-            const raw = localStorage.getItem(storageKey);
-            return raw ? JSON.parse(raw) : null;
+            const entry = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('ografi_cookie_consent='));
+            return entry ? JSON.parse(decodeURIComponent(entry.slice('ografi_cookie_consent='.length))) : null;
         } catch { return null; }
     };
     const getConsent = () => {
@@ -307,8 +305,9 @@ body.r6 .cookie-consent[data-cookie-consent]{
         closeSettings(false);
         root.hidden = true;
         document.documentElement.dataset.cookieConsent = 'saved';
-        window.dispatchEvent(new CustomEvent('ografi:cookie-consent-updated', { detail: consent }));
-        if (Boolean(previous?.categories?.marketing) !== consent.categories.marketing || categories.some(key => previous?.categories?.[key] && !consent.categories[key])) {
+        const willReload = Boolean(previous?.categories?.marketing) !== consent.categories.marketing || categories.some(key => previous?.categories?.[key] && !consent.categories[key]);
+        window.dispatchEvent(new CustomEvent('ografi:cookie-consent-updated', { detail: { ...consent, willReload } }));
+        if (willReload) {
             location.reload();
             return;
         }

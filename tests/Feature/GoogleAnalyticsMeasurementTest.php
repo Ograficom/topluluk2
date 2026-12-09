@@ -47,6 +47,22 @@ class GoogleAnalyticsMeasurementTest extends TestCase
         $this->assertFalse($measurement->tagConfigured());
     }
 
+    public function test_tag_assistant_query_does_not_remove_the_consent_aware_tag(): void
+    {
+        $this->configure();
+        config(['services.ga4.tag_enabled' => true]);
+
+        $request = Request::create('/?gtm_debug=123', 'GET');
+        $request->setRouteResolver(fn () => (new \Illuminate\Routing\Route('GET', '/', fn () => null))->name('posts.index'));
+        $this->app->instance('request', $request);
+        $html = view('layouts._ga4')->render();
+
+        $this->assertStringContainsString('G-TEST123', $html);
+        $this->assertStringContainsString('gtag/js?id=', $html);
+        $this->assertStringContainsString('analytics_storage', $html);
+        $this->assertStringNotContainsString('test-only-secret', $html);
+    }
+
     public function test_only_valid_consented_client_events_are_queued(): void
     {
         Bus::fake();
