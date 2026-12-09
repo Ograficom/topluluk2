@@ -511,3 +511,6 @@ Route::get('/@{identifier}', [ProfileController::class, 'show'])->name('profiles
 Route::get('/users/{identifier}', [ProfileController::class, 'show'])->name('profiles.legacy');
 
 require __DIR__.'/google-drive.php';
+
+// Keep the normal web session and layout available for unknown browser URLs.
+Route::fallback(fn () => abort(404))->name('errors.not-found');
