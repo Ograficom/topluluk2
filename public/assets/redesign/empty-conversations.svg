@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="125 35 940 940" fill="none" role="img">
+<title>Sohbet balonu ve bildirim zili</title>
+<defs>
+  <path id="bubble" d="M445 208H669C801 208 909 303 909 439V564C909 693 819 786 700 802C626 812 554 807 495 844C450 872 436 892 413 891C388 890 379 870 376 840C373 808 360 792 326 770C251 722 212 653 212 564V445C212 314 309 208 445 208Z"/>
+  <clipPath id="bubbleClip"><use href="#bubble"/></clipPath>
+  <linearGradient id="body" x1=".18" y1=".03" x2=".84" y2=".99"><stop stop-color="#fdfdfd"/><stop offset=".23" stop-color="#eeeeef"/><stop offset=".54" stop-color="#e8e8e9"/><stop offset=".76" stop-color="#f5f5f5"/><stop offset="1" stop-color="#c4c4c6"/></linearGradient>
+  <radialGradient id="bodyLight" cx=".33" cy=".24" r=".76"><stop stop-color="white" stop-opacity=".36"/><stop offset=".75" stop-color="white" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1=".13" y1=".08" x2=".85" y2=".92"><stop stop-color="#fff"/><stop offset=".44" stop-color="#e5e5e6"/><stop offset="1" stop-color="#b6b6b8"/></linearGradient>
+  <radialGradient id="dot" cx=".32" cy=".2" r=".85"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f3f3f4"/><stop offset=".83" stop-color="#dddddf"/><stop offset="1" stop-color="#c7c7ca"/></radialGradient>
+  <linearGradient id="bell" x1=".12" y1=".12" x2=".92" y2=".8"><stop stop-color="#fafafa"/><stop offset=".3" stop-color="#f5f5f5"/><stop offset=".64" stop-color="#e9e9eb"/><stop offset="1" stop-color="#d0d0d2"/></linearGradient>
+  <linearGradient id="lip" x1=".1" y1=".1" x2=".7" y2="1"><stop stop-color="#fdfdfd"/><stop offset=".36" stop-color="#f4f4f5"/><stop offset=".77" stop-color="#c8c8cb"/><stop offset="1" stop-color="#e4e4e6"/></linearGradient>
+  <linearGradient id="inside" x1=".15" y1="0" x2=".65" y2="1"><stop stop-color="#929295"/><stop offset=".57" stop-color="#b7b7b9"/><stop offset="1" stop-color="#d6d6d8"/></linearGradient>
+  <linearGradient id="loop" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fcfcfc"/><stop offset=".58" stop-color="#dedee0"/><stop offset="1" stop-color="#b3b3b6"/></linearGradient>
+  <radialGradient id="ground"><stop stop-color="#818187" stop-opacity=".27"/><stop offset=".6" stop-color="#a4a4aa" stop-opacity=".13"/><stop offset="1" stop-color="#a4a4aa" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="20"/></filter>
+  <filter id="dotShadow" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB"><feDropShadow dx="3" dy="15" stdDeviation="13" flood-color="#66666b" flood-opacity=".32"/></filter>
+  <filter id="bellShadow" x="-40%" y="-40%" width="190%" height="200%" color-interpolation-filters="sRGB"><feDropShadow dx="4" dy="20" stdDeviation="21" flood-color="#77777c" flood-opacity=".27"/></filter>
+</defs>
+<ellipse cx="565" cy="934" rx="365" ry="30" fill="url(#ground)"/>
+<use href="#bubble" fill="url(#body)"/>
+<g clip-path="url(#bubbleClip)">
+  <use href="#bubble" fill="url(#bodyLight)"/>
+  <use href="#bubble" stroke="url(#rim)" stroke-width="53" filter="url(#blur)"/>
+  <path d="M234 458C229 322 325 232 449 226H642" stroke="#fff" stroke-opacity=".78" stroke-width="21" stroke-linecap="round" filter="url(#blur)"/>
+  <path d="M884 535C901 690 789 764 679 777C568 790 501 807 430 861" stroke="#aaa9ad" stroke-opacity=".29" stroke-width="34" stroke-linecap="round" filter="url(#blur)"/>
+</g>
+<g filter="url(#dotShadow)">
+  <circle cx="400" cy="517" r="56" fill="url(#dot)"/>
+  <circle cx="562" cy="517" r="56" fill="url(#dot)"/>
+  <circle cx="721" cy="517" r="56" fill="url(#dot)"/>
+</g>
+<g filter="url(#bellShadow)">
+  <path d="M716 139C697 117 706 94 724 81C750 62 785 81 794 111" stroke="url(#loop)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M678 277C658 222 666 174 704 139C744 101 800 97 841 119C887 144 891 185 914 211C934 233 964 244 976 269C1000 320 933 370 852 402C769 435 690 421 674 385C662 359 686 317 678 277Z" fill="url(#bell)"/>
+  <path d="M684 328C720 290 796 261 861 248C913 237 951 242 973 266C998 294 969 332 933 356C884 388 805 415 747 418C698 420 669 403 668 368C668 353 674 340 684 328Z" fill="url(#lip)"/>
+  <ellipse cx="839" cy="355" rx="124" ry="34" transform="rotate(-24 839 355)" fill="url(#inside)"/>
+  <path d="M800 344C824 330 848 320 866 316C883 328 892 342 892 359C892 386 871 408 843 408C814 408 792 386 792 359C792 353 796 348 800 344Z" fill="url(#dot)"/>
+</g>
+</svg>
