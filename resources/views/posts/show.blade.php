@@ -447,6 +447,7 @@
     </section>
 
     @if ($similarPosts->isNotEmpty())
+        @include('advertisements._recommendations')
         <section class="similar-posts">
             <div class="similar-posts__grid">
                 @foreach ($similarPosts as $similarPost)

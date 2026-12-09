@@ -400,6 +400,7 @@
     </section>
 
     @if ($similarPosts->isNotEmpty())
+        @include('advertisements._recommendations')
         <section class="similar-posts" aria-labelledby="r6-benzer">
             <h2 class="bolum-bas" id="r6-benzer">Benzer yazılar</h2>
             <div class="similar-posts__grid">
