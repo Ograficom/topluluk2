@@ -24,6 +24,8 @@
         @endforeach
         @if ($adSenseSlots !== [])
             @once
+                {{-- Set Google's documented non-personalized request mode before loading its tag. --}}
+                <script>(window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;</script>
                 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2757890964104827" crossorigin="anonymous"></script>
                 <script>
                 (() => {

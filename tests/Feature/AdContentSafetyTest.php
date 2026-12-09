@@ -56,6 +56,10 @@ class AdContentSafetyTest extends TestCase
             'version' => 2, 'categories' => ['marketing' => true], 'updatedAt' => now()->toIso8601String(),
         ]));
 
+        // A missing CMP must not globally suppress consented non-personalized placements.
+        config(['advertising.google_cmp_configured' => false]);
+        $this->get('/')->assertOk()->assertSee($script, false)->assertSee('requestNonPersonalizedAds = 1', false);
+
         foreach ([false, true] as $redesign) {
             config(['redesign.enabled' => $redesign]);
             $post->update(['is_adult' => false, 'ads_blocked' => false]);

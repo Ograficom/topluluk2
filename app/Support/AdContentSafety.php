@@ -70,10 +70,9 @@ final class AdContentSafety
                 || self::matches(implode(' ', [$ad->title, $ad->description, $ad->button_text, $ad->advertiser_company_name, $ad->html_code]), $words)) {
                 return 'campaign_restricted';
             }
-            if (self::isGoogle($ad) && ! config('advertising.google_cmp_configured', false)) {
-                return 'cmp_not_configured';
-            }
-            // This local choice is an additional restriction, not a certified CMP or TCF signal.
+            // Google placements request only non-personalized ads. Google determines regional
+            // eligibility, including limited/no fill without certified CMP signals.
+            // Local marketing consent remains mandatory and is not a TCF signal.
             if (filled($ad->html_code) && ! self::marketingConsent()) return 'marketing_consent_missing';
 
             return 'eligible';
