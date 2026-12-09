@@ -1,16 +1,19 @@
-@if (\App\Support\AdContentSafety::allows() && ! request()->routeIs('messenger.*', 'settings.*') && ! auth()->user()?->isPro())
+@if (! request()->routeIs('messenger.*', 'settings.*') && ! auth()->user()?->isPro())
     @php
         $headerAd = \Illuminate\Support\Facades\Schema::hasColumn('advertisements', 'show_above_header')
-            ? \App\Support\AdContentSafety::campaigns('header')->first()
+            ? \App\Support\AdContentSafety::placementCampaigns('header')->first()
             : null;
     @endphp
     @if ($headerAd)
-        <section id="r6HeaderAd" aria-label="Reklam" data-ad-url="{{ route('advertisements.impression', $headerAd) }}" data-ad-id="{{ $headerAd->id }}" hidden>
+        @php($headerCanDeliver = \App\Support\AdContentSafety::allowsCampaign($headerAd, 'header'))
+        <section id="r6HeaderAd" aria-label="Reklam" @if ($headerCanDeliver && ! \App\Support\AdContentSafety::isGoogle($headerAd)) data-ad-url="{{ route('advertisements.impression', $headerAd) }}" @endif data-ad-id="{{ $headerAd->id }}">
             <div class="r6-header-ad-inner">
                 <span class="r6-header-ad-label">Reklam</span>
                 <button type="button" class="r6-header-ad-close" data-ad-pro-open aria-label="Reklamı kapat"><x-redesign.icon name="x" /></button>
                 <div class="r6-header-ad-content">
-                    @if (filled($headerAd->html_code))
+                    @if (! $headerCanDeliver)
+                        {{-- Reserved placement: no creative or impression when delivery is unavailable. --}}
+                    @elseif (filled($headerAd->html_code))
                         @include('advertisements._html-creative', ['creativeAd' => $headerAd, 'creativeHeight' => 250])
                     @elseif ($headerAd->imageUrl())
                         <a href="{{ route('advertisements.click', $headerAd) }}" rel="sponsored nofollow" aria-label="{{ $headerAd->title ?: 'Reklamı incele' }}"><img src="{{ $headerAd->imageUrl() }}" alt="{{ $headerAd->title }}" fetchpriority="low"></a>
@@ -48,7 +51,7 @@
 
                 const update = () => {
                     ad.hidden = false;
-                    if (!ad.hidden && !counted) {
+                    if (!ad.hidden && !counted && ad.dataset.adUrl) {
                         counted = true;
                         fetch(ad.dataset.adUrl, {method:'POST',credentials:'same-origin',headers:{'X-CSRF-TOKEN':@json(csrf_token()),'Accept':'application/json'}}).catch(() => {});
                     }
