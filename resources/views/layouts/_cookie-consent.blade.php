@@ -10,7 +10,7 @@
         <div class="cookie-consent__details-head">
             <div>
                 <strong id="ografi-cookie-dialog-title">Çerez tercihleri</strong>
-                <p id="ografi-cookie-dialog-description">OgraFi'nin düzgün çalışması için zorunlu çerezler kullanılır. Diğer çerezleri tercihine göre açıp kapatabilirsin.</p>
+                <p id="ografi-cookie-dialog-description">OgraFi'nin düzgün çalışması için zorunlu çerezler kullanılır. Diğer çerezleri tercihine göre açıp kapatabilirsin. <a href="{{ url('/page/privacy-policy') }}">Gizlilik politikası</a></p>
             </div>
             <button type="button" class="cookie-consent__close" data-cookie-details-close aria-label="Kapat" autofocus><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
@@ -35,11 +35,10 @@
         </div>
 
         <div class="cookie-consent__actions">
-            <button type="button" class="cookie-consent__button cookie-consent__button--quiet" data-cookie-reject>İsteğe bağlıları reddet</button>
-            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-save>Seçimleri kaydet</button>
-            <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>Hepsini kabul et</button>
+            <button type="button" class="cookie-consent__button cookie-consent__button--quiet" data-cookie-reject aria-label="İsteğe bağlıları reddet"><span class="cookie-action-full">İsteğe bağlıları reddet</span><span class="cookie-action-short" aria-hidden="true">Reddet</span></button>
+            <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-save aria-label="Seçimleri kaydet"><span class="cookie-action-full">Seçimleri kaydet</span><span class="cookie-action-short" aria-hidden="true">Kaydet</span></button>
+            <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept aria-label="Hepsini kabul et"><span class="cookie-action-full">Hepsini kabul et</span><span class="cookie-action-short" aria-hidden="true">Kabul et</span></button>
         </div>
-        <p class="cookie-consent__legal"><a href="{{ url('/page/privacy-policy') }}">Gizlilik politikası</a></p>
     </dialog>
 </section>
 
@@ -81,8 +80,17 @@ html.ografi-cookie-modal-open body{position:fixed!important;top:var(--ografi-coo
 .cookie-consent__toggle input:checked+span:after{transform:translateX(15px)}
 .cookie-consent__toggle input:disabled+span{background:#94a3b8;cursor:not-allowed}
 .cookie-consent__toggle em{font-size:10px;font-style:normal;color:#64748b;white-space:nowrap}
-.cookie-consent__actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
-.cookie-consent__legal{margin:10px 0 0}
+.cookie-consent__details-head p a{color:var(--accent,#2563eb);text-decoration:none}
+.cookie-consent__details-head p a:hover,.cookie-consent__details-head p a:focus-visible{text-decoration:underline}
+.cookie-consent__actions{display:grid;grid-template-columns:max-content max-content max-content;justify-content:space-between;align-items:stretch;gap:5px;margin-top:14px}
+.cookie-consent__details .cookie-consent__actions .cookie-consent__button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:34px;padding:6px 9px;font-size:12px;line-height:1.2;white-space:nowrap;text-align:center}
+.cookie-consent__actions .cookie-action-short{display:none}
+@media(max-width:420px){
+    .cookie-consent__actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .cookie-consent__actions .cookie-action-full{display:none}
+    .cookie-consent__actions .cookie-action-short{display:inline}
+    .cookie-consent__details .cookie-consent__actions .cookie-consent__button{padding:6px 4px;font-size:clamp(10px,3.4vw,12px);min-height:40px}
+}
 .cookie-consent__toggle .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:920px){.cookie-consent{bottom:calc(64px + env(safe-area-inset-bottom))}.cookie-consent__details{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px)}.cookie-consent__option small{max-width:190px}}
 @media(max-width:720px){body:has([data-scroll-menu]) .cookie-consent{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
