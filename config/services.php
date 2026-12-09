@@ -16,7 +16,8 @@ return [
 
     'ga4' => [
         'enabled' => env('GA4_ENABLED', false),
-        'measurement_id' => env('GA4_MEASUREMENT_ID'),
+        'tag_enabled' => env('GA4_TAG_ENABLED', true),
+        'measurement_id' => env('GA4_MEASUREMENT_ID') ?: 'G-W4KXGJNQJ4',
         'api_secret' => env('GA4_API_SECRET'),
     ],
 
