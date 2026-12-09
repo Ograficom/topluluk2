@@ -1,6 +1,7 @@
+@if (\App\Support\AdContentSafety::allowsCampaign($creativeAd) || (($preview ?? false) && !\App\Support\AdContentSafety::isGoogle($creativeAd)))
 @php
     $adSenseHtml = (string) $creativeAd->html_code;
-    $isAdSense = preg_match('~adsbygoogle|googlesyndication\\.com|googleadservices\\.com|doubleclick\\.net~i', $adSenseHtml) === 1;
+    $isAdSense = \App\Support\AdContentSafety::isGoogle($creativeAd);
     $adSenseSlots = [];
     if ($isAdSense && class_exists(\DOMDocument::class)) {
         $document = new \DOMDocument();
@@ -17,7 +18,7 @@
 @endphp
 @if ($isAdSense)
     {{-- Only fixed first-party publisher and validated numeric slots are rendered; never execute stored HTML outside the sandbox. --}}
-    @if (\App\Support\AdContentSafety::allows() && $creativeAd->status === 'approved' && !auth()->user()?->isPro() && !request()->is('admin/*') && !($preview ?? false))
+    @if (\App\Support\AdContentSafety::allowsCampaign($creativeAd) && !($preview ?? false))
         @foreach (array_unique($adSenseSlots) as $adSenseSlot)
             <ins class="adsbygoogle" style="display:block;width:100%;min-width:0" data-ografi-adsense data-ad-client="ca-pub-2757890964104827" data-ad-slot="{{ $adSenseSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
         @endforeach
@@ -181,5 +182,7 @@ JS;
 })();
 </script>
 @endonce
+
+@endif
 
 @endif
