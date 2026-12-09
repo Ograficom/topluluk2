@@ -74,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
         SitePage::observe(SitemapObserver::class);
 
         // Run before any feed, header or sidebar ad markup is rendered.
-        View::composer(['posts.index', 'posts.show'], function ($view): void {
+        View::composer(['posts.index', 'posts.show', 'posts.dtf-home'], function ($view): void {
             $data = $view->getData();
             $posts = isset($data['post']) ? [$data['post']] : ($data['posts'] ?? []);
             \App\Support\AdContentSafety::prepare($posts, $data['similarPosts'] ?? []);
