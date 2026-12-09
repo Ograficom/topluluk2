@@ -992,6 +992,59 @@ class RepostFeedTest extends TestCase
         ], false);
     }
 
+    public function test_image_seo_fields_are_saved_and_rendered_for_new_and_edited_posts(): void
+    {
+        Storage::fake('public');
+        $author = User::factory()->create();
+        $channel = Channel::create(['name' => 'Görsel SEO', 'slug' => 'gorsel-seo', 'is_active' => true]);
+        $this->actingAs($author)->get(route('posts.create'))->assertOk()
+            ->assertSee('data-image-seo-dialog', false)->assertSee('Alternatif metin (ALT)');
+        $this->post(route('posts.store'), [
+            'title' => 'Görsel SEO testi', 'excerpt' => 'Fotoğraf açıklaması.', 'channel_id' => $channel->id,
+            'body' => json_encode(['blocks' => [
+                ['type' => 'paragraph', 'data' => ['text' => 'Bir fotoğraf']],
+                ['type' => 'postImage', 'data' => ['uploadIndex' => 0, 'alt' => '  <b>Ahşap ev</b>  ', 'caption' => ' <i>Tarihi yapı</i> ']],
+            ]]),
+            'cover_image' => UploadedFile::fake()->image('cover.png'),
+            'cover_alt' => 'Kapak açıklaması',
+            'cover_caption' => 'Kapak bilgisi',
+            'media' => [UploadedFile::fake()->image('gallery.png')],
+        ])->assertRedirect();
+        $post = Post::query()->where('title', 'Görsel SEO testi')->firstOrFail();
+        $data = json_decode($post->body, true);
+        $this->assertSame('Ahşap ev', $data['blocks'][1]['data']['alt']);
+        $this->assertSame('Tarihi yapı', $data['blocks'][1]['data']['caption']);
+        $this->assertSame($post->cover_image, $data['coverSeo']['path']);
+        $this->assertSame('Kapak açıklaması', $post->coverSeoValue('alt'));
+        $this->get(route('posts.show', $post))->assertOk()
+            ->assertSee('alt="Ahşap ev"', false)
+            ->assertSee('class="post-image-caption"', false)
+            ->assertSee('Tarihi yapı')
+            ->assertSee('<meta property="og:image:alt" content="Kapak açıklaması">', false)
+            ->assertSee('"caption":"Kapak bilgisi"', false);
+        $this->get(route('posts.edit', $post))->assertOk()
+            ->assertSee('data-image-seo-dialog', false)
+            ->assertSee('Kapak açıklaması');
+        $data['blocks'][1]['data']['alt'] = 'Düzenlenen fotoğraf';
+        $data['blocks'][1]['data']['caption'] = '';
+        $this->patch(route('posts.update', $post), [
+            'title' => $post->title, 'excerpt' => $post->excerpt, 'channel_id' => $channel->id,
+            'body' => json_encode($data),
+            'cover_alt' => 'Yeni kapak metni', 'cover_caption' => '',
+        ])->assertRedirect();
+        $post->refresh();
+        $this->assertSame('Yeni kapak metni', $post->coverSeoValue('alt'));
+        $this->assertSame('', $post->coverSeoValue('caption'));
+        $this->get(route('posts.show', $post))->assertOk()
+            ->assertSee('alt="Düzenlenen fotoğraf"', false)
+            ->assertDontSee('class="post-image-caption"', false);
+        $this->patch(route('posts.update', $post), [
+            'title' => $post->title, 'excerpt' => $post->excerpt, 'channel_id' => $channel->id,
+            'body' => $post->body, 'remove_cover' => true,
+        ])->assertRedirect();
+        $this->assertArrayNotHasKey('coverSeo', json_decode($post->fresh()->body, true));
+    }
+
     public function test_uploaded_gallery_images_render_inside_post_body(): void
     {
         Storage::fake('public');
