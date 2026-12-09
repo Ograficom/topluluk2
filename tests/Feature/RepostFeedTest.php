@@ -1045,6 +1045,69 @@ class RepostFeedTest extends TestCase
         $this->assertArrayNotHasKey('coverSeo', json_decode($post->fresh()->body, true));
     }
 
+    public function test_seo_filenames_work_for_uploads_and_existing_images_without_breaking_old_urls(): void
+    {
+        Storage::fake('public');
+        $author = User::factory()->create();
+        $channel = Channel::create(['name' => 'Dosya SEO', 'slug' => 'dosya-seo', 'is_active' => true]);
+        $this->actingAs($author)->get(route('posts.create'))->assertOk()
+            ->assertSee('SEO uyumlu dosya adı')
+            ->assertSee('data-image-seo-filename', false);
+
+        $this->post(route('posts.store'), [
+            'title' => 'Dosya SEO testi', 'excerpt' => 'Görsel dosyaları.', 'channel_id' => $channel->id,
+            'body' => json_encode(['blocks' => [
+                ['type' => 'paragraph', 'data' => ['text' => 'Fotoğraf']],
+                ['type' => 'postImage', 'data' => ['uploadIndex' => 0, 'filename' => 'Türk Tarihi.png', 'alt' => 'Tarihi yapı']],
+                ['type' => 'postImage', 'data' => ['uploadIndex' => 1, 'filename' => 'Türk Tarihi']],
+            ]]),
+            'cover_image' => UploadedFile::fake()->image('cover.png'),
+            'cover_filename' => 'OgraFi Bilgi ve Keşif.jpg',
+            'cover_alt' => 'Kapak metni',
+            'media' => [UploadedFile::fake()->image('one.png'), UploadedFile::fake()->image('two.png')],
+        ])->assertRedirect();
+        $post = Post::query()->where('title', 'Dosya SEO testi')->firstOrFail();
+        $oldCover = $post->cover_image;
+        [$oldFirst, $second] = $post->media;
+        $this->assertMatchesRegularExpression('~^posts/ografi-bilgi-ve-kesif-[a-f0-9]{12}\.png$~', $oldCover);
+        $this->assertMatchesRegularExpression('~^posts/gallery/turk-tarihi-[a-f0-9]{12}\.png$~', $oldFirst);
+        $this->assertMatchesRegularExpression('~^posts/gallery/turk-tarihi-[a-f0-9]{12}\.png$~', $second);
+        $this->assertNotSame($oldFirst, $second);
+        Storage::disk('public')->assertExists([$oldCover, $oldFirst, $second]);
+
+        $data = json_decode($post->body, true);
+        $data['blocks'][1]['data']['filename'] = 'Ahşap Mezar';
+        $this->patch(route('posts.update', $post), [
+            'title' => $post->title, 'excerpt' => $post->excerpt, 'channel_id' => $channel->id,
+            'body' => json_encode($data), 'cover_filename' => 'Yeni Kapak',
+        ])->assertRedirect();
+        $post->refresh();
+        $newCover = $post->cover_image;
+        $newFirst = $post->media[0];
+        $this->assertMatchesRegularExpression('~^posts/yeni-kapak-[a-f0-9]{12}\.png$~', $newCover);
+        $this->assertMatchesRegularExpression('~^posts/gallery/ahsap-mezar-[a-f0-9]{12}\.png$~', $newFirst);
+        $this->assertSame($second, $post->media[1]);
+        Storage::disk('public')->assertExists([$oldCover, $oldFirst, $newCover, $newFirst, $second]);
+        $this->assertSame(Storage::disk('public')->get($oldFirst), Storage::disk('public')->get($newFirst));
+        $this->assertSame(Storage::disk('public')->get($oldCover), Storage::disk('public')->get($newCover));
+        $data = json_decode($post->body, true);
+        $this->assertSame($newFirst, $data['blocks'][1]['data']['path']);
+        $this->assertSame('Kapak metni', $post->coverSeoValue('alt'));
+        $this->assertArrayNotHasKey('filename', $data['blocks'][1]['data']);
+        $this->get(route('posts.show', $post))->assertOk()
+            ->assertSee(asset('storage/'.$newFirst), false)
+            ->assertSee(asset('storage/'.$newCover), false)
+            ->assertSee('alt="Tarihi yapı"', false);
+
+        $data['blocks'][1]['data']['filename'] = 'Ahşap Mezar';
+        $this->patch(route('posts.update', $post), [
+            'title' => $post->title, 'excerpt' => $post->excerpt, 'channel_id' => $channel->id,
+            'body' => json_encode($data), 'cover_filename' => 'Yeni Kapak',
+        ])->assertRedirect();
+        $this->assertSame($newCover, $post->fresh()->cover_image);
+        $this->assertSame($newFirst, $post->fresh()->media[0]);
+    }
+
     public function test_uploaded_gallery_images_render_inside_post_body(): void
     {
         Storage::fake('public');
