@@ -388,7 +388,7 @@ class PostController extends Controller
         $removedMediaPaths = $existingMedia->filter(fn (string $path) => $removeMedia->contains($path));
         $mediaPaths = $existingMedia->reject(fn (string $path) => $removeMedia->contains($path))->values();
         $renamedPaths = [];
-        $retainedOriginals = [];
+        $renamedOriginals = [];
         $newCopies = [];
         $finalCover = $newCover ?: ($request->boolean('remove_cover') ? null : $oldCover);
         try {
@@ -398,14 +398,14 @@ class PostController extends Controller
                 $copy = $this->copyPostImageWithSeoName($path, $filenames['path'][$path]);
                 if ($copy !== $path) {
                     $renamedPaths[$path] = $copy;
-                    $retainedOriginals[] = $path;
+                    $renamedOriginals[] = $path;
                     $newCopies[] = $copy;
                 }
             }
             if (! $newCover && $finalCover && filled($validated['cover_filename'] ?? null)) {
                 $copy = $this->copyPostImageWithSeoName($finalCover, $validated['cover_filename']);
                 if ($copy !== $finalCover) {
-                    $retainedOriginals[] = $finalCover;
+                    $renamedOriginals[] = $finalCover;
                     $newCopies[] = $copy;
                     $finalCover = $copy;
                 }
@@ -454,9 +454,10 @@ class PostController extends Controller
         }
         $this->syncTagRecords($post, $tags);
 
-        // Delete only files no longer referenced by a saved post, never before saving.
+        // Once the new paths have been committed, remove renamed originals too.
+        // The shared-reference guard keeps files still used by another post.
         if ($oldCover && $oldCover !== $post->cover_image) $removedMediaPaths->push($oldCover);
-        foreach ($removedMediaPaths->unique()->diff($retainedOriginals) as $path) $this->deleteUnusedPostImage($path);
+        foreach ($removedMediaPaths->merge($renamedOriginals)->unique() as $path) $this->deleteUnusedPostImage($path);
         if ($oldVideo && $oldVideo !== $post->video_path) Storage::disk('public')->delete($oldVideo);
 
         $message = $wasSpam
@@ -788,7 +789,7 @@ class PostController extends Controller
         return $slug.'-'.substr(str_replace('-', '', (string) Str::uuid()), 0, 12).'.'.$extension;
     }
 
-    /** Copy an existing owned local upload, leaving the previous public URL intact. */
+    /** Stage a copy before saving new paths; the unreferenced original is removed after commit. */
     private function copyPostImageWithSeoName(string $value, string $name): string
     {
         $slug = $this->seoImageSlug($name);
