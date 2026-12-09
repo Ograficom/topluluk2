@@ -282,7 +282,9 @@
                 @endforeach
             </div>
             <div class="bos kon-bos" data-pm-empty hidden>
-                <x-redesign.icon name="check-check" />
+                <span class="pm-empty-art" aria-hidden="true" style="width:64px;height:64px;">
+                    <img src="{{ asset('assets/redesign/empty-unread.svg') }}?v=1" alt="" width="64" height="64" decoding="async" draggable="false" style="display:block;width:64px;height:64px;max-width:100%;object-fit:contain;">
+                </span>
                 <b>Okunmamış mesaj yok</b>
                 <p>Bu sayfadaki bütün konuşmaları okumuşsun.</p>
             </div>
