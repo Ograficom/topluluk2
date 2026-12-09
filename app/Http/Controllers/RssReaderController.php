@@ -9,10 +9,13 @@ class RssReaderController extends Controller
 {
     public function index(RssFeedService $feeds): Response
     {
-        return response($feeds->xml('all'), 200, [
-            'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=300',
+        $response = response($feeds->xml('all'), 200, [
+            'Content-Type' => 'application/rss+xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=0, must-revalidate',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+        $response->setEtag(hash('sha256', $response->getContent()));
+        $response->isNotModified(request());
+        return $response;
     }
 }
