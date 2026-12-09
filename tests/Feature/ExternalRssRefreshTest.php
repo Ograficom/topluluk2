@@ -13,6 +13,29 @@ class ExternalRssRefreshTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_feed_has_distinct_nonempty_article_guids(): void
+    {
+        $channel = \App\Models\Channel::create(['name' => 'RSS', 'slug' => 'rss-test', 'is_active' => true]);
+        foreach (['first', 'second'] as $slug) {
+            \App\Models\Post::create([
+                'channel_id' => $channel->id,
+                'title' => 'RSS '.$slug, 'slug' => $slug,
+                'excerpt' => 'Summary', 'body' => 'Text',
+                'is_published' => true, 'published_at' => now()->subMinute(),
+                'is_adult' => false, 'audience' => 'public',
+            ]);
+        }
+        $response = $this->get(route('rss.all'))->assertOk();
+        $xml = simplexml_load_string($response->getContent());
+        $guids = [];
+        foreach ($xml->channel->item as $item) {
+            $this->assertSame((string) $item->link, (string) $item->guid);
+            $this->assertNotSame('', (string) $item->guid);
+            $guids[] = (string) $item->guid;
+        }
+        $this->assertCount(2, array_unique($guids));
+    }
+
     public function test_refresh_prioritizes_recent_entries_and_bounds_article_requests(): void
     {
         config(['cache.default' => 'array']);
