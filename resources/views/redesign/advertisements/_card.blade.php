@@ -1,3 +1,4 @@
+@if (($preview ?? false) || \App\Support\AdContentSafety::allowsCampaign($ad, 'feed'))
 {{-- Sponsored feed card. Count an impression once the card becomes visible. --}}
 @php
     $preview = $preview ?? false;
@@ -110,4 +111,6 @@
     })();
     </script>
     @endpush
+@endif
+
 @endif
