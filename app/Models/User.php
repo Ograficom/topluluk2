@@ -148,6 +148,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return match ($this->editorial_role) {
             'author' => 'Yazar',
+            'moderator' => 'Moderatör',
             'editor' => 'Editör',
             'chief_editor' => 'Baş editör',
             default => null,
