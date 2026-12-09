@@ -119,10 +119,15 @@
 
         @if (isset($adPositions[$loop->iteration]))
             @php($placementAd = $feedAds->get($adPositions[$loop->iteration]))
-            @if (\App\Support\AdContentSafety::allowsCampaign($placementAd, 'feed'))
-                @include('advertisements._card', ['ad' => $placementAd])
+            @if (filled($placementAd->html_code) || !\App\Support\AdContentSafety::allowsCampaign($placementAd, 'feed'))
+                @include('advertisements._placement-widget', [
+                    'widgetAd' => $placementAd,
+                    'widgetPlacement' => 'feed',
+                    'widgetId' => 'feed-ad-'.$placementAd->id.'-'.$loop->iteration,
+                    'widgetLabel' => 'Reklam alanı',
+                ])
             @else
-                <article class="card post post--sponsored" aria-label="Reklam alanı"><section class="card-body"><span class="small color-gray">Sponsorlu içerik</span><div aria-hidden="true" style="min-height:110px"></div></section></article>
+                @include('advertisements._card', ['ad' => $placementAd])
             @endif
         @endif
     @empty
