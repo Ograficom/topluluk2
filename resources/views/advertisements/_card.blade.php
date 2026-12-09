@@ -1,3 +1,4 @@
+@if (($preview ?? false) || \App\Support\AdContentSafety::allowsCampaign($ad, 'feed'))
 @php
     $preview = $preview ?? false;
     $post = $ad->post;
@@ -340,4 +341,6 @@
     })();
     </script>
     @endpush
+@endif
+
 @endif
