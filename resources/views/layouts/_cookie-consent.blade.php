@@ -1,7 +1,9 @@
 <section class="cookie-consent" data-cookie-consent hidden aria-label="Çerez tercihleri">
     <div class="cookie-consent__notice" role="status">
-        <p>Çerez kullanıyoruz. <a href="{{ url('/page/privacy-policy') }}">Detaylar</a></p>
-        <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>TAMAM</button>
+        <p>Zorunlu çerezler dışında reklam ve analiz çerezleri isteğe bağlıdır. <a href="{{ url('/page/privacy-policy') }}">Detaylar</a></p>
+        <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-reject>Reddet</button>
+        <button type="button" class="cookie-consent__button cookie-consent__button--outline" data-cookie-details-open>Tercihler</button>
+        <button type="button" class="cookie-consent__button cookie-consent__button--primary" data-cookie-accept>Kabul et</button>
     </div>
 
     <div class="cookie-consent__details" data-cookie-details hidden>
@@ -44,7 +46,7 @@
 <style>
 .cookie-consent[hidden],.cookie-consent__details[hidden]{display:none!important}
 .cookie-consent{position:fixed;right:auto;left:10px;bottom:calc(56px + env(safe-area-inset-bottom));z-index:10050;width:max-content;max-width:calc(100vw - 20px);color:#202124;font-family:inherit}
-.cookie-consent__notice{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e7e7e7;border-radius:12px;padding:10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.cookie-consent__notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:1px solid #e7e7e7;border-radius:12px;padding:10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 .cookie-consent__notice p{margin:0;font-size:12px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .cookie-consent__notice a,.cookie-consent__legal a{color:#2563eb;text-decoration:none}
 .cookie-consent__notice a:hover,.cookie-consent__legal a:hover{text-decoration:underline}
@@ -97,7 +99,7 @@
     window.addEventListener('resize', alignCookiePopup, { passive: true });
     window.addEventListener('scroll', alignCookiePopup, { passive: true });
 
-    const storageKey = 'ografi_cookie_consent_v1';
+    const storageKey = 'ografi_cookie_consent_v2';
     const categories = ['preferences', 'analytics', 'marketing'];
     const details = root.querySelector('[data-cookie-details]');
     const readConsent = () => {
@@ -108,12 +110,12 @@
     };
     const getConsent = () => {
         const value = readConsent();
-        return value && value.version === 1 && value.categories && Number.isFinite(Date.parse(value.updatedAt)) && Date.now() - Date.parse(value.updatedAt) < 15552000000 ? value : null;
+        return value && value.version === 2 && value.categories && Number.isFinite(Date.parse(value.updatedAt)) && Date.now() >= Date.parse(value.updatedAt) && Date.now() - Date.parse(value.updatedAt) < 15552000000 ? value : null;
     };
     const saveConsent = (selected) => {
         const previous = getConsent();
         const consent = {
-            version: 1,
+            version: 2,
             necessary: true,
             categories: Object.fromEntries(categories.map((key) => [key, Boolean(selected[key])])),
             updatedAt: new Date().toISOString()
@@ -125,7 +127,7 @@
         root.hidden = true;
         document.documentElement.dataset.cookieConsent = 'saved';
         window.dispatchEvent(new CustomEvent('ografi:cookie-consent-updated', { detail: consent }));
-        if (categories.some(key => previous?.categories?.[key] && !consent.categories[key])) {
+        if (Boolean(previous?.categories?.marketing) !== consent.categories.marketing || categories.some(key => previous?.categories?.[key] && !consent.categories[key])) {
             location.reload();
             return;
         }
