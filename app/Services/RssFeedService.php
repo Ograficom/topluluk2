@@ -60,19 +60,28 @@ class RssFeedService
             $post->only(['id', 'slug', 'title', 'body', 'excerpt', 'cover_image', 'media', 'published_at', 'created_at', 'tags']),
             $post->user?->displayName(), $post->channel?->name, $post->tagRecords->pluck('name')->all(),
         ])->all();
-        $cacheKey = 'ografi.rss.v4.'.hash('sha256', serialize([
+        $useLaminas = class_exists(\Laminas\Feed\Writer\Feed::class);
+        $cacheKey = 'ografi.rss.v5.'.hash('sha256', serialize([
+            $useLaminas, $this->feedUrl($type, $slug),
             $type, $slug, $title, $description, $settings->content_mode, $settings->item_limit, $version,
         ]));
 
         return Cache::remember(
             $cacheKey,
             now()->addMinutes(max(1, min(1440, (int) $settings->cache_minutes))),
-            function () use ($items, $settings, $title, $description, $type, $slug): string {
+            function () use ($items, $settings, $title, $description, $type, $slug, $useLaminas): string {
+                $structuredItems = [];
                 $selfUrl = $this->feedUrl($type, $slug);
                 $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
                 $xml .= '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/"><channel>'."\n";
                 $xml .= $this->element('title', $title);
-                $xml .= $this->element('link', url('/'));
+                $siteUrl = match ($type) {
+                    'author' => url('/@'.rawurlencode((string) $slug)),
+                    'channel' => url('/channels/'.rawurlencode((string) $slug)),
+                    'tag' => url('/tags/'.rawurlencode((string) $slug)),
+                    default => url('/'),
+                };
+                $xml .= $this->element('link', $siteUrl);
                 $xml .= $this->element('description', $description);
                 $xml .= $this->element('language', 'tr-TR');
                 $lastBuild = $items->map(fn (Post $post) => $post->updated_at ?: $post->published_at ?: $post->created_at)->filter()->max();
@@ -117,6 +126,25 @@ class RssFeedService
                         $summary = $this->plainSummary($fullContent ?: $this->articleHtml($post, [], null, [], []));
                     }
 
+                    if ($useLaminas) {
+                        $categories = $post->tagRecords->pluck('name')->all() ?: ($post->tags ?? []);
+                        if ($post->channel) array_unshift($categories, $post->channel->name);
+                        $structuredItems[] = [
+                            'title' => (string) $post->title,
+                            'link' => $link,
+                            'description' => e($summary),
+                            'content' => $fullContent,
+                            'author' => $post->user?->displayName() ?: 'OgraFi',
+                            'published' => ($post->published_at ?: $post->created_at)?->getTimestamp() ?? 1,
+                            'categories' => array_values(array_unique(array_filter($categories, 'is_string'))),
+                            'media' => array_map(fn (string $image) => [
+                                'url' => $image,
+                                'alt' => $post->imageAltText($image, $alt),
+                                'caption' => $captions[$image] ?? '',
+                            ], $images),
+                        ];
+                    }
+
                     $xml .= "<item>\n";
                     $xml .= $this->element('title', (string) $post->title);
                     $xml .= $this->element('link', $link);
@@ -149,6 +177,21 @@ class RssFeedService
                         if ($tag !== $post->channel?->name) $xml .= $this->element('category', $tag);
                     }
                     $xml .= "</item>\n";
+                }
+
+                if ($useLaminas) {
+                    try {
+                        return app(LaminasRssWriter::class)->render(
+                            $title, $description, $siteUrl, $selfUrl,
+                            $lastBuild?->getTimestamp() ?? $settings->created_at?->getTimestamp() ?? 1,
+                            $structuredItems,
+                        );
+                    } catch (\Throwable $exception) {
+                        // Preserve subscriptions during dependency or writer failures.
+                        logger()->warning('Laminas RSS writer failed; using compatible legacy renderer.', [
+                            'exception_type' => get_class($exception),
+                        ]);
+                    }
                 }
 
                 return $xml."</channel></rss>";
