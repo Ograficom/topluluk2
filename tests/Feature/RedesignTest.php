@@ -28,6 +28,23 @@ class RedesignTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee(self::MARKER, false);
     }
 
+    public function test_home_seo_title_does_not_repeat_brand_in_either_layout(): void
+    {
+        foreach ([true, false] as $enabled) {
+            config(['redesign.enabled' => $enabled, 'redesign.preview' => false]);
+            $html = $this->get('/')->assertOk()->getContent();
+            $dom = new \DOMDocument();
+            $this->assertTrue(@$dom->loadHTML($html));
+            $xpath = new \DOMXPath($dom);
+            $title = $xpath->evaluate('string(//title)');
+            $brand = $xpath->evaluate('string(//meta[@property="og:site_name"]/@content)');
+            $this->assertNotSame('', $brand);
+            $this->assertSame(1, substr_count(mb_strtolower($title), mb_strtolower($brand)));
+            $this->assertSame($title, $xpath->evaluate('string(//meta[@property="og:title"]/@content)'));
+            $this->assertSame($title, $xpath->evaluate('string(//meta[@name="twitter:title"]/@content)'));
+        }
+    }
+
     public function test_preview_link_switches_one_browser_and_remembers_it(): void
     {
         $this->get('/?tasarim=yeni')
