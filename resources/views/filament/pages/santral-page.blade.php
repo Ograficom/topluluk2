@@ -65,7 +65,25 @@
         }
     </style>
 
-<div class="santral-editor-toolbar">
+    <x-filament::section>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold">Santral yayın durumu</span>
+                    <x-filament::badge :color="$santralEnabled ? 'success' : 'gray'">
+                        {{ $santralEnabled ? 'Açık' : 'Kapalı' }}
+                    </x-filament::badge>
+                </div>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Kapalıyken Santral bağlantısı gizlenir ve sayfa erişime kapanır. İçerikler korunur.</p>
+            </div>
+            <x-filament::button type="button" wire:click="toggleSantral" wire:loading.attr="disabled" wire:target="toggleSantral" :color="$santralEnabled ? 'danger' : 'success'">
+                {{ $santralEnabled ? 'Santral’i kapat' : 'Santral’i aç' }}
+            </x-filament::button>
+        </div>
+    </x-filament::section>
+
+    @if ($santralEnabled)
+    <div class="santral-editor-toolbar">
         <x-filament::button
             tag="a"
             :href="url('/santral')"
@@ -77,6 +95,7 @@
             Sayfayı önizle
         </x-filament::button>
     </div>
+    @endif
 
     <form wire:submit="save">
         {{ $this->form }}

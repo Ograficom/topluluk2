@@ -305,13 +305,14 @@ Route::get('/shop/{slug}', function (string $slug) {
     return view('pages.shop-product', compact('slug', 'product', 'category', 'related'));
 })->where('slug', '[a-z0-9-]+')->name('shop.product');
 Route::get('/santral', function () {
+    abort_unless(\App\Models\SantralPageSetting::isPublicEnabled(), 404);
     $santralSettings = \Illuminate\Support\Facades\Schema::hasTable('santral_page_settings')
         ? \App\Models\SantralPageSetting::query()->find(1)
         : null;
 
-    return view('pages.santral', [
+    return response()->view('pages.santral', [
         'santralSettings' => $santralSettings,
-    ]);
+    ])->header('Cache-Control', 'private, no-store');
 })->name('santral');
 Route::post('/contacts/code', [CommunityController::class, 'sendContactCode'])->middleware('throttle:10,1,contact-code')->name('contacts.code');
 Route::post('/contacts/code/verify', [CommunityController::class, 'verifyContactCode'])->middleware('throttle:20,1,contact-verify')->name('contacts.code.verify');
