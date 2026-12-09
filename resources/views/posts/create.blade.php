@@ -144,7 +144,15 @@
 #createPostBox .post-image-seo-dialog::backdrop {background:#0006;backdrop-filter:blur(3px);}
 #createPostBox .post-image-seo-dialog h2 {font-size:18px;font-weight:600;margin:0;}
 #createPostBox .post-image-seo-dialog .seo-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
-#createPostBox .post-image-seo-dialog .seo-head button {width:32px;height:32px;border:0;border-radius:50%;background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;}
+#createPostBox .post-image-seo-dialog .seo-head > button {
+    display:grid!important;place-items:center!important;position:static!important;
+    flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+    box-sizing:border-box!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+    background:var(--chip,var(--gray-100,#f0f0f0));color:inherit;line-height:1!important;cursor:pointer;
+}
+#createPostBox .post-image-seo-dialog .seo-head > button > svg {
+    display:block!important;width:16px!important;height:16px!important;margin:0!important;padding:0!important;pointer-events:none;
+}
 #createPostBox .post-image-seo-dialog .seo-preview {display:block;width:100%;height:120px;object-fit:contain;border-radius:12px;background:var(--chip,var(--gray-100,#f0f0f0));margin-bottom:16px;}
 #createPostBox .post-image-seo-dialog label {display:block;margin:12px 0 6px;font-weight:500;font-size:14px;}
 /* Isolate these fields from the composer's shared textarea sizing rules. */
@@ -353,7 +361,7 @@
       <input type="hidden" name="cover_alt" value="{{ old('cover_alt', isset($post) ? $post->coverSeoValue('alt') : '') }}">
       <input type="hidden" name="cover_caption" value="{{ old('cover_caption', isset($post) ? $post->coverSeoValue('caption') : '') }}">
       <dialog class="post-image-seo-dialog" data-image-seo-dialog aria-labelledby="post-image-seo-heading">
-          <div class="seo-head"><h2 id="post-image-seo-heading">Görsel SEO ayarları</h2><button type="button" data-image-seo-cancel aria-label="Kapat">×</button></div>
+          <div class="seo-head"><h2 id="post-image-seo-heading">Görsel SEO ayarları</h2><button type="button" data-image-seo-cancel aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
           <img class="seo-preview" data-image-seo-preview alt="">
           <label for="post-image-seo-alt">Alternatif metin (ALT)</label>
           <textarea id="post-image-seo-alt" data-image-seo-alt maxlength="250" rows="2" placeholder="Görselde ne olduğunu anlat"></textarea>
