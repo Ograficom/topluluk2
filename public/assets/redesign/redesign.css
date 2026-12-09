@@ -1483,7 +1483,11 @@ html[data-tasarim=yeni] body.r6 #createPostModal .post-gallery-upload{margin-top
 .ayar-liste .g b,.ayar-git .g b{display:block;font:400 17px/24px var(--font)}
 .ayar-liste .g span,.ayar-git .g span{display:block;margin-top:1px;font:400 15px/20px var(--font);color:var(--muted)}
 .ayar-liste .ok,.ayar-git .ok{width:20px;height:20px;color:var(--muted);flex:none}
-@media (hover:hover){.ayar-liste nav a:hover{background:var(--chip)}.ayar-git:hover{background:color-mix(in srgb,var(--card) 92%,var(--ink))}}
+@media (hover:hover){.ayar-liste nav > a{position:relative;isolation:isolate}
+.ayar-liste nav > a::before{content:"";position:absolute;inset:3px 8px;z-index:-1;pointer-events:none;border-radius:14px;background:transparent;transition:background-color .15s ease}
+@media(hover:hover) and (pointer:fine){.ayar-liste nav > a:hover::before{background-color:var(--chip)}}
+.ayar-liste nav > a:focus-visible::before{background-color:var(--chip)}
+@media(prefers-reduced-motion:reduce){.ayar-liste nav > a::before{transition:none}}.ayar-git:hover{background:color-mix(in srgb,var(--card) 92%,var(--ink))}}
 .ayar-git{padding:16px 20px}
 .ayar-b > h2.ara-b{margin-top:28px;font:500 17px/24px var(--font)}
 .ayar-b .alan > .bilgi-s:first-of-type{padding-top:0}
