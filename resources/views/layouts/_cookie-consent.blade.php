@@ -272,8 +272,8 @@ body.r6 .cookie-consent[data-cookie-consent]{
     const details = root.querySelector('[data-cookie-details]');
     const readConsent = () => {
         try {
-            const raw = localStorage.getItem(storageKey);
-            return raw ? JSON.parse(raw) : null;
+            const entry = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('ografi_cookie_consent='));
+            return entry ? JSON.parse(decodeURIComponent(entry.slice('ografi_cookie_consent='.length))) : null;
         } catch { return null; }
     };
     const getConsent = () => {
