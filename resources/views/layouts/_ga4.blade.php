@@ -1,6 +1,6 @@
 {{-- Bootstrap Google Analytics only on the clean public homepage, after analytics consent. --}}
 @if (request()->isMethod('GET') && request()->routeIs('posts.index') && request()->query() === []
-    && app(\App\Services\GoogleAnalyticsMeasurement::class)->configured())
+    && app(\App\Services\GoogleAnalyticsMeasurement::class)->tagConfigured())
     <script type="text/plain" data-consent-category="analytics">
     (() => {
         if (window.ografiGa4Started) return;
