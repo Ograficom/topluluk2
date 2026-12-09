@@ -113,6 +113,30 @@ class RedesignTest extends TestCase
             ->assertSee('>404</h1>', false);
     }
 
+    public function test_contacts_skeleton_is_scoped_to_the_existing_form(): void
+    {
+        config(['redesign.enabled' => true, 'services.turnstile.site_key' => null]);
+        [$user] = $this->content();
+
+        $assertForm = function ($response): void {
+            $response->assertOk()
+                ->assertSee('id="ografi-contacts-skeleton-styles"', false)
+                ->assertSee('data-contacts-skeleton action=', false)
+                ->assertSee('ografi-contacts-shimmer', false)
+                ->assertSee('prefers-reduced-motion: reduce', false)
+                ->assertSee('id="contact-sub"', false)
+                ->assertSee('id="contact-recipient"', false)
+                ->assertSee('id="contact-message"', false)
+                ->assertSee('id="contact-attachments"', false)
+                ->assertSee('id="contact-submit"', false);
+            $this->assertSame(1, substr_count($response->getContent(), 'id="contact-form"'));
+        };
+
+        $assertForm($this->get(route('contacts'))->assertSee('id="contact-email"', false));
+        $assertForm($this->actingAs($user)->get(route('contacts'))->assertSee('Hesabın'));
+        $this->get('/')->assertOk()->assertDontSee('id="ografi-contacts-skeleton-styles"', false);
+    }
+
     public function test_home_skeleton_polish_is_scoped_to_the_feed(): void
     {
         config(['redesign.enabled' => true]);
