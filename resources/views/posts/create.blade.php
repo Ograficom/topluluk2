@@ -128,6 +128,11 @@
 #createPostBox [data-post-gallery-list] .post-composer-gallery-item img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
 #createPostBox .post-gallery-remove {position:absolute;right:4px;top:4px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:white;font:18px/1 Arial,sans-serif;cursor:pointer;}
 #createPostBox .post-gallery-remove:hover {background:#dc2626;}
+#createPostBox .post-gallery-sort-handle {position:absolute;left:4px;bottom:4px;z-index:2;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:white;cursor:grab;touch-action:none;user-select:none;}
+#createPostBox [data-post-gallery-list] > .is-gallery-sorting {opacity:.55;}
+#createPostBox [data-post-gallery-list] > .is-gallery-drop-target {outline:2px solid var(--accent,var(--color-primary,#2878f0));outline-offset:2px;border-radius:9px;}
+#createPostBox [data-post-gallery-list] > [data-existing-image] {flex:0 0 auto;}
+#createPostBox [data-post-gallery-list]:not(:has(> :nth-child(2))) .post-gallery-sort-handle {display:none;}
 #createPostBox .editor-inline-gallery {display:grid;gap:8px;margin:8px 0;min-width:0;}
 #createPostBox .editor-inline-gallery img {display:block;width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#f8fafc;}
 #createPostBox .editor-inline-gallery-note {font-size:12px;color:#64748b;margin:2px 0;}
@@ -394,7 +399,7 @@
       </div>
       <div class="compose-previews">
                     <div class="post-composer-cover-preview" data-post-cover-preview aria-live="polite"></div>
-                    <div class="post-composer-file-list" data-post-gallery-list aria-live="polite"></div>
+                    <input type="hidden" name="gallery_order_changed" value="0" data-gallery-order-changed>
                     @if (isset($post) && $post->coverImageUrl())
                         @php $coverRemoved = (bool) old('remove_cover', false); @endphp
                         <div data-existing-image>
@@ -408,8 +413,8 @@
                             </div>
                         </div>
                     @endif
+                    <div class="post-composer-file-list post-create-simple__existing-media" data-post-gallery-list aria-live="polite">
                     @if (isset($post) && filled($post->media))
-                        <div class="post-create-simple__existing-media">
                             @foreach ($post->media as $mediaPath)
                                 @php
                                     $mediaRemoved = in_array($mediaPath, (array) old('remove_media', []), true);
@@ -427,8 +432,8 @@
                                     </div>
                                 </div>
                             @endforeach
-                        </div>
                     @endif
+                    </div>
                     @if (isset($post) && $post->video_path)
                         <p class="small color-gray">Mevcut video kayıtlı. Yeni video seçersen değiştirilir.</p>
                     @endif
@@ -1150,17 +1155,18 @@
     });
 
     const fileKey = file => JSON.stringify([file.name, file.size, file.lastModified, file.type]);
-    const gallerySources = () => [
-      ...Array.from(form.querySelectorAll('[name="remove_media[]"]:disabled')).map(field => ({
-        path: field.value, src: field.closest('[data-existing-image]')?.querySelector('img')?.getAttribute('src'),
-        remove: field.closest('[data-existing-image]')?.querySelector('[data-existing-image-remove]')
-      })),
-      ...Array.from(form.querySelectorAll('[data-post-gallery-list] [data-gallery-file-key]')).map(item => ({
+    const gallerySources = () => Array.from(form.querySelectorAll('[data-post-gallery-list] > [data-existing-image], [data-post-gallery-list] > [data-gallery-file-key]')).map(item => {
+      const existing = item.querySelector('[name="remove_media[]"]');
+      if (existing) return existing.disabled ? {
+        path: existing.value, src: item.querySelector('img')?.getAttribute('src'),
+        remove: item.querySelector('[data-existing-image-remove]')
+      } : null;
+      return {
         uploadKey: item.dataset.galleryFileKey, src: item.querySelector('img')?.getAttribute('src'),
         photo360: item.querySelector('img')?.dataset.ografiPhoto360 === '1',
-        remove: item.querySelector('button')
-      }))
-    ].filter(item => item.src);
+        remove: item.querySelector('.post-gallery-remove')
+      };
+    }).filter(item => item?.src);
     const imageKey = data => typeof data?.path === 'string' ? 'path:' + data.path
       : typeof data?.uploadKey === 'string' ? 'upload:' + data.uploadKey : '';
     const blockData = source => source.path !== undefined ? { path: source.path } : { uploadKey: source.uploadKey };
@@ -1765,7 +1771,15 @@
               seen.add(key);
               return true;
             });
-            // The editor order is authoritative, including native block deletion.
+            // Explicit thumbnail sorting replaces only the image slots, leaving text and
+            // each image's SEO/adult metadata attached to the original image block.
+            if (form.querySelector('[data-gallery-order-changed]')?.value === '1') {
+              const images = new Map(savedData.blocks.filter(block => block.type === 'postImage').map(block => [imageKey(block.data), block]));
+              const ordered = sources.map(source => images.get(imageKey(source))).filter(Boolean);
+              let position = 0;
+              savedData.blocks = savedData.blocks.map(block => block.type === 'postImage' ? ordered[position++] : block);
+            }
+            // Native block deletion remains authoritative.
             const fileInput = form.querySelector('[data-post-gallery-input]');
             const files = Array.from(fileInput?.files || []).filter(file => seen.has('upload:' + fileKey(file)));
             const indices = new Map(files.map((file, index) => [fileKey(file), index]));
@@ -1838,6 +1852,11 @@
           form.addEventListener('submit', async event => {
             event.preventDefault();
             if (!beginSubmit()) return;
+            if (form.querySelector('[data-gallery-order-changed]')?.value === '1') {
+              setStatus('Görsel sıralamasını kaydetmek için editörü yeniden yükleyin.', true);
+              resetSubmit();
+              return;
+            }
             if (!structuredBody && (textarea.value !== originalText || !input.value)) {
               const blocks = plainTextBlocks(textarea.value);
               if (!blocks.length) {
@@ -2105,9 +2124,69 @@
                 return false;
             }
         };
+        const orderField = composerForm?.querySelector('[data-gallery-order-changed]');
+        const galleryItemKey = item => item.dataset.galleryFileKey ? 'upload:' + item.dataset.galleryFileKey
+            : 'path:' + item.querySelector('[name="remove_media[]"]')?.value;
+        const sortableItems = () => Array.from(galleryList?.children || []).filter(item =>
+            item.matches('[data-gallery-file-key]') || item.querySelector('[name="remove_media[]"]:disabled'));
+        const moveGalleryItem = (item, target) => {
+            const items = sortableItems();
+            const from = items.indexOf(item), to = items.indexOf(target);
+            if (from < 0 || to < 0 || from === to) return;
+            galleryList.insertBefore(item, from < to ? target.nextSibling : target);
+            if (orderField) orderField.value = '1';
+        };
+        const installSortHandle = item => {
+            const tile = item.querySelector('[data-existing-image-tile]') || item;
+            if (tile.querySelector('[data-gallery-sort-handle]')) return;
+            const handle = document.createElement('button');
+            handle.type = 'button';
+            handle.className = 'post-gallery-sort-handle';
+            handle.dataset.gallerySortHandle = '1';
+            handle.title = 'Sürükle veya ok tuşlarıyla sırala';
+            handle.setAttribute('aria-label', 'Görseli sırala; sürükle veya ok tuşlarını kullan');
+            handle.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14M5 9l3-3M5 9l3 3M19 15l-3-3M19 15l-3 3"/></svg>';
+            tile.append(handle);
+            let pointer = null, dropTarget = null;
+            const highlight = target => {
+                dropTarget?.classList.remove('is-gallery-drop-target');
+                dropTarget = target && target !== item && sortableItems().includes(target) ? target : null;
+                dropTarget?.classList.add('is-gallery-drop-target');
+            };
+            handle.addEventListener('pointerdown', event => {
+                if (event.button !== 0 || sortableItems().length < 2) return;
+                event.preventDefault();
+                pointer = event.pointerId;
+                handle.setPointerCapture(pointer);
+                item.classList.add('is-gallery-sorting');
+            });
+            handle.addEventListener('pointermove', event => {
+                if (pointer !== event.pointerId) return;
+                const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-gallery-file-key], [data-existing-image]');
+                highlight(target?.parentElement === galleryList ? target : null);
+            });
+            const finish = event => {
+                if (pointer !== event.pointerId) return;
+                pointer = null;
+                const target = dropTarget;
+                highlight(null);
+                item.classList.remove('is-gallery-sorting');
+                if (event.type === 'pointerup' && target) moveGalleryItem(item, target);
+            };
+            ['pointerup','pointercancel','lostpointercapture'].forEach(type => handle.addEventListener(type, finish));
+            handle.addEventListener('keydown', event => {
+                const delta = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : ['ArrowRight','ArrowDown'].includes(event.key) ? 1 : 0;
+                if (!delta) return;
+                event.preventDefault();
+                const items = sortableItems();
+                const target = items[items.indexOf(item) + delta];
+                if (target) { moveGalleryItem(item, target); handle.focus({preventScroll:true}); }
+            });
+        };
         const showGalleryFiles = () => {
             if (!galleryList) return;
-            galleryList.replaceChildren();
+            const previous = Array.from(galleryList.children).map(galleryItemKey);
+            galleryList.querySelectorAll(':scope > [data-gallery-file-key]').forEach(item => item.remove());
             attachedFiles().forEach(file => {
                 const item = document.createElement('div');
                 item.className = 'post-composer-gallery-item';
@@ -2131,6 +2210,10 @@
                 item.append(image, remove);
                 galleryList.append(item);
             });
+            const byKey = new Map(Array.from(galleryList.children).map(item => [galleryItemKey(item), item]));
+            const ordered = [...previous.map(key => byKey.get(key)).filter(Boolean),
+                ...Array.from(galleryList.children).filter(item => !previous.includes(galleryItemKey(item)))];
+            ordered.forEach(item => { galleryList.append(item); installSortHandle(item); });
             pruneGalleryUrls();
             composerForm?.dispatchEvent(new Event('ografi:gallery-changed'));
         };

@@ -197,6 +197,7 @@ class PostController extends Controller
             'cover_caption' => ['nullable', 'string', 'max:250'],
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'gallery_order_changed' => ['sometimes', 'boolean'],
             'video_url' => ['nullable', 'url', 'max:2048', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (filled($value) && parse_url($value, PHP_URL_SCHEME) !== 'https') $fail('Video bağlantısı HTTPS kullanmalıdır.');
             }],
@@ -242,6 +243,9 @@ class PostController extends Controller
         [$videoPath, $coverImage, $mediaPaths] = $this->storePostUploads($request);
 
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths, $mediaPaths);
+        if ($request->boolean('gallery_order_changed')) {
+            $mediaPaths = $this->orderedGalleryPaths($validated['body'], $mediaPaths);
+        }
         $validated['body'] = $this->applyCoverSeo($validated['body'], $coverImage, $validated);
         $tags = $this->parseTags($validated['tags'] ?? '');
         [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees) {
@@ -341,6 +345,7 @@ class PostController extends Controller
             'cover_caption' => ['nullable', 'string', 'max:250'],
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'gallery_order_changed' => ['sometimes', 'boolean'],
             'video_url' => ['nullable', 'url', 'max:2048', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (filled($value) && parse_url($value, PHP_URL_SCHEME) !== 'https') $fail('Video bağlantısı HTTPS kullanmalıdır.');
             }],
@@ -423,6 +428,9 @@ class PostController extends Controller
             $mediaPaths->push($path);
         }
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths->all(), $newMediaPaths, $renamedPaths);
+        if ($request->boolean('gallery_order_changed')) {
+            $mediaPaths = collect($this->orderedGalleryPaths($validated['body'], $mediaPaths->all()));
+        }
         $validated['body'] = $this->applyCoverSeo($validated['body'], $finalCover, $validated, $newCover ? null : $post);
 
         $post->fill([
@@ -634,6 +642,23 @@ class PostController extends Controller
         $data['blocks'] = $blocks;
 
         return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    /** The resolved image blocks can only refer to this post's retained or newly uploaded files. */
+    private function orderedGalleryPaths(string $body, array $allowedPaths): array
+    {
+        $data = json_decode($body, true);
+        $blocks = is_array($data) && is_array($data['blocks'] ?? null) ? $data['blocks'] : [];
+        $ordered = [];
+        foreach ($blocks as $block) {
+            if (! is_array($block) || ($block['type'] ?? null) !== 'postImage') continue;
+            $path = $block['data']['path'] ?? null;
+            if (is_string($path) && in_array($path, $allowedPaths, true) && ! in_array($path, $ordered, true)) {
+                $ordered[] = $path;
+            }
+        }
+        // Keep unreferenced attachments in their original relative order; sorting never deletes images.
+        return array_values(array_unique([...$ordered, ...$allowedPaths]));
     }
 
     /** Keep cover metadata bound to the actual saved cover, never a client-supplied path. */

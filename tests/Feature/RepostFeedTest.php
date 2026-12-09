@@ -1167,6 +1167,54 @@ class RepostFeedTest extends TestCase
         }
     }
 
+    public function test_thumbnail_sorting_persists_mixed_gallery_order_without_losing_image_metadata(): void
+    {
+        Storage::fake('public');
+        $author = User::factory()->create();
+        $channel = Channel::create(['name' => 'Galeri', 'slug' => 'galeri-siralama', 'is_active' => true]);
+        $first = 'posts/gallery/first.png';
+        $second = 'posts/gallery/second.png';
+        Storage::disk('public')->put($first, 'image');
+        Storage::disk('public')->put($second, 'image');
+        $post = $this->createPost($channel, [
+            'user_id' => $author->id,
+            'title' => 'Görsel sıralama',
+            'media' => [$first, $second],
+        ]);
+
+        $this->actingAs($author)->get(route('posts.edit', $post))->assertOk()
+            ->assertSee('name="gallery_order_changed"', false);
+
+        $this->patch(route('posts.update', $post), [
+            'title' => $post->title, 'excerpt' => 'Özet', 'channel_id' => $channel->id,
+            'gallery_order_changed' => '1',
+            'media' => [UploadedFile::fake()->image('new.png')],
+            'body' => json_encode(['blocks' => [
+                ['type' => 'paragraph', 'data' => ['text' => 'İlk paragraf']],
+                ['type' => 'postImage', 'data' => ['path' => $second, 'alt' => 'İkinci görsel', 'isAdult' => true]],
+                ['type' => 'paragraph', 'data' => ['text' => 'Ara paragraf']],
+                ['type' => 'postImage', 'data' => ['uploadIndex' => 0, 'caption' => 'Yeni görsel']],
+                ['type' => 'postImage', 'data' => ['path' => $first, 'alt' => 'İlk görsel']],
+                ['type' => 'postImage', 'data' => ['path' => 'posts/gallery/not-owned.png']],
+            ]]),
+        ])->assertRedirect(route('posts.show', $post));
+
+        $post->refresh();
+        $this->assertCount(3, $post->media);
+        $this->assertSame($second, $post->media[0]);
+        $this->assertSame($first, $post->media[2]);
+        Storage::disk('public')->assertExists($post->media);
+        $this->assertSame(array_map(fn ($path) => asset('storage/'.$path), $post->media), $post->galleryImageUrls());
+        $blocks = json_decode($post->body, true)['blocks'];
+        $this->assertSame('İkinci görsel', $blocks[1]['data']['alt']);
+        $this->assertTrue($blocks[1]['data']['isAdult']);
+        $this->assertSame('Ara paragraf', $blocks[2]['data']['text']);
+        $this->assertSame($post->media[1], $blocks[3]['data']['path']);
+        $this->assertSame('Yeni görsel', $blocks[3]['data']['caption']);
+        $this->assertSame('İlk görsel', $blocks[4]['data']['alt']);
+        $this->assertCount(5, $blocks);
+    }
+
     public function test_post_edit_deletes_removed_local_images_but_keeps_shared_and_unselected_files(): void
     {
         Storage::fake('public');
