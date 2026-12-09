@@ -147,10 +147,15 @@
 
         @if (isset($adPositions[$loop->iteration]))
             @php($placementAd = $feedAds->get($adPositions[$loop->iteration]))
-            @if (\App\Support\AdContentSafety::allowsCampaign($placementAd, 'feed'))
-                @include('advertisements._card', ['ad' => $placementAd])
+            @if (filled($placementAd->html_code) || !\App\Support\AdContentSafety::allowsCampaign($placementAd, 'feed'))
+                @include('advertisements._placement-widget', [
+                    'widgetAd' => $placementAd,
+                    'widgetPlacement' => 'feed',
+                    'widgetId' => 'feed-ad-'.$placementAd->id.'-'.$loop->iteration,
+                    'widgetLabel' => 'Reklam alanı',
+                ])
             @else
-                <article class="kart yazi sponsor r6-promotion" aria-label="Reklam alanı"><div class="yazar"><span>Tanıtım</span></div><div aria-hidden="true" style="min-height:110px"></div></article>
+                @include('advertisements._card', ['ad' => $placementAd])
             @endif
         @endif
     @empty

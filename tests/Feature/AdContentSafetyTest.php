@@ -53,7 +53,9 @@ class AdContentSafetyTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee($script, false)
             ->assertSee('id="r6HeaderAd"', false)
             ->assertSee('class="kutu reklam sidebar-ad-widget"', false)
-            ->assertSee('aria-label="Reklam alanı"', false);
+            ->assertSee('aria-label="Reklam alanı"', false)
+            ->assertSee('id="feed-ad-', false)
+            ->assertSee('data-recommendations-menu', false);
         config(['advertising.google_cmp_configured' => true]);
         $this->get('/')->assertOk()->assertDontSee($script, false);
         $this->withUnencryptedCookie('ografi_cookie_consent', json_encode([
