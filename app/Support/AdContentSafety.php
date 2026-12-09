@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Advertisement;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\SiteSetting;
@@ -15,32 +16,128 @@ final class AdContentSafety
 
     public static function allows(): bool
     {
-        return request()->attributes->get(self::ALLOWED) === true;
+        return self::decision() === 'eligible';
+    }
+
+    public static function decision(): string
+    {
+        return request()->attributes->get(self::ALLOWED, 'unreviewed_page');
+    }
+
+    public static function isGoogle(Advertisement $ad): bool
+    {
+        return preg_match('~adsbygoogle|googlesyndication\.com|googleadservices\.com|doubleclick\.net~i', (string) $ad->html_code) === 1;
+    }
+
+    public static function marketingConsent(): bool
+    {
+        $raw = request()->cookie('ografi_cookie_consent');
+        if (! is_string($raw)) return false;
+        $value = json_decode($raw, true);
+        if (! is_array($value) || ($value['version'] ?? null) !== 2
+            || ($value['categories']['marketing'] ?? null) !== true
+            || ! is_string($value['updatedAt'] ?? null)) return false;
+        try {
+            $timestamp = new \DateTimeImmutable($value['updatedAt']);
+            $age = now()->getTimestamp() - $timestamp->getTimestamp();
+            return $age >= 0 && $age < 15552000;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public static function campaignDecision(Advertisement $ad, ?string $placement = null): string
+    {
+        if (! self::allows()) return self::decision();
+        if (! $ad->exists || $ad->status !== 'approved' || ! $ad->starts_at || ! $ad->ends_at
+            || $ad->starts_at->isFuture() || ! $ad->ends_at->isFuture()
+            || ($ad->billing_type !== 'free' && ($ad->payment_status !== 'paid' || $ad->spent_amount >= $ad->total_budget))) {
+            return 'campaign_inactive';
+        }
+        $field = match ($placement) {
+            'feed' => 'show_in_feed',
+            'sidebar' => 'show_in_sidebar_widget',
+            'header' => 'show_above_header',
+            default => null,
+        };
+        if ($field && ! $ad->{$field}) return 'placement_disabled';
+
+        try {
+            $settings = SiteSetting::current();
+            $words = array_merge((array) $settings?->post_spam_words, (array) $settings?->comment_spam_words);
+            $post = $ad->relationLoaded('post') ? $ad->post : $ad->post()->first();
+            if (! $post || self::postBlocked($post, $words, $words)
+                || self::matches(implode(' ', [$ad->title, $ad->description, $ad->button_text, $ad->advertiser_company_name, $ad->html_code]), $words)) {
+                return 'campaign_restricted';
+            }
+            if (self::isGoogle($ad) && ! config('advertising.google_cmp_configured', false)) {
+                return 'cmp_not_configured';
+            }
+            // This local choice is an additional restriction, not a certified CMP or TCF signal.
+            if (filled($ad->html_code) && ! self::marketingConsent()) return 'marketing_consent_missing';
+
+            return 'eligible';
+        } catch (\Throwable $exception) {
+            report($exception);
+            return 'check_failed';
+        }
+    }
+
+    public static function allowsCampaign(Advertisement $ad, ?string $placement = null): bool
+    {
+        return self::campaignDecision($ad, $placement) === 'eligible';
+    }
+
+    public static function campaigns(string $placement, int $limit = 1): Collection
+    {
+        if (! self::allows()) return collect();
+        $column = match ($placement) {
+            'feed' => 'show_in_feed',
+            'sidebar' => 'show_in_sidebar_widget',
+            'header' => 'show_above_header',
+            default => null,
+        };
+        if ($column === null) return collect();
+        try {
+            $query = Advertisement::query()->deliverable()->where($column, true)->with(['user', 'post']);
+            if ($placement === 'sidebar') $query->latest('starts_at')->orderByDesc('id');
+            else $query->inRandomOrder();
+
+            return collect($query->limit(30)->get()->filter(fn (Advertisement $ad) => self::allowsCampaign($ad, $placement))->take($limit)->values()->all());
+        } catch (\Throwable $exception) {
+            report($exception);
+            return collect();
+        }
     }
 
     // Only reviewed public feed and post-detail render paths may request ads.
     public static function prepare(iterable $posts, iterable $similarPosts = []): void
     {
         $attributes = request()->attributes;
-        $attributes->set(self::ALLOWED, false);
+        $attributes->set(self::ALLOWED, 'unreviewed_page');
 
-        if (! request()->routeIs('posts.index', 'posts.show') || auth()->user()?->isPro()
-            || request()->filled('q')) {
+        if (auth()->user()?->isPro()) {
+            $attributes->set(self::ALLOWED, 'pro_user');
+            return;
+        }
+        if (! request()->routeIs('posts.index', 'posts.show') || request()->filled('q')) {
             return;
         }
 
         try {
             $primary = collect(is_array($posts) ? $posts : iterator_to_array($posts, false));
             if ($primary->isEmpty() || $primary->contains(fn ($post) => $post instanceof Post && $post->advertisement_id)) {
+                $attributes->set(self::ALLOWED, 'no_eligible_primary_content');
                 return;
             }
 
             $settings = SiteSetting::current();
             $words = (array) $settings?->post_spam_words;
             $commentWords = (array) $settings?->comment_spam_words;
-            $allPosts = $primary->concat($similarPosts)->concat(self::sidebarPosts());
+            $allPosts = $primary->concat($similarPosts)->concat(self::sidebarPosts())->unique('id');
             foreach ($allPosts as $post) {
                 if (! $post instanceof Post || self::postBlocked($post, $words, $commentWords)) {
+                    $attributes->set(self::ALLOWED, 'restricted_post');
                     return;
                 }
             }
@@ -48,6 +145,7 @@ final class AdContentSafety
             foreach (self::sidebarComments() as $comment) {
                 if (self::commentBlocked($comment, $commentWords)
                     || ! $comment->post || self::postBlocked($comment->post, $words, $commentWords)) {
+                    $attributes->set(self::ALLOWED, 'restricted_comment');
                     return;
                 }
             }
@@ -55,12 +153,14 @@ final class AdContentSafety
             // Also deny if any flagged comment belongs to the main detail post, even if moderation hides it.
             if (request()->routeIs('posts.show')
                 && Comment::query()->whereIn('post_id', $primary->pluck('id'))->where('is_spam', true)->exists()) {
+                $attributes->set(self::ALLOWED, 'restricted_comment');
                 return;
             }
 
-            $attributes->set(self::ALLOWED, true);
+            $attributes->set(self::ALLOWED, 'eligible');
         } catch (\Throwable $exception) {
             // Fail closed on moderation/query failures, without breaking content rendering.
+            $attributes->set(self::ALLOWED, 'check_failed');
             report($exception);
         }
     }
