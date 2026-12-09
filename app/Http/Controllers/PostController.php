@@ -268,6 +268,13 @@ class PostController extends Controller
             $invitedIds = $invitees->isEmpty() ? [] : $collaboration->attach($post, $request->user(), $invitees);
             return [$post, $invitedIds];
         });
+        if (! $quoteSource && $post->audience === 'public' && ! $post->is_adult && ! $post->is_spam && $post->adultImageUrls() === []) {
+            try {
+                app(\App\Services\GoogleAnalyticsMeasurement::class)->recordPublishedPost($request);
+            } catch (\Throwable) {
+                logger()->warning('GA4 post event could not be prepared.');
+            }
+        }
         $collaboration->notify($post, $invitedIds);
         // Do not send private post titles through persistent public-style notifications.
         if ($post->audience === 'friends') return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı.');
