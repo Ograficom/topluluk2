@@ -36,6 +36,8 @@
         /* Keep the hover surface inside the card without moving the row or its hit area. */
         [data-messenger-skeleton] .kon-liste > .konusma {
             isolation: isolate;
+            box-shadow: none;
+            border: 0;
         }
         [data-messenger-skeleton] .kon-liste > .konusma:is(:hover, :focus-within, :has(.kon-menu [aria-expanded="true"])) {
             background: transparent;
