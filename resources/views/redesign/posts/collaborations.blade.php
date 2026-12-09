@@ -7,13 +7,6 @@
 @section('robots', 'noindex,nofollow')
 
 @section('content')
-    <section class="kart bas-k ortak-sayfa-bas">
-        <span class="ikon-k"><x-redesign.icon name="users" /></span>
-        <div class="bk-ic">
-            <h1>Ortak gönderiler</h1>
-            <p>Ortak yazar olarak davet edildiğin ve birlikte yazdığın gönderiler.</p>
-        </div>
-    </section>
 
     <section class="kart ortak-davetler" aria-label="Ortak gönderiler">
         @if (session('status'))<p class="ortak-davet-durum" role="status">{{ session('status') }}</p>@endif
