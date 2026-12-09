@@ -7,7 +7,7 @@
 @if ($post->canEdit(auth()->user()))
     <li><a href="{{ route('posts.edit', $post) }}"><x-redesign.icon name="pencil" />Düzenle</a></li>
 @endif
-@if ($menuOwner && !$post->advertisement_id)
+@if ($post->canPin(auth()->user()))
     <li><form action="{{ route('posts.pin', $post) }}" method="POST">@csrf
         <button type="submit"><x-redesign.icon name="pin" />{{ $post->pinned_at ? 'Sabitlemeyi kaldır' : 'Sabitle' }}</button>
     </form></li>
