@@ -88,6 +88,9 @@ class RedesignTest extends TestCase
                 ->assertSee('id="icerik"', false)
                 ->assertSee('class="kart bos"', false)
                 ->assertSee('>404</h1>', false)
+                ->assertSee('assets/redesign/empty-following.svg', false)
+                ->assertSee('Aradığın sayfa bulunamadı.')
+                ->assertSee('Ana sayfaya dön')
                 ->assertSee('content="noindex,follow"', false)
                 ->assertSee($channel->name)
                 ->assertDontSee('Aradığın sayfa burada değil.');
