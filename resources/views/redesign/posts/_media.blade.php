@@ -1,5 +1,5 @@
 {{--
-    Yazının görseli, galerisi ya da videosu (yeni tasarım). Tam ekran görüntüleyici: Fancybox ([data-fancybox]).
+    Yazının görseli, galerisi ya da videosu (yeni tasarım). Normal fotoğraflar doğrudan dosya adresini açar; panoramalar özel görüntüleyiciyi kullanır.
     18+ yazı, 18+ içeriği açmamış üyeye ve misafire bulanık kapakla gösterilir (.sansur): kutuyu ilk görselin çok bulanık
     kopyası doldurur (.sansur-arka; görsel kutuyu doldurmasa da kenar ya da çerçeve görünmez), kıvılcımları sansur.js
     çizer; kapağa ya da Göster'e basınca açılır. Kapak kalkana dek altındaki bağlantılar klavyeyle açılmaz.
@@ -66,7 +66,7 @@
             @if ($individualAdultUrls->contains($mediaUrl))
                 @include('posts._adult-photo', ['url' => $mediaUrl, 'post' => $post, 'photoSlideNumber' => $mediaUrls->count() > 1 ? $loop->iteration.'/'.$mediaUrls->count() : null])
             @else
-            <a class="medya" href="{{ $mediaUrl }}" data-fancybox="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="Görseli büyüt">
+            <a class="medya" href="{{ $mediaUrl }}" data-post-image-group="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="Görseli büyüt">
                 <img src="{{ $mediaUrl }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
                 @if ($mediaUrls->count() > 1)<span class="galeri-say">{{ $loop->iteration }}/{{ $mediaUrls->count() }}</span>@endif
             </a>

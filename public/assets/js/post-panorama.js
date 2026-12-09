@@ -18,6 +18,8 @@
         if (!eligible(link)) return;
         if (typeof HTMLDialogElement === 'undefined' || typeof HTMLDialogElement.prototype.showModal !== 'function') return;
         link.setAttribute('data-ografi-panorama', '');
+        // Only actual panoramic photos need Fancybox; normal images keep their native href.
+        if (link.dataset.postImageGroup) link.dataset.fancybox = link.dataset.postImageGroup;
         link.setAttribute('aria-haspopup', 'dialog');
         link.setAttribute('aria-label', 'Panoramik fotoğrafı büyüt');
         const label = document.createElement('span');

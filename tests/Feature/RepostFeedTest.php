@@ -336,7 +336,7 @@ class RepostFeedTest extends TestCase
             ->assertSeeInOrder([
                 'class="post__header"',
                 'class="post__title-full"',
-                'href="'.asset('storage/posts/detail-cover.jpg').'" data-src="'.asset('storage/posts/detail-cover.jpg').'" data-fancybox="post-images-'.$published->id.'"',
+                'href="'.asset('storage/posts/detail-cover.jpg').'" data-src="'.asset('storage/posts/detail-cover.jpg').'" data-post-image-group="post-images-'.$published->id.'"',
                 'class="editor',
                 '<p>Yazının ilk paragrafı.</p>',
                 '<p>Yazının ikinci paragrafı.</p>',
@@ -359,6 +359,31 @@ class RepostFeedTest extends TestCase
         $this->assertDatabaseHas('posts', ['id' => $published->id, 'views' => 1]);
         $this->get('/posts/gizli-taslak')->assertNotFound();
         $this->assertDatabaseHas('posts', ['id' => $draft->id, 'views' => 0]);
+    }
+
+    public function test_post_images_use_raw_file_links_in_both_designs(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('posts/direct-cover.jpg', 'cover');
+        Storage::disk('public')->put('posts/gallery/direct-photo.png', 'photo');
+        $channel = Channel::create(['name' => 'Fotoğraf', 'slug' => 'direct-photo', 'is_active' => true]);
+        $post = $this->createPost($channel, [
+            'cover_image' => 'posts/direct-cover.jpg',
+            'media' => ['posts/gallery/direct-photo.png'],
+        ]);
+        $group = 'post-images-'.$post->id;
+        foreach ([false, true] as $redesign) {
+            config(['redesign.enabled' => $redesign]);
+            foreach (['/', route('posts.show', $post)] as $page) {
+                $response = $this->get($page)->assertOk()
+                    ->assertDontSee('data-fancybox="'.$group.'"', false);
+                $dom = new \DOMDocument();
+                $this->assertTrue(@$dom->loadHTML($response->getContent()));
+                $xpath = new \DOMXPath($dom);
+                $this->assertGreaterThan(0, $xpath->query('//a[@href="'.asset('storage/posts/direct-cover.jpg').'" and @data-post-image-group="'.$group.'" and not(@data-fancybox)]')->length);
+                $this->assertGreaterThan(0, $xpath->query('//a[@href="'.asset('storage/posts/gallery/direct-photo.png').'" and @data-post-image-group="'.$group.'" and not(@data-fancybox)]')->length);
+            }
+        }
     }
 
     public function test_post_statistics_show_actual_counts_and_are_only_on_detail(): void

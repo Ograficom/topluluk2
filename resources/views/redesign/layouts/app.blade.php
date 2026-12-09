@@ -341,7 +341,7 @@
     <link rel="stylesheet" href="{{ asset('assets/redesign/ortak-yazar.css') }}?v={{ @filemtime(public_path('assets/redesign/ortak-yazar.css')) }}">
     <script src="{{ asset('assets/redesign/ortak-yazar.js') }}?v={{ @filemtime(public_path('assets/redesign/ortak-yazar.js')) }}" defer></script>
     <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
-    <script src="{{ asset('assets/js/post-panorama.js') }}?v=9" defer></script>
+    <script src="{{ asset('assets/js/post-panorama.js') }}?v=10" defer></script>
     @guest
         @if (request()->routeIs('posts.index', 'legacy.home') && ! request()->filled('q') && ($oneTapSettings = \App\Models\SiteSetting::current())?->isGoogleLoginEnabled())
             <script>
