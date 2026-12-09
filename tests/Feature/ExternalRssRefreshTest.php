@@ -76,6 +76,41 @@ class ExternalRssRefreshTest extends TestCase
         $this->get(route('rss.all'))->assertOk()->assertDontSee('Updated summary');
     }
 
+    public function test_public_feed_cleans_entities_incomplete_excerpts_and_noisy_categories(): void
+    {
+        \App\Models\RssSetting::current()->update(['content_mode' => 'excerpt']);
+        $channel = \App\Models\Channel::create(['name' => 'Teknoloji', 'slug' => 'rss-clean-tech', 'is_active' => true]);
+        $first = "Türkiye'nin \"yeni\" araştırma merkezi açıldı.";
+        $post = \App\Models\Post::create([
+            'channel_id' => $channel->id, 'title' => 'Türkiye&#039;nin merkezi', 'slug' => 'rss-clean-test',
+            'excerpt' => 'Türkiye&#039;nin &quot;yeni&quot; araştırma merkezi aç',
+            'body' => $first.' '.str_repeat('Uzun bir açıklama devam ediyor ', 20),
+            'tags' => ['test', 'DENEME', 'merhaba', 'tasarla', 'def', 'Türk Diplomasisi.', 'Türk diplomasisi', 'Teknoloji'],
+            'is_published' => true, 'published_at' => now()->subMinute(), 'is_adult' => false, 'audience' => 'public',
+        ]);
+        $response = $this->get(route('rss.all'))->assertOk();
+        $xml = simplexml_load_string($response->getContent(), \SimpleXMLElement::class, LIBXML_NOCDATA);
+        $item = $xml->channel->item;
+        $this->assertSame("Türkiye'nin merkezi", (string) $item->title);
+        $this->assertSame($first, (string) $item->description);
+        $this->assertSame('true', (string) $item->guid['isPermaLink']);
+        $this->assertSame((string) $item->link, (string) $item->guid);
+        $this->assertSame(['Teknoloji', 'Türk Diplomasisi'], array_map('strval', iterator_to_array($item->category, false)));
+        $this->assertSame('OgraFi', (string) $item->children('http://purl.org/dc/elements/1.1/')->creator);
+        $this->assertStringNotContainsString('&#039;', (string) $item->description);
+        $this->assertStringNotContainsString('&quot;', (string) $item->description);
+        $this->assertContains('test', $post->fresh()->tags);
+    }
+
+    public function test_rss_text_cleaner_uses_complete_sentences_or_words(): void
+    {
+        $cleaner = \App\Support\RssTextCleaner::class;
+        $this->assertSame('İlk cümle tamamlandı.', $cleaner::summarize('İlk cümle tamamlandı. '.str_repeat('devam ', 80)));
+        $this->assertSame('Bir uzun…', $cleaner::summarize('Bir uzun açıklama devam ediyor', 12));
+        $this->assertSame('Açık "alıntı" ve OgraFi'."'".'nin yazısı', $cleaner::toPlainText('Açık &quot;alıntı&quot; ve OgraFi&#039;nin yazısı'));
+        $this->assertSame('&lt;script&gt;', $cleaner::descriptionHtml('<script>'));
+    }
+
     public function test_refresh_prioritizes_recent_entries_and_bounds_article_requests(): void
     {
         config(['cache.default' => 'array']);
