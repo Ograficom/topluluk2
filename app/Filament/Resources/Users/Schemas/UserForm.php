@@ -37,9 +37,9 @@ class UserForm
                     ->helperText(fn (string $operation): ?string => $operation === 'edit' ? 'Parolayı değiştirmeyecekseniz boş bırakın.' : null),
                 Select::make('editorial_role')
                     ->label('Editoryal rol')
-                    ->options(['author' => 'Yazar', 'editor' => 'Editör', 'chief_editor' => 'Baş editör'])
+                    ->options(['author' => 'Yazar', 'moderator' => 'Moderatör', 'editor' => 'Editör', 'chief_editor' => 'Baş editör'])
                     ->placeholder('Rol atanmamış')
-                    ->helperText('Herkese açık profil etiketi; yönetici yetkisi vermez.'),
+                    ->helperText('Moderatör, editör ve baş editör gönderi sabitleyebilir; genel yönetici yetkisi verilmez.'),
                 Toggle::make('is_admin')
                     ->label('Yönetici')
                     ->required()
