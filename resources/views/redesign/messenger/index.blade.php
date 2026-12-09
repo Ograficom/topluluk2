@@ -137,7 +137,7 @@
             </div>
         @else
             <div class="bos kon-bos">
-                <x-redesign.icon name="messages-square" />
+                <img src="{{ asset('assets/redesign/empty-conversations.svg') }}?v=1" alt="" width="96" height="96" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:96px;height:96px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
                 <b>Henüz konuşman yok</b>
                 <p>Bir üyenin profilinden ona mesaj gönderebilirsin.</p>
                 <a class="mavi" href="{{ route('members.index') }}">Üyeleri keşfet</a>
