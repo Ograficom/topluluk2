@@ -1045,7 +1045,7 @@ class RepostFeedTest extends TestCase
         $this->assertArrayNotHasKey('coverSeo', json_decode($post->fresh()->body, true));
     }
 
-    public function test_seo_filenames_work_for_uploads_and_existing_images_without_breaking_old_urls(): void
+    public function test_seo_filenames_work_for_uploads_and_remove_unreferenced_originals(): void
     {
         Storage::fake('public');
         $author = User::factory()->create();
@@ -1074,6 +1074,8 @@ class RepostFeedTest extends TestCase
         $this->assertMatchesRegularExpression('~^posts/gallery/turk-tarihi-[a-f0-9]{12}\.png$~', $second);
         $this->assertNotSame($oldFirst, $second);
         Storage::disk('public')->assertExists([$oldCover, $oldFirst, $second]);
+        $coverBytes = Storage::disk('public')->get($oldCover);
+        $firstBytes = Storage::disk('public')->get($oldFirst);
 
         $data = json_decode($post->body, true);
         $data['blocks'][1]['data']['filename'] = 'Ahşap Mezar';
@@ -1087,9 +1089,10 @@ class RepostFeedTest extends TestCase
         $this->assertMatchesRegularExpression('~^posts/yeni-kapak-[a-f0-9]{12}\.png$~', $newCover);
         $this->assertMatchesRegularExpression('~^posts/gallery/ahsap-mezar-[a-f0-9]{12}\.png$~', $newFirst);
         $this->assertSame($second, $post->media[1]);
-        Storage::disk('public')->assertExists([$oldCover, $oldFirst, $newCover, $newFirst, $second]);
-        $this->assertSame(Storage::disk('public')->get($oldFirst), Storage::disk('public')->get($newFirst));
-        $this->assertSame(Storage::disk('public')->get($oldCover), Storage::disk('public')->get($newCover));
+        Storage::disk('public')->assertExists([$newCover, $newFirst, $second]);
+        Storage::disk('public')->assertMissing([$oldCover, $oldFirst]);
+        $this->assertSame($firstBytes, Storage::disk('public')->get($newFirst));
+        $this->assertSame($coverBytes, Storage::disk('public')->get($newCover));
         $data = json_decode($post->body, true);
         $this->assertSame($newFirst, $data['blocks'][1]['data']['path']);
         $this->assertSame('Kapak metni', $post->coverSeoValue('alt'));
@@ -1106,6 +1109,31 @@ class RepostFeedTest extends TestCase
         ])->assertRedirect();
         $this->assertSame($newCover, $post->fresh()->cover_image);
         $this->assertSame($newFirst, $post->fresh()->media[0]);
+    }
+
+    public function test_seo_rename_preserves_original_if_another_post_still_references_it(): void
+    {
+        Storage::fake('public');
+        $author = User::factory()->create();
+        $channel = Channel::create(['name' => 'Ortak görsel', 'slug' => 'ortak-gorsel', 'is_active' => true]);
+        $path = 'posts/gallery/shared.png';
+        Storage::disk('public')->put($path, 'image');
+        $post = $this->createPost($channel, [
+            'user_id' => $author->id, 'title' => 'Ortak görsel düzenleme', 'slug' => 'ortak-gorsel-duzenleme',
+            'media' => [$path],
+        ]);
+        $other = $this->createPost($channel, ['cover_image' => 'storage/'.$path]);
+        $this->actingAs($author)->patch(route('posts.update', $post), [
+            'title' => $post->title, 'excerpt' => $post->excerpt, 'channel_id' => $channel->id,
+            'body' => json_encode(['blocks' => [
+                ['type' => 'paragraph', 'data' => ['text' => 'Fotoğraf']],
+                ['type' => 'postImage', 'data' => ['path' => $path, 'filename' => 'Yeni isim']],
+            ]]),
+        ])->assertRedirect();
+        $newPath = $post->fresh()->media[0];
+        $this->assertNotSame($path, $newPath);
+        Storage::disk('public')->assertExists([$path, $newPath]);
+        $this->assertSame('storage/'.$path, $other->fresh()->cover_image);
     }
 
     public function test_uploaded_gallery_images_render_inside_post_body(): void

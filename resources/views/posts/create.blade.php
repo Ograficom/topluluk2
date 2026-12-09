@@ -375,7 +375,7 @@
           <img class="seo-preview" data-image-seo-preview alt="">
           <label for="post-image-seo-filename">SEO uyumlu dosya adı</label>
           <input id="post-image-seo-filename" data-image-seo-filename type="text" maxlength="100" placeholder="ografi-bilgi-ve-kesif" autocomplete="off" spellcheck="false" aria-describedby="post-image-seo-name-help">
-          <small id="post-image-seo-name-help">İsteğe bağlı. Dosya uzantısı korunur; benzersiz bir ek otomatik oluşturulur.</small>
+          <small id="post-image-seo-name-help">İsteğe bağlı. Dosya uzantısı korunur; benzersiz bir ek otomatik oluşturulur. Ad değiştiğinde başka gönderide kullanılmayan eski dosya silinir.</small>
           <small data-image-seo-current-name></small>
           <label for="post-image-seo-alt">Alternatif metin (ALT)</label>
           <textarea id="post-image-seo-alt" data-image-seo-alt maxlength="250" rows="2" placeholder="Görselde ne olduğunu anlat"></textarea>
