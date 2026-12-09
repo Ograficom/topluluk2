@@ -65,7 +65,7 @@ class Post extends Model
     protected $fillable = [
         'user_id', 'channel_id', 'advertisement_id', 'title', 'slug', 'excerpt', 'body',
         'cover_image', 'media', 'video_url', 'video_path', 'meta_description', 'content_source', 'location', 'tags', 'is_published',
-        'published_at', 'views', 'is_adult', 'is_spam', 'show_toc', 'quoted_post_id', 'is_panorama', 'audience',
+        'published_at', 'views', 'is_adult', 'is_spam', 'ads_blocked', 'show_toc', 'quoted_post_id', 'is_panorama', 'audience',
     ];
 
     protected function casts(): array
@@ -78,6 +78,7 @@ class Post extends Model
             'pinned_at' => 'datetime',
             'is_adult' => 'boolean',
             'is_spam' => 'boolean',
+            'ads_blocked' => 'boolean',
             'show_toc' => 'boolean',
             'is_panorama' => 'boolean',
         ];
