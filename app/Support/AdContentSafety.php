@@ -31,7 +31,7 @@ final class AdContentSafety
 
         try {
             $primary = collect(is_array($posts) ? $posts : iterator_to_array($posts, false));
-            if ($primary->isEmpty()) {
+            if ($primary->isEmpty() || $primary->contains(fn ($post) => $post instanceof Post && $post->advertisement_id)) {
                 return;
             }
 
@@ -69,13 +69,23 @@ final class AdContentSafety
     {
         if ($post->is_adult || $post->is_spam || $post->ads_blocked
             || ! $post->is_published || $post->audience !== 'public'
-            || $post->advertisement_id || $post->adultImageUrls() !== []) {
+            || $post->adultImageUrls() !== []) {
             return true;
+        }
+
+        $body = json_decode((string) $post->body, true);
+        $bodyStrings = [];
+        if (is_array($body)) {
+            array_walk_recursive($body, static function ($value) use (&$bodyStrings): void {
+                if (is_string($value)) {
+                    $bodyStrings[] = $value;
+                }
+            });
         }
 
         $text = implode(' ', [
             $post->title, $post->excerpt, $post->body, $post->meta_description,
-            $post->content_source, $post->location,
+            $post->content_source, $post->location, implode(' ', $bodyStrings),
             implode(' ', (array) $post->tags),
         ]);
         if (self::matches($text, $words)) {
