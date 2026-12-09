@@ -13,7 +13,7 @@
         {{-- Sayfanın kendi sağ sütunu (@section('r6-sag')), ör. reklam oluştur ve düzenle: önizleme ve "Nasıl işler?". --}}
         @yield('r6-sag')
     @else
-    @if (! \App\Support\AdContentSafety::allows() || ! $widgetStates['advertisement'] || auth()->user()?->isPro())
+    @if (! $sidebarAdvertisement || ! \App\Support\AdContentSafety::allows() || ! $widgetStates['advertisement'] || auth()->user()?->isPro())
         {{-- Ayarlar > Pro abonelik: Pro okur yan sütunda reklam görmez. Yönetici, reklam alanını denetleyebilsin diye görür. --}}
     @else
         <section class="kutu reklam sidebar-ad-widget" @if ($sidebarAdvertisement) data-ad-impression="{{ route('advertisements.impression', $sidebarAdvertisement) }}" data-sidebar-campaign="{{ $sidebarAdvertisement->id }}" @endif>
@@ -126,7 +126,7 @@
     @endif
 </aside>
 
-@unless (! \App\Support\AdContentSafety::allows() || ! $widgetStates['advertisement'] || auth()->user()?->isPro() || $__env->hasSection('r6-sag'))
+@unless (! $sidebarAdvertisement || ! \App\Support\AdContentSafety::allows() || ! $widgetStates['advertisement'] || auth()->user()?->isPro() || $__env->hasSection('r6-sag'))
     <dialog id="r6AdvertiserDialog" class="r6-advertiser-dialog" aria-labelledby="r6AdvertiserTitle" onclick="if(event.target===this)this.close()">
         <div class="r6-advertiser-header">
             <h2 id="r6AdvertiserTitle">Reklamveren hakkında</h2>
