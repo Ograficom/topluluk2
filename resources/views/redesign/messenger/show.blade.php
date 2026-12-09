@@ -230,7 +230,7 @@
                     @endif
                 @empty
                     <div class="sohbet-bos">
-                        <img src="{{ asset('assets/redesign/empty-chat.svg') }}?v=3" alt="" width="80" height="80" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:80px;height:80px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
+                        <img src="{{ asset('assets/redesign/empty-chat.svg') }}?v=4" alt="" width="64" height="64" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:64px;height:64px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
                         <b>Bu konuşmada henüz mesaj yok.</b>
                         <span>İlk mesajı göndererek sohbeti başlat.</span>
                     </div>
