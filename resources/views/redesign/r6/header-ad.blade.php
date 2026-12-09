@@ -1,7 +1,7 @@
 @if (\App\Support\AdContentSafety::allows() && ! request()->routeIs('messenger.*', 'settings.*') && ! auth()->user()?->isPro())
     @php
         $headerAd = \Illuminate\Support\Facades\Schema::hasColumn('advertisements', 'show_above_header')
-            ? \App\Models\Advertisement::query()->deliverable()->where('show_above_header', true)->inRandomOrder()->first()
+            ? \App\Support\AdContentSafety::campaigns('header')->first()
             : null;
     @endphp
     @if ($headerAd)
