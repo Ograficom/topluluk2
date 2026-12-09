@@ -31,6 +31,22 @@ class GoogleAnalyticsMeasurementTest extends TestCase
         return Request::create('/posts', 'POST', [], $cookies);
     }
 
+    public function test_google_tag_does_not_require_the_server_api_secret(): void
+    {
+        config([
+            'services.ga4.enabled' => false,
+            'services.ga4.tag_enabled' => true,
+            'services.ga4.measurement_id' => 'G-W4KXGJNQJ4',
+            'services.ga4.api_secret' => null,
+        ]);
+        $measurement = app(GoogleAnalyticsMeasurement::class);
+        $this->assertTrue($measurement->tagConfigured());
+        $this->assertFalse($measurement->configured());
+
+        config(['services.ga4.tag_enabled' => false]);
+        $this->assertFalse($measurement->tagConfigured());
+    }
+
     public function test_only_valid_consented_client_events_are_queued(): void
     {
         Bus::fake();

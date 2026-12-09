@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\Log;
 
 final class GoogleAnalyticsMeasurement
 {
+    public function tagConfigured(): bool
+    {
+        return (bool) config('services.ga4.tag_enabled', true)
+            && preg_match('/\AG-[A-Z0-9]+\z/', (string) config('services.ga4.measurement_id')) === 1;
+    }
+
     public function configured(): bool
     {
         return (bool) config('services.ga4.enabled')

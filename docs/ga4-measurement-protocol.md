@@ -5,7 +5,8 @@
 
 ```dotenv
 GA4_ENABLED=true
-GA4_MEASUREMENT_ID=G-XXXXXXXXXX
+GA4_TAG_ENABLED=true
+GA4_MEASUREMENT_ID=G-W4KXGJNQJ4
 GA4_API_SECRET=GERCEK_GIZLI_ANAHTAR
 ```
 
@@ -30,3 +31,5 @@ php artisan test --filter=GoogleAnalyticsMeasurementTest
 Resmi belgeler:
 - https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events?hl=tr
 - https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events
+
+Google tag varsayılan ölçüm kimliği `G-W4KXGJNQJ4` ile analitik izni sonrasında çalışır. Tarayıcı etiketi için API gizli anahtarı gerekmez. `GA4_TAG_ENABLED=false` etiketi kapatır; `GA4_ENABLED` yalnızca Measurement Protocol sunucu olaylarını kontrol eder.
