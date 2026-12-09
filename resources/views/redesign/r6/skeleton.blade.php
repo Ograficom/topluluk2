@@ -240,6 +240,9 @@
         [data-r6-directory-skeleton], [data-r6-directory-skeleton] *::after { animation:none !important; }
     }
 </style>
+@if (request()->routeIs('posts.index') && ! request()->filled('q'))
+    @include('redesign.r6.home-skeleton')
+@endif
 <script>
     (() => {
         const root = document.documentElement;
