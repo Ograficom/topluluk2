@@ -42,7 +42,7 @@
         .post-toc-heading{scroll-margin-top:calc(var(--header-height,70px) + var(--ografi-install-banner-height,0px) + 18px);}
         @media(max-width:480px){.post-toc__summary{padding-inline:12px;}.post-toc__list{padding-inline:6px;}}
         @media(prefers-reduced-motion:reduce){.post-toc__chevron{transition:none;}}
-        .similar-posts{display:block;width:100%;max-width:none;margin:24px 0 0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0}
+        .similar-posts{display:block;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0}
         .similar-posts__grid{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
         .similar-posts__grid>.card.post{width:100%;max-width:none;min-width:0;margin:0}
         .editorjs-content :is(b,strong){font-weight:700;}
