@@ -1,0 +1,76 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\SendGoogleAnalyticsEvent;
+use App\Services\GoogleAnalyticsMeasurement;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class GoogleAnalyticsMeasurementTest extends TestCase
+{
+    private function configure(): void
+    {
+        config([
+            'services.ga4.enabled' => true,
+            'services.ga4.measurement_id' => 'G-TEST123',
+            'services.ga4.api_secret' => 'test-only-secret',
+        ]);
+    }
+
+    private function consentRequest(bool $analytics, bool $withClient = true, bool $expired = false): Request
+    {
+        $cookies = ['ografi_cookie_consent' => json_encode([
+            'version' => 2,
+            'categories' => ['analytics' => $analytics],
+            'updatedAt' => ($expired ? now()->subDays(181) : now())->toIso8601String(),
+        ])];
+        if ($withClient) $cookies['_ga'] = 'GA1.1.123456789.123456789';
+        return Request::create('/posts', 'POST', [], $cookies);
+    }
+
+    public function test_only_valid_consented_client_events_are_queued(): void
+    {
+        Bus::fake();
+        $this->configure();
+        $measurement = app(GoogleAnalyticsMeasurement::class);
+        $measurement->recordPublishedPost($this->consentRequest(false));
+        $measurement->recordPublishedPost($this->consentRequest(true, false));
+        $measurement->recordPublishedPost($this->consentRequest(true, true, true));
+        Bus::assertNothingDispatched();
+
+        $measurement->recordPublishedPost($this->consentRequest(true));
+        Bus::assertDispatched(SendGoogleAnalyticsEvent::class, fn ($job) => $job->clientId === '123456789.123456789');
+        Bus::assertDispatchedTimes(SendGoogleAnalyticsEvent::class, 1);
+    }
+
+    public function test_event_has_no_post_title_user_id_or_ad_personalization(): void
+    {
+        $this->configure();
+        Http::preventStrayRequests();
+        Http::fake(['https://www.google-analytics.com/mp/collect*' => Http::response('', 204)]);
+
+        app(GoogleAnalyticsMeasurement::class)->sendPublishedPost('123456789.123456789', now()->getTimestamp());
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request['client_id'] === '123456789.123456789'
+            && $request['events'] === [['name' => 'post_published']]
+            && $request['consent']['ad_personalization'] === 'DENIED'
+            && ! isset($request['user_id'])
+            && str_contains($request->url(), 'measurement_id=G-TEST123'));
+    }
+
+    public function test_debug_command_validates_without_sending_reportable_event(): void
+    {
+        $this->configure();
+        Http::preventStrayRequests();
+        Http::fake(['https://www.google-analytics.com/debug/mp/collect*' => Http::response(['validationMessages' => []])]);
+
+        $this->artisan('analytics:ga4-check')->assertSuccessful();
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/debug/mp/collect')
+            && $request['validation_behavior'] === 'ENFORCE_RECOMMENDATIONS');
+    }
+}
