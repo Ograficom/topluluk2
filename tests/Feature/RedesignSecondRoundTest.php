@@ -35,6 +35,32 @@ class RedesignSecondRoundTest extends TestCase
             ->assertSee('Uygulamamızı yüklemek için QR kod.');
     }
 
+    public function test_santral_can_be_disabled_and_reenabled_by_an_admin(): void
+    {
+        config(['redesign.enabled' => true]);
+        $this->content();
+        $settings = \App\Models\SantralPageSetting::current();
+        $settings->update(['hero_title' => 'Korunacak Santral başlığı']);
+
+        $this->get(route('santral'))->assertOk();
+        $this->get('/')->assertOk()->assertSee('href="'.route('santral').'"', false);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+        $page = \Livewire\Livewire::test(\App\Filament\Pages\SantralPage::class)
+            ->assertSet('santralEnabled', true)
+            ->call('toggleSantral')
+            ->assertSet('santralEnabled', false);
+        $this->assertFalse(\App\Models\SantralPageSetting::isPublicEnabled());
+        $this->get(route('santral'))->assertNotFound();
+        $this->get('/')->assertOk()->assertDontSee('href="'.route('santral').'"', false);
+
+        $page->call('toggleSantral')->assertSet('santralEnabled', true);
+        $this->assertTrue(\App\Models\SantralPageSetting::isPublicEnabled());
+        $this->assertSame('Korunacak Santral başlığı', $settings->fresh()->hero_title);
+        $this->get(route('santral'))->assertOk();
+    }
+
     public function test_a_service_without_its_page_is_shown_to_admins_only(): void
     {
         config(['redesign.enabled' => true, 'redesign.services' => [

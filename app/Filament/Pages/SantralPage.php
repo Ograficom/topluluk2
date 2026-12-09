@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Schema as DatabaseSchema;
 
 class SantralPage extends Page
 {
@@ -29,8 +30,17 @@ class SantralPage extends Page
 
     public ?array $data = [];
 
+    public bool $santralEnabled = true;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->is_admin;
+    }
+
     public function mount(): void
     {
+        abort_unless(static::canAccess(), 403);
+        $this->santralEnabled = SantralPageSetting::isPublicEnabled();
         $settings = SantralPageSetting::current();
 
         $this->form->fill([
@@ -197,8 +207,28 @@ class SantralPage extends Page
             ->statePath('data');
     }
 
+    public function toggleSantral(): void
+    {
+        abort_unless(static::canAccess(), 403);
+        if (! DatabaseSchema::hasColumn('santral_page_settings', 'public_enabled')) {
+            Notification::make()->title('Önce Santral veritabanı migrasyonunu çalıştırın.')->danger()->send();
+            return;
+        }
+
+        $settings = SantralPageSetting::current();
+        $settings->public_enabled = ! SantralPageSetting::isPublicEnabled();
+        $settings->save();
+        $this->santralEnabled = (bool) $settings->public_enabled;
+        app(\App\Services\SitemapService::class)->invalidate();
+
+        Notification::make()
+            ->title($this->santralEnabled ? 'Santral yayına açıldı.' : 'Santral yayından kaldırıldı.')
+            ->success()->send();
+    }
+
     public function save(): void
     {
+        abort_unless(static::canAccess(), 403);
         $data = $this->form->getState();
         $settings = SantralPageSetting::current();
         $settings->fill($data)->save();

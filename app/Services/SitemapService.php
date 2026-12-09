@@ -104,7 +104,9 @@ class SitemapService
             $add('/channels');
             $add('/tags');
             $add('/contacts');
-            $add('/santral', SantralPageSetting::query()->find(1)?->updated_at);
+            if (SantralPageSetting::isPublicEnabled()) {
+                $add('/santral', SantralPageSetting::query()->find(1)?->updated_at);
+            }
             SitePage::query()->published()->where(fn ($q) => $q->whereNull('robots_index')->orWhere('robots_index', true))->orderBy('id')->limit(50000)->get()
                 ->each(function (SitePage $page) use ($add, $baseUrl): void {
                     $path = '/page/'.rawurlencode($page->slug);

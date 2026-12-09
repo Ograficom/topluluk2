@@ -1,9 +1,10 @@
 {{-- Sol sütunun ve telefondaki hesap sayfasının ortak bölümleri: Hizmetler (config/redesign.php, "services") ve sitenin
      bölümleriyle sayfaları (simgeli, dtf'nin sol sütununun altındaki gibi). --}}
-{{-- Hizmetler (dtf'nin "Servisler"i): config/redesign.php, "services". Shop yalnız etkinleştirildiğinde görünür; diğer rotasız hizmetler yalnız yöneticiye görünür. --}}
+{{-- Hizmetler (dtf'nin "Servisler"i): config/redesign.php, "services". Shop ve Santral yalnız etkinleştirildiğinde görünür; diğer rotasız hizmetler yalnız yöneticiye görünür. --}}
 @php
     $r6Hizmetler = collect(config('redesign.services', []))
         ->filter(fn (array $s) => ($s['route'] ?? null) !== 'shop' || \App\Models\ShopSetting::isPublicEnabled())
+        ->filter(fn (array $s) => ($s['route'] ?? null) !== 'santral' || \App\Models\SantralPageSetting::isPublicEnabled())
         ->map(fn (array $s) => $s + ['exists' => \Illuminate\Support\Facades\Route::has($s['route'] ?? '')])
         ->filter(fn (array $s) => $s['exists'] || ($s['route'] ?? null) === 'shop' || auth()->user()?->is_admin);
 @endphp
