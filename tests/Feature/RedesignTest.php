@@ -87,6 +87,10 @@ class RedesignTest extends TestCase
                 ->assertSee(self::MARKER, false)
                 ->assertSee('id="icerik"', false)
                 ->assertSee('class="kart bos"', false)
+                ->assertSee('id="ografi-404-skeleton-styles"', false)
+                ->assertSee('data-404-skeleton', false)
+                ->assertSee('ografi-404-shimmer', false)
+                ->assertSee('prefers-reduced-motion: reduce', false)
                 ->assertSee('>404</h1>', false)
                 ->assertSee('assets/redesign/empty-404.svg', false)
                 ->assertSee('Aradığın sayfa bulunamadı.')
@@ -95,6 +99,8 @@ class RedesignTest extends TestCase
                 ->assertSee($channel->name)
                 ->assertDontSee('Aradığın sayfa burada değil.');
         }
+
+        $this->get('/')->assertOk()->assertDontSee('id="ografi-404-skeleton-styles"', false);
 
         $this->actingAs($user)->get('/bu-sayfa-yok-404')->assertNotFound()
             ->assertSee('data-authenticated="true"', false)
