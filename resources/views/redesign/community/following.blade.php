@@ -12,7 +12,7 @@
         @endif
     @empty
         <section class="kart bos">
-            <img src="{{ asset('assets/redesign/empty-following.svg') }}" alt="" width="96" height="96" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:96px;height:auto;aspect-ratio:1;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
+            <img src="{{ asset('assets/redesign/empty-following.svg') }}?v=trace-2" alt="" width="96" height="96" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:96px;height:auto;aspect-ratio:1;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
             <b>Akışın henüz boş</b>
             <p>İlgi duyduğun yazarları takip ettiğinde yazıları burada görünecek.</p>
             <a class="mavi" href="{{ route('members.index') }}">Yazarları keşfet</a>
