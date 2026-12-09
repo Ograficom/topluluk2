@@ -77,5 +77,7 @@ class ResponsivePostPublishTest extends TestCase
             ->assertJsonPath('message', 'Gönderiniz güncellendi.');
 
         $this->assertSame('Yeni başlık', $post->fresh()->title);
+        $this->assertSame('onceki-baslik', $post->fresh()->slug);
+        $this->get('/posts/onceki-baslik')->assertOk()->assertSee('Yeni başlık');
     }
 }
