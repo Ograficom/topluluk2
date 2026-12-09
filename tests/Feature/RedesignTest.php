@@ -107,6 +107,28 @@ class RedesignTest extends TestCase
             ->assertSee('>404</h1>', false);
     }
 
+    public function test_home_skeleton_polish_is_scoped_to_the_feed(): void
+    {
+        config(['redesign.enabled' => true]);
+        [$author, $channel, $post] = $this->content();
+
+        foreach (['/', '/?sort=popular'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('id="r6-home-skeleton"', false)
+                ->assertSee('r6-skeleton-shimmer', false)
+                ->assertSee($post->title)
+                ->assertSee('data-post-id="'.$post->id.'"', false);
+        }
+
+        foreach (['/?q=Karadeniz', route('posts.show', $post), route('channels.show', $channel)] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('id="r6-home-skeleton"', false);
+        }
+
+        $this->actingAs($author)->get('/')->assertOk()
+            ->assertSee('id="r6-home-skeleton"', false)
+            ->assertSee($post->title);
+    }
+
     public function test_post_menu_follows_subscription_state_for_readers(): void
     {
         config(['redesign.enabled' => true]);

@@ -240,13 +240,18 @@
         [data-r6-directory-skeleton], [data-r6-directory-skeleton] *::after { animation:none !important; }
     }
 </style>
+@if (request()->routeIs('posts.index') && ! request()->filled('q'))
+    @include('redesign.r6.home-skeleton')
+@endif
 <script>
     (() => {
         const root = document.documentElement;
-        let watchdog, clearReady;
+        const home = document.getElementById('r6-home-skeleton') !== null;
+        let watchdog, clearReady, navigationTimer;
         const loading = 'r6-skeleton-loading';
         const ready = 'r6-skeleton-ready';
         function reveal() {
+            clearTimeout(navigationTimer);
             clearTimeout(watchdog);
             if (!root.classList.contains(loading)) return;
             root.classList.remove(loading);
@@ -255,6 +260,7 @@
             clearReady = setTimeout(() => root.classList.remove(ready), 220);
         }
         function begin(timeout) {
+            clearTimeout(navigationTimer);
             clearTimeout(watchdog);
             clearTimeout(clearReady);
             root.classList.remove(ready);
@@ -292,7 +298,14 @@
             const next = new URL(a.href, location.href);
             if (next.origin !== location.origin || next.pathname !== location.pathname || next.href === location.href ||
                 next.hash || next.searchParams.has('q')) return;
-            begin(8000);
+            // Fast homepage navigation should not flash a placeholder; slow filter/pagination
+            // requests reuse the current card geometry while the next document is pending.
+            if (home) {
+                clearTimeout(navigationTimer);
+                navigationTimer = setTimeout(() => begin(8000), 120);
+            } else {
+                begin(8000);
+            }
         });
         window.addEventListener('pageshow', reveal);
     })();
