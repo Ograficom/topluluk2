@@ -1,5 +1,8 @@
 @if (count($urls))
-    @php $imageSeoDescriptions = $post->imageSeoDescriptions(); @endphp
+    @php
+        $imageSeoDescriptions = $post->imageSeoDescriptions();
+        $imageSeoCaptions = $post->imageSeoCaptions();
+    @endphp
     <div class="post-inline-gallery" aria-label="Yazı içi görseller">
         @foreach ($urls as $url)
             <figure>
@@ -9,6 +12,9 @@
                 <a href="{{ $url }}" data-fancybox="post-images-{{ $post->id }}" @unless($post->is_adult && ! auth()->user()?->show_adult_content) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
                     <img src="{{ $url }}" alt="{{ $post->imageAltText($url, $imageSeoDescriptions) }}" loading="lazy" decoding="async">
                 </a>
+                @if (filled($imageSeoCaptions[$url] ?? null))
+                    <figcaption class="post-image-caption" style="margin-top:6px;color:var(--muted,var(--color-gray,#64748b));font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{ $imageSeoCaptions[$url] }}</figcaption>
+                @endif
                 @endif
             </figure>
         @endforeach
