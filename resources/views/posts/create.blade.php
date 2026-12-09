@@ -130,6 +130,7 @@
 #createPostBox .post-gallery-remove:hover {background:#dc2626;}
 #createPostBox .post-gallery-sort-handle {position:absolute;left:4px;bottom:4px;z-index:2;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:white;cursor:grab;touch-action:none;user-select:none;}
 #createPostBox [data-post-gallery-list] > .is-gallery-sorting {opacity:.55;}
+#createPostBox [data-post-gallery-list] > .is-gallery-drop-target {outline:2px solid var(--accent,var(--color-primary,#2878f0));outline-offset:2px;border-radius:9px;}
 #createPostBox [data-post-gallery-list] > [data-existing-image] {flex:0 0 auto;}
 #createPostBox [data-post-gallery-list]:not(:has(> :nth-child(2))) .post-gallery-sort-handle {display:none;}
 #createPostBox .editor-inline-gallery {display:grid;gap:8px;margin:8px 0;min-width:0;}
@@ -2146,7 +2147,12 @@
             handle.setAttribute('aria-label', 'Görseli sırala; sürükle veya ok tuşlarını kullan');
             handle.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9h14M5 15h14M5 9l3-3M5 9l3 3M19 15l-3-3M19 15l-3 3"/></svg>';
             tile.append(handle);
-            let pointer = null;
+            let pointer = null, dropTarget = null;
+            const highlight = target => {
+                dropTarget?.classList.remove('is-gallery-drop-target');
+                dropTarget = target && target !== item && sortableItems().includes(target) ? target : null;
+                dropTarget?.classList.add('is-gallery-drop-target');
+            };
             handle.addEventListener('pointerdown', event => {
                 if (event.button !== 0 || sortableItems().length < 2) return;
                 event.preventDefault();
@@ -2157,12 +2163,15 @@
             handle.addEventListener('pointermove', event => {
                 if (pointer !== event.pointerId) return;
                 const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-gallery-file-key], [data-existing-image]');
-                if (target?.parentElement === galleryList && target !== item) moveGalleryItem(item, target);
+                highlight(target?.parentElement === galleryList ? target : null);
             });
             const finish = event => {
                 if (pointer !== event.pointerId) return;
                 pointer = null;
+                const target = dropTarget;
+                highlight(null);
                 item.classList.remove('is-gallery-sorting');
+                if (event.type === 'pointerup' && target) moveGalleryItem(item, target);
             };
             ['pointerup','pointercancel','lostpointercapture'].forEach(type => handle.addEventListener(type, finish));
             handle.addEventListener('keydown', event => {
