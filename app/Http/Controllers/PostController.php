@@ -192,6 +192,8 @@ class PostController extends Controller
             'location' => ['nullable', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:100000'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'cover_alt' => ['nullable', 'string', 'max:250'],
+            'cover_caption' => ['nullable', 'string', 'max:250'],
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'video_url' => ['nullable', 'url', 'max:2048', function (string $attribute, mixed $value, \Closure $fail): void {
@@ -239,6 +241,7 @@ class PostController extends Controller
         [$videoPath, $coverImage, $mediaPaths] = $this->storePostUploads($request);
 
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths, $mediaPaths);
+        $validated['body'] = $this->applyCoverSeo($validated['body'], $coverImage, $validated);
         $tags = $this->parseTags($validated['tags'] ?? '');
         [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees) {
             $post = Post::create([
@@ -332,6 +335,8 @@ class PostController extends Controller
             'location' => ['nullable', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:100000'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'cover_alt' => ['nullable', 'string', 'max:250'],
+            'cover_caption' => ['nullable', 'string', 'max:250'],
             'media' => ['nullable', 'array', 'max:10'],
             'media.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'video_url' => ['nullable', 'url', 'max:2048', function (string $attribute, mixed $value, \Closure $fail): void {
@@ -384,6 +389,8 @@ class PostController extends Controller
             $mediaPaths->push($path);
         }
         $validated['body'] = $this->resolvePostImageBlocks($validated['body'], $mediaPaths->all(), $newMediaPaths);
+        $finalCover = $newCover ?: ($request->boolean('remove_cover') ? null : $oldCover);
+        $validated['body'] = $this->applyCoverSeo($validated['body'], $finalCover, $validated, $newCover ? null : $post);
 
         $post->fill([
             'audience' => $audience,
@@ -568,13 +575,45 @@ class PostController extends Controller
             if (! is_string($path) || ! in_array($path, $allowedPaths, true) || isset($seen[$path])) continue;
             $seen[$path] = true;
             $alt = $block['data']['alt'] ?? '';
+            $caption = $block['data']['caption'] ?? '';
             $block['data'] = ['path' => $path, 'isAdult' => ($block['data']['isAdult'] ?? false) === true];
             if (is_string($alt) && ($alt = Post::normalizeImageAlt($alt)) !== '') {
                 $block['data']['alt'] = $alt;
             }
+            if (is_string($caption) && ($caption = Post::normalizeImageAlt($caption)) !== '') {
+                $block['data']['caption'] = $caption;
+            }
             $blocks[] = $block;
         }
         $data['blocks'] = $blocks;
+
+        return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    /** Keep cover metadata bound to the actual saved cover, never a client-supplied path. */
+    private function applyCoverSeo(string $body, ?string $cover, array $validated, ?Post $previous = null): string
+    {
+        $meta = [];
+        if ($cover) {
+            foreach (['alt', 'caption'] as $key) {
+                $field = 'cover_'.$key;
+                $value = array_key_exists($field, $validated)
+                    ? ($validated[$field] ?? '')
+                    : ($previous?->coverSeoValue($key) ?? '');
+                $value = Post::normalizeImageAlt($value);
+                if ($value !== '') $meta[$key] = $value;
+            }
+        }
+        $data = json_decode($body, true);
+        if (! is_array($data) || ! is_array($data['blocks'] ?? null)) {
+            if ($meta === []) return $body;
+            // Plain-text editor fallback: retain the text as escaped paragraphs.
+            $data = ['blocks' => array_map(fn ($paragraph) => [
+                'type' => 'paragraph', 'data' => ['text' => nl2br(e($paragraph))],
+            ], preg_split('/\\R{2,}/', trim($body)) ?: [])];
+        }
+        unset($data['coverSeo']);
+        if ($meta !== []) $data['coverSeo'] = ['path' => $cover] + $meta;
 
         return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
