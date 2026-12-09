@@ -107,7 +107,7 @@ class AdvertisementAccessTest extends TestCase
             ->assertRedirect(route('advertisements.index'));
 
         $this->assertSame($html, $advertisement->fresh()->html_code);
-        $rendered = view('advertisements._html-creative', ['creativeAd' => $advertisement->fresh()])->render();
+        $rendered = view('advertisements._html-creative', ['creativeAd' => $advertisement->fresh(), 'preview' => true])->render();
         $this->assertStringContainsString('sandbox="allow-scripts"', $rendered);
         $this->assertStringContainsString('srcdoc=', $rendered);
         $this->assertStringNotContainsString('allow-same-origin', $rendered);
