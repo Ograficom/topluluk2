@@ -446,7 +446,8 @@ class CommunityController extends Controller
     public function page(string $slug): View
     {
         $page = SitePage::query()->published()->where('slug', $slug)->firstOrFail();
-        $page->increment('views');
+        // A page view is not a content modification.
+        SitePage::withoutTimestamps(fn () => $page->incrementQuietly('views'));
         $page->refresh();
         return view('pages.show', compact('page', 'slug'));
     }
