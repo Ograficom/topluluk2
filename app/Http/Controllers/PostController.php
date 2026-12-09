@@ -479,16 +479,23 @@ class PostController extends Controller
         abort_unless((int) $post->user_id === (int) $owner->id, 403);
         abort_unless($post->is_published && !$post->is_spam && !$post->advertisement_id && (!$post->published_at || $post->published_at->lte(now())), 404);
         $pinned = \Illuminate\Support\Facades\DB::transaction(function () use ($owner, $post): bool {
-            // Serialize profile pin changes; only one post per profile stays pinned.
-            \App\Models\User::query()->lockForUpdate()->findOrFail($owner->id);
+            // Serialize pin changes and read the current subscription under the owner lock.
+            $lockedOwner = \App\Models\User::query()->lockForUpdate()->findOrFail($owner->id);
+            $limit = $lockedOwner->isPro() ? 3 : 1;
             $current = Post::query()->where('user_id', $owner->id)->lockForUpdate()->findOrFail($post->id);
-            if ($current->pinned_at) {
-                $current->forceFill(['pinned_at' => null])->save();
-                return false;
+            $pinned = ! $current->pinned_at;
+            $current->forceFill(['pinned_at' => $pinned ? now() : null])->save();
+
+            // Keep the newly pinned post and the newest remaining pins up to the limit.
+            $otherPins = Post::query()->where('user_id', $owner->id)
+                ->where('id', '!=', $current->id)->whereNotNull('pinned_at')
+                ->orderByDesc('pinned_at')->orderByDesc('id')->lockForUpdate()->pluck('id');
+            $overflow = $otherPins->slice($pinned ? $limit - 1 : $limit);
+            if ($overflow->isNotEmpty()) {
+                Post::query()->where('user_id', $owner->id)->whereIn('id', $overflow)->update(['pinned_at' => null]);
             }
-            Post::query()->where('user_id', $owner->id)->whereNotNull('pinned_at')->update(['pinned_at' => null]);
-            $current->forceFill(['pinned_at' => now()])->save();
-            return true;
+
+            return $pinned;
         });
         return back()->with('status', $pinned ? 'Gönderi profiline sabitlendi.' : 'Gönderi sabitlemesi kaldırıldı.');
     }
