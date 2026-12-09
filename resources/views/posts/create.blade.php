@@ -1170,7 +1170,7 @@
       const stored = JSON.parse(input.value);
       for (const block of stored.blocks || []) {
         if (block.type === 'postImage' && imageKey(block.data)) {
-          imageSeo.set(imageKey(block.data), {alt: block.data.alt || '', caption: block.data.caption || ''});
+          imageSeo.set(imageKey(block.data), {alt: block.data.alt || '', caption: block.data.caption || '', filename: block.data.filename || ''});
         }
       }
     } catch (_) {}
