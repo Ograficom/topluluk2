@@ -51,13 +51,15 @@
         @endphp
         <link rel="apple-touch-icon" href="{{ $personalIcon === 'classic' ? \App\Http\Controllers\PwaIconController::manifestIcons($pwaSettings)[0]['src'] : route('pwa.personal-icon', ['variant'=>$personalIcon,'size'=>192], false) }}">
     @endif
-    <title>@yield('title', $brandName) — {{ $brandName }}</title>
     @php
         $seoDescription = trim($__env->yieldContent('description', $seoSettings?->seo_default_description ?: 'OgraFi; teknoloji, gündem, yaşam ve ilgi alanlarında yazıların, fikirlerin ve topluluk sohbetlerinin buluştuğu platformdur.'));
         $seoTitle = trim($__env->yieldContent('title', $seoSettings?->seo_default_title ?: $brandName));
         // Blade sections may already contain HTML entities; normalize before escaping the meta attributes.
         $seoDescription = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($seoDescription, ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?? ''), 160, '');
         $seoTitle = trim(strip_tags(html_entity_decode($seoTitle, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $seoTitle = $seoTitle !== '' ? $seoTitle : $brandName;
+        $seoFullTitle = preg_match('/(?<![\\p{L}\\p{N}])'.preg_quote($brandName, '/').'(?![\\p{L}\\p{N}])/iu', $seoTitle)
+            ? $seoTitle : $seoTitle.' — '.$brandName;
         $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
         $seoImage = trim($__env->yieldContent('seo_image'));
         if ($seoImage === '') {
@@ -89,6 +91,7 @@
             $seoCanonical .= '?page='.max(1, (int) request()->query('page'));
         }
     @endphp
+    <title>{{ $seoFullTitle }}</title>
     <meta name="description" content="{{ $seoDescription }}">
     @if (filled($seoKeywords))
         <meta name="keywords" content="{{ $seoKeywords }}">
@@ -101,7 +104,7 @@
     @endif
     <meta property="og:site_name" content="{{ $brandName }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:title" content="{{ $seoTitle }} — {{ $brandName }}">
+    <meta property="og:title" content="{{ $seoFullTitle }}">
     <meta property="og:description" content="{{ $seoDescription }}">
     <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="{{ $seoImage }}">
@@ -110,7 +113,7 @@
         <meta name="twitter:image:alt" content="{{ trim($__env->yieldContent('seo_image_alt')) }}">
     @endif
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $seoTitle }} — {{ $brandName }}">
+    <meta name="twitter:title" content="{{ $seoFullTitle }}">
     <meta name="twitter:description" content="{{ $seoDescription }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
     <link rel="icon" href="{{ ($personalIcon ?? 'classic') !== 'classic' ? route('pwa.personal-icon', ['variant'=>$personalIcon,'size'=>192], false) : ($faviconUrl ?? asset('assets/img/meta/logo.svg')) }}" type="{{ ($personalIcon ?? 'classic') !== 'classic' ? 'image/png' : ($faviconMimeType ?? 'image/svg+xml') }}">

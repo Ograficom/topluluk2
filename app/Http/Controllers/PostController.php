@@ -355,10 +355,14 @@ class PostController extends Controller
             'remove_cover' => ['sometimes', 'boolean'],
         ], $this->postUploadMessages());
 
-        $slugBase = Str::limit(Str::slug($validated['title']) ?: 'post', 240, '');
-        $slug = $slugBase;
-        for ($suffix = 1; Post::query()->where('slug', $slug)->where('id', '<>', $post->id)->exists(); $suffix++) {
-            $slug = Str::limit($slugBase, 240 - strlen((string) $suffix), '').'-'.$suffix;
+        // A published URL is permanent: editing titles or SEO fields must not break existing links.
+        $slug = $post->slug;
+        if (blank($slug)) {
+            $slugBase = Str::limit(Str::slug($validated['title']) ?: 'post', 240, '');
+            $slug = $slugBase;
+            for ($suffix = 1; Post::query()->where('slug', $slug)->where('id', '<>', $post->id)->exists(); $suffix++) {
+                $slug = Str::limit($slugBase, 240 - strlen((string) $suffix), '').'-'.$suffix;
+            }
         }
 
         $audience = $validated['audience'] ?? $post->audience ?? 'public';
