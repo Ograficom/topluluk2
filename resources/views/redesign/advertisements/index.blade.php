@@ -63,7 +63,9 @@
     <section class="kart bas-k">
         <span class="ikon-k"><x-redesign.icon name="megaphone" /></span>
         <div class="bk-ic"><h1>Reklam yöneticisi</h1><p>Yayınlanan reklamlarının erişimini, etkileşimini ve hedef kitlesini takip et.</p></div>
+        @if (\App\Models\SiteSetting::advertisementCreationEnabled())
         <a class="mavi" href="{{ route('advertisements.create') }}"><x-redesign.icon name="plus" />Reklam oluştur</a>
+        @endif
     </section>
 
     @forelse ($ads as $ad)
@@ -205,7 +207,11 @@
             </details>
         </section>
     @empty
+        @if (\App\Models\SiteSetting::advertisementCreationEnabled())
         @include('r6.bos', ['ikon' => 'megaphone', 'baslik' => 'Henüz reklamın yok', 'aciklama' => 'İlk reklamını oluştur, onaylandığında istatistikleri burada görünür.', 'dugme' => 'Reklam oluştur', 'url' => route('advertisements.create')])
+        @else
+            @include('r6.bos', ['ikon' => 'megaphone', 'baslik' => 'Henüz reklamın yok', 'aciklama' => 'Yeni reklam başvuruları şu anda kapalı.'])
+        @endif
     @endforelse
 
     @include('layouts._pagination', ['paginator' => $ads])

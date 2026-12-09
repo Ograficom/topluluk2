@@ -23,6 +23,7 @@ class SiteSetting extends Model
         'yandex_client_id',
         'yandex_client_secret',
         'advertisement_daily_price',
+        'advertisement_creation_enabled',
         'seo_default_title', 'seo_default_description', 'seo_default_keywords', 'seo_og_image',
         'home_seo_title', 'home_seo_description', 'home_seo_keywords', 'home_seo_index',
         'comment_spam_enabled', 'comment_spam_words', 'comment_spam_max_links', 'comment_spam_rate_limit',
@@ -41,6 +42,7 @@ class SiteSetting extends Model
             'google_client_secret' => 'encrypted',
             'yandex_client_secret' => 'encrypted',
             'advertisement_daily_price' => 'decimal:2',
+            'advertisement_creation_enabled' => 'boolean',
             'home_seo_index' => 'boolean',
             'comment_spam_enabled' => 'boolean',
             'comment_spam_words' => 'array',
@@ -61,6 +63,11 @@ class SiteSetting extends Model
     public function isYandexLoginEnabled(): bool
     {
         return $this->yandex_login_enabled && filled($this->yandex_client_id) && filled($this->yandex_client_secret);
+    }
+
+    public static function advertisementCreationEnabled(): bool
+    {
+        return (bool) (static::current()?->getAttribute('advertisement_creation_enabled') ?? true);
     }
 
     public static function current(): ?self

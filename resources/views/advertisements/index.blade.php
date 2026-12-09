@@ -6,7 +6,9 @@
     <header class="feed-heading">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <h1 class="h3" style="margin:0">Reklam yöneticisi</h1>
+            @if (\App\Models\SiteSetting::advertisementCreationEnabled())
             <a class="btn btn-primary" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;white-space:nowrap;margin:0" href="{{ route('advertisements.create') }}">Reklam oluştur</a>
+            @endif
         </div>
         <p class="color-gray" style="margin:8px 0 0">Yayınlanan reklamlarının erişimini, etkileşimini ve hedef kitlesini takip et.</p>
     </header>
@@ -195,7 +197,7 @@
             @if ($ad->rejection_reason)<p class="color-red small">Ret nedeni: {{ $ad->rejection_reason }}</p>@endif
         </section>
     @empty
-        <section class="card card-body empty-state"><h2 class="h5">Henüz reklamın yok</h2><p class="color-gray">İlk reklam başvurunu oluşturarak başlayabilirsin.</p><a class="btn btn-primary" href="{{ route('advertisements.create') }}">Reklam oluştur</a></section>
+        <section class="card card-body empty-state"><h2 class="h5">Henüz reklamın yok</h2>@if (\App\Models\SiteSetting::advertisementCreationEnabled())<p class="color-gray">İlk reklam başvurunu oluşturarak başlayabilirsin.</p><a class="btn btn-primary" href="{{ route('advertisements.create') }}">Reklam oluştur</a>@else<p class="color-gray">Yeni reklam başvuruları şu anda kapalı.</p>@endif</section>
     @endforelse
     @include('layouts._pagination', ['paginator' => $ads])
 @endsection

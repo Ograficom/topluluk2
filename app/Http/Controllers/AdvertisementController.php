@@ -77,6 +77,7 @@ class AdvertisementController extends Controller
 
     public function create(): View
     {
+        abort_unless(SiteSetting::advertisementCreationEnabled(), 404);
         $dailyPrice = (float) (SiteSetting::current()?->advertisement_daily_price ?? 200);
 
         return view('advertisements.create', compact('dailyPrice'));
@@ -84,6 +85,8 @@ class AdvertisementController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(SiteSetting::advertisementCreationEnabled(), 404);
+
         $data = $request->validate([
             'advertiser_company_name' => ['required', 'string', 'max:255'],
             'html_code' => ['nullable', 'string', 'max:30000'],

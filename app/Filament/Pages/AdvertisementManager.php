@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Models\Advertisement;
 use App\Models\AdvertisementEvent;
+use App\Models\SiteSetting;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,6 +24,30 @@ class AdvertisementManager extends Page
     protected static ?int $navigationSort = 9998;
 
     protected string $view = 'filament.pages.advertisement-manager';
+
+    public bool $advertisementCreationEnabled = true;
+
+    public function mount(): void
+    {
+        $this->advertisementCreationEnabled = SiteSetting::advertisementCreationEnabled();
+    }
+
+    public function toggleAdvertisementCreation(): void
+    {
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        if (! Schema::hasColumn('site_settings', 'advertisement_creation_enabled')) {
+            Notification::make()->title('Önce veritabanı migrasyonunu çalıştırın.')->danger()->send();
+            return;
+        }
+
+        $settings = SiteSetting::query()->firstOrNew(['id' => 1]);
+        $settings->advertisement_creation_enabled = ! SiteSetting::advertisementCreationEnabled();
+        $settings->save();
+        $this->advertisementCreationEnabled = (bool) $settings->advertisement_creation_enabled;
+
+        Notification::make()->title($this->advertisementCreationEnabled ? 'Reklam oluşturma açıldı.' : 'Reklam oluşturma kapatıldı.')->success()->send();
+    }
 
     protected function getViewData(): array
     {
