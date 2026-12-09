@@ -57,6 +57,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['verification_code' => ['required', 'string', 'regex:/^[0-9]{6}$/D']]);
         $user = app(\App\Services\PendingRegistration::class)->confirm($request, $data['verification_code']);
+        app(\App\Services\GoogleAnalyticsMeasurement::class)->record($request, 'sign_up');
         event(new Registered($user));
         event(new \Illuminate\Auth\Events\Verified($user));
         Auth::login($user);
