@@ -51,7 +51,7 @@
             @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif
             <time datetime="{{ $r6Time?->toAtomString() }}">{{ $r6Time?->diffForHumans() }}</time>
             @include('posts._edit-history', ['post' => $post])
-            @if ($post->pinned_at && request()->routeIs('profiles.show'))<span title="Profile sabitlendi" aria-label="Profile sabitlendi"><x-redesign.icon name="pin" /> Sabitlendi</span>@endif
+            @if ($post->pinned_at && request()->routeIs('profiles.show'))<span role="img" title="Profile sabitlendi" aria-label="Profile sabitlendi" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;color:var(--muted)"><x-redesign.icon name="pin" :size="14" style="width:14px;height:14px" /></span>@endif
         </span>
     </div>
     <div class="r6-post-header-actions" @auth data-member-post-actions @else data-guest-post-actions @endauth>
