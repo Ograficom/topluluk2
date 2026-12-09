@@ -1923,12 +1923,13 @@ document.addEventListener('click', async event => {
 })();
 
 
-// Keep single landscape feed images at their natural aspect ratio across the card.
+// Keep landscape-only galleries compact; enlarge only galleries containing portrait photos.
 (() => {
-  const selector = '.yazi .medya-k:not(.galeri) > a.medya > img.post__media-image';
+  const selector = '.yazi .medya-k > a.medya > img.post__media-image';
   const orient = image => {
     if (!image.matches?.(selector) || !image.naturalWidth || !image.naturalHeight) return;
     image.classList.toggle('r6-feed-landscape', image.naturalWidth >= image.naturalHeight);
+    image.classList.toggle('r6-feed-portrait', image.naturalHeight > image.naturalWidth);
   };
   document.addEventListener('load', event => orient(event.target), true);
   document.querySelectorAll(selector).forEach(orient);
