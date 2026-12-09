@@ -77,6 +77,33 @@ class RedesignTest extends TestCase
         $this->getJson(route('notifications.feed'))->assertOk();
     }
 
+    public function test_not_found_uses_the_normal_three_column_layout(): void
+    {
+        config(['redesign.enabled' => true]);
+        [$user, $channel, $post] = $this->content();
+
+        foreach (['/bu-sayfa-yok-404', '/posts/bu-yazi-yok-404'] as $url) {
+            $this->get($url)->assertNotFound()
+                ->assertSee(self::MARKER, false)
+                ->assertSee('id="icerik"', false)
+                ->assertSee('class="kart bos"', false)
+                ->assertSee('>404</h1>', false)
+                ->assertSee('content="noindex,follow"', false)
+                ->assertSee($channel->name)
+                ->assertDontSee('Aradığın sayfa burada değil.');
+        }
+
+        $this->actingAs($user)->get('/bu-sayfa-yok-404')->assertNotFound()
+            ->assertSee('data-authenticated="true"', false)
+            ->assertSee('Abonelikler')
+            ->assertSee('>404</h1>', false);
+
+        config(['redesign.enabled' => false]);
+        $this->get('/bu-sayfa-yok-404')->assertNotFound()
+            ->assertDontSee(self::MARKER, false)
+            ->assertSee('>404</h1>', false);
+    }
+
     public function test_post_menu_follows_subscription_state_for_readers(): void
     {
         config(['redesign.enabled' => true]);
