@@ -8,6 +8,7 @@ use App\Models\RssSource;
 use App\Models\Tag;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -17,17 +18,22 @@ use Throwable;
 class ExternalRssReader
 {
     private const MAX_RESPONSE_BYTES = 2_097_152;
+    private const MAX_ARTICLE_REQUESTS = 6;
+    private int $articleRequestsRemaining = 0;
 
     public function fetchSource(RssSource $source): int
     {
+        $lock = Cache::lock('ografi.rss.source.'.$source->id, 900);
+        if (! $lock->get()) return 0;
+        $this->articleRequestsRemaining = self::MAX_ARTICLE_REQUESTS;
         try {
             $url = $this->validatedFeedUrl($source->url);
-            $response = $this->requestFeed($url);
+            [$response, $url] = $this->requestFeedWithFinalUrl($url);
 
             // NTV may reject direct requests from data-centre IPs with HTTP 403.
             // In that case, use Google News RSS restricted to the same NTV section.
-            if ($response->status() === 403 && $this->isNtvFeed($url)) {
-                $fallbackUrl = $this->ntvFallbackFeedUrl($url);
+            if ($response->status() === 403 && $this->isNtvFeed($source->url)) {
+                $fallbackUrl = $this->ntvFallbackFeedUrl($source->url);
                 $response = $this->requestFeed($fallbackUrl);
                 if ($response->successful()) {
                     $url = $fallbackUrl;
@@ -65,10 +71,19 @@ class ExternalRssReader
                 throw new RuntimeException('Desteklenmeyen akış biçimi. RSS 2.0 veya Atom 1.0 gerekli.');
             }
 
-            $saved = 0;
+            // Parse the feed without making one HTTP request per entry.
+            // Process current news first even if a feed is ordered oldest-first.
+            $candidates = [];
             foreach ($entries as $entry) {
+                if (count($candidates) >= 1000) break;
+                $item = $this->normalizeEntry($entry, $url, false);
+                if ($item !== null) $candidates[] = ['entry' => $entry, 'item' => $item];
+            }
+            usort($candidates, fn ($a, $b) => ($b['item']['published_at']?->getTimestamp() ?? 0) <=> ($a['item']['published_at']?->getTimestamp() ?? 0));
+            $saved = 0;
+            foreach ($candidates as $candidate) {
                 if ($saved >= 100) break;
-                $item = $this->normalizeEntry($entry, $url);
+                $item = $candidate['item'];
                 if ($item === null) {
                     continue;
                 }
@@ -85,10 +100,29 @@ class ExternalRssReader
                     'rss_source_id' => $source->id,
                     'guid_hash' => hash('sha256', $item['guid']),
                 ]);
-                $rssItem->fill($item);
-                $rssItem->save();
+                // Existing complete records need no article-page request. Missing
+                // metadata gets a bounded retry, with a cooldown for blocked sites.
+                if (! $rssItem->exists || ! $rssItem->image_url || empty($rssItem->tags) || blank($rssItem->summary) || $rssItem->summary === $rssItem->title) {
+                    $item = $this->normalizeEntry($candidate['entry'], $url, true) ?? $item;
+                }
+                $articleHost = strtolower((string) parse_url($item['link'] ?? '', PHP_URL_HOST));
+                if ($articleHost === 'cumhuriyet.com.tr' || str_ends_with($articleHost, '.cumhuriyet.com.tr')) continue;
 
-                if ($rssItem->published_post_id) {
+                if ($rssItem->exists) {
+                    // A temporary metadata failure must not erase already imported data.
+                    if (empty($item['image_urls'])) $item['image_urls'] = $rssItem->image_urls ?? [];
+                    if (empty($item['image_url'])) $item['image_url'] = $rssItem->image_url;
+                    if (empty($item['tags'])) $item['tags'] = $rssItem->tags ?? [];
+                    if (blank($item['summary']) || mb_strlen((string) $item['summary']) < mb_strlen((string) $rssItem->summary)) $item['summary'] = $rssItem->summary;
+                    if (blank($item['author'])) $item['author'] = $rssItem->author;
+                    if ($item['published_at'] === null) $item['published_at'] = $rssItem->published_at;
+                    if (parse_url($item['link'], PHP_URL_HOST) === 'news.google.com' && parse_url((string) $rssItem->link, PHP_URL_HOST) !== 'news.google.com') $item['link'] = $rssItem->link;
+                }
+                $rssItem->fill($item);
+                $changed = $rssItem->isDirty();
+                if ($changed) $rssItem->save();
+
+                if ($changed && $rssItem->published_post_id) {
                     $this->syncPublishedPostAssets($rssItem);
                 }
 
@@ -128,6 +162,8 @@ class ExternalRssReader
             ])->save();
 
             throw $exception;
+        } finally {
+            $lock->release();
         }
     }
 
@@ -140,8 +176,9 @@ class ExternalRssReader
                 $result['sources']++;
                 try {
                     $result['items'] += $this->fetchSource($source);
-                } catch (Throwable) {
+                } catch (Throwable $exception) {
                     $result['errors']++;
+                    Log::warning('RSS source refresh failed', ['source_id' => $source->id, 'source' => $source->name, 'error' => $exception->getMessage()]);
                 }
             }
         });
@@ -302,18 +339,18 @@ class ExternalRssReader
      * The final URL is important for Google News RSS links, which redirect
      * to the original publisher's article page.
      */
-    private function requestFeedWithFinalUrl(string $url): array
+    private function requestFeedWithFinalUrl(string $url, int $timeout = 20, int $maxRedirects = 5): array
     {
         $url = $this->validatedFeedUrl($url);
         $response = null;
 
-        for ($redirect = 0; $redirect <= 5; $redirect++) {
+        for ($redirect = 0; $redirect <= $maxRedirects; $redirect++) {
             $origin = (parse_url($url, PHP_URL_SCHEME) ?: 'https').'://'.parse_url($url, PHP_URL_HOST).'/';
 
             $response = Http::withOptions([
                 'allow_redirects' => false,
                 'verify' => true,
-            ])->connectTimeout(7)->timeout(20)->withHeaders([
+            ])->connectTimeout(min(7, $timeout))->timeout($timeout)->withHeaders([
                 'Accept' => 'text/html,application/xhtml+xml,application/rss+xml,application/atom+xml,application/xml;q=0.9,*/*;q=0.8',
                 'Accept-Language' => 'tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7',
                 'Cache-Control' => 'no-cache',
@@ -326,7 +363,7 @@ class ExternalRssReader
                 return [$response, $url];
             }
 
-            if ($redirect === 5) {
+            if ($redirect === $maxRedirects) {
                 throw new RuntimeException('Kaynak çok fazla yönlendirme yaptı.');
             }
 
@@ -411,7 +448,7 @@ class ExternalRssReader
         return null;
     }
 
-    private function normalizeEntry(SimpleXMLElement $entry, string $feedUrl): ?array
+    private function normalizeEntry(SimpleXMLElement $entry, string $feedUrl, bool $enrich = true): ?array
     {
         $atom = $entry->children('http://www.w3.org/2005/Atom');
         $title = trim((string) ($entry->title ?? $atom->title ?? ''));
@@ -527,8 +564,8 @@ class ExternalRssReader
         // Cumhuriyet's public RSS supplies summaries, not the complete article.
         // When the publisher has authorized full-text republication, attempt to
         // extract the article body from the linked page as well as its metadata.
-        if ($isCumhuriyetArticle || $imageUrls === [] || $tags === [] || $this->plainText($content) === $this->plainText($title) || str_contains($articleHost, 'news.google.com')) {
-            $articleMetadata = $this->fetchArticleMetadata($link);
+        if ($enrich && ! $isCumhuriyetArticle && ($imageUrls === [] || $tags === [] || $this->plainText($content) === '' || $this->plainText($content) === $this->plainText($title) || str_contains($articleHost, 'news.google.com'))) {
+            $articleMetadata = $this->cachedArticleMetadata($link);
             if ($articleMetadata !== []) {
                 if (! empty($articleMetadata['url']) && ! str_contains((string) parse_url($link, PHP_URL_HOST), 'news.google.com')) {
                     $link = $articleMetadata['url'];
@@ -567,10 +604,22 @@ class ExternalRssReader
         ];
     }
 
+    private function cachedArticleMetadata(string $articleUrl): array
+    {
+        $key = 'ografi.rss.article.v1.'.hash('sha256', $articleUrl);
+        $cached = Cache::get($key);
+        if (is_array($cached)) return $cached;
+        if ($this->articleRequestsRemaining <= 0) return [];
+        $this->articleRequestsRemaining--;
+        $metadata = $this->fetchArticleMetadata($articleUrl);
+        Cache::put($key, $metadata, now()->addMinutes($metadata === [] ? 30 : 360));
+        return $metadata;
+    }
+
     private function fetchArticleMetadata(string $articleUrl): array
     {
         try {
-            [$response, $finalUrl] = $this->requestFeedWithFinalUrl($articleUrl);
+            [$response, $finalUrl] = $this->requestFeedWithFinalUrl($articleUrl, 6, 2);
             if (! $response || ! $response->successful()) {
                 Log::warning('RSS article page request failed', [
                     'url' => $articleUrl,
