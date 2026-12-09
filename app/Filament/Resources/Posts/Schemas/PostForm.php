@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts\Schemas;
 
 use App\Models\Channel;
+use App\Models\Post;
 use App\Models\Tag;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\View;
 use Illuminate\Support\Str;
 
 class PostForm
@@ -50,6 +52,9 @@ class PostForm
             Toggle::make('is_adult')->label('18+ içerik')
                 ->helperText('Yetişkinlere yönelik içerikler, yaş filtresi kapalı kullanıcılara gizlenir.')
                 ->default(false),
+            View::make('filament.posts.social-share')
+                ->visible(fn (?Post $record): bool => $record !== null && $record->exists)
+                ->columnSpanFull(),
         ]);
     }
 }
