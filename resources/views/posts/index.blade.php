@@ -118,7 +118,12 @@
         @endif
 
         @if (isset($adPositions[$loop->iteration]))
-            @include('advertisements._card', ['ad' => $feedAds->get($adPositions[$loop->iteration])])
+            @php($placementAd = $feedAds->get($adPositions[$loop->iteration]))
+            @if (\App\Support\AdContentSafety::allowsCampaign($placementAd, 'feed'))
+                @include('advertisements._card', ['ad' => $placementAd])
+            @else
+                <article class="card post post--sponsored" aria-label="Reklam alanı"><section class="card-body"><span class="small color-gray">Sponsorlu içerik</span><div aria-hidden="true" style="min-height:110px"></div></section></article>
+            @endif
         @endif
     @empty
         <section class="card card-body empty-state">
