@@ -174,16 +174,39 @@ class Post extends Model
     /** Author-provided descriptions keyed by the rendered image URL. */
     public function imageSeoDescriptions(): array
     {
+        return $this->imageSeoValues('alt');
+    }
+
+    public function imageSeoCaptions(): array
+    {
+        return $this->imageSeoValues('caption');
+    }
+
+    public function coverSeoValue(string $key): string
+    {
+        if (! in_array($key, ['alt', 'caption'], true) || ! $this->cover_image) return '';
+        $data = json_decode((string) $this->body, true);
+        $meta = $data['coverSeo'] ?? null;
+        if (! is_array($meta) || ($meta['path'] ?? null) !== $this->cover_image || ! is_string($meta[$key] ?? null)) return '';
+
+        return self::normalizeImageAlt($meta[$key]);
+    }
+
+    private function imageSeoValues(string $key): array
+    {
         $data = json_decode((string) $this->body, true);
         $images = $this->galleryImageMap();
         $descriptions = [];
         foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
             if (! is_array($block) || ($block['type'] ?? '') !== 'postImage') continue;
             $path = data_get($block, 'data.path');
-            $alt = data_get($block, 'data.alt');
-            if (! is_string($path) || ! isset($images[$path]) || ! is_string($alt)) continue;
-            $alt = self::normalizeImageAlt($alt);
-            if ($alt !== '') $descriptions[$images[$path]] = $alt;
+            $value = data_get($block, 'data.'.$key);
+            if (! is_string($path) || ! isset($images[$path]) || ! is_string($value)) continue;
+            $value = self::normalizeImageAlt($value);
+            if ($value !== '') $descriptions[$images[$path]] = $value;
+        }
+        if (($cover = $this->coverImageUrl()) && ($value = $this->coverSeoValue($key)) !== '') {
+            $descriptions[$cover] = $value;
         }
 
         return $descriptions;
