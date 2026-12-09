@@ -892,13 +892,13 @@
     if (!panel) return;
 
     const keys = ['preferences', 'analytics', 'marketing'];
-    const storageKey = 'ografi_cookie_consent_v1';
+    const storageKey = 'ografi_cookie_consent_v2';
     const root = document.querySelector('[data-cookie-consent]');
 
     const readConsent = () => {
         try {
             const value = JSON.parse(localStorage.getItem(storageKey) || 'null');
-            return value && value.version === 1 && value.categories ? value : null;
+            return value && value.version === 2 && value.categories && Number.isFinite(Date.parse(value.updatedAt)) && Date.now() >= Date.parse(value.updatedAt) && Date.now() - Date.parse(value.updatedAt) < 15552000000 ? value : null;
         } catch {
             return null;
         }
