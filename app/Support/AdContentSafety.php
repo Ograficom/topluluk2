@@ -30,7 +30,7 @@ final class AdContentSafety
         }
 
         try {
-            $primary = collect($posts);
+            $primary = collect(is_array($posts) ? $posts : iterator_to_array($posts, false));
             if ($primary->isEmpty()) {
                 return;
             }
@@ -50,6 +50,12 @@ final class AdContentSafety
                     || ! $comment->post || self::postBlocked($comment->post, $words, $commentWords)) {
                     return;
                 }
+            }
+
+            // Also deny if any flagged comment belongs to the main detail post, even if moderation hides it.
+            if (request()->routeIs('posts.show')
+                && Comment::query()->whereIn('post_id', $primary->pluck('id'))->where('is_spam', true)->exists()) {
+                return;
             }
 
             $attributes->set(self::ALLOWED, true);
