@@ -16,7 +16,13 @@ class EditUser extends EditRecord
 
     protected function getHeaderActions(): array
     {
+        return [];
+    }
+
+    protected function getFormActions(): array
+    {
         return [
+            ...parent::getFormActions(),
             Action::make('deleteUser')
                 ->label('Kullanıcıyı sil')
                 ->icon('heroicon-o-trash')
