@@ -82,7 +82,7 @@ class AdContentSafetyTest extends TestCase
         }
 
         $post->update(['is_adult' => false]);
-        $settings = SiteSetting::current();
+        $settings = SiteSetting::query()->firstOrCreate(['id' => 1], ['brand_name' => 'OgraFi']);
         $this->assertNotNull($settings);
         $settings->forceFill(['comment_spam_words' => ['yasakörnek']])->save();
         $comment = Comment::create([
