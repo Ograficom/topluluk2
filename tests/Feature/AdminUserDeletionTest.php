@@ -1,0 +1,49 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Models\User;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdminUserDeletionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_close_a_member_account_from_the_edit_page(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $member = User::factory()->create(['is_admin' => false]);
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(EditUser::class, ['record' => $member->getRouteKey()])
+            ->assertActionVisible('deleteUser')
+            ->callAction('deleteUser');
+
+        $this->assertSoftDeleted($member);
+        $this->assertDatabaseHas('account_deletion_requests', [
+            'user_id' => $member->id,
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_administrator_accounts_are_protected(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $other = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        foreach ([$admin, $other] as $protected) {
+            Livewire::test(EditUser::class, ['record' => $protected->getRouteKey()])
+                ->assertActionHidden('deleteUser');
+            $this->assertFalse($protected->fresh()->trashed());
+        }
+
+        $this->assertDatabaseCount('account_deletion_requests', 0);
+    }
+}
