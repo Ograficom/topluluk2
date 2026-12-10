@@ -910,7 +910,7 @@ class RepostFeedTest extends TestCase
             'excerpt' => 'Güncellenen açıklama.',
             'body' => 'Güncellenen yazı içeriği.',
             'tags' => 'laravel, php',
-        ])->assertRedirect('/posts/guncellenen-yazi');
+        ])->assertRedirect(route('posts.show', $post));
 
         $post->refresh();
         $this->assertSame('Güncellenen yazı içeriği.', $post->body);
@@ -946,7 +946,8 @@ class RepostFeedTest extends TestCase
         Storage::fake('public');
         $channel = Channel::create(['name' => 'Paylaşım', 'slug' => 'paylasim', 'is_active' => true]);
         $cover = 'posts/share-cover.png';
-        Storage::disk('public')->put($cover, file_get_contents(UploadedFile::fake()->image('cover.png', 1200, 630)->getPathname()));
+        $uploadedCover = UploadedFile::fake()->image('cover.png', 1200, 630);
+        Storage::disk('public')->put($cover, file_get_contents($uploadedCover->getPathname()));
         $post = $this->createPost($channel, ['cover_image' => $cover, 'audience' => 'public']);
 
         foreach ([false, true] as $redesign) {

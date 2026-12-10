@@ -218,7 +218,20 @@ class AccountSettingsTest extends TestCase
         [$author, $post] = $this->authorWithPost();
         $reader = User::factory()->create();
 
-        // Yan sütundaki reklam kutusu (redesign/r6/sag: sidebar-ad-widget; 6 Aralık'tan beri boş "reklam ver" kutusu yok).
+        // A real deliverable placement is required; there is no default empty ad box.
+        \App\Models\Advertisement::create([
+            'user_id' => $author->id,
+            'advertiser_company_name' => 'Test company',
+            'title' => 'Test sidebar campaign',
+            'description' => 'Test advertisement',
+            'target_url' => 'https://example.com',
+            'status' => 'approved',
+            'billing_type' => 'free',
+            'payment_status' => 'pending',
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addDay(),
+            'show_in_sidebar_widget' => true,
+        ]);
         $this->actingAs($reader)->get(route('posts.index'))->assertOk()->assertSee('sidebar-ad-widget', false)->assertDontSee('class="pro-r"', false);
 
         $author->forceFill(['pro_until' => now()->addMonth()])->save();
