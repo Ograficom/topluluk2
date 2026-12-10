@@ -24,6 +24,7 @@ class EditUser extends EditRecord
         return [
             ...parent::getFormActions(),
             Action::make('deleteUser')
+                ->button()
                 ->label('Kullanıcıyı sil')
                 ->icon('heroicon-o-trash')
                 ->color('danger')
