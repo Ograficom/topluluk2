@@ -21,6 +21,10 @@ class AdminUserDeletionTest extends TestCase
         $this->actingAs($admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
+        $this->get('/admin/users/'.$member->getRouteKey().'/edit')
+            ->assertOk()
+            ->assertSee('Kullanıcıyı sil');
+
         Livewire::test(EditUser::class, ['record' => $member->getRouteKey()])
             ->assertSee('Kullanıcıyı sil')
             ->assertActionVisible(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'))
