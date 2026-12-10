@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -21,8 +22,8 @@ class AdminUserDeletionTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(EditUser::class, ['record' => $member->getRouteKey()])
-            ->assertActionVisible('deleteUser')
-            ->callAction('deleteUser');
+            ->assertActionVisible(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'))
+            ->callAction(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'));
 
         $this->assertSoftDeleted($member);
         $this->assertDatabaseHas('account_deletion_requests', [
@@ -40,7 +41,7 @@ class AdminUserDeletionTest extends TestCase
 
         foreach ([$admin, $other] as $protected) {
             Livewire::test(EditUser::class, ['record' => $protected->getRouteKey()])
-                ->assertActionHidden('deleteUser');
+                ->assertActionHidden(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'));
             $this->assertFalse($protected->fresh()->trashed());
         }
 
