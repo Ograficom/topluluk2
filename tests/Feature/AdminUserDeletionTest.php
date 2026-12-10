@@ -22,6 +22,7 @@ class AdminUserDeletionTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(EditUser::class, ['record' => $member->getRouteKey()])
+            ->assertSee('Kullanıcıyı sil')
             ->assertActionVisible(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'))
             ->callAction(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'));
 
@@ -41,7 +42,7 @@ class AdminUserDeletionTest extends TestCase
 
         foreach ([$admin, $other] as $protected) {
             Livewire::test(EditUser::class, ['record' => $protected->getRouteKey()])
-                ->assertActionHidden(TestAction::make('deleteUser')->schemaComponent('form-actions', schema: 'content'));
+                ->assertDontSee('Kullanıcıyı sil');
             $this->assertFalse($protected->fresh()->trashed());
         }
 
