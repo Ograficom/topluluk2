@@ -1132,7 +1132,8 @@ body.eski-sayfa .duzen{grid-template-columns:220px minmax(0,1010px)}
 .galeri{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:20px -20px 0;padding:0 20px}
 .galeri::-webkit-scrollbar{display:none}
 .galeri > .medya{flex:0 0 86%;scroll-snap-align:center;position:relative}
-.galeri-say{position:absolute;right:10px;top:10px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px var(--font)}
+.galeri-say{position:absolute;right:10px;top:10px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font:500 13px/18px var(--font);opacity:0;transition:opacity .2s;pointer-events:none}
+.galeri.is-scrolling .galeri-say{opacity:1}
 /* 18+ kapağı (Enes'in örneği, dtf ve Telegram gibi): kutuyu ilk görselin çok bulanık kopyası doldurur (.sansur-arka;
    görsel yoksa arkadaki bulanıklaşır), üstünde kıpırdayan kıvılcımlar (sansur.js canvas'a çizer; betik yoksa ::before'daki
    duran noktalar), ortada 18+ ve Göster. Kapağın her yerine basınca açılır. */
