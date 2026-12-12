@@ -4,7 +4,7 @@
 @section('description', $page->meta_description ?: $page->title.' — OgraFi hakkında bilgiler, topluluk politikaları ve site içerikleri.')
 @section('canonical', $page->canonical_url ?: route('pages.show', $page->slug))
 @section('robots', ($page->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
-@section('og_type', 'article')
+@section('og_type', 'website')
 @push('head')
     @include('pages._skeleton')
     <script type="application/ld+json">
@@ -15,6 +15,12 @@
             'description' => $page->meta_description ?: $page->title,
             'url' => $page->canonical_url ?: route('pages.show', $page->slug),
             'inLanguage' => 'tr-TR',
+            'datePublished' => ($page->published_at ?? $page->created_at)?->toAtomString(),
+            'dateModified' => $page->updated_at?->toAtomString(),
+            'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => $brandName, 'item' => route('posts.index')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $page->title, 'item' => route('pages.show', $page->slug)],
+            ]],
             'isPartOf' => ['@type' => 'WebSite', 'name' => $brandName, 'url' => route('posts.index')],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
@@ -23,7 +29,7 @@
     @section('seo_keywords', $page->meta_keywords)
 @endif
 @if (filled($page->og_image))
-    @section('seo_image', $page->og_image)
+    @section('seo_image', filter_var($page->og_image, FILTER_VALIDATE_URL) ? $page->og_image : \Illuminate\Support\Facades\Storage::disk('public')->url($page->og_image))
 @endif
 
 @push('head')

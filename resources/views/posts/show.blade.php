@@ -85,7 +85,7 @@
             'datePublished' => $post->published_at?->toAtomString(),
             'dateModified' => ($post->updated_at ?: $post->published_at)?->toAtomString(),
             'author' => $post->user ? ['@type' => 'Person', 'name' => $post->user->displayName(), 'url' => route('profiles.show', $post->user)] : ['@type' => 'Organization', 'name' => 'OgraFi'],
-            'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/'), 'logo' => ['@type' => 'ImageObject', 'url' => asset('assets/img/meta/pwa-icon-512.png')]],
             'image' => $postSeoImages !== [] ? array_map(fn ($url) => array_filter(['@type' => 'ImageObject', 'contentUrl' => $url, 'caption' => $postSeoCaptions[$url] ?? $postSeoDescriptions[$url] ?? null], fn ($value) => $value !== null), $postSeoImages) : null,
             'articleSection' => $post->channel?->name,
             'keywords' => $postSeoTags->isNotEmpty() ? $postSeoTags->all() : null,

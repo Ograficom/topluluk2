@@ -14,11 +14,17 @@
             'description' => 'OgraFi topluluk forumundaki ilgi alanı kanalları ve kategoriler.',
             'url' => route('channels.index'),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
+            'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('posts.index')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Forum Kanalları', 'item' => route('channels.index')],
+            ]],
+            'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => collect($channels->items())->values()->map(fn ($c, $i) => [
+                '@type' => 'ListItem', 'position' => ($channels->firstItem() ?? 1) + $i, 'url' => route('channels.show', $c), 'name' => $c->name,
+            ])->all()],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
 @endpush
 
-@section('title', 'Kanallar')
 
 @section('content')
     <section class="subscriptions__section card card-body">

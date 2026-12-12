@@ -23,6 +23,9 @@
             'description' => \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' forumundaki güncel konular ve topluluk paylaşımları.')), 300, ''),
             'url' => route('channels.show', $channel),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
+            'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $posts->getCollection()->values()->map(fn ($p, $i) => [
+                '@type' => 'ListItem', 'position' => ($posts->firstItem() ?? 1) + $i, 'url' => route('posts.show', $p), 'name' => $p->title,
+            ])->all()],
             'breadcrumb' => [
                 '@type' => 'BreadcrumbList',
                 'itemListElement' => [
