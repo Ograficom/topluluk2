@@ -41,11 +41,17 @@ class SitePageForm
                 ]),
             TextInput::make('meta_title')
                 ->label('SEO başlığı')
-                ->maxLength(255),
+                ->maxLength(255)
+                ->live(debounce: 400)
+                ->hint(fn (?string $state): string => mb_strlen((string) $state).' / 60 karakter')
+                ->helperText('Boş bırakılırsa sayfa başlığı kullanılır. Önerilen: 50–60 karakter.'),
             Textarea::make('meta_description')
                 ->label('SEO açıklaması')
                 ->rows(3)
                 ->maxLength(500)
+                ->live(debounce: 400)
+                ->hint(fn (?string $state): string => mb_strlen((string) $state).' / 160 karakter')
+                ->helperText('Boş bırakılırsa sayfa içeriğinin ilk cümleleri kullanılır. Önerilen: 140–160 karakter.')
                 ->columnSpanFull(),
             TextInput::make('meta_keywords')
                 ->label('SEO anahtar kelimeleri')
