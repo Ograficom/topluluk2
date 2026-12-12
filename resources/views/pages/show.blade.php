@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
 @section('title', $page->meta_title ?: $page->title)
-@section('description', $page->meta_description ?: $page->title.' — OgraFi hakkında bilgiler, topluluk politikaları ve site içerikleri.')
+@php
+    $pageAutoDescription = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode((string) $page->content, ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?? '');
+@endphp
+@section('description', $page->meta_description ?: ($pageAutoDescription !== '' ? \Illuminate\Support\Str::limit($pageAutoDescription, 157, '...') : $page->title.' — OgraFi hakkında bilgiler, topluluk politikaları ve site içerikleri.'))
 @section('canonical', $page->canonical_url ?: route('pages.show', $page->slug))
 @section('robots', ($page->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
 @section('og_type', 'website')
@@ -12,7 +15,7 @@
             '@@context' => 'https://schema.org',
             '@type' => 'WebPage',
             'name' => $page->meta_title ?: $page->title,
-            'description' => $page->meta_description ?: $page->title,
+            'description' => $page->meta_description ?: ($pageAutoDescription !== '' ? \Illuminate\Support\Str::limit($pageAutoDescription, 300, '') : $page->title),
             'url' => $page->canonical_url ?: route('pages.show', $page->slug),
             'inLanguage' => 'tr-TR',
             'datePublished' => ($page->published_at ?? $page->created_at)?->toAtomString(),

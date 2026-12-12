@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $channel->meta_title ?: $channel->name.' Forumu ve Güncel Konular')
-@section('description', \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' kanalındaki güncel forum yazılarını, soruları ve topluluk yorumlarını keşfedin.')), 160, ''))
+@section('title', ($channel->meta_title ?: $channel->name.' Forumu ve Güncel Konular').($posts->currentPage() > 1 ? ' - Sayfa '.$posts->currentPage() : ''))
+@section('description', \Illuminate\Support\Str::limit(trim(strip_tags(($posts->currentPage() > 1 ? $channel->name.' kanalı, sayfa '.$posts->currentPage().': ' : '').($channel->meta_description ?: $channel->description ?: $channel->name.' kanalındaki güncel forum yazılarını, soruları ve topluluk yorumlarını keşfedin.'))), 160, ''))
 @section('canonical', $channel->canonical_url ?: route('channels.show', $channel))
 @section('robots', ($channel->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
 @if (filled($channel->meta_keywords))

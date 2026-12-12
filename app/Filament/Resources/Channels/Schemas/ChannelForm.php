@@ -92,6 +92,8 @@ class ChannelForm
                             ->label('SEO başlığı')
                             ->placeholder('Boş bırakılırsa kanal adı kullanılır')
                             ->maxLength(255)
+                            ->live(debounce: 400)
+                            ->hint(fn (?string $state): string => mb_strlen((string) $state).' / 60 karakter')
                             ->helperText('Önerilen uzunluk: yaklaşık 50–60 karakter.'),
 
                         TextInput::make('canonical_url')
@@ -106,6 +108,8 @@ class ChannelForm
                             ->placeholder('Kanalı arama sonuçlarında tanıtacak kısa açıklama.')
                             ->rows(3)
                             ->maxLength(500)
+                            ->live(debounce: 400)
+                            ->hint(fn (?string $state): string => mb_strlen((string) $state).' / 160 karakter')
                             ->helperText('Önerilen uzunluk: yaklaşık 140–160 karakter.')
                             ->columnSpanFull(),
 
