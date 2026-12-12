@@ -5,6 +5,24 @@
 @section('canonical', route('tags.show', ['tag' => $tagRecord->slug]))
 @section('robots', $posts->total() > 0 ? 'index,follow' : 'noindex,follow')
 
+@push('head')
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => '#'.$tag,
+            'description' => 'OgraFi üzerinde #'.$tag.' etiketiyle yayınlanan yazılar.',
+            'url' => route('tags.show', ['tag' => $tagRecord->slug]),
+            'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
+            'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('posts.index')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Etiket bulutu', 'item' => route('tags.index')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => '#'.$tag, 'item' => route('tags.show', ['tag' => $tagRecord->slug])],
+            ]],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+    </script>
+@endpush
+
 @section('content')
     <section class="hero">
         <h1 class="h2 hero__title">#{{ $tag }}</h1>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $channel->meta_title ?: $channel->name.' Forumu ve Güncel Konular')
-@section('description', \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' kanalındaki güncel forum yazılarını, soruları ve topluluk yorumlarını keşfedin.')), 160, ''))
+@section('title', ($channel->meta_title ?: $channel->name.' Forumu ve Güncel Konular').($posts->currentPage() > 1 ? ' - Sayfa '.$posts->currentPage() : ''))
+@section('description', \Illuminate\Support\Str::limit(trim(strip_tags(($posts->currentPage() > 1 ? $channel->name.' kanalı, sayfa '.$posts->currentPage().': ' : '').($channel->meta_description ?: $channel->description ?: $channel->name.' kanalındaki güncel forum yazılarını, soruları ve topluluk yorumlarını keşfedin.'))), 160, ''))
 @section('canonical', $channel->canonical_url ?: route('channels.show', $channel))
 @section('robots', ($channel->robots_index ?? true) ? 'index,follow' : 'noindex,follow')
 @if (filled($channel->meta_keywords))
@@ -23,6 +23,9 @@
             'description' => \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' forumundaki güncel konular ve topluluk paylaşımları.')), 300, ''),
             'url' => route('channels.show', $channel),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
+            'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $posts->getCollection()->values()->map(fn ($p, $i) => [
+                '@type' => 'ListItem', 'position' => ($posts->firstItem() ?? 1) + $i, 'url' => route('posts.show', $p), 'name' => $p->title,
+            ])->all()],
             'breadcrumb' => [
                 '@type' => 'BreadcrumbList',
                 'itemListElement' => [
