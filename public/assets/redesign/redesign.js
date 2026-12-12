@@ -1328,7 +1328,14 @@
     if (next) next.disabled = gallery.scrollLeft >= gallery.scrollWidth - gallery.clientWidth - 2;
   };
   document.addEventListener('scroll', event => {
-    if (event.target.matches?.('[data-r6-gallery]')) update(event.target);
+    if (event.target.matches?.('[data-r6-gallery]')) {
+      update(event.target);
+      // Sayaç yalnız kaydırırken görünür, durunca kaybolur.
+      const g = event.target;
+      g.classList.add('is-scrolling');
+      clearTimeout(g._sayacTimer);
+      g._sayacTimer = setTimeout(() => g.classList.remove('is-scrolling'), 1200);
+    }
   }, true);
   document.addEventListener('click', event => {
     const arrow = event.target.closest?.('[data-r6-gallery-step]');
