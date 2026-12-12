@@ -249,6 +249,7 @@ Route::get('/gorevler', [TaskController::class, 'index'])->name('tasks.index');
 Route::get('/koleksiyon', [CollectionController::class, 'index'])->name('collection.index');
 Route::get('/site-branding/logo', [SiteBrandingController::class, 'logo'])->name('site-branding.logo');
 Route::get('/site-branding/favicon', [SiteBrandingController::class, 'favicon'])->name('site-branding.favicon');
+Route::get('/site-branding/share-image', [SiteBrandingController::class, 'shareImage'])->name('site-branding.share-image');
 Route::get('/last-posts', [CommunityController::class, 'latestPosts'])->name('posts.latest');
 Route::get('/last-comments', [CommunityController::class, 'latestComments'])->name('comments.latest');
 Route::get('/tags', [CommunityController::class, 'tags'])->name('tags.index');

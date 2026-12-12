@@ -63,17 +63,16 @@
         $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
         $seoImage = trim($__env->yieldContent('seo_image'));
         if ($seoImage === '') {
-            $defaultSeoImage = $seoSettings?->seo_og_image;
-            $seoImage = filled($defaultSeoImage)
-                ? (filter_var($defaultSeoImage, FILTER_VALIDATE_URL)
-                    ? $defaultSeoImage
-                    : \Illuminate\Support\Facades\Storage::disk('public')->url($defaultSeoImage))
-                : ($brandLogoUrl ?? asset('assets/img/meta/logo.svg'));
+            // Varsayılan paylaşım görseli /storage sembolik bağına ve APP_URL'e bağlı kalmadan
+            // Laravel rotasından mutlak URL ile verilir; boyut bilgisi doğrudan diskten okunur.
+            $seoImageDetails = $seoSettings?->shareImageDetails() ?? [];
+            $seoImage = $seoSettings?->shareImageUrl()
+                ?? ($brandLogoUrl ? url($brandLogoUrl) : asset('assets/img/meta/logo.svg'));
         }
         // Public post previews must be usable by crawlers without JavaScript or cookies.
         $seoPostPreview = request()->routeIs('posts.show') && trim($__env->yieldContent('og_type')) === 'article';
-        $seoImageDetails = [];
-        if ($seoPostPreview) {
+        $seoImageDetails ??= [];
+        if ($seoPostPreview && blank($seoImageDetails)) {
             // SVG is not a supported Facebook preview image. Keep the article's real
             // photo first; use our existing raster icon only for an SVG fallback.
             if (blank(trim($__env->yieldContent('seo_image'))) && preg_match('/\.svg(?:\?|$)/i', $seoImage)) {
@@ -120,15 +119,13 @@
     <meta property="og:description" content="{{ $seoDescription }}">
     <meta property="og:url" content="{{ $seoCanonical }}">
     <meta property="og:image" content="{{ $seoImage }}">
-    @if ($seoPostPreview)
-        @if (str_starts_with($seoImage, 'https://'))
-            <meta property="og:image:secure_url" content="{{ $seoImage }}">
-        @endif
-        @if (isset($seoImageDetails['type'], $seoImageDetails['width'], $seoImageDetails['height']))
-            <meta property="og:image:type" content="{{ $seoImageDetails['type'] }}">
-            <meta property="og:image:width" content="{{ $seoImageDetails['width'] }}">
-            <meta property="og:image:height" content="{{ $seoImageDetails['height'] }}">
-        @endif
+    @if (str_starts_with($seoImage, 'https://'))
+        <meta property="og:image:secure_url" content="{{ $seoImage }}">
+    @endif
+    @if (isset($seoImageDetails['type'], $seoImageDetails['width'], $seoImageDetails['height']))
+        <meta property="og:image:type" content="{{ $seoImageDetails['type'] }}">
+        <meta property="og:image:width" content="{{ $seoImageDetails['width'] }}">
+        <meta property="og:image:height" content="{{ $seoImageDetails['height'] }}">
     @endif
     @if (filled(trim($__env->yieldContent('seo_image_alt'))))
         <meta property="og:image:alt" content="{{ trim($__env->yieldContent('seo_image_alt')) }}">
@@ -295,9 +292,9 @@
         };
     </script>
     <script src="{{ asset('assets/libs/sharer/sharer.min.js') }}"></script>
-    <script src="{{ asset('assets/js/app.js') }}?v=20261202-scroll-dock"></script>
-    <script src="{{ asset('assets/js/init.js') }}?v={{ @filemtime(public_path('assets/js/init.js')) }}"></script>
-    <script src="{{ asset('assets/redesign/redesign.js') }}?v={{ @filemtime(public_path('assets/redesign/redesign.js')) }}"></script>
+    <script src="{{ \App\Support\MinifiedAsset::url('assets/js/app.js') }}"></script>
+    <script src="{{ \App\Support\MinifiedAsset::url('assets/js/init.js') }}"></script>
+    <script src="{{ \App\Support\MinifiedAsset::url('assets/redesign/redesign.js') }}"></script>
     <script src="{{ asset('assets/redesign/sansur.js') }}?v={{ @filemtime(public_path('assets/redesign/sansur.js')) }}"></script>
     @auth
         {{-- Bildirim akışı ve çevrimiçi sinyali 'verified' grubunda: e-postasını doğrulamamış kullanıcıda istenmez (403 olurdu). --}}

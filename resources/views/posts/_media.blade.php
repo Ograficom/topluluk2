@@ -66,7 +66,7 @@
         @endif
         @foreach ($mediaUrls as $mediaUrl)
             <div class="f-carousel__slide">
-                <a href="{{ $mediaUrl }}" data-post-image-group="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
+                <a href="{{ $mediaUrl }}" data-post-image-group="{{ $mediaGroup }}" @unless($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="{{ trim('Görseli büyüt: '.Str::limit((string) ($censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions)), 90, '…'), ': ') }}{{ $mediaUrls->count() > 1 ? ' ('.$loop->iteration.'/'.$mediaUrls->count().')' : '' }}">
                     <img src="{{ $mediaUrl }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
                 </a>
             </div>

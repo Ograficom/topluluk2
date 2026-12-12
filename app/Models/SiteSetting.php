@@ -70,6 +70,44 @@ class SiteSetting extends Model
         return (bool) (static::current()?->getAttribute('advertisement_creation_enabled') ?? true);
     }
 
+    /** Varsayılan sosyal paylaşım görselinin mutlak URL'i (yoksa null). */
+    public function shareImageUrl(): ?string
+    {
+        $path = $this->seo_og_image;
+        if (blank($path)) return null;
+        if (filter_var($path, FILTER_VALIDATE_URL)) return $path;
+        if (! \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) return null;
+
+        // Dosya değişince sosyal ağların önbelleği de yenilensin diye sürüm parametresi eklenir.
+        $url = route('site-branding.share-image', ['v' => substr(md5($path), 0, 10)]);
+
+        // Site HTTPS ile yayındaysa crawler'lara her zaman HTTPS adres verilir.
+        if (str_starts_with((string) config('app.url'), 'https://') || request()->isSecure()) {
+            $url = preg_replace('#^http://#', 'https://', $url);
+        }
+
+        return $url;
+    }
+
+    /** Varsayılan paylaşım görselinin genişlik, yükseklik ve MIME bilgisi. */
+    public function shareImageDetails(): array
+    {
+        $path = $this->seo_og_image;
+        if (blank($path) || filter_var($path, FILTER_VALIDATE_URL)) return [];
+
+        try {
+            $disk = \Illuminate\Support\Facades\Storage::disk('public');
+            if (! $disk->exists($path)) return [];
+            $info = @getimagesize($disk->path($path));
+        } catch (\Throwable) {
+            return [];
+        }
+
+        if (! is_array($info) || ! in_array($info['mime'] ?? '', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) return [];
+
+        return ['width' => $info[0], 'height' => $info[1], 'type' => $info['mime']];
+    }
+
     public static function current(): ?self
     {
         return static::query()->find(1);

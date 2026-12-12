@@ -9,7 +9,7 @@
                 @if (! auth()->user()?->show_adult_content && in_array($url, $post->adultImageUrls(), true))
                     @include('posts._adult-photo', ['url' => $url, 'post' => $post])
                 @else
-                <a href="{{ $url }}" data-post-image-group="post-images-{{ $post->id }}" @unless($post->is_adult && ! auth()->user()?->show_adult_content) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
+                <a href="{{ $url }}" data-post-image-group="post-images-{{ $post->id }}" @unless($post->is_adult && ! auth()->user()?->show_adult_content) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="{{ trim('Görseli büyüt: '.Str::limit((string) $post->galleryImageAltText($url, $imageSeoDescriptions), 90, '…'), ': ') }}{{ count($urls) > 1 ? ' ('.$loop->iteration.'/'.count($urls).')' : '' }}">
                     @php($imageSize = $post->imageDimensions($url))
                     <img src="{{ $url }}" alt="{{ $post->galleryImageAltText($url, $imageSeoDescriptions) }}" @if ($imageSize) width="{{ $imageSize['width'] }}" height="{{ $imageSize['height'] }}" @endif loading="lazy" decoding="async">
                 </a>

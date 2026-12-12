@@ -340,8 +340,48 @@ function loadPlayerjs(src) {
   return playerjsLoader;
 }
 
+// YouTube bağlantıları PlayerJS yerine çerezsiz (youtube-nocookie.com) iframe ile açılır;
+// böylece sayfa yüklenirken www.youtube.com üçüncü taraf çerezleri oluşmaz.
+function youtubeVideoId(url) {
+  try {
+    const parsed = new URL(url, window.location.href);
+    const host = parsed.hostname.replace(/^(www\.|m\.)/, "");
+    let id = "";
+    if (host === "youtu.be") id = parsed.pathname.slice(1).split("/")[0];
+    else if (host === "youtube.com" || host === "youtube-nocookie.com" || host === "music.youtube.com") {
+      id = parsed.searchParams.get("v") || (parsed.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/) || [])[1] || "";
+    }
+    return /^[\w-]{11}$/.test(id) ? id : "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function initYoutubeEmbed(el, id) {
+  el.dataset.playerInit = "true";
+  const slot = el.querySelector(".post__media-player-slide") || el;
+  const iframe = document.createElement("iframe");
+  iframe.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;
+  iframe.title = "YouTube video oynatıcısı";
+  iframe.loading = "lazy";
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.style.cssText = "display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:72vh;border:0;background:#000;";
+  iframe.addEventListener("load", () => hideMediaLoader(el), { once: true });
+  slot.append(iframe);
+  window.setTimeout(() => hideMediaLoader(el), 1500);
+}
+
 async function initPlayerjs() {
-  const players = Array.from(document.querySelectorAll("[data-player-url]"));
+  const players = Array.from(document.querySelectorAll("[data-player-url]")).filter((el) => {
+    if (el.dataset.playerInit) return false;
+    if (el.querySelector("[data-censored]")) return true;
+    const id = youtubeVideoId((el.dataset.playerUrl || "").trim());
+    if (!id) return true;
+    initYoutubeEmbed(el, id);
+    return false;
+  });
 
   if (!players.length) return;
 

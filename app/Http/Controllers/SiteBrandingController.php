@@ -160,6 +160,15 @@ class SiteBrandingController extends Controller
             ->with('status', $message);
     }
 
+    public function shareImage(): Response
+    {
+        $response = $this->serveAsset('seo_og_image');
+        abort_if($response->headers->get('Content-Type') === 'image/svg+xml', 404);
+
+        // Facebook, WhatsApp, X gibi crawler'lar görseli önbelleğe alabilsin.
+        return $response->header('Cache-Control', 'public, max-age=86400');
+    }
+
     private function serveAsset(string $column): Response
     {
         $path = SiteSetting::current()?->{$column};
