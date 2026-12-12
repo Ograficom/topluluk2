@@ -357,14 +357,13 @@ function youtubeVideoId(url) {
   }
 }
 
-function initYoutubeEmbed(el, id) {
+function initYoutubeEmbed(el, id, autoplay = false) {
   el.dataset.playerInit = "true";
   const slot = el.querySelector(".post__media-player-slide") || el;
   const iframe = document.createElement("iframe");
-  iframe.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;
+  iframe.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${autoplay ? "&autoplay=1" : ""}`;
   iframe.title = "YouTube video oynatıcısı";
-  iframe.loading = "lazy";
-  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
   iframe.allowFullscreen = true;
   iframe.referrerPolicy = "strict-origin-when-cross-origin";
   iframe.style.cssText = "display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:72vh;border:0;background:#000;";
@@ -373,53 +372,99 @@ function initYoutubeEmbed(el, id) {
   window.setTimeout(() => hideMediaLoader(el), 1500);
 }
 
-async function initPlayerjs() {
-  const players = Array.from(document.querySelectorAll("[data-player-url]")).filter((el) => {
-    if (el.dataset.playerInit) return false;
-    if (el.querySelector("[data-censored]")) return true;
-    const id = youtubeVideoId((el.dataset.playerUrl || "").trim());
-    if (!id) return true;
-    initYoutubeEmbed(el, id);
-    return false;
-  });
+// Harici videolar (YouTube, Wikimedia vb.) sayfa açılırken yüklenmez: önce yalnızca bir
+// "oynat" kapağı gösterilir, oynatıcı tıklanınca kurulur. Böylece açılışta üçüncü taraf
+// çerezi oluşmaz ve uzak sunuculara (ör. upload.wikimedia.org 429) istek gitmez.
+function ensureVideoFacadeStyles() {
+  if (document.getElementById("ografi-video-facade-css")) return;
+  const style = document.createElement("style");
+  style.id = "ografi-video-facade-css";
+  style.textContent = `
+.ografi-video-facade{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;max-height:72vh;padding:0;border:0;border-radius:inherit;background:#000 center/cover no-repeat;cursor:pointer;color:#fff}
+.ografi-video-facade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35));pointer-events:none}
+.ografi-video-facade__btn{position:relative;z-index:1;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);box-shadow:0 4px 18px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s}
+.ografi-video-facade:hover .ografi-video-facade__btn,.ografi-video-facade:focus-visible .ografi-video-facade__btn{transform:scale(1.08);background:rgba(0,0,0,.78)}
+.ografi-video-facade:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.ografi-video-facade svg{width:30px;height:30px;margin-left:4px;fill:currentColor}`;
+  document.head.append(style);
+}
 
-  if (!players.length) return;
+function renderVideoFacade(el, onPlay) {
+  if (el.querySelector(".ografi-video-facade")) return;
+  ensureVideoFacadeStyles();
+  const slot = el.querySelector(".post__media-player-slide") || el;
+  const youtubeId = youtubeVideoId((el.dataset.playerUrl || "").trim());
+  const poster = el.dataset.playerPoster || (youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : "");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ografi-video-facade";
+  button.setAttribute("aria-label", youtubeId ? "YouTube videosunu oynat" : "Videoyu oynat");
+  if (poster) button.style.backgroundImage = `url("${poster.replace(/"/g, "%22")}")`;
+  button.innerHTML = '<span class="ografi-video-facade__btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg></span>';
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    button.remove();
+    setMediaLoading(el, true);
+    onPlay();
+  }, { once: true });
+
+  slot.append(button);
+  hideMediaLoader(el);
+}
+
+async function startPlayerjs(el) {
+  const url = (el.dataset.playerUrl || "").trim();
+  if (!url || !el.isConnected || el.dataset.playerInit) return;
 
   try {
-    await loadPlayerjs(players[0].dataset.playerScript);
+    await loadPlayerjs(el.dataset.playerScript);
   } catch (error) {
     console.error(error);
-    players.forEach((el) => hideMediaLoader(el));
+    hideMediaLoader(el);
     return;
   }
 
-  players.forEach((el) => {
-    const url = (el.dataset.playerUrl || "").trim();
+  if (!el.id) {
+    el.id = `playerjs-${Math.random().toString(36).slice(2)}`;
+  }
 
-    if (!url || !el.isConnected || el.dataset.playerInit || el.querySelector("[data-censored]")) return;
-
-    if (!el.id) {
-      el.id = `playerjs-${Math.random().toString(36).slice(2)}`;
-    }
-
-    // Keep the original PlayerJS playback path; a poster is optional.
-    const options = { id: el.id, file: url, width: "100%", height: "100%" };
-    if (el.dataset.playerPoster) options.poster = el.dataset.playerPoster;
-    el.dataset.playerInit = "true";
-    try {
-      new Playerjs(options);
-    } catch (error) {
-      delete el.dataset.playerInit;
-      hideMediaLoader(el);
-      console.error("PlayerJS initialization failed", error);
-      return;
-    }
+  // Kullanıcı oynat'a bastığı için video kendiliğinden başlar.
+  const options = { id: el.id, file: url, width: "100%", height: "100%", autoplay: 1 };
+  if (el.dataset.playerPoster) options.poster = el.dataset.playerPoster;
+  el.dataset.playerInit = "true";
+  try {
+    new Playerjs(options);
+  } catch (error) {
+    delete el.dataset.playerInit;
+    hideMediaLoader(el);
+    console.error("PlayerJS initialization failed", error);
+    return;
+  }
+  fitPlayerjsElement(el);
+  requestAnimationFrame(() => fitPlayerjsElement(el));
+  window.setTimeout(() => {
     fitPlayerjsElement(el);
-    requestAnimationFrame(() => fitPlayerjsElement(el));
-    window.setTimeout(() => {
-      fitPlayerjsElement(el);
-      hideMediaLoader(el);
-    }, 300);
+    hideMediaLoader(el);
+  }, 300);
+}
+
+function initPlayerjs() {
+  document.querySelectorAll("[data-player-url]").forEach((el) => {
+    // Sansürlü video açılana kadar kapak da gösterilmez; açılınca MutationObserver yeniden çağırır.
+    if (el.dataset.playerInit || el.querySelector("[data-censored]")) return;
+    const url = (el.dataset.playerUrl || "").trim();
+    if (!url) return;
+
+    renderVideoFacade(el, () => {
+      const id = youtubeVideoId(url);
+      if (id) {
+        initYoutubeEmbed(el, id, true);
+      } else {
+        startPlayerjs(el);
+      }
+    });
   });
 }
 
