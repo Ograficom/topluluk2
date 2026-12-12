@@ -222,6 +222,7 @@
     @include('layouts._google-analytics')
 </head>
 <body @class(['r6', 'eski-sayfa' => ! $r6Page, 'is-messenger-conversation' => request()->routeIs('messenger.show')]) data-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
+    <a class="r6-icerige-atla" href="#icerik">İçeriğe atla</a>
     @unless ($r6Single)
         @include('r6.header-ad')
     @endunless
@@ -232,7 +233,7 @@
             @include('r6.sol')
         @endunless
 
-        <main @class(['akis', 'eski-icerik' => ! $r6Page]) id="icerik">
+        <main @class(['akis', 'eski-icerik' => ! $r6Page]) id="icerik" tabindex="-1">
             @if (session('status'))
                 <div class="durum-m" role="status" data-ografi-toast-flash="success"><x-redesign.icon name="circle-check" />{{ session('status') }}</div>
             @endif
