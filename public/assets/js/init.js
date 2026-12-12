@@ -228,7 +228,22 @@ function loadFancyAsset(name) {
   return fancyAssetPromises[name];
 }
 
+// Yazı görselleri: tıklayınca ham dosyayı açmak yerine ön izleme (Fancybox) göster.
+// href değişmez; Ctrl/Cmd/Shift tıklaması ve sansürlü görseller eskisi gibi çalışır.
+function enableImagePreview() {
+  if (document.body.dataset.imagePreviewInit) return;
+  document.body.dataset.imagePreviewInit = "true";
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest("a[data-post-image-group]:not([data-fancybox])") : null;
+    if (!link || link.hasAttribute("data-sansur-gizli")) return;
+    if (link.closest('[data-adult-hidden="true"]') || link.closest(".sansur, .post__censored")) return;
+    link.dataset.fancybox = link.dataset.postImageGroup;
+  }, true);
+}
+
 function initFancyapp() {
+  enableImagePreview();
   if (!window.ografiFancyAssets) {
     initFancyCarousels();
     initFancybox();
