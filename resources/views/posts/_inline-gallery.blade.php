@@ -10,7 +10,8 @@
                     @include('posts._adult-photo', ['url' => $url, 'post' => $post])
                 @else
                 <a href="{{ $url }}" data-post-image-group="post-images-{{ $post->id }}" @unless($post->is_adult && ! auth()->user()?->show_adult_content) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless aria-label="Görseli büyüt">
-                    <img src="{{ $url }}" alt="{{ $post->imageAltText($url, $imageSeoDescriptions) }}" loading="lazy" decoding="async">
+                    @php($imageSize = $post->imageDimensions($url))
+                    <img src="{{ $url }}" alt="{{ $post->galleryImageAltText($url, $imageSeoDescriptions) }}" @if ($imageSize) width="{{ $imageSize['width'] }}" height="{{ $imageSize['height'] }}" @endif loading="lazy" decoding="async">
                 </a>
                 @if (filled($imageSeoCaptions[$url] ?? null))
                     <figcaption class="post-image-caption" style="margin-top:6px;color:var(--muted,var(--color-gray,#64748b));font-size:13px;line-height:1.5;overflow-wrap:anywhere">{{ $imageSeoCaptions[$url] }}</figcaption>

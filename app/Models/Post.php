@@ -238,6 +238,30 @@ class Post extends Model
         return $descriptions[$url] ?? self::normalizeImageAlt((string) $this->title);
     }
 
+    /** Galeri görselleri için ayırt edilebilir alt metin: yazarın açıklaması yoksa "Başlık - görsel N". */
+    public function galleryImageAltText(string $url, array $descriptions): string
+    {
+        if (isset($descriptions[$url])) return $descriptions[$url];
+
+        $gallery = array_values(array_diff($this->galleryImageUrls(), [$this->coverImageUrl()]));
+        $position = array_search($url, $gallery, true);
+        $title = self::normalizeImageAlt((string) $this->title);
+
+        return $position === false || count($gallery) < 2
+            ? $title
+            : \Illuminate\Support\Str::limit($title, 235, '').' - görsel '.($position + 1);
+    }
+
+    /** CLS'i önlemek için yerel görsellerin boyutları (uzaktaki görseller için null). */
+    public function imageDimensions(string $url): ?array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('post.imgdim.'.md5($url), now()->addDay(), function () use ($url) {
+            $info = \App\Support\SocialPreviewImage::describe($url);
+
+            return isset($info['width'], $info['height']) ? ['width' => $info['width'], 'height' => $info['height']] : null;
+        });
+    }
+
     public function socialPreviewImageUrl(): ?string
     {
         if ($this->is_adult) return null;
