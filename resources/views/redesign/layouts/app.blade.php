@@ -342,6 +342,9 @@
     {{-- Ortak yazarlar: yazı başlığındaki yüzler ve ad satırı, "Yazarlar" listesi, düzenleme penceresindeki yönetim. --}}
     <link rel="stylesheet" href="{{ asset('assets/redesign/ortak-yazar.css') }}?v={{ @filemtime(public_path('assets/redesign/ortak-yazar.css')) }}">
     <script src="{{ asset('assets/redesign/ortak-yazar.js') }}?v={{ @filemtime(public_path('assets/redesign/ortak-yazar.js')) }}" defer></script>
+    {{-- Okuma süresi/çubuğu, anket, seri, taslak, etiket takibi, kaydedilen klasörleri, yazar istatistikleri. --}}
+    <link rel="stylesheet" href="{{ asset('assets/redesign/ozellikler.css') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.css')) }}">
+    <script src="{{ asset('assets/redesign/ozellikler.js') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.js')) }}" defer></script>
     <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
     <script src="{{ asset('assets/js/post-panorama.js') }}?v=10" defer></script>
     @guest

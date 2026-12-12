@@ -116,7 +116,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function following(): BelongsToMany { return $this->belongsToMany(self::class, 'user_follows', 'follower_id', 'following_id')->withTimestamps(); }
     public function channels(): BelongsToMany { return $this->belongsToMany(Channel::class, 'channel_subscriptions')->withTimestamps(); }
     public function followers(): BelongsToMany { return $this->belongsToMany(self::class, 'user_follows', 'following_id', 'follower_id')->withTimestamps(); }
-    public function bookmarks(): BelongsToMany { return $this->belongsToMany(Post::class, 'post_bookmarks')->withTimestamps(); }
+    public function bookmarks(): BelongsToMany { return $this->belongsToMany(Post::class, 'post_bookmarks')->withPivot('bookmark_folder_id')->withTimestamps(); }
+    public function followedTags(): BelongsToMany { return $this->belongsToMany(Tag::class, 'tag_follows')->withTimestamps(); }
+    public function bookmarkFolders(): HasMany { return $this->hasMany(BookmarkFolder::class)->orderBy('position')->orderBy('id'); }
+    public function postSeries(): HasMany { return $this->hasMany(PostSeries::class); }
     public function conversations(): BelongsToMany { return $this->belongsToMany(Conversation::class, 'conversation_user')->withPivot('last_read_at')->withTimestamps(); }
     public function sentMessages(): HasMany { return $this->hasMany(Message::class); }
     public function reactions(): HasMany { return $this->hasMany(PostReaction::class); }

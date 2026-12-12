@@ -441,6 +441,14 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/posts/{post:slug}/collaborators', [\App\Http\Controllers\PostCollaborationController::class, 'invite'])->middleware('throttle:5,1,collaboration-invite')->name('collaborations.invite');
     Route::post('/posts/{post:slug}/collaborators/respond', [\App\Http\Controllers\PostCollaborationController::class, 'respond'])->middleware('throttle:15,1,collaboration-respond')->name('collaborations.respond');
     Route::delete('/posts/{post:slug}/collaborators/{collaborator}', [\App\Http\Controllers\PostCollaborationController::class, 'remove'])->whereNumber('collaborator')->name('collaborations.remove');
+    Route::get('/taslaklar', [PostController::class, 'drafts'])->name('posts.drafts');
+    Route::get('/istatistiklerim', [\App\Http\Controllers\AuthorStatisticsController::class, 'index'])->name('author-statistics.index');
+    Route::post('/etiketler/{tag}/takip', [\App\Http\Controllers\TagFollowController::class, 'toggle'])->middleware('throttle:30,1,tag-follow')->name('tags.follow');
+    Route::post('/posts/{post:slug}/poll/vote', [\App\Http\Controllers\PostPollController::class, 'vote'])->middleware('throttle:30,1,poll-vote')->name('posts.poll.vote');
+    Route::post('/favorites/folders', [\App\Http\Controllers\BookmarkFolderController::class, 'store'])->middleware('throttle:20,1,bookmark-folders-store')->name('favorites.folders.store');
+    Route::patch('/favorites/folders/{folder}', [\App\Http\Controllers\BookmarkFolderController::class, 'update'])->middleware('throttle:30,1,bookmark-folders-update')->name('favorites.folders.update');
+    Route::delete('/favorites/folders/{folder}', [\App\Http\Controllers\BookmarkFolderController::class, 'destroy'])->middleware('throttle:20,1,bookmark-folders-destroy')->name('favorites.folders.destroy');
+    Route::post('/posts/{post:slug}/bookmark/folder', [\App\Http\Controllers\BookmarkFolderController::class, 'move'])->middleware('throttle:60,1,bookmark-folders-move')->name('posts.bookmarks.folder');
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1,posts-store')->name('posts.store');
 
@@ -507,6 +515,18 @@ Route::get('/channels/{channel:slug}/edit', [ChannelController::class, 'edit'])-
 Route::patch('/channels/{channel:slug}', [ChannelController::class, 'update'])->middleware(['auth', 'throttle:10,1,channels-update'])->name('channels.update');
 Route::post('/channels', [ChannelController::class, 'store'])->middleware(['auth', 'throttle:10,1,channels-store'])->name('channels.store');
 Route::get('/channels/{channel:slug}', [ChannelController::class, 'show'])->name('channels.show');
+Route::get('/@{identifier}/kaydedilenler/{folder}', [\App\Http\Controllers\BookmarkFolderController::class, 'show'])->where('folder', '[A-Za-z0-9-]+')->name('favorites.folders.public');
+Route::match(['get', 'post'], '/bulten/ayril/{user}', function (\Illuminate\Http\Request $request, int $user) {
+    $record = \App\Models\User::query()->findOrFail($user);
+    $preferences = $record->notification_preferences ?? [];
+    $preferences['weekly_digest'] = false;
+    $record->forceFill(['notification_preferences' => $preferences])->save();
+    if ($request->isMethod('post')) return response()->noContent();
+
+    return redirect()->route('posts.index')->with('status', 'Haftalık özet e-postalarından ayrıldın. İstersen Ayarlar > Bildirimler\'den yeniden açabilirsin.');
+})->middleware(['signed', 'throttle:20,1,digest-unsubscribe'])->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('digest.unsubscribe');
+Route::get('/seri/{series}', [\App\Http\Controllers\PostSeriesController::class, 'show'])->where('series', '[A-Za-z0-9-]+')->name('series.show');
+Route::post('/posts/{post:slug}/okundu', [\App\Http\Controllers\PostReadController::class, 'store'])->middleware('throttle:30,1,post-read')->name('posts.read');
 Route::get('/@{identifier}/koleksiyon', [CollectionController::class, 'show'])->name('collection.user');
 Route::get('/@{identifier}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/users/{identifier}', [ProfileController::class, 'show'])->name('profiles.legacy');

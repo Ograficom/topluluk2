@@ -156,6 +156,20 @@ class PostController extends Controller
         ]);
     }
 
+    /** Taslaklarım: yazarın taslakları ve zamanlanmış yazıları. */
+    public function drafts(Request $request): View
+    {
+        $user = $request->user();
+        $posts = Post::query()->draftsAndScheduledFor($user)
+            ->with(['channel', 'series'])
+            ->orderByDesc('is_draft')
+            ->orderByRaw('CASE WHEN is_draft THEN NULL ELSE published_at END ASC')
+            ->latest('updated_at')
+            ->paginate(20)->withQueryString();
+
+        return view('posts.drafts', ['posts' => $posts, 'timezone' => $user->timezone ?: config('app.timezone')]);
+    }
+
     public function edit(Request $request, Post $post): View
     {
         abort_unless($post->canEdit($request->user()), 403);
@@ -208,13 +222,21 @@ class PostController extends Controller
             'is_panorama' => ['sometimes', 'boolean'],
             'audience' => ['sometimes', 'required', 'in:public,friends'],
             'collaborators' => ['nullable', 'string', 'max:300'],
+            ...$this->publicationRules(),
+            ...$this->seriesRules(),
+            ...app(\App\Services\PostPollService::class)->rules(),
         ], $this->postUploadMessages());
+        $publication = $quoteSource ? ['mode' => 'now', 'at' => null] : $this->resolvePublication($request, $validated);
         $collaboration = app(\App\Services\PostCollaboration::class);
         $invitees = $quoteSource ? collect() : $collaboration->resolve($request->user(), $validated['collaborators'] ?? null);
 
         if (($validated['audience'] ?? 'public') === 'friends' && $invitees->isNotEmpty()) {
             throw \Illuminate\Validation\ValidationException::withMessages(['collaborators' => 'Ortak yazarlı gönderiler herkese açık olmalıdır.']);
         }
+        if ($publication['mode'] !== 'now' && $invitees->isNotEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['collaborators' => 'Ortak yazar daveti, yazı hemen yayınlanırken gönderilebilir.']);
+        }
+        $poll = $quoteSource ? null : app(\App\Services\PostPollService::class)->fromRequest($request);
 
         if ($request->boolean('is_panorama') && ! $request->hasFile('cover_image') && ! $request->hasFile('media')) {
             throw \Illuminate\Validation\ValidationException::withMessages(['cover_image' => '280° panorama için bir fotoğraf yükleyin.']);
@@ -248,7 +270,7 @@ class PostController extends Controller
         }
         $validated['body'] = $this->applyCoverSeo($validated['body'], $coverImage, $validated);
         $tags = $this->parseTags($validated['tags'] ?? '');
-        [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees) {
+        [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees, $publication, $poll) {
             $post = Post::create([
                 'user_id' => $request->user()->id,
                 'quoted_post_id' => $quoteSource?->id,
@@ -266,60 +288,43 @@ class PostController extends Controller
                 'video_path' => $videoPath,
                 'tags' => $tags,
                 'audience' => $validated['audience'] ?? 'public',
-                'is_published' => true,
+                'is_published' => $publication['mode'] !== 'draft',
+                'is_draft' => $publication['mode'] === 'draft',
+                'publication_announcement_pending' => $publication['mode'] === 'schedule',
                 'is_spam' => false,
-                'published_at' => now(),
+                'published_at' => match ($publication['mode']) {
+                    'draft' => null,
+                    'schedule' => $publication['at'],
+                    default => now(),
+                },
                 'is_adult' => $request->boolean('is_adult') || (bool) $quoteSource?->is_adult,
                 'show_toc' => $request->boolean('show_toc'),
                 'is_panorama' => $request->boolean('is_panorama'),
             ]);
             $this->syncTagRecords($post, $tags);
+            if (! $quoteSource) $this->syncSeries($post, $request->user(), $validated);
+            if ($poll) app(\App\Services\PostPollService::class)->create($post, $poll);
             $invitedIds = $invitees->isEmpty() ? [] : $collaboration->attach($post, $request->user(), $invitees);
             return [$post, $invitedIds];
         });
         try {
-            if (! $quoteSource && $post->audience === 'public' && ! $post->is_adult && ! $post->is_spam && $post->adultImageUrls() === []) {
+            if (! $quoteSource && $publication['mode'] === 'now' && $post->audience === 'public' && ! $post->is_adult && ! $post->is_spam && $post->adultImageUrls() === []) {
                 app(\App\Services\GoogleAnalyticsMeasurement::class)->recordPublishedPost($request);
             }
         } catch (\Throwable) {
             logger()->warning('GA4 post event could not be prepared.');
         }
         $collaboration->notify($post, $invitedIds);
-        // Do not send private post titles through persistent public-style notifications.
-        if ($post->audience === 'friends') return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı.');
 
-        // The Post model already awards publication reputation on creation.
-        $recipients = $request->user()->followers()->get()->reject(fn ($recipient) => in_array((int) $request->user()->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_authors', [])), true));
-
-        if ($post->channel_id) {
-            $channel = Channel::query()->find($post->channel_id);
-            if ($channel) {
-                $recipients = $recipients->merge($channel->subscribers()->get()->reject(fn ($recipient) => in_array((int) $channel->id, array_map('intval', (array) data_get($recipient->notification_preferences, 'muted_channels', [])), true)));
-            }
+        if ($publication['mode'] === 'draft') {
+            return redirect()->route('posts.show', $post)->with('status', 'Taslağın kaydedildi. Yalnız sen görebilirsin.');
+        }
+        if ($publication['mode'] === 'schedule') {
+            return redirect()->route('posts.show', $post)->with('status', 'Yazın '.$this->formatPublicationTime($post, $request->user()).' tarihinde yayınlanacak.');
         }
 
-        try {
-            if ($quoteSource?->user && ! $quoteSource->user->is($request->user())) {
-                Bus::dispatch(new DeliverUserNotification(
-                    $quoteSource->user->id, 'posts', 'Yazın yorumla yeniden paylaşıldı',
-                    $request->user()->displayName().' yazını yorumlayarak yeniden paylaştı.',
-                    route('posts.show', $post),
-                ));
-                $recipients = $recipients->reject(fn ($recipient) => $recipient->is($quoteSource->user));
-            }
-
-            $recipientIds = $recipients->unique('id')->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
-            if ($recipientIds !== []) {
-                Bus::dispatch(new QueueNotificationRecipients(
-                    'posts',
-                    'Yeni yazı yayınlandı',
-                    $request->user()->displayName().' yeni bir yazı yayınladı: '.$post->title,
-                    route('posts.show', $post),
-                    recipientIds: $recipientIds,
-                ));
-            }
-        } catch (\Throwable $exception) {
-            report($exception);
+        // The Post model already awards publication reputation on creation.
+        if (! app(\App\Services\PostPublicationAnnouncer::class)->announce($post, $request->user(), $quoteSource)) {
             // The post has already been saved; a queue error must not invite a duplicate submission.
             return redirect()->route('posts.show', $post)->with('status', 'Yazınız yayınlandı, ancak bildirimler kuyruğa alınamadı.');
         }
@@ -358,7 +363,16 @@ class PostController extends Controller
             'is_panorama' => ['sometimes', 'boolean'],
             'audience' => ['sometimes', 'required', 'in:public,friends'],
             'remove_cover' => ['sometimes', 'boolean'],
+            ...$this->publicationRules(),
+            ...$this->seriesRules(),
+            ...app(\App\Services\PostPollService::class)->rules(),
         ], $this->postUploadMessages());
+        // Taslak ve zamanlanmış yazının yayın zamanını yalnız yazarı değiştirir; yayındaki yazı geri alınmaz.
+        $wasPending = $post->isPendingPublication();
+        $publication = $wasPending && (int) $post->user_id === (int) $request->user()->id && $request->has('publish_mode')
+            ? $this->resolvePublication($request, $validated)
+            : null;
+        $pollData = $post->quoted_post_id ? null : app(\App\Services\PostPollService::class)->fromRequest($request);
 
         // A published URL is permanent: editing titles or SEO fields must not break existing links.
         $slug = $post->slug;
@@ -451,6 +465,18 @@ class PostController extends Controller
             'is_panorama' => $isPanorama && $hasPanoramaCover,
             'is_spam' => $wasSpam,
         ]);
+        $announceNow = false;
+        if ($publication && ! $wasSpam) {
+            $post->is_draft = $publication['mode'] === 'draft';
+            $post->is_published = $publication['mode'] !== 'draft';
+            $post->published_at = match ($publication['mode']) {
+                'draft' => null,
+                'schedule' => $publication['at'],
+                default => now(),
+            };
+            $post->publication_announcement_pending = $publication['mode'] === 'schedule';
+            $announceNow = $publication['mode'] === 'now';
+        }
         if ($wasSpam) $post->is_published = false;
         if ($newVideo) $post->video_path = $newVideo;
         $post->cover_image = $finalCover;
@@ -465,6 +491,13 @@ class PostController extends Controller
             throw $exception;
         }
         $this->syncTagRecords($post, $tags);
+        if ((int) $post->user_id === (int) $request->user()->id && ! $post->quoted_post_id) {
+            $this->syncSeries($post, $request->user(), $validated);
+        }
+        if (! $post->quoted_post_id) app(\App\Services\PostPollService::class)->syncOnUpdate($post, $request, $pollData);
+        if ($announceNow) {
+            app(\App\Services\PostPublicationAnnouncer::class)->announce($post, $request->user());
+        }
 
         // Once the new paths have been committed, remove renamed originals too.
         // The shared-reference guard keeps files still used by another post.
@@ -472,9 +505,13 @@ class PostController extends Controller
         foreach ($removedMediaPaths->merge($renamedOriginals)->unique() as $path) $this->deleteUnusedPostImage($path);
         if ($oldVideo && $oldVideo !== $post->video_path) Storage::disk('public')->delete($oldVideo);
 
-        $message = $wasSpam
-            ? 'Gönderiniz spam incelemesinde. Yayına alınması için yönetici onayı bekleniyor.'
-            : 'Gönderiniz güncellendi.';
+        $message = match (true) {
+            $wasSpam => 'Gönderiniz spam incelemesinde. Yayına alınması için yönetici onayı bekleniyor.',
+            $publication && $publication['mode'] === 'draft' => 'Taslağın kaydedildi.',
+            $publication && $publication['mode'] === 'schedule' => 'Yazın '.$this->formatPublicationTime($post, $request->user()).' tarihinde yayınlanacak.',
+            $publication && $publication['mode'] === 'now' => 'Yazınız yayınlandı.',
+            default => 'Gönderiniz güncellendi.',
+        };
         $target = $wasSpam ? route('posts.index') : route('posts.show', $post);
 
         if ($request->expectsJson()) {
@@ -546,7 +583,9 @@ class PostController extends Controller
 
     public function show(Request $request, Post $post): View
     {
-        abort_unless(! $post->is_spam && $post->is_published && (! $post->published_at || $post->published_at->isPast()), 404);
+        // Taslak ve zamanlanmış yazıyı yalnız düzenleyebilenler önizler; herkese 404.
+        $isPreview = ! $post->is_spam && $post->isPendingPublication() && $post->canEdit($request->user());
+        abort_unless($isPreview || (! $post->is_spam && $post->is_published && ! $post->is_draft && (! $post->published_at || $post->published_at->isPast())), 404);
         if ($post->advertisement_id) {
             $post->load('advertisement');
             $ad = $post->advertisement;
@@ -557,7 +596,10 @@ class PostController extends Controller
         if ($post->is_adult && ! $request->user()?->show_adult_content) return view('posts.adult-warning');
 
         // Reading a post must not change its SEO modification date or invalidate the sitemap.
-        Post::withoutTimestamps(fn () => $post->incrementQuietly('views'));
+        if (! $isPreview) {
+            Post::withoutTimestamps(fn () => $post->incrementQuietly('views'));
+            app(\App\Services\PostStatsRecorder::class)->recordView($post, $request);
+        }
         $post->load(['user', 'channel', 'coauthors', 'tagRecords']);
         $rssItem = RssItem::query()
             ->with('source:id,name')
@@ -608,7 +650,74 @@ class PostController extends Controller
         }
 
         app(\App\Services\GoogleAnalyticsMeasurement::class)->recordApprovedSubscriptions($request);
-        return view('posts.show', compact('post', 'replyTo', 'rssItem', 'similarPosts'));
+        return view('posts.show', compact('post', 'replyTo', 'rssItem', 'similarPosts', 'isPreview'));
+    }
+
+    /** Yayın zamanı: hemen, ileri bir tarihte (zamanla) ya da taslak olarak. */
+    private function publicationRules(): array
+    {
+        return [
+            'publish_mode' => ['sometimes', 'nullable', 'in:now,schedule,draft'],
+            'publish_at' => ['nullable', 'required_if:publish_mode,schedule', 'date_format:Y-m-d\TH:i'],
+        ];
+    }
+
+    /** @return array{mode: string, at: ?\Illuminate\Support\Carbon} */
+    private function resolvePublication(Request $request, array $validated): array
+    {
+        $mode = $validated['publish_mode'] ?? 'now';
+        if ($mode !== 'schedule') return ['mode' => $mode ?: 'now', 'at' => null];
+
+        // Tarih, kullanıcının kendi saat diliminde girilir.
+        $timezone = $request->user()?->timezone ?: config('app.timezone');
+        try {
+            $at = \Illuminate\Support\Carbon::createFromFormat('Y-m-d\TH:i', (string) $validated['publish_at'], $timezone)
+                ->setTimezone(config('app.timezone'))->startOfMinute();
+        } catch (\Throwable) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['publish_at' => 'Geçerli bir yayın tarihi seçin.']);
+        }
+        if ($at->lte(now()->addMinutes(2))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['publish_at' => 'Yayın zamanı en az birkaç dakika sonrası olmalı.']);
+        }
+        if ($at->gt(now()->addYear())) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['publish_at' => 'Yayın en fazla bir yıl sonrasına zamanlanabilir.']);
+        }
+
+        return ['mode' => 'schedule', 'at' => $at];
+    }
+
+    private function formatPublicationTime(Post $post, ?\App\Models\User $viewer): string
+    {
+        return $post->published_at?->copy()->setTimezone($viewer?->timezone ?: config('app.timezone'))
+            ->locale('tr')->translatedFormat('j F Y H:i') ?? '';
+    }
+
+    /** Seri: yazarın kendi serilerinden biri (id) ya da yeni seri adı. */
+    private function seriesRules(): array
+    {
+        return [
+            'series_id' => ['nullable', 'integer'],
+            'series_title' => ['nullable', 'string', 'max:120'],
+        ];
+    }
+
+    private function syncSeries(Post $post, \App\Models\User $author, array $validated): void
+    {
+        if (! array_key_exists('series_id', $validated) && ! array_key_exists('series_title', $validated)) return;
+        $series = null;
+        $title = trim((string) ($validated['series_title'] ?? ''));
+        if (filled($validated['series_id'] ?? null)) {
+            $series = $author->postSeries()->find((int) $validated['series_id']);
+        } elseif ($title !== '') {
+            $series = $author->postSeries()->whereRaw('LOWER(title) = ?', [mb_strtolower($title)])->first()
+                ?? \App\Models\PostSeries::createFor($author, $title);
+        }
+
+        if ((int) $post->series_id === (int) $series?->id) return;
+        $post->forceFill([
+            'series_id' => $series?->id,
+            'series_position' => $series ? ((int) Post::query()->where('series_id', $series->id)->max('series_position')) + 1 : null,
+        ])->saveQuietly();
     }
 
     private function resolvePostImageBlocks(string $body, array $allowedPaths, array $newPaths, array $renamedPaths = []): string

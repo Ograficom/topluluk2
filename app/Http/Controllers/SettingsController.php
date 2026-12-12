@@ -178,6 +178,7 @@ class SettingsController extends Controller
                     $user->{$key} = $request->boolean($key);
                 }
             }
+            if ($request->has('weekly_digest')) $preferences['weekly_digest'] = $request->boolean('weekly_digest');
             $user->timezone = $validated['timezone'];
             $user->show_adult_content = $request->boolean('show_adult_content');
             $user->notification_preferences = $preferences;
@@ -204,6 +205,11 @@ class SettingsController extends Controller
         ]);
 
         $preferences = array_replace($request->user()->notification_preferences ?? [], $validated['notification_preferences']);
+        // Haftalık e-posta özeti (isteğe bağlı, varsayılan kapalı).
+        if ($request->has('weekly_digest')) {
+            $request->validate(['weekly_digest' => ['boolean']]);
+            $preferences['weekly_digest'] = $request->boolean('weekly_digest');
+        }
 
         $request->user()->update([
             'timezone' => $validated['timezone'],

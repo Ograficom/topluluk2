@@ -1433,5 +1433,7 @@
     @endif
 @endif
 <script src="{{ asset('assets/js/spam-particles.js') }}?v={{ @filemtime(public_path('assets/js/spam-particles.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('assets/redesign/ozellikler.css') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.css')) }}">
+    <script src="{{ asset('assets/redesign/ozellikler.js') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.js')) }}" defer></script>
 </body>
 </html>

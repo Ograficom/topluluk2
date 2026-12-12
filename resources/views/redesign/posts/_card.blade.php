@@ -35,6 +35,9 @@
     @if ($post->quoted_post_id)
         @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
     @endif
+    @if ($post->has_poll && ! ($r6Censored ?? false))
+        @include('posts._poll', ['post' => $post])
+    @endif
     @if ($r6HasMedia)
         @include('posts._media', ['post' => $post])
     @endif

@@ -36,7 +36,8 @@ class CommunityController extends Controller
         $viewer = $request->user();
         $channels = $viewer->channels()->withCount('subscribers')->orderBy('name')->get();
         $authors = $viewer->following()->withCount('posts')->orderBy('name')->get();
-        return view('community.subscriptions', compact('channels', 'authors'));
+        $tags = $viewer->followedTags()->withCount(['posts' => fn (Builder $query) => $query->published()])->orderBy('name')->get();
+        return view('community.subscriptions', compact('channels', 'authors', 'tags'));
     }
 
     public function toggleChannelSubscription(Request $request, Channel $channel): RedirectResponse|\Illuminate\Http\JsonResponse
@@ -72,7 +73,10 @@ class CommunityController extends Controller
     public function following(Request $request): View
     {
         $viewer = $request->user();
-        $posts = $this->postQuery($viewer)->whereIn('posts.user_id', $viewer->following()->select('users.id'))
+        // Takip edilen yazarların yazıları ve takip edilen etiketlerdeki yazılar.
+        $posts = $this->postQuery($viewer)->where(fn (Builder $query) => $query
+                ->whereIn('posts.user_id', $viewer->following()->select('users.id'))
+                ->orWhereHas('tagRecords', fn (Builder $tags) => $tags->whereIn('tags.id', $viewer->followedTags()->select('tags.id'))))
             ->latest('published_at')->paginate(10)->withQueryString();
         $this->setViewerReactions($posts);
         return view('community.following', compact('posts'));
@@ -81,10 +85,20 @@ class CommunityController extends Controller
     public function favorites(Request $request): View
     {
         $viewer = $request->user();
-        $posts = $this->postQuery($viewer)->whereIn('posts.id', $viewer->bookmarks()->select('posts.id'))
+        $folders = $viewer->bookmarkFolders()->withCount('posts')->get();
+        $activeFolder = $request->filled('klasor') ? $folders->firstWhere('slug', (string) $request->query('klasor')) : null;
+        abort_if($request->filled('klasor') && ! $activeFolder, 404);
+
+        $bookmarkIds = \Illuminate\Support\Facades\DB::table('post_bookmarks')->select('post_id')->where('user_id', $viewer->id)
+            ->when($activeFolder, fn ($query) => $query->where('bookmark_folder_id', $activeFolder->id));
+        $posts = $this->postQuery($viewer)->whereIn('posts.id', $bookmarkIds)
             ->latest('published_at')->paginate(10)->withQueryString();
         $this->setViewerReactions($posts);
-        return view('posts.favorites', compact('posts'));
+        // Her kartın hangi klasörde olduğu (Klasöre taşı seçimi için).
+        $postFolders = \Illuminate\Support\Facades\DB::table('post_bookmarks')->where('user_id', $viewer->id)
+            ->whereIn('post_id', $posts->pluck('id'))->pluck('bookmark_folder_id', 'post_id')->all();
+        $totalBookmarks = $viewer->bookmarks()->count();
+        return view('posts.favorites', compact('posts', 'folders', 'activeFolder', 'postFolders', 'totalBookmarks'));
     }
 
     public function toggleBookmark(Request $request, Post $post): RedirectResponse|\Illuminate\Http\JsonResponse
@@ -561,6 +575,17 @@ class CommunityController extends Controller
         }
 
         return back()->with('status', 'Mesajın destek ekibine gönderildi.');
+    }
+
+    /** Akış kartlarının ortak sorgusu (seri ve paylaşılan klasör sayfaları da kullanır). */
+    public function feedPostQuery(?User $viewer): Builder
+    {
+        return $this->postQuery($viewer);
+    }
+
+    public function primeViewerReactions($paginator): void
+    {
+        $this->setViewerReactions($paginator);
     }
 
     private function postQuery(?User $viewer): Builder

@@ -4,7 +4,7 @@
 @section('title', 'Abonelikler')
 
 @section('content')
-    @include('r6.sayfa-basi', ['ikon' => 'users', 'baslik' => 'Abonelikler', 'aciklama' => 'Abone olduğun kanallar ve takip ettiğin yazarlar.'])
+    @include('r6.sayfa-basi', ['ikon' => 'users', 'baslik' => 'Abonelikler', 'aciklama' => 'Abone olduğun kanallar, takip ettiğin yazarlar ve etiketler.'])
     <section class="kart">
         <div class="sayfa-bas"><h1>Kanallar <span style="color:var(--muted);font-weight:400">{{ $channels->count() }}</span></h1><a href="{{ route('channels.index') }}">Tüm kanalları keşfet</a></div>
         <div class="liste">
@@ -36,6 +36,23 @@
                 </div>
             @empty
                 <p style="padding:4px 0 8px;color:var(--muted)">Henüz bir yazarı takip etmiyorsun.</p>
+            @endforelse
+        </div>
+    </section>
+    <section class="kart">
+        <div class="sayfa-bas"><h1>Etiketler <span style="color:var(--muted);font-weight:400">{{ $tags->count() }}</span></h1><a href="{{ route('tags.index') }}">Etiketleri keşfet</a></div>
+        <div class="liste">
+            @forelse ($tags as $tag)
+                <div class="kanal-s">
+                    <a href="{{ route('tags.show', ['tag' => $tag->slug]) }}" tabindex="-1" class="r6-etiket-rozet" aria-hidden="true"><x-redesign.icon name="hash" /></a>
+                    <div><b><a href="{{ route('tags.show', ['tag' => $tag->slug]) }}">#{{ $tag->name }}</a></b><span>{{ number_format($tag->posts_count ?? 0, 0, ',', '.') }} yazı</span></div>
+                    <form action="{{ route('tags.follow', ['tag' => $tag->slug]) }}" method="POST" data-r6-gecis data-r6-alan="tag_following" data-r6-durum="1" data-r6-acik="Takiptesin" data-r6-kapali="Takip et">
+                        @csrf
+                        <button type="submit" class="hap abone oldu" aria-pressed="true"><x-redesign.icon name="plus" class="kapali-i" /><x-redesign.icon name="check" class="acik-i" /><span class="yazi-t">Takiptesin</span></button>
+                    </form>
+                </div>
+            @empty
+                <p style="padding:4px 0 8px;color:var(--muted)">Henüz bir etiketi takip etmiyorsun. Etiket sayfalarındaki "Takip et" düğmesiyle ekleyebilirsin.</p>
             @endforelse
         </div>
     </section>

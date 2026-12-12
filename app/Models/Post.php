@@ -17,6 +17,11 @@ class Post extends Model
 
     protected static function booted(): void
     {
+        // Yayına alınan yazı (yönetim panelinden de olsa) artık taslak sayılmaz.
+        static::saving(function (Post $post): void {
+            if ($post->is_published && $post->is_draft) $post->is_draft = false;
+        });
+
         static::created(function (Post $post): void {
             $post->awardPublicationReputation();
         });
@@ -66,6 +71,7 @@ class Post extends Model
         'user_id', 'channel_id', 'advertisement_id', 'title', 'slug', 'excerpt', 'body',
         'cover_image', 'media', 'video_url', 'video_path', 'meta_description', 'content_source', 'location', 'tags', 'is_published',
         'published_at', 'views', 'is_adult', 'is_spam', 'ads_blocked', 'show_toc', 'quoted_post_id', 'is_panorama', 'audience',
+        'is_draft', 'publication_announcement_pending', 'series_id', 'series_position', 'has_poll',
     ];
 
     protected function casts(): array
@@ -81,6 +87,10 @@ class Post extends Model
             'ads_blocked' => 'boolean',
             'show_toc' => 'boolean',
             'is_panorama' => 'boolean',
+            'is_draft' => 'boolean',
+            'publication_announcement_pending' => 'boolean',
+            'has_poll' => 'boolean',
+            'series_position' => 'integer',
         ];
     }
 
@@ -91,6 +101,8 @@ class Post extends Model
     public function reactions(): HasMany { return $this->hasMany(PostReaction::class); }
     public function reposts(): HasMany { return $this->hasMany(PostRepost::class); }
     public function quotedPost(): BelongsTo { return $this->belongsTo(self::class, 'quoted_post_id'); }
+    public function poll(): \Illuminate\Database\Eloquent\Relations\HasOne { return $this->hasOne(PostPoll::class); }
+    public function series(): BelongsTo { return $this->belongsTo(PostSeries::class, 'series_id'); }
 
     public function visibleQuotedPost(): ?self
     {
@@ -358,6 +370,33 @@ class Post extends Model
             if (! isset($references[$key])) $references[$key] = ['label' => $label, 'url' => $url, 'host' => $host];
         }
         return array_values($references);
+    }
+
+    /** Herkesin görebildiği (yayında, spam değil, zamanı gelmiş) yazı mı? */
+    public function isLive(): bool
+    {
+        return $this->is_published && ! $this->is_spam && ! $this->is_draft
+            && (! $this->published_at || ! $this->published_at->isFuture());
+    }
+
+    /** Yazarın ileri bir tarihe zamanladığı, henüz yayına girmemiş yazı. */
+    public function isScheduled(): bool
+    {
+        return $this->is_published && ! $this->is_spam && ! $this->is_draft
+            && $this->published_at && $this->published_at->isFuture();
+    }
+
+    /** Taslaklar ve zamanlanmış yazılar: yalnız yazar (ve düzenleyebilenler) önizleyebilir. */
+    public function isPendingPublication(): bool
+    {
+        return $this->is_draft || $this->isScheduled();
+    }
+
+    public function scopeDraftsAndScheduledFor(Builder $query, User $user): Builder
+    {
+        return $query->where('posts.user_id', $user->id)->where('is_spam', false)
+            ->where(fn (Builder $pending) => $pending->where('is_draft', true)
+                ->orWhere(fn (Builder $scheduled) => $scheduled->where('is_published', true)->where('published_at', '>', now())));
     }
 
     public function getRouteKeyName(): string { return 'slug'; }

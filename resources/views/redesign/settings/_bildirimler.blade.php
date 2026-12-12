@@ -46,6 +46,14 @@
                         <i class="anahtar"></i>
                     </label>
                 @endforeach
+                @if ($r6Kanal === 'email')
+                    <input type="hidden" name="weekly_digest" value="0">
+                    <label class="anah">
+                        <div class="g"><b>Haftalık özet</b><span>Takip ettiğin yazar, kanal ve etiketlerden haftanın öne çıkan yazıları, her pazar</span></div>
+                        <input type="checkbox" name="weekly_digest" value="1" @checked(filter_var(old('weekly_digest', data_get($user->notification_preferences, 'weekly_digest', false)), FILTER_VALIDATE_BOOLEAN))>
+                        <i class="anahtar"></i>
+                    </label>
+                @endif
             </div>
         @endforeach
 

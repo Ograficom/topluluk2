@@ -59,6 +59,8 @@
                 <button type="button" id="r6MobilePush" class="r6-mobile-push" aria-label="Cihaz bildirimlerini aç"><x-redesign.icon name="bell" /><span>Bildirimler</span><span class="r6-mobile-push-label">Aç</span></button>
                 <p id="r6MobilePushStatus" role="status" hidden></p>
                 <a href="{{ route('favorites.index') }}"><x-redesign.icon name="bookmark" /><span>Favorilerim</span></a>
+                <a href="{{ route('posts.drafts') }}"><x-redesign.icon name="notebook-pen" /><span>Taslaklarım</span></a>
+                <a href="{{ route('author-statistics.index') }}"><x-redesign.icon name="chart-column" /><span>İstatistiklerim</span></a>
                 <a href="{{ route('subscriptions.index') }}"><x-redesign.icon name="users" /><span>Abonelikler</span></a>
                 <a href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" /><span>Görevler</span></a>
                 <a href="{{ route('collection.index') }}"><x-redesign.icon name="award" /><span>Koleksiyon</span></a>

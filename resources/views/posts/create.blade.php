@@ -446,6 +446,56 @@
         @endif
     </div>
 
+    @unless (isset($quoteSource) || (isset($post) && $post->quoted_post_id))
+        @php
+            $r6MevcutAnket = isset($post) && $post->has_poll ? $post->poll()->with('options')->first() : null;
+            $r6AnketKilitli = $r6MevcutAnket && $r6MevcutAnket->votes_count > 0;
+            $r6AnketAcik = (bool) old('poll_enabled', $r6MevcutAnket ? 1 : 0);
+            $r6AnketSecenekleri = array_values(array_pad(array_slice((array) old('poll_options', $r6MevcutAnket?->options->pluck('text')->all() ?? []), 0, 4), 2, ''));
+            $r6AnketSuresi = (int) old('poll_duration', $r6MevcutAnket ? ($r6MevcutAnket->closes_at ? max(1, (int) round($r6MevcutAnket->created_at->diffInDays($r6MevcutAnket->closes_at))) : 0) : 7);
+            if (! in_array($r6AnketSuresi, \App\Services\PostPollService::DURATIONS, true)) $r6AnketSuresi = 7;
+        @endphp
+        <div class="r6-anket-duzen" id="r6-anket-duzen" data-r6-anket-duzen @unless ($r6AnketAcik) hidden @endunless>
+            <input type="hidden" name="poll_enabled" value="{{ $r6AnketAcik ? 1 : 0 }}" data-r6-anket-acik>
+            <input type="hidden" name="poll_remove" value="0" data-r6-anket-kaldir-girdi>
+            <div class="r6-anket-duzen-bas">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Anket</span>
+                <button type="button" data-r6-anket-kaldir aria-label="Anketi kaldır" title="Anketi kaldır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            @if ($r6AnketKilitli)
+                <p class="r6-anket-duzen-not">Bu anket {{ number_format($r6MevcutAnket->votes_count, 0, ',', '.') }} oy aldığı için seçenekleri değiştirilemez; istersen kaldırabilirsin.</p>
+                <input type="hidden" name="poll_question" value="{{ $r6MevcutAnket->question }}">
+                <ul class="r6-anket-duzen-liste">
+                    @foreach ($r6MevcutAnket->options as $r6Secenek)
+                        <li>{{ $r6Secenek->text }}<input type="hidden" name="poll_options[]" value="{{ $r6Secenek->text }}"></li>
+                    @endforeach
+                </ul>
+            @else
+                <input type="text" class="r6-anket-girdi" name="poll_question" maxlength="200" value="{{ old('poll_question', $r6MevcutAnket?->question) }}" placeholder="Soru (isteğe bağlı)" aria-label="Anket sorusu">
+                <div class="r6-anket-secenekler" data-r6-anket-secenekler>
+                    @foreach ($r6AnketSecenekleri as $r6Sira => $r6Metin)
+                        <span class="r6-anket-secenek-satir" data-r6-anket-satir>
+                            <input type="text" class="r6-anket-girdi" name="poll_options[]" maxlength="80" value="{{ $r6Metin }}" placeholder="Seçenek {{ $r6Sira + 1 }}" aria-label="Seçenek {{ $r6Sira + 1 }}">
+                            <button type="button" data-r6-anket-sil aria-label="Seçeneği kaldır" @if ($loop->count <= 2) hidden @endif><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+                        </span>
+                    @endforeach
+                </div>
+                <div class="r6-anket-duzen-alt">
+                    <button type="button" class="r6-anket-ekle" data-r6-anket-ekle @if (count($r6AnketSecenekleri) >= 4) hidden @endif><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Seçenek ekle</button>
+                    <label class="r6-anket-sure">
+                        <span>Süre</span>
+                        <select name="poll_duration" aria-label="Anket süresi">
+                            @foreach ([0 => 'Süresiz', 1 => '1 gün', 3 => '3 gün', 7 => '1 hafta', 30 => '30 gün'] as $r6Gun => $r6Ad)
+                                <option value="{{ $r6Gun }}" @selected($r6AnketSuresi === $r6Gun)>{{ $r6Ad }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+            @endif
+            @error('poll_options')<span role="alert" class="color-red">{{ $message }}</span>@enderror
+        </div>
+    @endunless
+
     <!-- 4. Alt Alan: Üstte 5 İkon, Altta Yayın Ayarları + Yayınla -->
     <div class="repost-modal-footer">
       <div class="repost-toolbar">
@@ -464,6 +514,11 @@
         <button type="button" class="repost-tool-btn" title="Etiket" aria-label="Etiket" data-composer-tags-toggle aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h15M3.5 15h15"></path></svg>
         </button>
+        @unless (isset($quoteSource) || (isset($post) && $post->quoted_post_id))
+        <button type="button" class="repost-tool-btn" title="Anket" aria-label="Anket" data-r6-anket-ac aria-controls="r6-anket-duzen" aria-expanded="{{ old('poll_enabled', isset($post) && $post->has_poll ? 1 : 0) ? 'true' : 'false' }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+        </button>
+        @endunless
         <input class="repost-file-input" hidden id="post-media" name="media[]" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple data-post-gallery-input>
 <input class="repost-file-input" hidden id="post-video-file" name="video_file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska">
 <input class="repost-file-input" hidden id="post-cover" name="cover_image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" data-post-cover-input>
@@ -476,6 +531,33 @@
             <span>Yayın ayarları</span>
           </button>
           <div class="repost-settings-popover" id="postSettingsPopover">
+            @php
+                // Yayın zamanı: yeni yazıda ve yazarın kendi taslağı/zamanlanmış yazısında seçilebilir.
+                $r6Yazar = auth()->user();
+                $r6Saat = $r6Yazar?->timezone ?: config('app.timezone');
+                $r6YayinSecilebilir = ! isset($quoteSource) && (! isset($post) || ($post->isPendingPublication() && (int) $post->user_id === (int) $r6Yazar?->id));
+                $r6YayinModu = old('publish_mode', isset($post) ? ($post->is_draft ? 'draft' : ($post->isScheduled() ? 'schedule' : 'now')) : 'now');
+                $r6YayinTarihi = old('publish_at', isset($post) && $post->isScheduled() ? $post->published_at->copy()->setTimezone($r6Saat)->format('Y-m-d\TH:i') : '');
+                $r6YayinEnErken = now()->setTimezone($r6Saat)->addMinutes(5)->format('Y-m-d\TH:i');
+                $r6YayinEnGec = now()->setTimezone($r6Saat)->addYear()->format('Y-m-d\TH:i');
+            @endphp
+            @if ($r6YayinSecilebilir)
+                <div class="repost-source-group r6-yayin-zamani" data-r6-yayin-zamani data-r6-dugme-yayinla="{{ isset($post) ? 'Yayınla' : 'Yayınla' }}" data-r6-dugme-zamanla="Zamanla" data-r6-dugme-taslak="{{ isset($post) ? 'Taslağı kaydet' : 'Taslak olarak kaydet' }}">
+                    <span class="repost-source-label" id="r6-yayin-zamani-baslik">Yayın zamanı</span>
+                    <div class="r6-yayin-secim" role="radiogroup" aria-labelledby="r6-yayin-zamani-baslik">
+                        <label><input type="radio" name="publish_mode" value="now" @checked($r6YayinModu === 'now')><span><x-redesign.icon name="send" />Hemen</span></label>
+                        <label><input type="radio" name="publish_mode" value="schedule" @checked($r6YayinModu === 'schedule')><span><x-redesign.icon name="calendar-days" />Zamanla</span></label>
+                        <label><input type="radio" name="publish_mode" value="draft" @checked($r6YayinModu === 'draft')><span><x-redesign.icon name="notebook-pen" />Taslak</span></label>
+                    </div>
+                    <div class="r6-yayin-tarih" data-r6-yayin-tarih @if ($r6YayinModu !== 'schedule') hidden @endif>
+                        <label class="repost-source-label" for="r6-yayin-tarih-girdi">Yayınlanacağı tarih ve saat</label>
+                        <input type="datetime-local" id="r6-yayin-tarih-girdi" class="repost-source-input" name="publish_at" value="{{ $r6YayinTarihi }}" min="{{ $r6YayinEnErken }}" max="{{ $r6YayinEnGec }}" step="60" @disabled($r6YayinModu !== 'schedule')>
+                        <small class="repost-source-label">Saat dilimin: {{ $r6Saat }}. Yazı o anda yayına girer, takipçilerine bildirim gider.</small>
+                    </div>
+                    <small class="repost-source-label" data-r6-taslak-not @if ($r6YayinModu !== 'draft') hidden @endif>Taslaklar yalnız sana görünür; <a href="{{ route('posts.drafts') }}">Taslaklarım</a> sayfasından sürdürebilirsin.</small>
+                    @error('publish_at')<span role="alert" class="color-red">{{ $message }}</span>@enderror
+                </div>
+            @endif
             <label class="repost-switch-row">
               <input type="checkbox" id="post-adult" name="is_adult" value="1" @checked(old('is_adult', $post->is_adult ?? $quoteSource->is_adult ?? false))>
               <span class="repost-switch-slider"></span><span class="repost-switch-label">18+ içerik</span>
@@ -497,6 +579,26 @@
                 </div>
             @elseif (($redesign ?? false) && isset($post) && !isset($quoteSource) && (int) auth()->id() === (int) $post->user_id && \App\Services\PostCollaboration::eligible($post))
                 @include('posts._ortak-yazarlar', ['post' => $post])
+            @endif
+            @if (! isset($quoteSource) && (! isset($post) || ((int) $post->user_id === (int) auth()->id() && ! $post->quoted_post_id)))
+                @php
+                    $r6Seriler = auth()->user()?->postSeries()->orderByDesc('updated_at')->limit(50)->get(['id', 'title']) ?? collect();
+                    $r6SeriSecili = (string) old('series_id', $post->series_id ?? '');
+                @endphp
+                <div class="repost-source-group r6-seri-secim" data-r6-seri-secim>
+                    <label class="repost-source-label" for="r6-seri-sec">Seri</label>
+                    <span class="r6-seri-satir">
+                        <select id="r6-seri-sec" name="series_id" class="repost-source-input" data-r6-seri-select>
+                            <option value="">Seriye ekleme</option>
+                            @foreach ($r6Seriler as $r6Seri)
+                                <option value="{{ $r6Seri->id }}" @selected($r6SeriSecili === (string) $r6Seri->id)>{{ $r6Seri->title }}</option>
+                            @endforeach
+                            <option value="" data-r6-yeni-seri>+ Yeni seri oluştur</option>
+                        </select>
+                    </span>
+                    <input type="text" name="series_title" class="repost-source-input" maxlength="120" value="{{ old('series_title') }}" placeholder="Yeni serinin adı (örn. Türk boyları)" data-r6-seri-yeni @if (blank(old('series_title'))) hidden disabled @endif>
+                    <small class="repost-source-label">Bağlantılı yazıları bir seride topla; okuyucu yazının altında serinin tüm bölümlerini görür.</small>
+                </div>
             @endif
             <div class="repost-source-group">
               <label class="repost-source-label" for="post-source">Kaynakça</label>

@@ -99,3 +99,63 @@ Schedule::command('google-drive:system-backup')
     ->runInBackground()
     ->onFailure(fn () => logger()->error('Google Drive daily system backup failed.'));
 
+
+// Zamanlanmış yazılar: yayın anı gelen yazılar için takipçi/abone/etiket bildirimlerini gönder.
+Artisan::command('posts:announce-scheduled', function () {
+    $announcer = app(\App\Services\PostPublicationAnnouncer::class);
+    $count = 0;
+    \App\Models\Post::query()
+        ->where('publication_announcement_pending', true)
+        ->where('is_published', true)->where('is_draft', false)->where('is_spam', false)
+        ->whereNotNull('published_at')->where('published_at', '<=', now())
+        ->with('user')->orderBy('published_at')->limit(200)->get()
+        ->each(function (\App\Models\Post $post) use ($announcer, &$count): void {
+            // Aynı anda çalışan iki zamanlayıcı aynı yazıyı iki kez duyurmasın.
+            $claimed = \App\Models\Post::query()->whereKey($post->id)->where('publication_announcement_pending', true)
+                ->update(['publication_announcement_pending' => false]);
+            if (! $claimed || ! $post->user) return;
+            $announcer->announce($post, $post->user);
+            app(\App\Services\CollectibleService::class)->checkCategoryPublication($post->user);
+            $count++;
+        });
+    $this->info("Duyurulan zamanlanmış yazı: {$count}");
+})->purpose('Announce scheduled posts whose publication time has arrived');
+
+Schedule::command('posts:announce-scheduled')
+    ->everyMinute()
+    ->name('posts-announce-scheduled')
+    ->withoutOverlapping(10);
+
+// Haftalık e-posta özeti (isteğe bağlı; Ayarlar > Bildirimler > E-posta).
+Schedule::command('digest:weekly')
+    ->weeklyOn(0, '10:00')
+    ->timezone('Europe/Istanbul')
+    ->name('weekly-digest')
+    ->withoutOverlapping(120)
+    ->runInBackground();
+
+Artisan::command('digest:weekly {--user= : Yalnız bu kullanıcıya gönder (deneme)} {--force : Son gönderimden bu yana 6 gün geçmemiş olsa da gönder}', function () {
+    $service = app(\App\Services\WeeklyDigestService::class);
+    $sent = 0;
+    $query = \App\Models\User::query()->whereNotNull('email')->whereNotNull('email_verified_at')
+        ->when($this->option('user'), fn ($query, $id) => $query->whereKey($id))
+        ->where('notification_preferences->weekly_digest', true);
+    $query->chunkById(200, function ($users) use ($service, &$sent): void {
+        foreach ($users as $user) {
+            $preferences = $user->notification_preferences ?? [];
+            $last = data_get($preferences, 'weekly_digest_sent_at');
+            if (! $this->option('force') && $last && \Illuminate\Support\Carbon::parse($last)->gt(now()->subDays(6))) continue;
+            ['personal' => $personal, 'posts' => $posts] = $service->postsFor($user);
+            if ($posts->isEmpty()) continue;
+            try {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\WeeklyDigest($user, $posts, $personal));
+                $preferences['weekly_digest_sent_at'] = now()->toIso8601String();
+                $user->forceFill(['notification_preferences' => $preferences])->saveQuietly();
+                $sent++;
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+    });
+    $this->info("Gönderilen haftalık özet: {$sent}");
+})->purpose('Send the weekly email digest to users who opted in');

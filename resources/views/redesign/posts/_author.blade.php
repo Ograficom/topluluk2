@@ -50,6 +50,7 @@
         <span>
             @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif
             <time datetime="{{ $r6Time?->toAtomString() }}">{{ $r6Time?->diffForHumans() }}</time>
+            @if (! $post->advertisement_id && ($r6ReadingLabel = \App\Support\ReadingTime::label($post)))<small class="r6-okuma-suresi">{{ $r6ReadingLabel }}</small>@endif
             @if ($post->profile_is_pinned && request()->routeIs('profiles.show'))
                 <span class="r6-post-meta-icons" style="display:inline-flex;align-items:center;gap:0;flex:none;overflow:visible">
                     @include('posts._edit-history', ['post' => $post])

@@ -7,7 +7,7 @@
 
 @section('canonical', route('posts.show', $post))
 @section('og_type', 'article')
-@if ($post->audience !== 'public' || $post->is_adult || $post->advertisement_id)
+@if ($post->audience !== 'public' || $post->is_adult || $post->advertisement_id || ($isPreview ?? false))
     @section('robots', 'noindex,follow')
 @endif
 @php
@@ -119,7 +119,26 @@
                 ->mapWithKeys(fn ($r) => [$r->comment_id => \App\Support\Reactions::display($r->emoji)])->all()
             : [];
     @endphp
-    <article class="kart makale" data-post-id="{{ $post->id }}">
+    @if ($isPreview ?? false)
+        @php
+            $r6ZamanDilimi = auth()->user()?->timezone ?: config('app.timezone');
+        @endphp
+        <div class="kart r6-onizleme-bant" role="status">
+            <span class="r6-onizleme-ikon"><x-redesign.icon :name="$post->is_draft ? 'notebook-pen' : 'calendar-days'" /></span>
+            <div>
+                @if ($post->is_draft)
+                    <b>Taslak</b><p>Bu yazı henüz yayınlanmadı; yalnız sen görebilirsin.</p>
+                @else
+                    <b>Zamanlanmış yazı</b><p><time datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->copy()->setTimezone($r6ZamanDilimi)->locale('tr')->translatedFormat('j F Y, H:i') }}</time> tarihinde yayınlanacak; o zamana kadar yalnız sen görebilirsin.</p>
+                @endif
+            </div>
+            <a class="mavi" href="{{ route('posts.edit', $post) }}" data-post-composer-trigger><x-redesign.icon name="pencil" />Düzenle</a>
+        </div>
+    @endif
+    @if (\App\Support\ReadingTime::minutes($post))
+        <div class="r6-okuma-cubugu" data-r6-okuma-cubugu aria-hidden="true"><i></i></div>
+    @endif
+    <article class="kart makale" data-post-id="{{ $post->id }}" @unless ($isPreview ?? false) data-r6-okundu="{{ route('posts.read', $post) }}" data-r6-okuma-dk="{{ \App\Support\ReadingTime::minutes($post) ?? 1 }}" @endunless>
         @include('posts._author', ['post' => $post, 'r6Menu' => true])
 
         <h1>{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
@@ -300,6 +319,10 @@
             @endunless
         </section>
 
+        @if ($post->has_poll)
+            @include('posts._poll', ['post' => $post])
+        @endif
+
         @if ($post->quoted_post_id)
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
@@ -331,11 +354,18 @@
             </div>
         @endif
 
+        @if ($post->series_id)
+            @include('posts._series', ['post' => $post])
+        @endif
+
+        @unless ($isPreview ?? false)
         @include('posts._reactions', ['post' => $post])
         @include('posts._yuzen', ['post' => $post])
         @include('posts._interactions', ['post' => $post, 'showPostStatistics' => true])
+        @endunless
     </article>
 
+    @unless ($isPreview ?? false)
     <section class="kart yorumlar" id="comments">
         <h3>Yorumlar <span class="say-y">{{ number_format($post->comments_count, 0, ',', '.') }}</span></h3>
         @if ($errors->any())
@@ -400,7 +430,9 @@
         @endif
     </section>
 
-    @if ($similarPosts->isNotEmpty())
+    @endunless
+
+    @if ($similarPosts->isNotEmpty() && ! ($isPreview ?? false))
         @include('advertisements._recommendations')
         <section class="similar-posts" aria-labelledby="r6-benzer">
             <h2 class="bolum-bas" id="r6-benzer">Benzer yazılar</h2>
