@@ -281,6 +281,13 @@
                 if (img.complete) finish();
             });
         }
+        // Layout, sunucudan gelen içerik ayrıştırılır ayrıştırılmaz (sayfa sonundaki betikler
+        // inmeden) bunu çağırır; böylece LCP görseli betikleri beklemeden görünür.
+        window.r6SkeletonReveal = () => {
+            if (!root.classList.contains(loading)) return;
+            trackMedia();
+            reveal();
+        };
         if (document.readyState === 'loading') {
             begin(4000);
             document.addEventListener('DOMContentLoaded', () => {

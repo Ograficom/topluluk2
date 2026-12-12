@@ -162,7 +162,10 @@
             new MutationObserver(syncBrowserColor).observe(root, {attributes:true, attributeFilter:["data-theme"]});
         })();
     </script>
-    <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/fancybox.css') }}">
+    <link rel="preload" href="{{ asset('assets/fonts/Roboto/Roboto.woff2') }}?v=2" as="font" type="font/woff2" crossorigin>
+    {{-- Lightbox stili yalnız görsele tıklanınca gerekir; ilk çizimi engellemesin. --}}
+    <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/fancybox.css') }}" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/fancybox.css') }}"></noscript>
     <link rel="stylesheet" href="{{ asset('assets/libs/fancyapp/carousel.css') }}">
     @unless ($r6Page)
         {{-- Henüz yeni tasarıma taşınmamış sayfa: eski stiller alt katmanda, yeni tasarımın kuralları her zaman üstün. --}}
@@ -284,6 +287,7 @@
         </div>
     </div>
 
+    <script>window.r6SkeletonReveal?.();</script>
     <script id="r6-tepki-gruplari" type="application/json">{!! json_encode(\App\Support\CustomReactions::groups(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
     <script id="r6-custom-reactions" type="application/json">{!! json_encode(['items'=>\App\Support\CustomReactions::catalog(),'pro'=>(bool) auth()->user()?->isPro(),'upgrade'=>url('/pro')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
     <script>

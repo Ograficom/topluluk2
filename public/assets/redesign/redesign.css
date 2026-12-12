@@ -930,8 +930,8 @@ html[data-theme=dark]{
 /* ===== Gercek site eki (entegrasyon, 2026-12-03): g.css'in uzerine. Yerel Roboto, gercek dugme ve form ogeleri, Laravel'in
    parcalari (bildirim paneli, arama, sayfalama, durum mesaji, eski sayfalarin icerigi). Degerler tasarim 6'nin degerleridir;
    yeni bir deger gerekirse burada yazilir. ===== */
-@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto-Italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto.woff2?v=2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-024F,U+0259,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+25A0-25FF,U+FEFF,U+FFFD}@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto-Cyrillic-Greek.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0370-03FF,U+0400-04FF}
+@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto-Italic.woff2?v=2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap;unicode-range:U+0000-024F,U+0259,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+25A0-25FF,U+FEFF,U+FFFD}@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto-Italic-Cyrillic-Greek.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap;unicode-range:U+0370-03FF,U+0400-04FF}
 .emo{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif}
 
 /* dugme ve form sifirlama: tasarimdaki <a> dugmeleri sitede cogu zaman <button> */
