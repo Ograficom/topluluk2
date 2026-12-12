@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 
 class SitemapService
 {
-    private const CACHE_KEY = 'ografI.sitemap.xml.v7';
+    private const CACHE_KEY = 'ografI.sitemap.xml.v8';
 
     public function xml(): string
     {
@@ -154,10 +154,18 @@ class SitemapService
                 ->whereNotNull('slug')
                 ->orderBy('id')
                 ->limit(50000)
-                ->get(['slug', 'updated_at', 'canonical_url'])
-                ->each(function (Channel $channel) use ($add, $baseUrl): void {
+                ->get(['slug', 'updated_at', 'canonical_url', 'image_path', 'cover_path', 'og_image'])
+                ->each(function (Channel $channel) use (&$urls, $add, $baseUrl): void {
                     $path = '/channels/'.rawurlencode($channel->slug);
-                    if (blank($channel->canonical_url) || rtrim($channel->canonical_url, '/') === $baseUrl.$path) $add($path, $channel->updated_at);
+                    if (! blank($channel->canonical_url) && rtrim($channel->canonical_url, '/') !== $baseUrl.$path) return;
+                    $add($path, $channel->updated_at);
+
+                    $images = collect([$channel->image_path, $channel->cover_path, $channel->og_image])
+                        ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                        ->map(fn (string $value) => filter_var($value, FILTER_VALIDATE_URL) ? $value : \Illuminate\Support\Facades\Storage::disk('public')->url($value))
+                        ->map(fn (string $imageUrl): ?string => $this->canonicalImageUrl($imageUrl, $baseUrl))
+                        ->filter()->unique()->map(fn (string $imageUrl): array => ['loc' => $imageUrl])->values()->all();
+                    if ($images !== []) $urls[$baseUrl.$path]['images'] = $images;
                 });
         }
 

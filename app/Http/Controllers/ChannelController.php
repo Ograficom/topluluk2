@@ -94,13 +94,13 @@ class ChannelController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('channels', 'public');
+            $imagePath = $this->storeChannelImage($request->file('image'), 'channels', $slug, 'logo');
         }
 
         $oldCoverPath = $channel->cover_path;
         $coverPath = $request->boolean('remove_cover') ? null : $oldCoverPath;
         if ($request->hasFile('cover')) {
-            $coverPath = $request->file('cover')->store('channels/covers', 'public');
+            $coverPath = $this->storeChannelImage($request->file('cover'), 'channels/covers', $slug, 'kapak');
             if (! $coverPath) throw new \RuntimeException('Channel cover upload failed.');
         }
 
@@ -149,10 +149,10 @@ class ChannelController extends Controller
         }
 
         $imagePath = $request->hasFile('image')
-            ? $request->file('image')->store('channels', 'public')
+            ? $this->storeChannelImage($request->file('image'), 'channels', $slug, 'logo')
             : null;
 
-        $coverPath = $request->hasFile('cover') ? $request->file('cover')->store('channels/covers', 'public') : null;
+        $coverPath = $request->hasFile('cover') ? $this->storeChannelImage($request->file('cover'), 'channels/covers', $slug, 'kapak') : null;
         if ($request->hasFile('cover') && ! $coverPath) throw new \RuntimeException('Channel cover upload failed.');
 
         $channel = Channel::create([
@@ -165,6 +165,15 @@ class ChannelController extends Controller
         ]);
 
         return redirect()->route('channels.show', $channel)->with('status', 'Kategori oluşturuldu.');
+    }
+
+    /** Arama motorları için anlamlı dosya adı: kanal-slug-logo-<rastgele>.ext */
+    private function storeChannelImage(\Illuminate\Http\UploadedFile $file, string $directory, string $slug, string $kind): string|false
+    {
+        $extension = strtolower($file->extension() ?: $file->guessExtension() ?: 'jpg');
+        $name = Str::limit(Str::slug($slug) ?: 'kanal', 80, '').'-'.$kind.'-'.substr(str_replace('-', '', (string) Str::uuid()), 0, 12).'.'.$extension;
+
+        return $file->storeAs($directory, $name, 'public');
     }
 
     public function show(Request $request, Channel $channel): View
