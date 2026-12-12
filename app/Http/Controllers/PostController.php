@@ -556,7 +556,8 @@ class PostController extends Controller
         }
         if ($post->is_adult && ! $request->user()?->show_adult_content) return view('posts.adult-warning');
 
-        $post->increment('views');
+        // Reading a post must not change its SEO modification date or invalidate the sitemap.
+        Post::withoutTimestamps(fn () => $post->incrementQuietly('views'));
         $post->load(['user', 'channel', 'coauthors', 'tagRecords']);
         $rssItem = RssItem::query()
             ->with('source:id,name')
