@@ -1734,6 +1734,6 @@ body.r6:not(.eski-sayfa) .modal .modal-title{padding-right:48px;font:500 20px/26
 @media(max-width:700px){.r6-summary-trigger{width:28px;min-width:28px;height:28px;padding:0;justify-content:center}.r6-summary-trigger-label{display:none}.r6-summary-trigger svg{width:16px;height:16px;flex:none}}
 
 /* Klavye kullanıcıları için "İçeriğe atla" bağlantısı: yalnız Tab ile odaklanınca görünür. */
-.r6-icerige-atla{position:fixed;top:8px;left:8px;z-index:10000;padding:10px 16px;border-radius:12px;background:var(--card,#fff);color:var(--text,#111);font-weight:600;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.18);transform:translateY(-160%);transition:transform .2s}
+.r6-icerige-atla{position:fixed;top:8px;left:8px;z-index:10000;padding:10px 16px;border-radius:12px;background:var(--card,#fff);color:var(--ink);font-weight:600;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.18);transform:translateY(-160%);transition:transform .2s}
 .r6-icerige-atla:focus,.r6-icerige-atla:focus-visible{transform:none;outline:2px solid var(--accent);outline-offset:2px}
 #icerik:focus{outline:0}
