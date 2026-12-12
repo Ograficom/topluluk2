@@ -14,15 +14,25 @@
     @section('seo_image', \Illuminate\Support\Facades\Storage::disk('public')->url($channel->image_path))
 @endif
 
+@php
+    $channelSchemaImages = collect([
+        [$channel->image_path, $channel->name.' kanalı logosu'],
+        [$channel->cover_path, $channel->name.' kanalı kapak görseli'],
+    ])->filter(fn ($item) => filled($item[0]))
+        ->map(fn ($item) => ['@type' => 'ImageObject', 'contentUrl' => filter_var($item[0], FILTER_VALIDATE_URL) ? $item[0] : \Illuminate\Support\Facades\Storage::disk('public')->url($item[0]), 'caption' => $item[1], 'name' => $item[1]])
+        ->values()->all();
+@endphp
 @push('head')
     <script type="application/ld+json">
-        {!! json_encode([
+        {!! json_encode(array_filter([
             '@@context' => 'https://schema.org',
             '@type' => 'CollectionPage',
             'name' => $channel->name.' Forumu',
             'description' => \Illuminate\Support\Str::limit(trim(strip_tags($channel->meta_description ?: $channel->description ?: $channel->name.' forumundaki güncel konular ve topluluk paylaşımları.')), 300, ''),
             'url' => route('channels.show', $channel),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
+            'primaryImageOfPage' => $channelSchemaImages !== [] ? $channelSchemaImages[0] : null,
+            'image' => $channelSchemaImages !== [] ? $channelSchemaImages : null,
             'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $posts->getCollection()->values()->map(fn ($p, $i) => [
                 '@type' => 'ListItem', 'position' => ($posts->firstItem() ?? 1) + $i, 'url' => route('posts.show', $p), 'name' => $p->title,
             ])->all()],
@@ -34,7 +44,7 @@
                     ['@type' => 'ListItem', 'position' => 3, 'name' => $channel->name, 'item' => route('channels.show', $channel)],
                 ],
             ],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+        ], fn ($value) => $value !== null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
 @endpush
 
@@ -63,7 +73,7 @@
 
             <div class="channel__icon">
                 @if ($channel->image_path)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($channel->image_path) }}" alt="{{ $channel->name }}" width="64" height="64">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($channel->image_path) }}" alt="{{ $channel->name }} kanalı logosu" width="64" height="64" decoding="async">
                 @else
                     <x-repost-icon name="image" size="28" />
                 @endif
