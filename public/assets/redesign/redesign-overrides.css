@@ -630,7 +630,7 @@ body.r6:not(.eski-sayfa) .site-feedback-modal select.r6-feedback-native{position
 .yazi .medya-k:not(.galeri) > .medya > img.r6-feed-landscape{width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
 .yazi .galeri{align-items:stretch;container-type:inline-size}
 .yazi .galeri > .medya{flex:0 0 auto;max-width:86%;align-self:stretch;height:min(var(--r6-feed-media-height),var(--r6-feed-gallery-height))}
-.yazi .galeri > .medya > img.post__media-image{height:100%;width:auto;max-height:none;max-width:100%;object-fit:contain;aspect-ratio:auto}
+.yazi .galeri > .medya > img.post__media-image{height:100%;width:auto;max-height:none;max-width:100%;object-fit:cover;aspect-ratio:auto}
 .yazi .galeri > .medya:has(> img.post__media-image){background:var(--chip)}
 @media(max-width:700px){.yazi .medya-k{--r6-feed-media-height:min(300px,65vw)}.yazi .medya-k:has(> .medya > img.r6-feed-portrait){--r6-feed-media-height:min(360px,82vw);--r6-feed-gallery-height:70cqw}}
 
