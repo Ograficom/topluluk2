@@ -35,7 +35,7 @@
                     <article class="subchannel">
                         <a href="{{ route('channels.show', $channel) }}" class="subchannel__icon" aria-label="{{ $channel->name }} kanalı" title="{{ $channel->name }}">
                             @if ($channel->image_path)
-                                <img src="{{ asset('storage/'.$channel->image_path) }}" alt="" width="50" height="50" loading="lazy">
+                                <img src="{{ asset('storage/'.$channel->image_path) }}" alt="{{ $channel->name }} kanalı logosu" width="50" height="50" loading="lazy" decoding="async">
                             @else
                                 <x-repost-icon name="image" size="18" />
                             @endif
