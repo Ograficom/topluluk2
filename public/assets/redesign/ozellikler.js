@@ -257,10 +257,118 @@
     check();
   };
 
+  // ---- Aşağı çekip yenile (dokunmatik ekranlar) ----
+  // Sayfanın en üstündeyken aşağı çekilince başlığın altından bir gösterge iner; eşik aşılıp
+  // bırakılınca sayfa yenilenir. Tarayıcının kendi yenilemesi bu sayfalarda kapatılır
+  // (overscroll-behavior). iOS Safari sekmesinde Safari'nin kendi yenilemesi kullanılır.
+  const initPullToRefresh = () => {
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches && 'ontouchstart' in window;
+    if (!coarse || document.querySelector('[data-r6-yenile-yok]')) return;
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const iosBrowser = /iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent) && !standalone;
+    if (iosBrowser) return;
+    document.documentElement.classList.add('r6-yenile-acik');
+
+    const THRESHOLD = 72;
+    const MAX = 118;
+    const indicator = document.createElement('div');
+    indicator.className = 'r6-yenile';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>';
+    document.body.append(indicator);
+
+    let startY = 0;
+    let startX = 0;
+    let pull = 0;
+    let tracking = false;
+    let active = false;
+    let armed = false;
+    let busy = false;
+
+    const blocked = target => {
+      if (busy || document.querySelector('dialog[open], .modal.show, [aria-modal="true"]:not([hidden])')) return true;
+      if (target.closest?.('input, textarea, select, [contenteditable="true"], .codex-editor, #createPostBox, [data-r6-yenile-yok], .fancybox__container, .sohbet-k')) return true;
+      // İçeriği kaydırılmış bir iç alanda (liste, panel) çekme o alanı kaydırır.
+      for (let node = target; node && node !== document.body; node = node.parentElement) {
+        if (node.scrollTop > 0 && node.scrollHeight > node.clientHeight) {
+          const overflow = getComputedStyle(node).overflowY;
+          if (overflow === 'auto' || overflow === 'scroll') return true;
+        }
+      }
+      return false;
+    };
+    const render = () => {
+      const progress = Math.min(1, pull / THRESHOLD);
+      indicator.style.opacity = String(Math.min(1, progress * 1.4));
+      indicator.style.transform = `translate3d(0,${Math.round(pull - 52)}px,0) scale(${0.7 + progress * 0.3})`;
+      indicator.style.setProperty('--r6-yenile-aci', `${Math.round(pull * 2.6)}deg`);
+    };
+    const reset = () => {
+      indicator.classList.add('birakti');
+      indicator.classList.remove('hazir');
+      indicator.style.opacity = '0';
+      indicator.style.transform = 'translate3d(0,-52px,0) scale(.7)';
+      pull = 0;
+      armed = false;
+    };
+
+    window.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1 || window.scrollY > 0 || blocked(event.target)) { tracking = false; return; }
+      tracking = true;
+      active = false;
+      startY = event.touches[0].clientY;
+      startX = event.touches[0].clientX;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', event => {
+      if (!tracking) return;
+      const dy = event.touches[0].clientY - startY;
+      const dx = event.touches[0].clientX - startX;
+      if (!active) {
+        // Yatay kaydırma (galeri, sekmeler) ya da yukarı hareket: devralma.
+        if (dy < 8 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 0) { if (Math.abs(dx) > 10 || dy < -4) tracking = false; return; }
+        active = true;
+        const header = document.querySelector('.ust');
+        indicator.style.setProperty('--r6-yenile-ust', `${Math.max(0, Math.round(header?.getBoundingClientRect().bottom ?? 0))}px`);
+        indicator.classList.remove('birakti', 'yukleniyor');
+      }
+      if (event.cancelable) event.preventDefault();
+      // Lastik etkisi: çektikçe direnç artar.
+      pull = Math.min(MAX, (dy - 8) * 0.55);
+      const nowArmed = pull >= THRESHOLD;
+      if (nowArmed !== armed) {
+        armed = nowArmed;
+        indicator.classList.toggle('hazir', armed);
+        if (armed) navigator.vibrate?.(8);
+      }
+      render();
+    }, { passive: false });
+
+    const finish = () => {
+      if (!tracking) return;
+      tracking = false;
+      if (!active) return;
+      active = false;
+      if (!armed) { reset(); return; }
+      busy = true;
+      indicator.classList.add('birakti', 'yukleniyor');
+      indicator.classList.remove('hazir');
+      indicator.style.setProperty('--r6-yenile-aci', '0deg');
+      indicator.style.opacity = '1';
+      indicator.style.transform = 'translate3d(0,16px,0) scale(1)';
+      setTimeout(() => window.location.reload(), reduceMotion() ? 0 : 260);
+    };
+    window.addEventListener('touchend', finish, { passive: true });
+    window.addEventListener('touchcancel', () => { if (tracking && active && !busy) reset(); tracking = false; active = false; }, { passive: true });
+    // Geri/ileri önbelleğinden dönülünce gösterge takılı kalmasın.
+    window.addEventListener('pageshow', () => { busy = false; indicator.classList.remove('yukleniyor'); reset(); });
+  };
+
   const ready = fn => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn());
   ready(() => {
     initProgress();
     initReadBeacon();
+    initPullToRefresh();
     initComposer(document);
   });
 
