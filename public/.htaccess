@@ -57,3 +57,13 @@
         Header set Cache-Control "no-cache"
     </FilesMatch>
 </IfModule>
+
+# Görsel arama: içerik olmayan yüklemeler (profil/kapak/kanal görselleri, marka dosyaları) ve özel
+# dosyalar (mesaj, destek talebi ekleri) arama motorlarında tek başına listelenmesin.
+# Yazı görselleri (storage/posts/) dizine açık kalır; onları yazı sayfası ve site haritası tanıtır.
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/storage/(avatars|covers|channels|site-branding|messages|comments|support-tickets|advertisements)/" OGRAFI_GORSEL_NOINDEX=1
+</IfModule>
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, noimageindex" env=OGRAFI_GORSEL_NOINDEX
+</IfModule>

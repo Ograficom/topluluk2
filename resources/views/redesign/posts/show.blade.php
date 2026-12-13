@@ -91,7 +91,17 @@
             'dateModified' => ($postLastEditedAt && $post->published_at && $postLastEditedAt->gt($post->published_at) ? $postLastEditedAt : $post->published_at)?->toAtomString(),
             'author' => $post->user ? ['@type' => 'Person', 'name' => $post->user->displayName(), 'url' => route('profiles.show', $post->user)] : ['@type' => 'Organization', 'name' => 'OgraFi'],
             'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/')],
-            'image' => $postSeoImages !== [] ? array_map(fn ($url) => array_filter(['@type' => 'ImageObject', 'contentUrl' => $url, 'caption' => $postSeoCaptions[$url] ?? $postSeoDescriptions[$url] ?? null], fn ($value) => $value !== null), $postSeoImages) : null,
+            // Görseller yazının sayfasına bağlanır: ad (alt metin), açıklama ve altyazı yazardan; yoksa yazı başlığı.
+            'image' => $postSeoImages !== [] ? array_map(fn ($url, $index) => array_filter([
+                '@type' => 'ImageObject',
+                'contentUrl' => $url,
+                'url' => $url,
+                'name' => $index === 0 ? $post->imageAltText($url, $postSeoDescriptions) : $post->galleryImageAltText($url, $postSeoDescriptions),
+                'description' => $postSeoDescriptions[$url] ?? null,
+                'caption' => $postSeoCaptions[$url] ?? $postSeoDescriptions[$url] ?? null,
+                'representativeOfPage' => $index === 0 ? true : null,
+                'isPartOf' => ['@id' => route('posts.show', $post).'#post'],
+            ], fn ($value) => $value !== null && $value !== ''), $postSeoImages, array_keys($postSeoImages)) : null,
             'articleSection' => $post->channel?->name,
             'keywords' => $postSeoTags->isNotEmpty() ? $postSeoTags->all() : null,
             'inLanguage' => 'tr-TR',

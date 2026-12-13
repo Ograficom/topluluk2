@@ -188,6 +188,8 @@ class SiteBrandingController extends Controller
 
         return response($disk->get($path))
             ->header('Content-Type', $contentType)
-            ->header('Cache-Control', 'no-store');
+            ->header('Cache-Control', 'no-store')
+            // Logo/favicon/paylaşım görseli Google Görseller'de "ografi.com/site-…" diye tek başına çıkmasın.
+            ->header('X-Robots-Tag', 'noindex, noimageindex');
     }
 }

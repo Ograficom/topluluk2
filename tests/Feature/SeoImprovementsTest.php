@@ -177,4 +177,23 @@ class SeoImprovementsTest extends TestCase
         $post = $this->makePost([]);
         $this->withMiddleware()->post(route('posts.read', $post), [], ['User-Agent' => 'Mozilla/5.0'])->assertNoContent();
     }
+
+    public function test_post_images_are_described_in_schema_and_channel_images_stay_out_of_the_sitemap(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Http\UploadedFile::fake()->image('kapak.jpg', 1200, 630)->storeAs('posts', 'rua-han.jpg', 'public');
+        \Illuminate\Http\UploadedFile::fake()->image('kanal.jpg', 400, 400)->storeAs('channels', 'kanal.jpg', 'public');
+        $channel = Channel::create(['name' => 'Türk Tarihi', 'slug' => 'turk-tarihi', 'is_active' => true, 'image_path' => 'channels/kanal.jpg']);
+        $post = $this->makePost(['title' => 'Rua Han Kimdir?', 'slug' => 'rua-han', 'cover_image' => 'posts/rua-han.jpg', 'channel_id' => $channel->id]);
+
+        $article = collect($this->jsonLd($this->get(route('posts.show', $post))->assertOk()->getContent()))->firstWhere('@type', 'BlogPosting');
+        $image = $article['image'][0];
+        $this->assertSame('ImageObject', $image['@type']);
+        $this->assertSame('Rua Han Kimdir?', $image['name']);
+        $this->assertTrue($image['representativeOfPage']);
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('posts/rua-han.jpg</image:loc>', $xml);
+        $this->assertStringNotContainsString('channels/kanal.jpg', $xml);
+    }
 }

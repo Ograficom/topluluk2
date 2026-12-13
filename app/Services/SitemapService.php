@@ -158,14 +158,9 @@ class SitemapService
                 ->each(function (Channel $channel) use (&$urls, $add, $baseUrl): void {
                     $path = '/channels/'.rawurlencode($channel->slug);
                     if (! blank($channel->canonical_url) && rtrim($channel->canonical_url, '/') !== $baseUrl.$path) return;
+                    // Kanal simge/kapak görselleri site haritasına girmez: Google Görseller'de bağlamsız
+                    // "ografi.com/storage/ch…" sonuçları üretiyorlardı. Görsel aramaya yalnız yazı görselleri gönderilir.
                     $add($path, $channel->updated_at);
-
-                    $images = collect([$channel->image_path, $channel->cover_path, $channel->og_image])
-                        ->filter(fn ($value) => is_string($value) && trim($value) !== '')
-                        ->map(fn (string $value) => filter_var($value, FILTER_VALIDATE_URL) ? $value : \Illuminate\Support\Facades\Storage::disk('public')->url($value))
-                        ->map(fn (string $imageUrl): ?string => $this->canonicalImageUrl($imageUrl, $baseUrl))
-                        ->filter()->unique()->map(fn (string $imageUrl): array => ['loc' => $imageUrl])->values()->all();
-                    if ($images !== []) $urls[$baseUrl.$path]['images'] = $images;
                 });
         }
 
