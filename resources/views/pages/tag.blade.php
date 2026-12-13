@@ -3,7 +3,7 @@
 @section('title', '#'.$tag)
 @section('description', 'OgraFi üzerinde #'.$tag.' etiketiyle yayınlanan yazılar.')
 @section('canonical', route('tags.show', ['tag' => $tagRecord->slug]))
-@section('robots', $posts->total() > 0 ? 'index,follow' : 'noindex,follow')
+@section('robots', \App\Support\TopicLinks::tagIsIndexable($tagRecord) ? 'index,follow' : 'noindex,follow')
 
 @push('head')
     <script type="application/ld+json">

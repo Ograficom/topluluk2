@@ -60,7 +60,7 @@
         $seoTitle = $seoTitle !== '' ? $seoTitle : $brandName;
         $seoFullTitle = preg_match('/(?<![\\p{L}\\p{N}])'.preg_quote($brandName, '/').'(?![\\p{L}\\p{N}])/iu', $seoTitle)
             ? $seoTitle : $seoTitle.' — '.$brandName;
-        $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $seoCanonical = \App\Support\CanonicalUrl::normalize(trim($__env->yieldContent('canonical')) ?: url()->current());
         $seoImage = trim($__env->yieldContent('seo_image'));
         if ($seoImage === '') {
             // Varsayılan paylaşım görseli /storage sembolik bağına ve APP_URL'e bağlı kalmadan

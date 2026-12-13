@@ -198,23 +198,13 @@ Route::get('/feed/authors/{username}.xml', [RssController::class, 'author'])->na
 Route::get('/feed/channels/{slug}.xml', [RssController::class, 'channel'])->name('rss.channel');
 Route::get('/feed/tags/{slug}.xml', [RssController::class, 'tag'])->name('rss.tag');
 Route::get('/robots.txt', function () {
-    $content = "User-agent: *
-";
-    $content .= "Allow: /
-";
-    $content .= "Disallow: /admin
-";
-    $content .= "Disallow: /signin
-";
-    $content .= "Disallow: /signup
-";
-    $content .= "Sitemap: ".url('/sitemap.xml')."
-";
+    // public/robots.txt sunucuda doğrudan verilir; bu rota yalnız o dosya yoksa devreye girer ve aynı kuralları üretir.
+    $disallow = ['/admin', '/signin', '/signup', '/forgot-password', '/reset-password/', '/messenger', '/favorites', '/settings', '/taslaklar', '/istatistiklerim', '/bulten/'];
+    $content = "User-agent: *\nAllow: /\n".collect($disallow)->map(fn ($path) => "Disallow: {$path}\n")->implode('')
+        ."\nSitemap: ".\App\Support\CanonicalUrl::normalize(url('/sitemap.xml'))."\n";
 
-    return response($content, 200, [
-        'Content-Type' => 'text/plain; charset=UTF-8',
-    ]);
-});
+    return response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('robots');
 
 Route::get('/2026-yil-ozeti', function () {
     $review = \App\Support\NewYearMode::settings(\App\Models\SiteSetting::current());

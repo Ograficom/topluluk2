@@ -170,11 +170,14 @@ class SitemapService
         }
 
         if (in_array('tags', $included, true)) {
-            Tag::query()->whereHas('posts', fn ($query) => $query->published()->where('posts.audience', 'public')->whereNull('advertisement_id')->where('is_adult', false))
+            // Yalnız yeterince içeriği olan etiketler (ince sayfalar noindex; bkz. config/seo.php tag_min_posts).
+            Tag::query()->whereHas('posts', fn ($query) => \App\Support\TopicLinks::publicPosts($query))
+                ->withCount(['posts as public_posts_count' => fn ($query) => \App\Support\TopicLinks::publicPosts($query)])
                 ->whereNotNull('slug')
                 ->orderBy('id')
                 ->limit(50000)
-                ->get(['slug', 'updated_at'])
+                ->get(['id', 'slug', 'updated_at'])
+                ->filter(fn (Tag $tag) => $tag->public_posts_count >= (int) config('seo.tag_min_posts', 2))
                 ->each(fn (Tag $tag) => $add('/tags/'.rawurlencode($tag->slug), $tag->updated_at));
         }
 

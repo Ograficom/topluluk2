@@ -159,3 +159,18 @@ Artisan::command('digest:weekly {--user= : Yalnız bu kullanıcıya gönder (den
     });
     $this->info("Gönderilen haftalık özet: {$sent}");
 })->purpose('Send the weekly email digest to users who opted in');
+
+// İsteğe bağlı: ana sayfa SEO başlığı ve açıklamasını önerilen metinlerle güncelle (Yönetim panelinden de yapılabilir).
+Artisan::command('seo:apply-home-defaults {--force : Mevcut değerlerin üstüne yaz}', function () {
+    $settings = \App\Models\SiteSetting::current();
+    if (! $settings) { $this->error('Site ayarı kaydı bulunamadı.'); return 1; }
+    $changes = [];
+    foreach (['home_seo_title' => config('seo.home_title'), 'home_seo_description' => config('seo.home_description')] as $column => $value) {
+        if ($this->option('force') || blank($settings->{$column})) $changes[$column] = $value;
+    }
+    if ($changes === []) { $this->warn('Değerler zaten dolu. Üstüne yazmak için --force kullanın.'); return 0; }
+    $settings->forceFill($changes)->save();
+    foreach ($changes as $column => $value) $this->line("{$column}: {$value}");
+    $this->info('Ana sayfa SEO alanları güncellendi.');
+    return 0;
+})->purpose('Set the recommended home page SEO title and description');

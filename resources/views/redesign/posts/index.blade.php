@@ -1,22 +1,44 @@
 @extends('layouts.app')
 
 @section('r6', '1')
-@section('title', filled($search) ? 'Arama sonuçları' : ($seoSettings?->home_seo_title ?: 'OgraFi Forum'))
+@section('title', filled($search) ? 'Arama sonuçları' : ($seoSettings?->home_seo_title ?: config('seo.home_title')))
 @section('description', filled($search)
     ? 'OgraFi üzerinde aradığınız konularla ilgili topluluk yazılarını keşfedin.'
-    : ($seoSettings?->home_seo_description ?: 'OgraFi forumunda teknoloji, gündem, yaşam ve ilgi alanlarında konuları keşfedin; fikirlerinizi paylaşın, topluluğa katılın.'))
+    : ($seoSettings?->home_seo_description ?: config('seo.home_description')))
 @section('canonical', route('posts.index'))
 @section('robots', request()->filled('q') || request()->filled('sort') || request()->filled('period') ? 'noindex,follow' : 'index,follow')
 @push('head')
+    @php
+        $r6Logo = $brandLogoUrl ?? null;
+        $r6Logo = $r6Logo ? (filter_var($r6Logo, FILTER_VALIDATE_URL) ? $r6Logo : url($r6Logo)) : null;
+        $r6AnaSayfa = \App\Support\CanonicalUrl::normalize(route('posts.index'));
+    @endphp
     <script type="application/ld+json">
         {!! json_encode([
             '@@context' => 'https://schema.org',
-            '@type' => 'WebSite',
-            'name' => $brandName,
-            'url' => route('posts.index'),
-            'description' => $seoSettings?->home_seo_description ?: 'OgraFi topluluk platformu.',
-            'inLanguage' => 'tr-TR',
-            'publisher' => ['@type' => 'Organization', 'name' => $brandName, 'url' => route('posts.index')],
+            '@graph' => [
+                array_filter([
+                    '@type' => 'Organization',
+                    '@id' => $r6AnaSayfa.'#organization',
+                    'name' => $brandName,
+                    'url' => $r6AnaSayfa,
+                    'logo' => $r6Logo ? ['@type' => 'ImageObject', 'url' => $r6Logo] : null,
+                ]),
+                [
+                    '@type' => 'WebSite',
+                    '@id' => $r6AnaSayfa.'#website',
+                    'name' => $brandName,
+                    'url' => $r6AnaSayfa,
+                    'description' => $seoSettings?->home_seo_description ?: config('seo.home_description'),
+                    'inLanguage' => 'tr-TR',
+                    'publisher' => ['@id' => $r6AnaSayfa.'#organization'],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => ['@type' => 'EntryPoint', 'urlTemplate' => $r6AnaSayfa.'?q={search_term_string}'],
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
 @endpush
@@ -111,6 +133,22 @@
             </span>
         </span>
     </div>
+
+    {{-- Konu kümeleri: arama motorlarının da gördüğü düz HTML bağlantılar (yalnız filtresiz ilk sayfada). --}}
+    @if (blank($search) && blank($period) && $posts->onFirstPage())
+        @php
+            $r6AnaKonular = \App\Support\TopicLinks::homeChannels();
+        @endphp
+        @if ($r6AnaKonular->isNotEmpty())
+            <nav class="r6-konu-serit" aria-label="Konular">
+                <span class="r6-konu-baslik">Konular</span>
+                @foreach ($r6AnaKonular as $r6Konu)
+                    <a href="{{ $r6Konu['url'] }}">{{ $r6Konu['name'] }}</a>
+                @endforeach
+                <a class="tumu" href="{{ route('channels.index') }}">Tüm kanallar</a>
+            </nav>
+        @endif
+    @endif
 
     @if (filled($search))
         <section class="kart ara-sonuc-kart" aria-label="Arama sonuçları">

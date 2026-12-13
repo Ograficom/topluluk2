@@ -8,5 +8,8 @@ Disallow: /reset-password/
 Disallow: /messenger
 Disallow: /favorites
 Disallow: /settings
+Disallow: /taslaklar
+Disallow: /istatistiklerim
+Disallow: /bulten/
 
 Sitemap: https://ografi.com/sitemap.xml

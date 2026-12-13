@@ -81,6 +81,17 @@
                 <span><b>{{ number_format($posts->total(), 0, ',', '.') }}</b> yazı</span>
                 <span><b>{{ number_format($channelCommentsCount, 0, ',', '.') }}</b> yorum</span>
             </div>
+            @php
+                $r6Konular = \App\Support\TopicLinks::channelTopics($channel);
+            @endphp
+            @if ($r6Konular->isNotEmpty())
+                <nav class="r6-konu-serit kanalda" aria-label="{{ $channel->name }} alt konuları">
+                    <span class="r6-konu-baslik">Konular</span>
+                    @foreach ($r6Konular as $r6Konu)
+                        <a href="{{ $r6Konu['url'] }}">{{ $r6Konu['name'] }}</a>
+                    @endforeach
+                </nav>
+            @endif
             @if ($r6Authors->isNotEmpty())
                 <div class="pop-yaz">Popüler yazarlar:<span class="yigin">@foreach ($r6Authors as $author)<a href="{{ route('profiles.show', $author) }}" title="{{ $author->displayName() }}"><x-redesign.avatar :user="$author" :size="28" /></a>@endforeach</span></div>
             @endif

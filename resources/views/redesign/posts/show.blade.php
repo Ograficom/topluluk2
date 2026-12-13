@@ -11,6 +11,8 @@
     @section('robots', 'noindex,follow')
 @endif
 @php
+    $postLastEditedAt = ($r6EditAt = \Illuminate\Support\Facades\DB::table('post_edit_histories')->where('post_id', $post->id)->max('edited_at'))
+        ? \Illuminate\Support\Carbon::parse($r6EditAt) : null;
     $postSeoImage = $post->socialPreviewImageUrl();
     $postSeoDescriptions = $post->imageSeoDescriptions();
     $postSeoCaptions = $post->imageSeoCaptions();
@@ -86,7 +88,7 @@
             'headline' => $post->title,
             'description' => \Illuminate\Support\Str::limit(trim(strip_tags($post->meta_description ?: $post->excerpt)), 300, ''),
             'datePublished' => $post->published_at?->toAtomString(),
-            'dateModified' => ($post->updated_at ?: $post->published_at)?->toAtomString(),
+            'dateModified' => ($postLastEditedAt && $post->published_at && $postLastEditedAt->gt($post->published_at) ? $postLastEditedAt : $post->published_at)?->toAtomString(),
             'author' => $post->user ? ['@type' => 'Person', 'name' => $post->user->displayName(), 'url' => route('profiles.show', $post->user)] : ['@type' => 'Organization', 'name' => 'OgraFi'],
             'publisher' => ['@type' => 'Organization', 'name' => 'OgraFi', 'url' => url('/')],
             'image' => $postSeoImages !== [] ? array_map(fn ($url) => array_filter(['@type' => 'ImageObject', 'contentUrl' => $url, 'caption' => $postSeoCaptions[$url] ?? $postSeoDescriptions[$url] ?? null], fn ($value) => $value !== null), $postSeoImages) : null,
@@ -142,6 +144,19 @@
         @include('posts._author', ['post' => $post, 'r6Menu' => true])
 
         <h1>{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
+        @php
+            // Görünür kesin tarihler: yayın ve (içerik gerçekten düzenlendiyse) son güncelleme.
+            $r6SaatDilimi = auth()->user()?->timezone ?: config('app.timezone');
+            $r6SonDuzenleme = $postLastEditedAt ?? null;
+        @endphp
+        @if ($post->published_at)
+            <p class="r6-yazi-tarih">
+                <span>Yayın: <time datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->copy()->setTimezone($r6SaatDilimi)->locale('tr')->translatedFormat('j F Y') }}</time></span>
+                @if ($r6SonDuzenleme && $r6SonDuzenleme->gt($post->published_at->copy()->addHour()))
+                    <span aria-hidden="true">·</span><span>Güncelleme: <time datetime="{{ $r6SonDuzenleme->toAtomString() }}">{{ $r6SonDuzenleme->copy()->setTimezone($r6SaatDilimi)->locale('tr')->translatedFormat('j F Y') }}</time></span>
+                @endif
+            </p>
+        @endif
 
         @php
             $editorContent = json_decode($post->body, true);
@@ -329,7 +344,8 @@
 
         @php $references = $post->bibliography($rssItem?->link); @endphp
         @if ($references)
-            <section aria-label="İçerik kaynağı">
+            <section class="r6-kaynaklar" aria-labelledby="r6-kaynaklar-baslik">
+                <h2 id="r6-kaynaklar-baslik" class="r6-kaynaklar-baslik">Kaynaklar</h2>
                 @foreach ($references as $reference)
                     @if ($reference['url'])
                         <a class="kaynak post-source-card" href="{{ $reference['url'] }}" target="_blank" rel="nofollow noopener noreferrer"><x-redesign.icon name="link" />{{ $reference['label'] }}<span>{{ count($references) > 1 ? 'Kaynak '.$loop->iteration : 'Kaynak' }}<x-redesign.icon name="external-link" /></span></a>

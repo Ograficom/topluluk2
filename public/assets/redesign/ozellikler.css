@@ -249,3 +249,18 @@
 @keyframes r6-yenile-don{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.r6-yenile.birakti{transition:opacity .2s}.r6-yenile.yukleniyor svg{animation-duration:1.6s}}
 html.r6-yenile-acik{overscroll-behavior-y:contain}
+
+/* ---- Konu bağlantıları (ana sayfa ve kanal): yatay kaydırılan sade çipler ---- */
+.r6-konu-serit{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:2px 2px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.r6-konu-serit::-webkit-scrollbar{display:none}
+.r6-konu-baslik{flex:none;font:500 13px/18px var(--font);color:var(--muted)}
+.r6-konu-serit a{flex:none;display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:500 14px/18px var(--font);white-space:nowrap;transition:background .15s,color .15s}
+.r6-konu-serit a:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.r6-konu-serit a.tumu{background:transparent;box-shadow:none;color:var(--accent)}
+.r6-konu-serit.kanalda{margin:12px 0 4px;mask-image:none;flex-wrap:wrap;overflow:visible}
+.r6-konu-serit.kanalda a{height:30px;font-size:13px;background:var(--chip);box-shadow:none}
+
+/* ---- Yazı: kesin tarihler ve kaynaklar başlığı ---- */
+.makale .r6-yazi-tarih{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 0;font:400 13px/18px var(--font);color:var(--muted)}
+.makale .r6-yazi-tarih a{color:var(--accent)}
+.makale .r6-kaynaklar-baslik{margin:18px 0 8px;font:500 16px/22px var(--font);color:var(--ink)}
