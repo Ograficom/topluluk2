@@ -4,6 +4,10 @@
 @endphp
 <li><a href="{{ route('posts.show', $post) }}#comments"><x-redesign.icon name="bell" />Yorumlar</a></li>
 <li><button type="button" data-card-dialog="reactions"><x-redesign.icon name="heart" />Tepki verenler</button></li>
+@if (($r6Menu ?? false) && $post->is_published && $post->audience === 'public' && ! $post->is_adult && ! $post->isProOnly() && ! $post->advertisement_id)
+    {{-- Çevrimdışı kaydet (topluluk.js, sw.js okuma önbelleği): tarayıcı destekliyorsa görünür. --}}
+    <li hidden data-r6-cevrimdisi-satir><button type="button" data-r6-cevrimdisi="{{ route('posts.show', $post) }}" data-baslik="{{ \Illuminate\Support\Str::limit($post->title, 120) }}"><x-redesign.icon name="save" /><span data-r6-cevrimdisi-yazi>Çevrimdışı kaydet</span></button></li>
+@endif
 @if ($post->canEdit(auth()->user()))
     <li><a href="{{ route('posts.edit', $post) }}"><x-redesign.icon name="pencil" />Düzenle</a></li>
 @endif

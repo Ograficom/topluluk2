@@ -96,7 +96,9 @@
     @endauth
     @auth
     @php
-        $r6FollowOnly = ! auth()->user()->is_admin && ! ($r6Author && auth()->user()->is($r6Author)) && ! $post->canEdit(auth()->user()) && ! $post->canPin(auth()->user());
+        // Yazı sayfasında "Çevrimdışı kaydet" seçeneği olan menü her okura görünür.
+        $r6CevrimdisiMenu = ($r6Menu ?? false) && $post->is_published && $post->audience === 'public' && ! $post->is_adult && ! $post->isProOnly() && ! $post->advertisement_id;
+        $r6FollowOnly = ! $r6CevrimdisiMenu && ! auth()->user()->is_admin && ! ($r6Author && auth()->user()->is($r6Author)) && ! $post->canEdit(auth()->user()) && ! $post->canPin(auth()->user());
         $r6MenuHidden = $r6FollowOnly && ! ($r6Sub ?? false);
     @endphp
     @if ($r6Menu ?? false)

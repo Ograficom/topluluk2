@@ -265,8 +265,11 @@
   const READING_CACHE = 'ografi-okuma-v1';
   const listKey = 'r6-cevrimdisi';
   const initOffline = () => {
-    const button = document.querySelector('[data-r6-cevrimdisi]');
-    if (!button || !('caches' in window) || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+    if (!('caches' in window) || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+    document.querySelectorAll('[data-r6-cevrimdisi]').forEach(setupOffline);
+  };
+  const setupOffline = button => {
+    const row = button.closest('[data-r6-cevrimdisi-satir]');
     const label = button.querySelector('[data-r6-cevrimdisi-yazi]');
     const url = new URL(button.dataset.r6Cevrimdisi, location.origin);
     const path = url.origin + url.pathname;
@@ -275,9 +278,13 @@
       button.setAttribute('aria-pressed', String(saved));
       if (label) label.textContent = saved ? 'Çevrimdışı kayıtlı' : 'Çevrimdışı kaydet';
     };
-    button.hidden = false;
-    caches.open(READING_CACHE).then(cache => cache.match(path)).then(hit => setState(Boolean(hit))).catch(() => { button.hidden = true; });
+    const show = visible => { if (row) row.hidden = !visible; else button.hidden = !visible; };
+    show(true);
+    caches.open(READING_CACHE).then(cache => cache.match(path)).then(hit => setState(Boolean(hit))).catch(() => show(false));
     button.addEventListener('click', async () => {
+      // Menüden seçilince menü kapanır.
+      const list = button.closest('[data-post-actions-list]');
+      if (list) { list.hidden = true; list.closest('[data-post-actions-menu]')?.querySelector('[data-post-actions-toggle]')?.setAttribute('aria-expanded', 'false'); }
       button.disabled = true;
       try {
         const cache = await caches.open(READING_CACHE);

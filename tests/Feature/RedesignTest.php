@@ -187,8 +187,12 @@ class RedesignTest extends TestCase
         }
 
         $this->actingAs($reader);
-        $assertMenu = function (bool $visible) use ($urls): void {
-            foreach ($urls as $url) {
+        // Yazı sayfasında menüde "Çevrimdışı kaydet" de olduğundan menü her okura görünür (abonelikten bağımsız).
+        $showHtml = $this->get(route('posts.show', $post))->assertOk()->getContent();
+        $this->assertStringContainsString('data-r6-cevrimdisi=', $showHtml);
+        $this->assertDoesNotMatchRegularExpression('/data-member-post-menu="true"[^>]*\\shidden/', $showHtml);
+        $assertMenu = function (bool $visible): void {
+            foreach (['/'] as $url) {
                 $response = $this->get($url)->assertOk();
                 $this->assertMatchesRegularExpression('/data-member-post-menu="true"\\s+data-follow-only/', $response->getContent());
                 $hidden = preg_match('/data-member-post-menu="true"\\s+data-follow-only\\s+hidden/', $response->getContent()) === 1;
