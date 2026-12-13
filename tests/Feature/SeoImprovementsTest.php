@@ -97,7 +97,7 @@ class SeoImprovementsTest extends TestCase
         $this->get('http://ografi.com/channels')->assertOk();
     }
 
-    public function test_channel_topics_link_only_existing_tags_and_keep_clean_canonical(): void
+    public function test_channel_page_keeps_clean_canonical_without_topic_strip(): void
     {
         $channel = Channel::create(['name' => 'Türk Tarihi', 'slug' => 'turk-tarihi', 'is_active' => true, 'description' => 'Türk tarihi üzerine yazılar.']);
         $huns = Tag::create(['name' => 'Avrupa Hunları', 'slug' => 'avrupa-hunlari']);
@@ -108,8 +108,8 @@ class SeoImprovementsTest extends TestCase
 
         $html = $this->get(route('channels.show', $channel))->assertOk()->getContent();
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertMatchesRegularExpression('~aria-label="Türk Tarihi alt konuları">.*href="'.preg_quote(route('tags.show', ['tag' => 'avrupa-hunlari']), '~').'">Avrupa Hunları</a>.*Göktürkler</a>~s', $html);
-        $this->assertStringNotContainsString('osmanli-tarihi', $html);
+        // Kanal sayfalarındaki "Konular" şeridi kaldırıldı (2026-12-13, Enes).
+        $this->assertStringNotContainsString('r6-konu-serit', $html);
         $this->get(route('channels.show', $channel).'?sort=popular')->assertOk()
             ->assertSee('<link rel="canonical" href="'.route('channels.show', $channel).'">', false)
             ->assertSee('noindex,follow', false);
