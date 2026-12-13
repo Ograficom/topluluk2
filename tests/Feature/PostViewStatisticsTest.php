@@ -55,8 +55,10 @@ class PostViewStatisticsTest extends TestCase
         ]);
         $postDate = $post->fresh()->updated_at->toAtomString();
         $pageDate = $page->fresh()->updated_at->toAtomString();
-        $before = app(SitemapService::class)->rebuild()['xml'];
         $this->travelBack();
+        // Kurulumun eklediği varsayılan sayfalar gerçek "şimdi" tarihlidir; geçmişe gidilmişken site haritasına girmezler.
+        // Bu yüzden karşılaştırma bugüne dönüldükten sonra, okumadan hemen önce alınır.
+        $before = app(SitemapService::class)->rebuild()['xml'];
 
         $this->get(route('posts.show', $post))->assertOk();
         $this->get(route('pages.show', $page->slug))->assertOk();

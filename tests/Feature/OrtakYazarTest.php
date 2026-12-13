@@ -49,7 +49,7 @@ class OrtakYazarTest extends TestCase
         $this->assertStringContainsString('class="yazar r6-ortak"', $html);
         $this->assertStringNotContainsString('r6-coauthor-header', $html);
         $sayfa->assertSee('<span class="isim">Adem Bodur</span>', false)
-            ->assertSee('<span class="ve">ve</span><span class="isim">Ografi</span>', false)
+            ->assertSee('<span class="ve">ve</span> <span class="isim">Ografi</span>', false)
             ->assertSee('data-r6-ortak-ac', false)
             ->assertSee('template data-r6-ortak-liste', false);
 
@@ -162,7 +162,7 @@ class OrtakYazarTest extends TestCase
             ->assertSee('Ortak yazarsın')
             ->assertSee('Ayrıl')
             ->assertDontSee('value="accept"', false);
-        $this->get(route('posts.show', $yazi))->assertOk()->assertSee('<span class="ve">ve</span><span class="isim">Selin Karaca</span>', false);
+        $this->get(route('posts.show', $yazi))->assertOk()->assertSee('<span class="ve">ve</span> <span class="isim">Selin Karaca</span>', false);
     }
 
     public function test_nobody_sees_an_empty_invitations_page_as_an_error(): void
