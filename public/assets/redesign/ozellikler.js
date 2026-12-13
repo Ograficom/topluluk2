@@ -31,21 +31,54 @@
   const syncPublishMode = group => {
     const form = group.closest('form');
     const mode = group.querySelector('input[name="publish_mode"]:checked')?.value || 'now';
-    const dateBox = group.querySelector('[data-r6-yayin-tarih]');
-    const dateInput = dateBox?.querySelector('input');
-    if (dateBox) dateBox.hidden = mode !== 'schedule';
+    // Her sekmenin paneli: yalnız seçilen görünür.
+    group.querySelectorAll('[data-r6-yayin-panel]').forEach(panel => {
+      const active = panel.dataset.r6YayinPanel === mode;
+      if (active && panel.hidden) {
+        panel.hidden = false;
+        panel.classList.remove('r6-yayin-giris');
+        void panel.offsetWidth;
+        panel.classList.add('r6-yayin-giris');
+      } else if (!active) {
+        panel.hidden = true;
+      }
+    });
+    const dateInput = group.querySelector('[data-r6-yayin-tarih] input[type="datetime-local"]');
     if (dateInput) {
       dateInput.disabled = mode !== 'schedule';
       dateInput.required = mode === 'schedule';
+      // Boş tarih bırakılmasın: bir saat sonrası önerilir.
+      if (mode === 'schedule' && !dateInput.value) dateInput.value = group.querySelector('[data-r6-yayin-tarih]')?.dataset.r6YayinOneri || '';
     }
-    const draftNote = group.querySelector('[data-r6-taslak-not]');
-    if (draftNote) draftNote.hidden = mode !== 'draft';
+    // Ortak yazar daveti yalnız hemen yayında gönderilebilir: diğer sekmelerde alan gizlenir ve gönderilmez.
+    const coauthors = form?.querySelector('[data-r6-yalniz-hemen]');
+    if (coauthors) {
+      coauthors.hidden = mode !== 'now';
+      coauthors.querySelectorAll('input, select, textarea').forEach(input => { input.disabled = mode !== 'now'; });
+    }
+    group.querySelectorAll('[data-r6-ortak-not]').forEach(note => { note.hidden = !coauthors; });
     const button = form?.querySelector('.repost-publish-btn');
     if (button && !form.hasAttribute('aria-busy')) {
       const label = { now: group.dataset.r6DugmeYayinla, schedule: group.dataset.r6DugmeZamanla, draft: group.dataset.r6DugmeTaslak }[mode];
       if (label) button.textContent = label;
     }
   };
+  document.addEventListener('click', event => {
+    const quick = event.target.closest?.('[data-r6-yayin-hizli]');
+    if (!quick) return;
+    const box = quick.closest('[data-r6-yayin-tarih]');
+    const input = box?.querySelector('input[type="datetime-local"]');
+    if (!input) return;
+    input.value = quick.dataset.r6YayinHizli;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    box.querySelectorAll('[data-r6-yayin-hizli]').forEach(button => button.classList.toggle('secili', button === quick));
+  });
+  document.addEventListener('input', event => {
+    const input = event.target.closest?.('[data-r6-yayin-tarih] input[type="datetime-local"]');
+    if (!input) return;
+    input.closest('[data-r6-yayin-tarih]').querySelectorAll('[data-r6-yayin-hizli]').forEach(button => button.classList.toggle('secili', button.dataset.r6YayinHizli === input.value));
+  });
   document.addEventListener('change', event => {
     const radio = event.target.closest?.('[data-r6-yayin-zamani] input[name="publish_mode"]');
     if (radio) {

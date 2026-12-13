@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Kullanıcı saat dilimi seçmediyse tarihleri gösterirken ve zamanlanmış yayında kullanılan dilim.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/Istanbul'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

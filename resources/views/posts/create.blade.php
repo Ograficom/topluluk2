@@ -534,29 +534,54 @@
             @php
                 // Yayın zamanı: yeni yazıda ve yazarın kendi taslağı/zamanlanmış yazısında seçilebilir.
                 $r6Yazar = auth()->user();
-                $r6Saat = $r6Yazar?->timezone ?: config('app.timezone');
+                $r6Saat = \App\Support\UserTime::zone($r6Yazar);
                 $r6YayinSecilebilir = ! isset($quoteSource) && (! isset($post) || ($post->isPendingPublication() && (int) $post->user_id === (int) $r6Yazar?->id));
                 $r6YayinModu = old('publish_mode', isset($post) ? ($post->is_draft ? 'draft' : ($post->isScheduled() ? 'schedule' : 'now')) : 'now');
                 $r6YayinTarihi = old('publish_at', isset($post) && $post->isScheduled() ? $post->published_at->copy()->setTimezone($r6Saat)->format('Y-m-d\TH:i') : '');
                 $r6YayinEnErken = now()->setTimezone($r6Saat)->addMinutes(5)->format('Y-m-d\TH:i');
                 $r6YayinEnGec = now()->setTimezone($r6Saat)->addYear()->format('Y-m-d\TH:i');
+                $r6YerelSimdi = now()->setTimezone($r6Saat);
+                // Hızlı seçimler (kullanıcının saatine göre).
+                $r6Aksam = $r6YerelSimdi->copy()->setTime(20, 0);
+                $r6HizliSecim = array_filter([
+                    ['1 saat sonra', $r6YerelSimdi->copy()->addHour()->ceilMinutes(5)],
+                    $r6YerelSimdi->hour < 19 ? ['Bu akşam 20:00', $r6Aksam] : null,
+                    ['Yarın 09:00', $r6YerelSimdi->copy()->addDay()->setTime(9, 0)],
+                    ['Yarın 20:00', $r6YerelSimdi->copy()->addDay()->setTime(20, 0)],
+                ]);
+                // Zamanla seçilince alan boş kalmasın: bir saat sonrası önerilir.
+                $r6YayinOneri = $r6YerelSimdi->copy()->addHour()->ceilMinutes(5)->format('Y-m-d\TH:i');
+                $r6SaatEtiketi = ($r6Saat === 'Europe/Istanbul' ? 'Türkiye saati' : str_replace('_', ' ', $r6Saat)).' (GMT'.$r6YerelSimdi->format('P').')';
             @endphp
             @if ($r6YayinSecilebilir)
-                <div class="repost-source-group r6-yayin-zamani" data-r6-yayin-zamani data-r6-dugme-yayinla="{{ isset($post) ? 'Yayınla' : 'Yayınla' }}" data-r6-dugme-zamanla="Zamanla" data-r6-dugme-taslak="{{ isset($post) ? 'Taslağı kaydet' : 'Taslak olarak kaydet' }}">
+                <div class="repost-source-group r6-yayin-zamani" data-r6-yayin-zamani data-r6-dugme-yayinla="Yayınla" data-r6-dugme-zamanla="Zamanla" data-r6-dugme-taslak="{{ isset($post) ? 'Taslağı kaydet' : 'Taslak olarak kaydet' }}">
                     <span class="repost-source-label" id="r6-yayin-zamani-baslik">Yayın zamanı</span>
                     <div class="r6-yayin-secim" role="radiogroup" aria-labelledby="r6-yayin-zamani-baslik">
                         <label><input type="radio" name="publish_mode" value="now" @checked($r6YayinModu === 'now')><span><x-redesign.icon name="send" />Hemen</span></label>
                         <label><input type="radio" name="publish_mode" value="schedule" @checked($r6YayinModu === 'schedule')><span><x-redesign.icon name="calendar-days" />Zamanla</span></label>
                         <label><input type="radio" name="publish_mode" value="draft" @checked($r6YayinModu === 'draft')><span><x-redesign.icon name="notebook-pen" />Taslak</span></label>
                     </div>
-                    <div class="r6-yayin-tarih" data-r6-yayin-tarih @if ($r6YayinModu !== 'schedule') hidden @endif>
+
+                    {{-- Her sekmenin kendi paneli: seçilen sekmeye göre yalnız biri görünür. --}}
+                    <div class="r6-yayin-panel" data-r6-yayin-panel="now" @if ($r6YayinModu !== 'now') hidden @endif>
+                        <p class="r6-yayin-not"><x-redesign.icon name="send" /><span>"Yayınla"ya bastığında yazın hemen yayına girer ve takipçilerine bildirim gider.</span></p>
+                    </div>
+                    <div class="r6-yayin-panel r6-yayin-tarih" data-r6-yayin-panel="schedule" data-r6-yayin-tarih data-r6-yayin-oneri="{{ $r6YayinOneri }}" @if ($r6YayinModu !== 'schedule') hidden @endif>
                         <label class="repost-source-label" for="r6-yayin-tarih-girdi">Yayınlanacağı tarih ve saat</label>
                         <input type="datetime-local" id="r6-yayin-tarih-girdi" class="repost-source-input" name="publish_at" value="{{ $r6YayinTarihi }}" min="{{ $r6YayinEnErken }}" max="{{ $r6YayinEnGec }}" step="60" @disabled($r6YayinModu !== 'schedule')>
-                        <small class="repost-source-label">Saat dilimin: {{ $r6Saat }}. Yazı o anda yayına girer, takipçilerine bildirim gider.</small>
+                        <div class="r6-yayin-hizli" role="group" aria-label="Hızlı seçim">
+                            @foreach ($r6HizliSecim as [$r6HizliAd, $r6HizliZaman])
+                                <button type="button" data-r6-yayin-hizli="{{ $r6HizliZaman->format('Y-m-d\TH:i') }}">{{ $r6HizliAd }}</button>
+                            @endforeach
+                        </div>
+                        <p class="r6-yayin-not"><x-redesign.icon name="clock" /><span>{{ $r6SaatEtiketi }}. Yazı seçtiğin anda yayına girer, takipçilerine o zaman bildirim gider.</span></p>
+                        <p class="r6-yayin-not soluk" data-r6-ortak-not><x-redesign.icon name="users" /><span>Ortak yazar daveti, yazı hemen yayınlanırken gönderilebilir.</span></p>
                     </div>
-                    <small class="repost-source-label" data-r6-taslak-not @if ($r6YayinModu !== 'draft') hidden @endif>Taslaklar yalnız sana görünür; <a href="{{ route('posts.drafts') }}">Taslaklarım</a> sayfasından sürdürebilirsin.</small>
+                    <div class="r6-yayin-panel" data-r6-yayin-panel="draft" @if ($r6YayinModu !== 'draft') hidden @endif>
+                        <p class="r6-yayin-not"><x-redesign.icon name="lock" /><span>Taslaklar yalnız sana görünür; <a href="{{ route('posts.drafts') }}">Taslaklarım</a> sayfasından sürdürebilir, hazır olunca yayınlayabilirsin.</span></p>
+                        <p class="r6-yayin-not soluk" data-r6-ortak-not><x-redesign.icon name="users" /><span>Ortak yazar daveti, yazı hemen yayınlanırken gönderilebilir.</span></p>
+                    </div>
                     @error('publish_at')<span role="alert" class="color-red">{{ $message }}</span>@enderror
-                </div>
             @endif
             <label class="repost-switch-row">
               <input type="checkbox" id="post-adult" name="is_adult" value="1" @checked(old('is_adult', $post->is_adult ?? $quoteSource->is_adult ?? false))>
@@ -572,7 +597,7 @@
               <span class="repost-switch-slider" aria-hidden="true"></span><span class="repost-switch-label">İçindekiler göster</span>
             </label>
             @if (!isset($post) && !isset($quoteSource))
-                <div class="repost-source-group">
+                <div class="repost-source-group" data-r6-yalniz-hemen @if (($r6YayinModu ?? 'now') !== 'now') hidden @endif>
                     <label class="repost-source-label" for="post-collaborators">Ortak yazar ekle</label>
                     <input type="text" id="post-collaborators" data-coauthor-suggestions="{{ route('collaborations.suggestions') }}" aria-autocomplete="list" class="repost-source-input" name="collaborators" maxlength="300" value="{{ old('collaborators') }}" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none" spellcheck="false">
                     <small class="repost-source-label">En fazla {{ auth()->user()?->isPro() ? 4 : 1 }} ortak yazar. Birden fazla adı virgülle ayır. Ortak yazarlık davet kabul edilince başlar.</small>
