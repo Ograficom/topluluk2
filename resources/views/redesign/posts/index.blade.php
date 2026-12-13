@@ -134,22 +134,6 @@
         </span>
     </div>
 
-    {{-- Konu kümeleri: arama motorlarının da gördüğü düz HTML bağlantılar (yalnız filtresiz ilk sayfada). --}}
-    @if (blank($search) && blank($period) && $posts->onFirstPage())
-        @php
-            $r6AnaKonular = \App\Support\TopicLinks::homeChannels();
-        @endphp
-        @if ($r6AnaKonular->isNotEmpty())
-            <nav class="r6-konu-serit" aria-label="Konular">
-                <span class="r6-konu-baslik">Konular</span>
-                @foreach ($r6AnaKonular as $r6Konu)
-                    <a href="{{ $r6Konu['url'] }}">{{ $r6Konu['name'] }}</a>
-                @endforeach
-                <a class="tumu" href="{{ route('channels.index') }}">Tüm kanallar</a>
-            </nav>
-        @endif
-    @endif
-
     @if (filled($search))
         <section class="kart ara-sonuc-kart" aria-label="Arama sonuçları">
             <form class="ara-sonuc-form" id="r6-ara-form" action="{{ route('posts.index') }}" method="GET" role="search" data-r6-results-search>

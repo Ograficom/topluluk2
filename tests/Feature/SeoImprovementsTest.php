@@ -45,7 +45,7 @@ class SeoImprovementsTest extends TestCase
         }, $matches[1]);
     }
 
-    public function test_home_has_recommended_title_meta_schema_and_topic_links(): void
+    public function test_home_has_recommended_title_meta_and_schema(): void
     {
         $channel = Channel::create(['name' => 'Türk Tarihi', 'slug' => 'turk-tarihi', 'is_active' => true]);
         $empty = Channel::create(['name' => 'Boş Kanal', 'slug' => 'bos-kanal', 'is_active' => true]);
@@ -56,8 +56,8 @@ class SeoImprovementsTest extends TestCase
         $this->assertStringContainsString('<title>Ografi | Bilgi, Fikir ve Topluluk Platformu', $html);
         $this->assertSame(1, substr_count($html, '<meta name="description"'));
         $this->assertStringContainsString('Türk tarihi, bilim, teknoloji, gezi', $html);
-        $this->assertMatchesRegularExpression('~<nav class="r6-konu-serit" aria-label="Konular">.*href="'.preg_quote(route('channels.show', $channel), '~').'">Türk Tarihi</a>~s', $html);
-        $this->assertStringNotContainsString('Boş Kanal</a>', $html);
+        // Ana sayfadaki "Konular" şeridi kaldırıldı (2026-12-13, Enes).
+        $this->assertStringNotContainsString('r6-konu-serit', $html);
 
         $graph = collect($this->jsonLd($html))->firstWhere('@graph')['@graph'] ?? [];
         $this->assertSame(['Organization', 'WebSite'], array_column($graph, '@type'));
