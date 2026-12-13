@@ -264,21 +264,3 @@ html.r6-yenile-acik{overscroll-behavior-y:contain}
 .makale .r6-yazi-tarih{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 0;font:400 13px/18px var(--font);color:var(--muted)}
 .makale .r6-yazi-tarih a{color:var(--accent)}
 .makale .r6-kaynaklar-baslik{margin:18px 0 8px;font:500 16px/22px var(--font);color:var(--ink)}
-
-/* ---- Yayın zamanı sekme panelleri ---- */
-#createPostBox .r6-yayin-panel{display:grid;gap:8px;margin-top:10px}
-#createPostBox .r6-yayin-panel[hidden]{display:none}
-#createPostBox .r6-yayin-panel.r6-yayin-giris{animation:r6-yayin-giris .22s cubic-bezier(.22,1,.36,1)}
-@keyframes r6-yayin-giris{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-#createPostBox .r6-yayin-not{display:flex;align-items:flex-start;gap:8px;margin:0;padding:10px 12px;border-radius:14px;background:var(--chip,#f1f3f5);font:400 13px/18px var(--font,inherit);color:var(--muted,#666)}
-#createPostBox .r6-yayin-not svg{width:16px;height:16px;margin-top:1px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--accent,#0b5dd7)}
-#createPostBox .r6-yayin-not.soluk{background:transparent;padding:0 2px}
-#createPostBox .r6-yayin-not.soluk svg{color:var(--muted,#666)}
-#createPostBox .r6-yayin-not[hidden]{display:none}
-#createPostBox .r6-yayin-not a{color:var(--accent,#0b5dd7)}
-#createPostBox .r6-yayin-hizli{display:flex;flex-wrap:wrap;gap:6px}
-#createPostBox .r6-yayin-hizli button{height:30px;padding:0 12px;border:0;border-radius:15px;background:var(--chip,#f1f3f5);color:var(--ink,#111);font:500 13px/16px var(--font,inherit);cursor:pointer;transition:background .15s,color .15s}
-#createPostBox .r6-yayin-hizli button:hover{background:color-mix(in srgb,var(--accent,#0b5dd7) 10%,var(--chip,#f1f3f5))}
-#createPostBox .r6-yayin-hizli button.secili{background:var(--accent,#0b5dd7);color:#fff}
-#createPostBox .r6-yayin-hizli button:focus-visible{outline:2px solid var(--accent,#0b5dd7);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){#createPostBox .r6-yayin-panel.r6-yayin-giris{animation:none}}

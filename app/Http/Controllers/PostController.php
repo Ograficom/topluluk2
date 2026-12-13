@@ -167,7 +167,7 @@ class PostController extends Controller
             ->latest('updated_at')
             ->paginate(20)->withQueryString();
 
-        return view('posts.drafts', ['posts' => $posts, 'timezone' => \App\Support\UserTime::zone($user)]);
+        return view('posts.drafts', ['posts' => $posts, 'timezone' => $user->timezone ?: config('app.timezone')]);
     }
 
     public function edit(Request $request, Post $post): View
@@ -669,7 +669,7 @@ class PostController extends Controller
         if ($mode !== 'schedule') return ['mode' => $mode ?: 'now', 'at' => null];
 
         // Tarih, kullanıcının kendi saat diliminde girilir.
-        $timezone = \App\Support\UserTime::zone($request->user());
+        $timezone = $request->user()?->timezone ?: config('app.timezone');
         try {
             $at = \Illuminate\Support\Carbon::createFromFormat('Y-m-d\TH:i', (string) $validated['publish_at'], $timezone)
                 ->setTimezone(config('app.timezone'))->startOfMinute();
@@ -688,7 +688,7 @@ class PostController extends Controller
 
     private function formatPublicationTime(Post $post, ?\App\Models\User $viewer): string
     {
-        return $post->published_at?->copy()->setTimezone(\App\Support\UserTime::zone($viewer))
+        return $post->published_at?->copy()->setTimezone($viewer?->timezone ?: config('app.timezone'))
             ->locale('tr')->translatedFormat('j F Y H:i') ?? '';
     }
 

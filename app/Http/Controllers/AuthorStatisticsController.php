@@ -18,7 +18,7 @@ class AuthorStatisticsController extends Controller
     {
         $user = $request->user();
         $days = in_array((int) $request->query('gun'), self::RANGES, true) ? (int) $request->query('gun') : 30;
-        $timezone = \App\Support\UserTime::zone($user);
+        $timezone = $user->timezone ?: config('app.timezone');
         $end = now()->toDateString();
         $start = now()->subDays($days - 1)->toDateString();
         $previousStart = now()->subDays(($days * 2) - 1)->toDateString();

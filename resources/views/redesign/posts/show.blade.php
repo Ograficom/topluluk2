@@ -133,7 +133,7 @@
     @endphp
     @if ($isPreview ?? false)
         @php
-            $r6ZamanDilimi = \App\Support\UserTime::zone(auth()->user());
+            $r6ZamanDilimi = auth()->user()?->timezone ?: config('app.timezone');
         @endphp
         <div class="kart r6-onizleme-bant" role="status">
             <span class="r6-onizleme-ikon"><x-redesign.icon :name="$post->is_draft ? 'notebook-pen' : 'calendar-days'" /></span>
@@ -156,7 +156,7 @@
         <h1>{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
         @php
             // Görünür kesin tarihler: yayın ve (içerik gerçekten düzenlendiyse) son güncelleme.
-            $r6SaatDilimi = \App\Support\UserTime::zone(auth()->user());
+            $r6SaatDilimi = auth()->user()?->timezone ?: config('app.timezone');
             $r6SonDuzenleme = $postLastEditedAt ?? null;
         @endphp
         @if ($post->published_at)
