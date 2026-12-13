@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="Ografi PRO">
+  <defs>
+    <linearGradient id="ogp-bg" x1="10" y1="6" x2="120" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#1F7BFF"/><stop offset=".55" stop-color="#0B5DD7"/><stop offset="1" stop-color="#6A3FE0"/></linearGradient>
+    <linearGradient id="ogp-gold" x1="80" y1="16" x2="110" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE7A3"/><stop offset="1" stop-color="#FFB547"/></linearGradient>
+    <radialGradient id="ogp-shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(36 22) rotate(50) scale(96 76)"><stop stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#ogp-bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#ogp-shine)"/>
+  <path d="M89.5 62.8A30 30 0 1 1 65.2 38.5" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/>
+  <path d="M95 17c2 10.5 5.5 14 16 16-10.5 2-14 5.5-16 16-2-10.5-5.5-14-16-16 10.5-2 14-5.5 16-16Z" fill="url(#ogp-gold)"/>
+</svg>
