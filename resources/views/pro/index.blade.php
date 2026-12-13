@@ -47,6 +47,7 @@
             @if ($r6ProAktif)
                 <p class="ogp-aktif"><x-redesign.icon name="badge-check" />PRO üyeliğin aktif. Teşekkürler!</p>
             @endif
+            <span class="ogp-davet">Ayrıcalıklı üyelik</span>
             <h1 id="ogp-baslik">Ografi'nin<br><em>en iyi hâli.</em></h1>
             <p class="ogp-hero-metin">Reklamsız oku, yapay zekâyla özetle, sınırsız yazış, profilini ve temanı tamamen kendine göre kur. Üstelik Ografi'nin büyümesine destek ol.</p>
             <div class="ogp-hero-eylem">
@@ -56,9 +57,28 @@
             <p class="ogp-hero-not">Aylık {{ $money($monthly) }}'den başlayan fiyatlarla @if ($saving > 0)· yıllıkta %{{ $saving }} avantaj @endif</p>
         </div>
         <div class="ogp-hero-gorsel" aria-hidden="true">
-            <div class="ogp-yorunge"></div>
-            <div class="ogp-yorunge ic"></div>
-            <img class="ogp-isaret" src="{{ asset('assets/pro/ografi-pro-mark.svg') }}" alt="" width="128" height="128" decoding="async">
+            <div class="ogp-hale"></div>
+            {{-- Metal üyelik kartı: VIP hissi; isim, giriş yapmış kullanıcının adı. --}}
+            <div class="ogp-kart-sahne">
+                <div class="ogp-uye-kart">
+                    <span class="ogp-kart-parilti"></span>
+                    <div class="ogp-kart-ust">
+                        <img src="{{ asset('assets/pro/ografi-pro-mark.svg') }}" alt="" width="44" height="44" decoding="async">
+                        <span class="ogp-kart-tur">PRO<small>MEMBER</small></span>
+                    </div>
+                    <span class="ogp-kart-cip"><i></i><i></i><i></i><i></i></span>
+                    <div class="ogp-kart-alt">
+                        <div>
+                            <small>Üye</small>
+                            <b>{{ \Illuminate\Support\Str::limit(auth()->user()?->displayName() ?? 'Senin adın', 22, '…') }}</b>
+                        </div>
+                        <div class="sag">
+                            <small>Ayrıcalık</small>
+                            <b>{{ count($features) }}</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
             @foreach ($r6Oneler as [$r6Ikon, $r6Ad])
                 <span class="ogp-cip ogp-cip-{{ $loop->iteration }}"><x-redesign.icon :name="$r6Ikon" />{{ $r6Ad }}</span>
             @endforeach

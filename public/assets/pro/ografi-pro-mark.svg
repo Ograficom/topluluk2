@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="Ografi PRO">
   <defs>
-    <linearGradient id="ogp-bg" x1="10" y1="6" x2="120" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#1F7BFF"/><stop offset=".55" stop-color="#0B5DD7"/><stop offset="1" stop-color="#6A3FE0"/></linearGradient>
-    <linearGradient id="ogp-gold" x1="80" y1="16" x2="110" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE7A3"/><stop offset="1" stop-color="#FFB547"/></linearGradient>
-    <radialGradient id="ogp-shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(36 22) rotate(50) scale(96 76)"><stop stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ogp-zemin" x1="12" y1="4" x2="116" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#2A2730"/><stop offset=".5" stop-color="#141318"/><stop offset="1" stop-color="#08080A"/></linearGradient>
+    <linearGradient id="ogp-altin" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1C1"/><stop offset=".28" stop-color="#F2CF6B"/><stop offset=".55" stop-color="#C9952B"/><stop offset=".78" stop-color="#F6DA8A"/><stop offset="1" stop-color="#A8741A"/></linearGradient>
+    <linearGradient id="ogp-kenar" x1="4" y1="4" x2="124" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#F8E2A0" stop-opacity=".9"/><stop offset=".5" stop-color="#8C6418" stop-opacity=".35"/><stop offset="1" stop-color="#E9C46A" stop-opacity=".8"/></linearGradient>
+    <radialGradient id="ogp-parilti" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(34 20) rotate(52) scale(100 74)"><stop stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#ogp-bg)"/>
-  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#ogp-shine)"/>
-  <path d="M89.5 62.8A30 30 0 1 1 65.2 38.5" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/>
-  <path d="M95 17c2 10.5 5.5 14 16 16-10.5 2-14 5.5-16 16-2-10.5-5.5-14-16-16 10.5-2 14-5.5 16-16Z" fill="url(#ogp-gold)"/>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#ogp-zemin)"/>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#ogp-parilti)"/>
+  <rect x="5" y="5" width="118" height="118" rx="33" stroke="url(#ogp-kenar)" stroke-width="2"/>
+  <path d="M89.5 62.8A30 30 0 1 1 65.2 38.5" stroke="url(#ogp-altin)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M95 16c2.1 11 5.8 14.7 17 16.8-11.2 2.1-14.9 5.8-17 16.8-2.1-11-5.8-14.7-17-16.8 11.2-2.1 14.9-5.8 17-16.8Z" fill="url(#ogp-altin)"/>
+  <circle cx="111" cy="52" r="2.4" fill="#F6DA8A"/>
 </svg>
