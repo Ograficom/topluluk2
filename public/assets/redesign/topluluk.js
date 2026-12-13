@@ -499,6 +499,83 @@
     }
   }, true);
 
+  /* ---------- 8. Site stilinde açılır seçim kutusu (yerel <select> gizli kalır, form onu gönderir) ---------- */
+  let selectSeq = 0;
+  const initSelects = root => {
+    root.querySelectorAll('select[data-r6-secim]:not([data-r6-hazir])').forEach(select => {
+      select.dataset.r6Hazir = '1';
+      const id = 'r6Secim' + (++selectSeq);
+      const wrap = el('span', { class: 'r6-secim-k' });
+      const button = el('button', { type: 'button', class: 'r6-secim-dug', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id });
+      const label = select.closest('label')?.querySelector('span')?.textContent?.trim();
+      if (label) button.setAttribute('aria-label', label);
+      const text = el('span', { class: 'r6-secim-metin' });
+      button.append(text);
+      button.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+      const list = el('div', { class: 'menu-k r6-secim-liste', id, role: 'listbox', hidden: '' });
+      const options = [...select.options].map((option, index) => {
+        const item = el('button', { type: 'button', role: 'option', 'data-index': String(index), tabindex: '-1' });
+        item.append(el('span', {}, option.textContent));
+        item.insertAdjacentHTML('beforeend', '<svg class="r6-secim-isaret" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');
+        list.append(item);
+        return item;
+      });
+      const sync = () => {
+        text.textContent = select.options[select.selectedIndex]?.textContent || '';
+        options.forEach((item, index) => {
+          const on = index === select.selectedIndex;
+          item.classList.toggle('secili-m', on);
+          item.setAttribute('aria-selected', String(on));
+        });
+      };
+      const close = focus => {
+        list.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        if (focus) button.focus();
+      };
+      const open = () => {
+        document.querySelectorAll('.r6-secim-liste:not([hidden])').forEach(other => { if (other !== list) other.hidden = true; });
+        list.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        (options[select.selectedIndex] || options[0])?.focus();
+      };
+      const choose = index => {
+        if (select.selectedIndex !== index) {
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        sync();
+        close(true);
+      };
+      button.addEventListener('click', () => (list.hidden ? open() : close(false)));
+      button.addEventListener('keydown', event => {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) { event.preventDefault(); open(); }
+      });
+      options.forEach((item, index) => item.addEventListener('click', () => choose(index)));
+      list.addEventListener('keydown', event => {
+        const current = options.indexOf(document.activeElement);
+        if (event.key === 'Escape') { event.preventDefault(); close(true); }
+        else if (event.key === 'Tab') close(false);
+        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const next = (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+          options[next].focus();
+        } else if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          options[event.key === 'Home' ? 0 : options.length - 1].focus();
+        }
+      });
+      document.addEventListener('pointerdown', event => { if (!list.hidden && !wrap.contains(event.target)) close(false); });
+      select.addEventListener('change', sync);
+      select.classList.add('r6-secim-yerel');
+      select.tabIndex = -1;
+      select.setAttribute('aria-hidden', 'true');
+      select.after(wrap);
+      wrap.append(button, list);
+      sync();
+    });
+  };
+
   const ready = fn => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn());
   ready(() => {
     const run = fn => { try { fn(); } catch (error) { console.error(error); } };
@@ -507,6 +584,7 @@
     run(initEvent);
     run(initOffline);
     run(() => initComposer(document));
+    run(() => initSelects(document));
     // "Yaz" penceresi sonradan yüklenir: yeni eklenen form için de kur.
     new MutationObserver(records => {
       if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]') || n.querySelector?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]'))))) {

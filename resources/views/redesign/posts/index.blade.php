@@ -149,7 +149,7 @@
                 <summary><x-redesign.icon name="sliders-horizontal" />Filtreler @if ($r6FiltreAcik)<span class="r6-ara-filtre-nokta" aria-label="etkin"></span>@endif</summary>
                 <div class="r6-ara-filtre-alan">
                     <label><span>Tarih</span>
-                        <select name="period" form="r6-ara-form">
+                        <select name="period" form="r6-ara-form" data-r6-secim>
                             <option value="">Tüm zamanlar</option>
                             <option value="day" @selected($period === 'day')>Son 24 saat</option>
                             <option value="week" @selected($period === 'week')>Bu hafta</option>
@@ -158,7 +158,7 @@
                         </select>
                     </label>
                     <label><span>Sıralama</span>
-                        <select name="sort" form="r6-ara-form">
+                        <select name="sort" form="r6-ara-form" data-r6-secim>
                             <option value="latest" @selected($sort === 'latest')>En yeni</option>
                             <option value="popular" @selected($sort === 'popular')>Popüler</option>
                             <option value="views" @selected($sort === 'views')>En çok okunan</option>
