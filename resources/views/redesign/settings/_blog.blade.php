@@ -61,6 +61,13 @@
             <label class="et" for="ayar-site">Web sitesi<small>isteğe bağlı</small></label>
             <span class="girdi"><x-redesign.icon name="globe" /><input id="ayar-site" type="url" name="website" value="{{ old('website', $user->website) }}" maxlength="2048" placeholder="https://"></span>
         </div>
+        @if (\App\Support\SchemaFeatures::has('users', 'support_url'))
+            <div class="alan">
+                <label class="et" for="ayar-destek">Destek bağlantısı<small>isteğe bağlı</small></label>
+                <span class="girdi"><x-redesign.icon name="heart" /><input id="ayar-destek" type="url" name="support_url" value="{{ old('support_url', $user->support_url) }}" maxlength="255" placeholder="https://" inputmode="url"></span>
+                <p class="ipucu">Bağış, Patreon ya da kahve ısmarla sayfan. Yazılarının altında "Yazarı destekle" düğmesi olarak görünür.</p>
+            </div>
+        @endif
         <div class="iki">
             <div class="alan">
                 <label class="et" for="ayar-ig">Instagram</label>

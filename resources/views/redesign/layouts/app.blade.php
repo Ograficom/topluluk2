@@ -345,7 +345,9 @@
     {{-- Okuma süresi/çubuğu, anket, seri, taslak, etiket takibi, kaydedilen klasörleri, yazar istatistikleri. --}}
     <link rel="stylesheet" href="{{ asset('assets/redesign/ozellikler.css') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.css')) }}">
     <script src="{{ asset('assets/redesign/ozellikler.js') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.js')) }}" defer></script>
-    <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
+    <link rel="stylesheet" href="{{ asset('assets/redesign/topluluk.css') }}?v={{ @filemtime(public_path('assets/redesign/topluluk.css')) }}">
+    <script src="{{ asset('assets/redesign/topluluk.js') }}?v={{ @filemtime(public_path('assets/redesign/topluluk.js')) }}" defer></script>
+    <script src="{{ asset('assets/js/post-edit-history.js') }}?v={{ @filemtime(public_path('assets/js/post-edit-history.js')) }}" defer></script>
     <script src="{{ asset('assets/js/post-panorama.js') }}?v=10" defer></script>
     @guest
         @if (request()->routeIs('posts.index', 'legacy.home') && ! request()->filled('q') && ($oneTapSettings = \App\Models\SiteSetting::current())?->isGoogleLoginEnabled())

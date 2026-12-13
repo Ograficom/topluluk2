@@ -28,6 +28,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         // Yeni ayarlar bölümü (2026-12-03): yorum izni, akış, görünüş. pro_until yalnız yönetici onayıyla değişir.
         'comment_policy', 'feed_default', 'muted_words', 'muted_channels', 'theme', 'accent',
         'editorial_role',
+        // Yazara destek bağlantısı (2026-12-13): yalnız https; yazının altında "Yazarı destekle" düğmesi.
+        'support_url',
     ];
 
     protected $hidden = [
@@ -61,6 +63,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'profile_note_expires_at' => 'datetime',
             'profile_note_is_spam' => 'boolean',
         ];
+    }
+
+    /** Yazının altındaki "Yazarı destekle" bağlantısı; göç çalışmadıysa ya da güvenli değilse null. */
+    public function supportUrl(): ?string
+    {
+        if (! \App\Support\SchemaFeatures::has('users', 'support_url')) return null;
+        $url = trim((string) ($this->attributes['support_url'] ?? ''));
+        if ($url === '' || ! str_starts_with(strtolower($url), 'https://') || ! filter_var($url, FILTER_VALIDATE_URL)) return null;
+        return $url;
     }
 
     /** Pro abonelik süresi bitmemiş mi (yeni ayarlar bölümü, ProSubscription). */

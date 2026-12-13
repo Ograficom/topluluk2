@@ -1,6 +1,8 @@
 const CACHE_VERSION = 'ografi-pwa-v12';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const OFFLINE_URL = '/offline';
+// "Çevrimdışı kaydet" ile saklanan herkese açık yazılar (oturumsuz alınır; bkz. topluluk.js).
+const READING_CACHE = 'ografi-okuma-v1';
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -32,6 +34,10 @@ self.addEventListener('fetch', event => {
                     const notePage = await cache.match('/pwa/notes');
                     if (notePage) return notePage;
                 }
+                try {
+                    const saved = await (await caches.open(READING_CACHE)).match(url.origin + url.pathname, { ignoreSearch: true });
+                    if (saved) return saved;
+                } catch (_) { /* Storage may be unavailable. */ }
                 return (await cache.match(OFFLINE_URL)) || new Response(
                     '<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OgraFi — Çevrimdışı</title><main><h1>İnternet bağlantısı yok</h1><p>Bağlantın yeniden geldiğinde sayfayı yenile.</p><a href="/">Tekrar dene</a></main></html>',
                     { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
@@ -57,7 +63,14 @@ self.addEventListener('fetch', event => {
                 }
                 if (response.status >= 500 && cached) return cached;
                 return response;
-            } catch (error) { return cached || Response.error(); }
+            } catch (error) {
+                if (cached) return cached;
+                try {
+                    const saved = await (await caches.open(READING_CACHE)).match(request, { ignoreVary: true });
+                    if (saved) return saved;
+                } catch (_) { /* Storage may be unavailable. */ }
+                return Response.error();
+            }
         })());
     }
 });

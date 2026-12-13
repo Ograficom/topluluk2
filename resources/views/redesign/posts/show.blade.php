@@ -105,6 +105,9 @@
             'articleSection' => $post->channel?->name,
             'keywords' => $postSeoTags->isNotEmpty() ? $postSeoTags->all() : null,
             'inLanguage' => 'tr-TR',
+            // PRO'ya özel yazı: Google'ın ödeme duvarı (paywall) işaretlemesi.
+            'isAccessibleForFree' => $post->isProOnly() ? false : null,
+            'hasPart' => $post->isProOnly() ? ['@type' => 'WebPageElement', 'isAccessibleForFree' => false, 'cssSelector' => '.r6-pro-kilit'] : null,
         ], fn ($value) => $value !== null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
     @php
@@ -168,6 +171,10 @@
             </p>
         @endif
 
+        @if (\App\Support\SchemaFeatures::has('posts', 'event_starts_at') && $post->event_starts_at)
+            @include('posts._etkinlik', ['post' => $post])
+        @endif
+
         @php
             $editorContent = json_decode($post->body, true);
             $hasInteractive3d = collect(data_get($editorContent, 'blocks', []))
@@ -185,6 +192,18 @@
                         'Bu içerik RSS kaynağından alınmıştır. Kaynak:'
                     )
                 )) : null;
+                // PRO'ya özel yazı: PRO olmayan okur yalnız ilk iki metin bloğunu görür (önizleme).
+                $r6ProKilit = ! ($isPreview ?? false) && $post->proLockedFor(auth()->user());
+                if ($r6ProKilit && is_array($editorBlocks)) {
+                    $r6Gorunen = [];
+                    $r6MetinSay = 0;
+                    foreach ($editorBlocks as $r6Blok) {
+                        if (! is_array($r6Blok) || ! in_array($r6Blok['type'] ?? '', ['paragraph', 'header'], true)) continue;
+                        $r6Gorunen[] = $r6Blok;
+                        if (($r6Blok['type'] ?? '') === 'paragraph' && ++$r6MetinSay >= 2) break;
+                    }
+                    $editorBlocks = $r6Gorunen;
+                }
                 $imageMap = array_filter($post->galleryImageMap(), fn ($url) => $url !== $post->coverImageUrl());
                 $positionedPaths = collect($editorBlocks ?? [])->filter(fn ($block) => ($block['type'] ?? '') === 'postImage')
                     ->map(fn ($block) => data_get($block, 'data.path'))->filter(fn ($path) => is_string($path))->all();
@@ -236,7 +255,7 @@
                             @break
                         @case('paragraph')
                             @if (filled($blockData['text'] ?? ''))@if(isset($tocHeadings[$blockIndex]))<p id="{{ $tocHeadings[$blockIndex]['id'] }}" class="post-toc-heading">@else<p>@endif{!! \App\Support\SpamWordMask::editor($blockData['text']) !!}</p>@endif
-                            @if (! $galleryHasPosition && ! $inlineGalleryShown && filled($blockData['text'] ?? ''))
+                            @if (! $galleryHasPosition && ! $inlineGalleryShown && ! $r6ProKilit && filled($blockData['text'] ?? ''))
                                 @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
                                 @php $inlineGalleryShown = true; @endphp
                             @endif
@@ -329,22 +348,26 @@
                     @endswitch
                 @endforeach
             @else
-                @foreach (preg_split('/\\R{2,}/', trim($post->body)) ?: [] as $paragraph)
+                @foreach (($r6ProKilit ? array_slice(preg_split('/\\R{2,}/', trim($post->body)) ?: [], 0, 2) : (preg_split('/\\R{2,}/', trim($post->body)) ?: [])) as $paragraph)
                     @if (filled($paragraph) && ! str_starts_with(trim($paragraph), 'Bu içerik RSS kaynağından alınmıştır. Kaynak:'))
                         <p>{!! nl2br(\App\Support\SpamWordMask::render($paragraph)) !!}</p>
-                        @if (! $inlineGalleryShown)
+                        @if (! $inlineGalleryShown && ! $r6ProKilit)
                             @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
                             @php $inlineGalleryShown = true; @endphp
                         @endif
                     @endif
                 @endforeach
             @endif
-            @unless ($inlineGalleryShown)
+            @unless ($inlineGalleryShown || $r6ProKilit)
                 @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
             @endunless
         </section>
 
-        @if ($post->has_poll)
+        @if ($r6ProKilit)
+            @include('posts._pro-kilit', ['post' => $post])
+        @endif
+
+        @if ($post->has_poll && ! $r6ProKilit)
             @include('posts._poll', ['post' => $post])
         @endif
 
@@ -385,6 +408,10 @@
         @endif
 
         @unless ($isPreview ?? false)
+            @include('posts._destek-cevrimdisi', ['post' => $post])
+        @endunless
+
+        @unless ($isPreview ?? false)
         @include('posts._reactions', ['post' => $post])
         @include('posts._yuzen', ['post' => $post])
         @include('posts._interactions', ['post' => $post, 'showPostStatistics' => true])
@@ -415,7 +442,7 @@
                     <p class="yanit-bilgi"><x-redesign.icon name="corner-down-right" />{{ $replyTo->user?->displayName() ?? 'OgraFi kullanıcısı' }} kullanıcısına yanıt yazıyorsunuz. <a href="{{ route('posts.show', $post) }}#comments">Vazgeç</a></p>
                 @endif
                 <div class="yorum-alan">
-                    <textarea id="comment-body" name="body" rows="1" maxlength="5000" placeholder="Yorum yaz…" aria-label="Yorum yaz">{{ old('body') }}</textarea>
+                    <textarea id="comment-body" name="body" rows="1" maxlength="5000" placeholder="Yorum yaz…" aria-label="Yorum yaz" data-coauthor-suggestions="{{ route('collaborations.suggestions') }}" aria-autocomplete="list">{{ old('body') }}</textarea>
                     <div class="yorum-ekler" data-r6-yorum-ekler hidden></div>
                     <div class="yorum-dug">
                         <button type="button" class="ydug" data-comment-images-trigger aria-label="Görsel ekle" title="Görsel ekle"><x-redesign.icon name="image" /></button>

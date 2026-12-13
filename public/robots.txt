@@ -9,6 +9,7 @@ Disallow: /messenger
 Disallow: /favorites
 Disallow: /settings
 Disallow: /taslaklar
+Disallow: /yazar-araclari/
 Disallow: /istatistiklerim
 Disallow: /bulten/
 

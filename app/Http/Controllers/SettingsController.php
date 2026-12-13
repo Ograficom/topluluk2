@@ -81,6 +81,7 @@ class SettingsController extends Controller
             'signature' => ['nullable', 'string', 'max:500'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'website' => ['nullable', 'url', 'max:2048'],
+            'support_url' => ['nullable', 'url:https', 'max:255'],
             'instagram' => ['nullable', 'string', 'max:100'],
             'telegram' => ['nullable', 'string', 'max:100'],
             'threads' => ['nullable', 'string', 'max:100'],
@@ -90,6 +91,10 @@ class SettingsController extends Controller
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'delete_cover' => ['sometimes', 'boolean'],
         ]);
+
+        if (! \App\Support\SchemaFeatures::has('users', 'support_url')) {
+            unset($validated['support_url']);
+        }
 
         if (array_key_exists('username', $validated) && $validated['username'] !== $user->username && ! $user->isPro()) {
             throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'Kullanıcı adı değiştirme PRO üyelerine özeldir.']);

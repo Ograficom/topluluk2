@@ -152,7 +152,7 @@
 
     @if (filled($search))
         <section class="kart ara-sonuc-kart" aria-label="Arama sonuçları">
-            <form class="ara-sonuc-form" action="{{ route('posts.index') }}" method="GET" role="search" data-r6-results-search>
+            <form class="ara-sonuc-form" id="r6-ara-form" action="{{ route('posts.index') }}" method="GET" role="search" data-r6-results-search>
                 <div class="girdi ara-sonuc-girdi">
                     <button type="submit" class="ara-sonuc-icon" aria-label="Ara"><x-redesign.icon name="search" /></button>
                     <input type="search" name="q" value="{{ $search }}" placeholder="Yazılarda ara" aria-label="Yazılarda ara" minlength="3" maxlength="100" autocomplete="off" required>
@@ -160,10 +160,38 @@
                 </div>
                 <a class="ara-sonuc-iptal" href="{{ route('posts.index') }}">İptal et</a>
             </form>
+            @php $r6FiltreAcik = filled($searchAuthor ?? '') || filled($searchTag ?? '') || filled($period) || $sort !== 'latest'; @endphp
+            <details class="r6-ara-filtre" @if ($r6FiltreAcik) open @endif>
+                <summary><x-redesign.icon name="sliders-horizontal" />Filtreler @if ($r6FiltreAcik)<span class="r6-ara-filtre-nokta" aria-label="etkin"></span>@endif</summary>
+                <div class="r6-ara-filtre-alan">
+                    <label><span>Tarih</span>
+                        <select name="period" form="r6-ara-form">
+                            <option value="">Tüm zamanlar</option>
+                            <option value="day" @selected($period === 'day')>Son 24 saat</option>
+                            <option value="week" @selected($period === 'week')>Bu hafta</option>
+                            <option value="month" @selected($period === 'month')>Bu ay</option>
+                            <option value="year" @selected($period === 'year')>Bu yıl</option>
+                        </select>
+                    </label>
+                    <label><span>Sıralama</span>
+                        <select name="sort" form="r6-ara-form">
+                            <option value="latest" @selected($sort === 'latest')>En yeni</option>
+                            <option value="popular" @selected($sort === 'popular')>Popüler</option>
+                            <option value="views" @selected($sort === 'views')>En çok okunan</option>
+                        </select>
+                    </label>
+                    <label><span>Yazar</span><input type="text" name="yazar" form="r6-ara-form" value="{{ $searchAuthor ?? '' }}" maxlength="30" placeholder="@kullanıcıadı" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                    <label><span>Etiket</span><input type="text" name="etiket" form="r6-ara-form" value="{{ $searchTag ?? '' }}" maxlength="60" placeholder="#etiket" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                    <button type="submit" class="mavi" form="r6-ara-form">Uygula</button>
+                </div>
+            </details>
             <div class="ara-sonuc-bilgi">
                 <x-redesign.icon name="search" />
                 <span>{{ number_format($posts->total(), 0, ',', '.') }} yazı bulundu</span>
             </div>
+            @if (filled($searchSuggestion ?? null))
+                <p class="r6-ara-oneri">Bunu mu demek istediniz: <a href="{{ route('posts.index', array_filter(['q' => $searchSuggestion, 'period' => $period, 'sort' => $sort !== 'latest' ? $sort : null])) }}">{{ $searchSuggestion }}</a></p>
+            @endif
         </section>
         @include('redesign.search._directory-results')
     @elseif ($posts->count() > 1 && $posts->onFirstPage())

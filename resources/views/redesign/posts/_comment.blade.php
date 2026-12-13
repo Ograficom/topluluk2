@@ -13,8 +13,13 @@
     $r6CanEdit = auth()->user()?->is($comment->user) || auth()->user()?->is_admin;
     $r6MenuId = 'r6Yorum'.$comment->id;
     $r6ReplyCount = (int) ($comment->replies_count ?? $comment->replies->count());
+    $r6YorumPost = isset($post) && $post instanceof \App\Models\Post && (int) $post->id === (int) $comment->post_id ? $post : null;
+    $r6YorumSecili = $r6YorumPost && blank($comment->parent_id) && \App\Support\SchemaFeatures::has('posts', 'pinned_comment_id')
+        && (int) $r6YorumPost->pinned_comment_id === (int) $comment->id;
+    $r6YorumSecebilir = $r6YorumPost && blank($comment->parent_id) && auth()->check() && (int) auth()->id() === (int) $r6YorumPost->user_id
+        && \App\Support\SchemaFeatures::has('posts', 'pinned_comment_id');
 @endphp
-<article @class(['yorum', 'yanit' => filled($comment->parent_id), 'kart' => $channelCommentCard ?? false]) id="comment-{{ $comment->id }}">
+<article @class(['yorum', 'yanit' => filled($comment->parent_id), 'kart' => $channelCommentCard ?? false, 'r6-yorum-one' => $r6YorumSecili]) id="comment-{{ $comment->id }}">
     @if ($comment->user)
         <a class="yorum-av" href="{{ route('profiles.show', $comment->user) }}" tabindex="-1"><x-redesign.avatar :user="$comment->user" :size="36" /></a>
     @else
@@ -28,6 +33,7 @@
                 @endif
                 @if ($comment->user)<a href="{{ route('profiles.show', $comment->user) }}">{{ $comment->user->displayName() }}</a>@else OgraFi kullanıcısı @endif
                 <x-redesign.dogrulama :user="$comment->user" />
+                @if ($r6YorumSecili)<span class="r6-yorum-secili"><x-redesign.icon name="star" />Yazarın seçtiği</span>@endif
             </b>
             <a class="zaman" href="#comment-{{ $comment->id }}"><time datetime="{{ $comment->created_at->toAtomString() }}" title="{{ $comment->created_at->format('d.m.Y H:i') }}">{{ $comment->created_at->diffForHumans() }}</time></a>
         </div>
@@ -79,6 +85,12 @@
                 <button type="button" class="ye-t ye-menu" data-r6-ac="{{ $r6MenuId }}" aria-expanded="false" aria-haspopup="menu" aria-label="Yorum menüsü"><x-redesign.icon name="ellipsis" /></button>
                 <span class="menu-k" id="{{ $r6MenuId }}" role="menu" hidden>
                     <a href="#comment-{{ $comment->id }}" data-r6-kopyala="{{ route('posts.show', $post) }}#comment-{{ $comment->id }}"><x-redesign.icon name="link" /><span>Bağlantıyı kopyala</span></a>
+                    @if (filled($comment->body) && auth()->check() && ($r6YorumIzni ?? true))
+                        <a href="#comment-body" data-r6-alinti="{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', trim((string) $comment->body)), 180) }}" data-r6-alinti-ad="{{ $comment->user?->username ? '@'.$comment->user->username : '' }}" data-r6-alinti-yanit="{{ blank($comment->parent_id) ? $comment->id : $comment->parent_id }}"><x-redesign.icon name="quote" /><span>Alıntıla</span></a>
+                    @endif
+                    @if ($r6YorumSecebilir)
+                        <a href="#comment-{{ $comment->id }}" data-r6-yorum-sec="{{ route('posts.comments.pin', ['post' => $r6YorumPost, 'comment' => $comment]) }}"><x-redesign.icon name="star" /><span>{{ $r6YorumSecili ? 'Öne çıkarmayı kaldır' : 'Öne çıkar' }}</span></a>
+                    @endif
                     <a href="mailto:{{ config('mail.from.address') }}?subject={{ rawurlencode('Yorum bildirimi') }}&amp;body={{ rawurlencode(route('posts.show', $post).'#comment-'.$comment->id) }}"><x-redesign.icon name="flag" />Bildir</a>
                     @if ($r6CanEdit)
                         <a href="#comment-edit-{{ $comment->id }}" data-comment-edit-toggle="{{ $comment->id }}"><x-redesign.icon name="pencil" />Düzenle</a>

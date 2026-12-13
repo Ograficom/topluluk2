@@ -76,6 +76,8 @@ html[data-theme=dark]{--ortak-sari:#F2C14E;--ortak-sari-bg:#3A3020}
 .ortak-yonetim-liste .ad small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/15px var(--font,inherit);color:var(--muted,#64748b)}
 .ortak-yonetim-liste .durum{flex:none;padding:2px 8px;border-radius:10px;background:var(--ortak-sari-bg);color:var(--ortak-sari);font:500 11px/16px var(--font,inherit)}
 .ortak-yonetim-liste .durum.kabul{background:var(--green-bg,#e6f4ea);color:var(--green,#1e8e3e)}
+.ortak-rol{flex:none;height:26px;max-width:92px;padding:0 6px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--card,#fff);color:var(--ink,#0f172a);font:500 12px/1 var(--font,inherit);cursor:pointer}
+.ortak-rol:disabled{opacity:.6}
 .ortak-kaldir{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted,#64748b);cursor:pointer}
 .ortak-kaldir:hover{background:var(--card,#fff);color:var(--red,#d93025)}
 .ortak-kaldir:disabled{opacity:.5;cursor:default}

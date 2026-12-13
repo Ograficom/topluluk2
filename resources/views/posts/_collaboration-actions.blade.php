@@ -15,6 +15,15 @@
                             <img src="{{ $member->avatarUrl() }}" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover">
                             <a href="{{ route('profiles.show', $member) }}" style="flex:1">{{ $member->displayName() }}</a>
                             <small>{{ $member->pivot->accepted_at ? 'Kabul edildi' : 'Bekliyor' }}</small>
+                            @if (\App\Support\SchemaFeatures::has('post_collaborators', 'role'))
+                                <form method="POST" action="{{ route('collaborations.role', [$post, $member->id]) }}">@csrf
+                                    <select name="role" onchange="this.form.submit()" aria-label="{{ $member->displayName() }} için rol" style="border-radius:8px;padding:5px 8px;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#ddd)">
+                                        <option value="editor" @selected(($member->pivot->role ?? 'editor') !== 'katki')>Editör</option>
+                                        <option value="katki" @selected(($member->pivot->role ?? 'editor') === 'katki')>Katkıcı</option>
+                                    </select>
+                                    <noscript><button type="submit">Kaydet</button></noscript>
+                                </form>
+                            @endif
                             <form method="POST" action="{{ route('collaborations.remove', [$post, $member->id]) }}">@csrf @method('DELETE')<button type="submit" style="padding:6px 8px;color:#dc2626">Kaldır</button></form>
                         </div>
                     @endforeach
@@ -27,6 +36,8 @@
                     @endif
                 @else
                     <p style="margin:8px 0;font-size:14px">{{ $myCollab->pivot->accepted_at ? 'Bu gönderinin ortak yazarısın.' : 'Bu gönderiye ortak yazar olarak davet edildin.' }}</p>
+                    @php $myCollabRole = $myCollab->pivot->role ?? 'editor'; @endphp
+                    <p style="margin:0 0 10px;font-size:13px;opacity:.8">Rolün: <b>{{ $myCollabRole === 'katki' ? 'Katkıcı' : 'Editör' }}</b> · {{ $myCollabRole === 'katki' ? 'Yazıda ortak yazar olarak görünürsün, düzenleme yapamazsın.' : 'Yazıda ortak yazar olarak görünür ve yazıyı düzenleyebilirsin.' }}</p>
                     <form method="POST" action="{{ route('collaborations.respond', $post) }}" style="display:flex;gap:8px;flex-wrap:wrap">
                         @csrf
                         @unless ($myCollab->pivot->accepted_at)<button name="decision" value="accept" type="submit" style="padding:8px 12px;border-radius:20px;background:var(--accent,var(--color-primary,#0866ff));color:#fff">Kabul et</button>@endunless

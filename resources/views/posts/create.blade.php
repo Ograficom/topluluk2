@@ -571,6 +571,40 @@
               <input type="checkbox" id="post-show-toc" name="show_toc" value="1" @checked(old('show_toc', $post->show_toc ?? false))>
               <span class="repost-switch-slider" aria-hidden="true"></span><span class="repost-switch-label">İçindekiler göster</span>
             </label>
+            @if (! isset($quoteSource) && \App\Support\SchemaFeatures::has('posts', 'is_pro_only') && (auth()->user()?->isPro() || (isset($post) && $post->isProOnly())))
+                <input type="hidden" name="is_pro_only" value="0">
+                <label class="repost-switch-row">
+                  <input type="checkbox" id="post-pro-only" name="is_pro_only" value="1" @checked(old('is_pro_only', isset($post) ? $post->isProOnly() : false)) @disabled(! auth()->user()?->isPro() && ! auth()->user()?->is_admin)>
+                  <span class="repost-switch-slider" aria-hidden="true"></span><span class="repost-switch-label">Yalnız PRO üyelere açık</span>
+                </label>
+            @endif
+            @if (! isset($quoteSource) && \App\Support\SchemaFeatures::has('posts', 'event_starts_at'))
+                @php
+                    $r6EtkinlikTz = auth()->user()?->timezone ?: config('app.timezone');
+                    $r6EtkinlikVar = (bool) old('event_enabled', isset($post) && $post->event_starts_at);
+                    $r6EtkinlikBas = old('event_starts_at', isset($post) && $post->event_starts_at ? $post->event_starts_at->copy()->setTimezone($r6EtkinlikTz)->format('Y-m-d\TH:i') : '');
+                    $r6EtkinlikBit = old('event_ends_at', isset($post) && $post->event_ends_at ? $post->event_ends_at->copy()->setTimezone($r6EtkinlikTz)->format('Y-m-d\TH:i') : '');
+                @endphp
+                <div class="r6-etkinlik-secim" data-r6-etkinlik-secim>
+                    <input type="hidden" name="event_enabled" value="0">
+                    <label class="repost-switch-row">
+                      <input type="checkbox" name="event_enabled" value="1" data-r6-etkinlik-ac @checked($r6EtkinlikVar)>
+                      <span class="repost-switch-slider" aria-hidden="true"></span><span class="repost-switch-label">Canlı tartışma etkinliği</span>
+                    </label>
+                    <div class="repost-source-group r6-etkinlik-alan" data-r6-etkinlik-alan @unless ($r6EtkinlikVar) hidden @endunless>
+                        <input type="hidden" name="event_timezone" value="" data-r6-etkinlik-tz>
+                        <span class="r6-etkinlik-iki">
+                            <label><span class="repost-source-label">Başlangıç</span>
+                                <input type="datetime-local" name="event_starts_at" class="repost-source-input" value="{{ $r6EtkinlikBas }}" data-iso="{{ isset($post) && $post->event_starts_at ? $post->event_starts_at->toIso8601String() : '' }}" @unless ($r6EtkinlikVar) disabled @endunless></label>
+                            <label><span class="repost-source-label">Bitiş</span>
+                                <input type="datetime-local" name="event_ends_at" class="repost-source-input" value="{{ $r6EtkinlikBit }}" data-iso="{{ isset($post) && $post->event_ends_at ? $post->event_ends_at->toIso8601String() : '' }}" @unless ($r6EtkinlikVar) disabled @endunless></label>
+                        </span>
+                        <small class="repost-source-label">Belirlenen saatte yazıda "Canlı" rozeti çıkar, yorumlar kendiliğinden yenilenir. Bitiş boşsa 2 saat sürer.</small>
+                        @error('event_starts_at')<span role="alert" class="color-red">{{ $message }}</span>@enderror
+                        @error('event_ends_at')<span role="alert" class="color-red">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+            @endif
             @if (!isset($post) && !isset($quoteSource))
                 <div class="repost-source-group">
                     <label class="repost-source-label" for="post-collaborators">Ortak yazar ekle</label>
@@ -604,6 +638,12 @@
               <label class="repost-source-label" for="post-source">Kaynakça</label>
               <textarea id="post-source" name="content_source" class="repost-source-input" maxlength="1000" rows="4" style="height:auto;min-height:96px;padding:10px 12px;resize:vertical;" placeholder="Kaynak adı | https://...">{{ old('content_source', $post->content_source ?? '') }}</textarea>
               <small class="repost-source-label">Her satıra bir kaynak yazın. Bağlantı, kaynak adı veya Kaynak adı | bağlantı biçimini kullanabilirsiniz. Toplam 1000 karakter.</small>
+            </div>
+            <div class="repost-source-group r6-baglanti-oneri" data-r6-baglanti-oneri="{{ route('posts.link-suggestions') }}">
+              <label class="repost-source-label" for="r6-baglanti-ara">İç bağlantı önerisi</label>
+              <input type="search" id="r6-baglanti-ara" class="repost-source-input" maxlength="100" placeholder="Sitedeki yazılarda ara…" autocomplete="off" data-r6-baglanti-ara>
+              <div class="r6-baglanti-liste" data-r6-baglanti-liste aria-live="polite"></div>
+              <small class="repost-source-label">Başlığına göre ilgili yazılar önerilir. Bağlantıyı kopyalayıp metinde bir kelimeyi seçerek ekleyebilirsin.</small>
             </div>
           </div>
         </div>

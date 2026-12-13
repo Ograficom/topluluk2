@@ -22,6 +22,8 @@ class Collectible extends Model
         'streak' => 'Ardışık giriş serisi',
         'category_streak' => 'Ardışık kategori paylaşımı',
         'years' => 'Sitedeki yıl',
+        'posts_count' => 'Yayınlanan yazı sayısı',
+        'followers_count' => 'Takipçi sayısı',
         'manual' => 'Yönetici verir',
     ];
 

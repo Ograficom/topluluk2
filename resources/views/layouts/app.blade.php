@@ -1423,7 +1423,7 @@
 </script>
 <link rel="stylesheet" href="{{ asset('assets/css/coauthor-suggestions.css') }}?v={{ @filemtime(public_path('assets/css/coauthor-suggestions.css')) }}">
     <script src="{{ asset('assets/js/coauthor-suggestions.js') }}?v={{ @filemtime(public_path('assets/js/coauthor-suggestions.js')) }}" defer></script>
-    <script src="{{ asset('assets/js/post-edit-history.js') }}?v=3" defer></script>
+    <script src="{{ asset('assets/js/post-edit-history.js') }}?v={{ @filemtime(public_path('assets/js/post-edit-history.js')) }}" defer></script>
 <script src="{{ asset('assets/js/post-panorama.js') }}?v=10" defer></script>
 @stack('scripts')
 @if ($newYearActive)
@@ -1435,5 +1435,7 @@
 <script src="{{ asset('assets/js/spam-particles.js') }}?v={{ @filemtime(public_path('assets/js/spam-particles.js')) }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/redesign/ozellikler.css') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.css')) }}">
     <script src="{{ asset('assets/redesign/ozellikler.js') }}?v={{ @filemtime(public_path('assets/redesign/ozellikler.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('assets/redesign/topluluk.css') }}?v={{ @filemtime(public_path('assets/redesign/topluluk.css')) }}">
+    <script src="{{ asset('assets/redesign/topluluk.js') }}?v={{ @filemtime(public_path('assets/redesign/topluluk.js')) }}" defer></script>
 </body>
 </html>

@@ -29,9 +29,14 @@ class PostController extends Controller
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'sort' => ['nullable', 'in:latest,popular,views'],
-            'period' => ['nullable', 'in:day,week,month'],
+            'period' => ['nullable', 'in:day,week,month,year'],
+            // Gelişmiş arama (2026-12-13): yazar ve etiket süzgeci.
+            'yazar' => ['nullable', 'string', 'max:30'],
+            'etiket' => ['nullable', 'string', 'max:60'],
         ]);
         $search = trim($validated['q'] ?? '');
+        $searchAuthor = $search !== '' ? ltrim(trim($validated['yazar'] ?? ''), '@') : '';
+        $searchTag = $search !== '' ? Str::slug(ltrim(trim($validated['etiket'] ?? ''), '#')) : '';
         if ($search === '' && $request->routeIs('posts.index')) app(\App\Services\GoogleAnalyticsMeasurement::class)->recordApprovedSubscriptions($request);
         $viewer = $request->user();
         // Ayarlar > Akış: ana sayfa kullanıcının seçtiği akışla açılır (sıralama verilmemişse).
@@ -56,8 +61,10 @@ class PostController extends Controller
             // Ayarlar > Akış: gizlenen kanallar ve kelimeler (aramada uygulanmaz).
             ->when($search === '', fn (Builder $query) => \App\Support\FeedFilters::apply($query, $viewer))
             ->when($search !== '', fn (Builder $query) => \App\Support\SearchDirectory::matchPosts($query, $search))
+            ->when($searchAuthor !== '', fn (Builder $query) => $query->whereHas('user', fn (Builder $user) => $user->where('username', $searchAuthor)))
+            ->when($searchTag !== '', fn (Builder $query) => $query->whereHas('tagRecords', fn (Builder $tag) => $tag->where('tags.slug', $searchTag)))
             ->when($period, fn (Builder $query) => $query->where('published_at', '>=', match ($period) {
-                'day' => now()->subDay(), 'week' => now()->subWeek(), 'month' => now()->subMonth(),
+                'day' => now()->subDay(), 'week' => now()->subWeek(), 'month' => now()->subMonth(), 'year' => now()->subYear(),
             }))
             ->when($sort === 'popular', fn (Builder $query) => $query->orderByDesc('likes_count'))
             ->when($sort === 'views', fn (Builder $query) => $query->orderByDesc('views'))
@@ -89,7 +96,10 @@ class PostController extends Controller
             ? \App\Support\SearchDirectory::channels($search)->simplePaginate(12, ['*'], 'channels_page')->withQueryString()
             : null;
 
-        return view($view, compact('posts', 'ads', 'search', 'sort', 'period', 'searchMembers', 'searchChannels'));
+        $searchSuggestion = $search !== '' && $posts->total() === 0 && $posts->onFirstPage()
+            ? \App\Support\SearchSuggestion::for($search) : null;
+
+        return view($view, compact('posts', 'ads', 'search', 'sort', 'period', 'searchMembers', 'searchChannels', 'searchAuthor', 'searchTag', 'searchSuggestion'));
     }
 
     public function latestIndicator(Request $request): \Illuminate\Http\JsonResponse
@@ -224,9 +234,11 @@ class PostController extends Controller
             'collaborators' => ['nullable', 'string', 'max:300'],
             ...$this->publicationRules(),
             ...$this->seriesRules(),
+            ...$this->communityRules(),
             ...app(\App\Services\PostPollService::class)->rules(),
         ], $this->postUploadMessages());
         $publication = $quoteSource ? ['mode' => 'now', 'at' => null] : $this->resolvePublication($request, $validated);
+        $communityAttributes = $quoteSource ? [] : $this->communityAttributes($request, $validated, $request->user(), null);
         $collaboration = app(\App\Services\PostCollaboration::class);
         $invitees = $quoteSource ? collect() : $collaboration->resolve($request->user(), $validated['collaborators'] ?? null);
 
@@ -270,7 +282,7 @@ class PostController extends Controller
         }
         $validated['body'] = $this->applyCoverSeo($validated['body'], $coverImage, $validated);
         $tags = $this->parseTags($validated['tags'] ?? '');
-        [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees, $publication, $poll) {
+        [$post, $invitedIds] = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $quoteSource, $validated, $slug, $coverImage, $mediaPaths, $videoPath, $tags, $collaboration, $invitees, $publication, $poll, $communityAttributes) {
             $post = Post::create([
                 'user_id' => $request->user()->id,
                 'quoted_post_id' => $quoteSource?->id,
@@ -300,6 +312,7 @@ class PostController extends Controller
                 'is_adult' => $request->boolean('is_adult') || (bool) $quoteSource?->is_adult,
                 'show_toc' => $request->boolean('show_toc'),
                 'is_panorama' => $request->boolean('is_panorama'),
+                ...$communityAttributes,
             ]);
             $this->syncTagRecords($post, $tags);
             if (! $quoteSource) $this->syncSeries($post, $request->user(), $validated);
@@ -365,6 +378,7 @@ class PostController extends Controller
             'remove_cover' => ['sometimes', 'boolean'],
             ...$this->publicationRules(),
             ...$this->seriesRules(),
+            ...$this->communityRules(),
             ...app(\App\Services\PostPollService::class)->rules(),
         ], $this->postUploadMessages());
         // Taslak ve zamanlanmış yazının yayın zamanını yalnız yazarı değiştirir; yayındaki yazı geri alınmaz.
@@ -403,6 +417,7 @@ class PostController extends Controller
 
         [$newVideo, $newCover, $newMediaPaths] = $this->storePostUploads($request);
 
+        $communityAttributes = $this->communityAttributes($request, $validated, $post->user ?? $request->user(), $post);
         $tags = $this->parseTags($validated['tags'] ?? '');
         $oldCover = $post->cover_image;
         $oldVideo = $post->video_path;
@@ -464,6 +479,7 @@ class PostController extends Controller
             'show_toc' => array_key_exists('show_toc', $validated) ? $request->boolean('show_toc') : (bool) $post->show_toc,
             'is_panorama' => $isPanorama && $hasPanoramaCover,
             'is_spam' => $wasSpam,
+            ...$communityAttributes,
         ]);
         $announceNow = false;
         if ($publication && ! $wasSpam) {
@@ -569,14 +585,18 @@ class PostController extends Controller
         $validated = $request->validate(['page' => ['nullable', 'integer', 'min:1', 'max:100000']]);
         $history = \Illuminate\Support\Facades\DB::table('post_edit_histories')
             ->where('post_id', $post->id)->orderByDesc('id')
-            ->paginate(20, ['editor_name', 'edited_at'], 'page', $validated['page'] ?? 1);
+            ->paginate(20, \App\Support\SchemaFeatures::has('post_edit_histories', 'previous_text') ? ['id', 'editor_name', 'edited_at', 'previous_text'] : ['id', 'editor_name', 'edited_at'], 'page', $validated['page'] ?? 1);
+        // Sürüm farkı yalnız yazıyı düzenleyebilenlere: silinen metin herkese açılmasın.
+        $canCompare = $post->canEdit($request->user());
 
         return response()->json([
             'count' => $history->total(),
-            'entries' => collect($history->items())->map(fn ($entry) => [
+            'entries' => collect($history->items())->map(fn ($entry) => array_filter([
                 'editor' => $entry->editor_name,
                 'date' => \Illuminate\Support\Carbon::parse($entry->edited_at)->toIso8601String(),
-            ])->values(),
+                'compare_url' => $canCompare && isset($entry->previous_text) && $entry->previous_text !== null
+                    ? route('posts.revision', ['post' => $post, 'revision' => $entry->id]) : null,
+            ], fn ($value) => $value !== null))->values(),
             'next_page' => $history->hasMorePages() ? $history->currentPage() + 1 : null,
         ])->header('Cache-Control', 'no-store');
     }
@@ -619,7 +639,13 @@ class PostController extends Controller
                     'reactions as viewer_reacted' => fn (Builder $r) => $r->where('user_id', $request->user()->id),
                 ])]);
         }
-        $post->setRelation('comments', $commentsQuery->get());
+        $loadedComments = $commentsQuery->get();
+        // Yazarın öne çıkardığı yorum en üstte.
+        $pinnedCommentId = \App\Support\SchemaFeatures::has('posts', 'pinned_comment_id') ? (int) $post->pinned_comment_id : 0;
+        if ($pinnedCommentId && $loadedComments->contains('id', $pinnedCommentId)) {
+            $loadedComments = $loadedComments->sortBy(fn ($comment) => (int) $comment->id === $pinnedCommentId ? 0 : 1)->values();
+        }
+        $post->setRelation('comments', $loadedComments);
         $post->loadCount([
             'comments' => fn (Builder $query) => $query->where('is_spam', false),
             'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE),
@@ -693,6 +719,56 @@ class PostController extends Controller
     }
 
     /** Seri: yazarın kendi serilerinden biri (id) ya da yeni seri adı. */
+    /** PRO'ya özel yazı ve etkinlik saati alanları (2026-12-13). */
+    private function communityRules(): array
+    {
+        return [
+            'is_pro_only' => ['sometimes', 'boolean'],
+            'event_enabled' => ['sometimes', 'boolean'],
+            'event_starts_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
+            'event_ends_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
+            'event_timezone' => ['nullable', 'string', 'max:64'],
+        ];
+    }
+
+    /** Göç çalışmadıysa ya da alan formda yoksa hiçbir şey değiştirmez. */
+    private function communityAttributes(Request $request, array $validated, ?\App\Models\User $author, ?Post $post): array
+    {
+        $attributes = [];
+        if (\App\Support\SchemaFeatures::has('posts', 'is_pro_only') && array_key_exists('is_pro_only', $validated)) {
+            $attributes['is_pro_only'] = $request->boolean('is_pro_only') && ($author?->isPro() || $request->user()?->is_admin);
+        }
+
+        if (\App\Support\SchemaFeatures::has('posts', 'event_starts_at') && array_key_exists('event_enabled', $validated)) {
+            if (! $request->boolean('event_enabled')) {
+                return [...$attributes, 'event_starts_at' => null, 'event_ends_at' => null];
+            }
+            $timezone = (string) ($validated['event_timezone'] ?? '');
+            if (! in_array($timezone, timezone_identifiers_list(), true)) {
+                $timezone = $request->user()?->timezone ?: config('app.timezone');
+            }
+            if (blank($validated['event_starts_at'] ?? null)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['event_starts_at' => 'Etkinliğin başlangıç saatini seç.']);
+            }
+            $start = \Illuminate\Support\Carbon::createFromFormat('Y-m-d\TH:i', (string) $validated['event_starts_at'], $timezone)
+                ->setTimezone(config('app.timezone'))->startOfMinute();
+            $end = filled($validated['event_ends_at'] ?? null)
+                ? \Illuminate\Support\Carbon::createFromFormat('Y-m-d\TH:i', (string) $validated['event_ends_at'], $timezone)->setTimezone(config('app.timezone'))->startOfMinute()
+                : $start->copy()->addHours(2);
+            $unchanged = $post?->event_starts_at && $post->event_starts_at->equalTo($start);
+            if (! $unchanged && $start->lt(now()->subMinutes(5))) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['event_starts_at' => 'Etkinlik başlangıcı geçmişte olamaz.']);
+            }
+            if ($end->lte($start) || $end->gt($start->copy()->addDays(7))) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['event_ends_at' => 'Bitiş, başlangıçtan sonra ve en çok 7 gün içinde olmalı.']);
+            }
+            $attributes['event_starts_at'] = $start;
+            $attributes['event_ends_at'] = $end;
+        }
+
+        return $attributes;
+    }
+
     private function seriesRules(): array
     {
         return [

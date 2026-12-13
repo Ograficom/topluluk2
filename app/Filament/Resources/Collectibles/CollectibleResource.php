@@ -69,6 +69,8 @@ class CollectibleResource extends Resource
                 ->label(fn (Get $get): string => match ($get('rule')) {
                     'years' => 'Kaç yıl üye',
                     'streak' => 'Kaç gün üst üste giriş',
+                    'posts_count' => 'Kaç yazı (1 = ilk yazı)',
+                    'followers_count' => 'Kaç takipçi',
                     'top_authors', 'top_commenters' => 'Sıra sınırı',
                     default => 'Eşik',
                 })

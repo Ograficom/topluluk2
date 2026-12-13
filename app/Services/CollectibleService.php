@@ -82,7 +82,8 @@ class CollectibleService
             return collect();
         }
 
-        $rules = $this->catalogue()->whereIn('rule', array_intersect(['years', 'streak', 'category_streak'], $onlyRules ?? ['years', 'streak', 'category_streak']));
+        $autoRules = ['years', 'streak', 'category_streak', 'posts_count', 'followers_count'];
+        $rules = $this->catalogue()->whereIn('rule', array_intersect($autoRules, $onlyRules ?? $autoRules));
         if ($rules->isEmpty()) {
             return collect();
         }
@@ -90,6 +91,8 @@ class CollectibleService
         $owned = UserCollectible::query()->where('user_id', $user->id)->pluck('collectible_id')->map(fn ($id) => (int) $id)->all();
         $streak = null;
         $categoryStreak = null;
+        $postCount = null;
+        $followerCount = null;
         $new = collect();
         foreach ($rules as $collectible) {
             if (in_array((int) $collectible->id, $owned, true)) {
@@ -100,6 +103,8 @@ class CollectibleService
                 'years' => $user->created_at !== null && $user->created_at->lte(now()->subYearsNoOverflow($threshold)),
                 'streak' => ($streak ??= $this->bestStreak($user)) >= $threshold,
                 'category_streak' => ($categoryStreak ??= $this->hasCategoryStreak($user)),
+                'posts_count' => ($postCount ??= $this->publishedPostCount($user)) >= $threshold,
+                'followers_count' => ($followerCount ??= $user->followers()->count()) >= $threshold,
                 default => false,
             };
             if ($earned && $this->give($user, $collectible)) {
@@ -112,6 +117,13 @@ class CollectibleService
         }
 
         return $new->values();
+    }
+
+    /** Herkese açık, yayında, özgün (alıntı ve reklam olmayan) yazı sayısı. */
+    public function publishedPostCount(User $user): int
+    {
+        return \App\Models\Post::query()->published()->where('user_id', $user->id)
+            ->whereNull('advertisement_id')->whereNull('quoted_post_id')->count();
     }
 
     /** Publication hook: check only the category badge, without interrupting publication. */
@@ -359,6 +371,23 @@ class CollectibleService
             User::query()->whereIn('id', $candidates)->whereNotIn('id', $fullyAwarded)
                 ->eachById(function (User $user) use (&$given): void {
                     $given += $this->checkUser($user, true, ['category_streak'])->count();
+                });
+        }
+
+        // Yazı ve takipçi sayısı rozetleri: yönetici yeni rozet eklediğinde eski üyelere de verilir.
+        foreach (['posts_count', 'followers_count'] as $countRule) {
+            $badges = $this->catalogue()->where('rule', $countRule);
+            if ($badges->isEmpty()) continue;
+            $minimum = max(1, (int) $badges->min('threshold'));
+            $candidates = $countRule === 'posts_count'
+                ? \App\Models\Post::query()->published()->whereNull('advertisement_id')->whereNull('quoted_post_id')
+                    ->select('user_id')->groupBy('user_id')->havingRaw('COUNT(*) >= ?', [$minimum])
+                : DB::table('user_follows')->select('following_id')->groupBy('following_id')->havingRaw('COUNT(*) >= ?', [$minimum]);
+            $fully = UserCollectible::query()->whereIn('collectible_id', $badges->pluck('id'))
+                ->select('user_id')->groupBy('user_id')->havingRaw('COUNT(DISTINCT collectible_id) >= ?', [$badges->count()]);
+            User::query()->whereIn('id', $candidates)->whereNotIn('id', $fully)
+                ->eachById(function (User $user) use (&$given, $countRule): void {
+                    $given += $this->checkUser($user, true, [$countRule])->count();
                 });
         }
 

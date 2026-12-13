@@ -122,6 +122,33 @@
       dugme.disabled = false;
     }
   });
+  // Rol (Editör / Katkıcı): seçince kaydedilir, liste yeniden çizilir.
+  document.addEventListener('change', async event => {
+    const secim = event.target.closest?.('[data-ortak-rol]');
+    if (!secim) return;
+    const kutu = secim.closest('[data-ortak-yonetim]');
+    if (!kutu) return;
+    const hata = kutu.querySelector('[data-ortak-hata]');
+    secim.disabled = true;
+    if (hata) hata.hidden = true;
+    try {
+      const yanit = await fetch(secim.dataset.ortakRol, {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': kutu.dataset.ortakToken, 'X-Requested-With': 'XMLHttpRequest'},
+        body: JSON.stringify({role: secim.value}),
+      });
+      const veri = await yanit.json().catch(() => ({}));
+      if (!yanit.ok) throw new Error(veri.message || 'Rol değiştirilemedi.');
+      const yeni = document.createElement('div');
+      yeni.innerHTML = veri.html || '';
+      const yeniKutu = yeni.querySelector('[data-ortak-yonetim]');
+      if (yeniKutu) kutu.replaceWith(yeniKutu);
+      window.ografiToast?.success?.(veri.message || 'Rol güncellendi.');
+    } catch (hataNesnesi) {
+      if (hata) { hata.textContent = hataNesnesi.message || 'Bağlantı kurulamadı, tekrar dene.'; hata.hidden = false; }
+      secim.disabled = false;
+    }
+  });
   // Davet kutusunda Enter, yazıyı kaydetmesin, davet etsin.
   document.addEventListener('keydown', event => {
     const girdi = event.target.closest?.('[data-ortak-girdi]');

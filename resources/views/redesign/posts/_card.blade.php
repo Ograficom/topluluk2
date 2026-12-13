@@ -25,10 +25,12 @@
     $r6Long = $cardPreview !== $cardExcerpt || mb_strlen(strip_tags((string) $post->body)) > mb_strlen($cardExcerpt) + 280;
     // 18+ yazı, 18+ içeriği açmamış okura: görseli bulanık (posts._media), devamı kartın içinde açılmaz, yazı sayfasına gider.
     $r6Censored = $post->is_adult && ! auth()->user()?->show_adult_content;
+    // PRO'ya özel yazı: PRO olmayan okur için kartın içinde açılmaz, yazı sayfasına gider.
+    $r6ProKilitli = $post->proLockedFor(auth()->user());
 @endphp
 <article class="kart yazi" data-post-id="{{ $post->id }}">
     @include('posts._author', ['post' => $post])
-    <h2><a href="{{ route('posts.show', $post) }}">{!! \App\Support\SpamWordMask::render($post->title) !!}</a></h2>
+    <h2><a href="{{ route('posts.show', $post) }}">{!! \App\Support\SpamWordMask::render($post->title) !!}</a>@if ($post->isProOnly())<span class="r6-pro-etiket" title="PRO üyelere özel">PRO</span>@endif</h2>
     @if (filled($cardPreview))
         <p class="ozet">{!! \App\Support\SpamWordMask::render($cardPreview) !!}</p>
     @endif
@@ -41,7 +43,7 @@
     @if ($r6HasMedia)
         @include('posts._media', ['post' => $post])
     @endif
-    @if ($r6Long && $r6Censored)
+    @if ($r6Long && ($r6Censored || $r6ProKilitli))
         <a class="devam" href="{{ route('posts.show', $post) }}">Devamını oku<x-redesign.icon name="chevron-down" /></a>
     @elseif ($r6Long)
         <div class="r6-card-continuation" data-card-continuation hidden></div>

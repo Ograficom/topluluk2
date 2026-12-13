@@ -97,4 +97,18 @@ final class PostCollaborationController extends Controller
         if ($request->expectsJson()) return $this->managementJson($post, 'Ortak yazar kaldırıldı.');
         return back()->with('status', 'Ortak yazar kaldırıldı.');
     }
+
+    /** Ortak yazar rolü: editor (yazıyı düzenler) | katki (yalnız ortak yazar olarak görünür). */
+    public function role(Request $request, Post $post, int $collaborator)
+    {
+        abort_unless($request->user()->id === (int) $post->user_id, 403);
+        abort_unless(\App\Support\SchemaFeatures::has('post_collaborators', 'role'), 404);
+        $data = $request->validate(['role' => ['required', 'in:editor,katki']]);
+        $updated = DB::table('post_collaborators')->where('post_id', $post->id)->where('user_id', $collaborator)
+            ->update(['role' => $data['role'], 'updated_at' => now()]);
+        abort_unless($updated > 0, 404);
+        $message = $data['role'] === 'editor' ? 'Ortak yazar artık yazıyı düzenleyebilir.' : 'Ortak yazar yalnız katkıcı olarak görünecek.';
+        if ($request->expectsJson()) return $this->managementJson($post, $message);
+        return back()->with('status', $message);
+    }
 }

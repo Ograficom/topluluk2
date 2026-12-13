@@ -32,6 +32,15 @@
                 const parsed = new Date(entry.date);
                 date.textContent = Number.isNaN(parsed.getTime()) ? '' : formatDate.format(parsed);
                 li.append(name,date);
+                // Yazıyı düzenleyebilenler için sürüm karşılaştırması (topluluk.js açar).
+                if (entry.compare_url) {
+                    const compare = document.createElement('button');
+                    compare.type = 'button';
+                    compare.className = 'post-edit-history-compare';
+                    compare.dataset.r6Surum = entry.compare_url;
+                    compare.textContent = 'Farkı göster';
+                    li.append(compare);
+                }
                 entries.append(li);
             }
             more.dataset.page = data.next_page || '';

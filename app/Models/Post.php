@@ -32,12 +32,19 @@ class Post extends Model
             if ($editor && ($post->getOriginal('is_published') || $post->getOriginal('published_at'))
                 && $post->wasChanged(['title', 'body', 'excerpt', 'channel_id', 'cover_image', 'media',
                     'video_url', 'video_path', 'tags', 'location', 'meta_description', 'content_source', 'is_adult', 'show_toc', 'is_panorama', 'audience'])) {
-                \Illuminate\Support\Facades\DB::table('post_edit_histories')->insert([
+                $historyRow = [
                     'post_id' => $post->id,
                     'editor_id' => $editor->getAuthIdentifier(),
                     'editor_name' => mb_substr($editor->displayName(), 0, 255),
                     'edited_at' => now(),
-                ]);
+                ];
+                // Sürüm karşılaştırması: yalnız başlık/metin değiştiyse önceki ve yeni düz metin saklanır.
+                if ($post->wasChanged(['title', 'body']) && \App\Support\SchemaFeatures::has('post_edit_histories', 'previous_text')) {
+                    $historyRow['previous_title'] = mb_substr((string) $post->getOriginal('title'), 0, 255);
+                    $historyRow['previous_text'] = \App\Support\PostRevisionText::fromBody($post->getOriginal('body'));
+                    $historyRow['current_text'] = \App\Support\PostRevisionText::fromBody($post->body);
+                }
+                \Illuminate\Support\Facades\DB::table('post_edit_histories')->insert($historyRow);
             }
             if ($post->wasChanged(['is_published', 'is_spam'])) {
                 $post->awardPublicationReputation();
@@ -62,6 +69,13 @@ class Post extends Model
 
         app(\App\Services\CommunityTaskService::class)->completeAvailableTasks($this->user);
 
+        // "İlk yazı", "10 yazı" gibi yazı sayısı rozetleri; yayını hiçbir koşulda bozmaz.
+        try {
+            app(\App\Services\CollectibleService::class)->checkUser($this->user, true, ['posts_count']);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
         if ($this->audience === 'public' && $this->channel_id && $this->published_at && $this->published_at->lte(now())) {
             app(\App\Services\CollectibleService::class)->checkCategoryPublication($this->user);
         }
@@ -72,6 +86,7 @@ class Post extends Model
         'cover_image', 'media', 'video_url', 'video_path', 'meta_description', 'content_source', 'location', 'tags', 'is_published',
         'published_at', 'views', 'is_adult', 'is_spam', 'ads_blocked', 'show_toc', 'quoted_post_id', 'is_panorama', 'audience',
         'is_draft', 'publication_announcement_pending', 'series_id', 'series_position', 'has_poll',
+        'pinned_comment_id', 'is_pro_only', 'event_starts_at', 'event_ends_at',
     ];
 
     protected function casts(): array
@@ -91,6 +106,10 @@ class Post extends Model
             'publication_announcement_pending' => 'boolean',
             'has_poll' => 'boolean',
             'series_position' => 'integer',
+            'pinned_comment_id' => 'integer',
+            'is_pro_only' => 'boolean',
+            'event_starts_at' => 'datetime',
+            'event_ends_at' => 'datetime',
         ];
     }
 
@@ -103,6 +122,29 @@ class Post extends Model
     public function quotedPost(): BelongsTo { return $this->belongsTo(self::class, 'quoted_post_id'); }
     public function poll(): \Illuminate\Database\Eloquent\Relations\HasOne { return $this->hasOne(PostPoll::class); }
     public function series(): BelongsTo { return $this->belongsTo(PostSeries::class, 'series_id'); }
+
+    /** PRO'ya özel yazı: yazar, ortak yazar, yönetici ve PRO üyeler tamamını görür. */
+    public function isProOnly(): bool
+    {
+        return (bool) ($this->attributes['is_pro_only'] ?? false);
+    }
+
+    public function proLockedFor(?User $viewer): bool
+    {
+        if (! $this->isProOnly()) return false;
+        if ($viewer && ($viewer->isPro() || $this->canEdit($viewer))) return false;
+        return true;
+    }
+
+    /** Etkinlik: başlangıcı olan yazı. live | upcoming | ended | null */
+    public function eventState(): ?string
+    {
+        $start = $this->event_starts_at ?? null;
+        if (! $start) return null;
+        $end = $this->event_ends_at ?? $start->copy()->addHours(2);
+        if (now()->lt($start)) return 'upcoming';
+        return now()->lte($end) ? 'live' : 'ended';
+    }
 
     public function visibleQuotedPost(): ?self
     {
@@ -118,7 +160,9 @@ class Post extends Model
 
     public function collaborators(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'post_collaborators')->withPivot('accepted_at')->withTimestamps();
+        return $this->belongsToMany(User::class, 'post_collaborators')
+            ->withPivot(\App\Support\SchemaFeatures::has('post_collaborators', 'role') ? ['accepted_at', 'role'] : ['accepted_at'])
+            ->withTimestamps();
     }
 
     public function coauthors(): BelongsToMany
@@ -132,7 +176,9 @@ class Post extends Model
         if ($viewer->is_admin || (int) $viewer->id === (int) $this->user_id) return true;
         return \App\Services\PostCollaboration::eligible($this) && $viewer->hasVerifiedEmail()
             && $this->user && !$this->user->trashed()
-            && $this->coauthors()->where('users.id', $viewer->id)->exists()
+            && $this->coauthors()->where('users.id', $viewer->id)
+                ->when(\App\Support\SchemaFeatures::has('post_collaborators', 'role'), fn ($q) => $q->where('post_collaborators.role', '<>', 'katki'))
+                ->exists()
             && !\App\Services\PostCollaboration::blocked($this->user, $viewer);
     }
 

@@ -226,7 +226,8 @@ class RssFeedService
                 .(filled($captions[$url] ?? null) ? '<figcaption>'.e($captions[$url]).'</figcaption>' : '').'</figure>';
         };
         $html .= $imageHtml($cover);
-        $body = (string) ($post->body ?: $post->excerpt ?: '');
+        // PRO'ya özel yazının tamamı akışa konmaz; yalnız özet ve bağlantı.
+        $body = $post->isProOnly() ? (string) ($post->excerpt ?: '') : (string) ($post->body ?: $post->excerpt ?: '');
         $data = json_decode($body, true);
         $inline = static fn ($value): string => EditorInlineHtml::render($value);
         if (is_array($data['blocks'] ?? null)) {
@@ -282,6 +283,9 @@ class RssFeedService
             foreach (preg_split('/\R{2,}/', trim($body)) ?: [] as $paragraph) {
                 if ($paragraph !== '') $html .= '<p>'.nl2br(e($paragraph), false).'</p>';
             }
+        }
+        if ($post->isProOnly()) {
+            return $html.'<p><a href="'.e(route('posts.show', ['post' => $post->slug])).'">Bu yazının tamamı OgraFi PRO üyelerine özel.</a></p>';
         }
         foreach ($gallery as $url) $html .= $imageHtml($url);
         return $html;

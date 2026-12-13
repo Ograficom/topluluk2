@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const selector = 'input[data-coauthor-suggestions]';
+  const selector = 'input[data-coauthor-suggestions], textarea[data-coauthor-suggestions]';
   const list = document.createElement('div');
   list.className = 'coauthor-suggestions';
   list.id = 'coauthor-suggestion-list';
@@ -49,11 +49,16 @@
     if (!field) return;
     const input = field, part = token(input);
     if (!part) { close(); return; }
-    const value = input.value.slice(0,part.start) + '@' + username + input.value.slice(part.end);
+    // Yorum alanında (textarea) bahsetmeden sonra boşluk bırakılır; yazmaya devam edilebilir.
+    const isText = input instanceof HTMLTextAreaElement;
+    const rest = input.value.slice(part.end);
+    const gap = isText && !/^\s/u.test(rest) ? ' ' : '';
+    const value = input.value.slice(0,part.start) + '@' + username + gap + rest;
     if (value.length > input.maxLength && input.maxLength > 0) return;
     input.value = value;
-    const caret = part.start + username.length + 1;
+    const caret = part.start + username.length + 1 + gap.length;
     close(); input.focus(); input.setSelectionRange(caret,caret);
+    if (isText) input.dispatchEvent(new Event('input', {bubbles:true}));
   }
   function render(users, part) {
     const existing = (field.value.slice(0,part.start) + ' ' + field.value.slice(part.end)).split(/[\s,;]+/u).map(x=>x.replace(/^@/,'').toLocaleLowerCase('tr'));
@@ -77,7 +82,8 @@
   }
   document.addEventListener('input', event=>{
     const input=event.target;
-    if (!(input instanceof HTMLInputElement) || !input.matches(selector)) return;
+    if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) || !input.matches(selector)) return;
+    list.setAttribute('aria-label', input instanceof HTMLTextAreaElement ? 'Bahsetme önerileri' : 'Ortak yazar önerileri');
     close();
     const part=token(input);
     if (!part || part.query.length>60) return;

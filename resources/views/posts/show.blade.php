@@ -199,6 +199,18 @@
                         'Bu içerik RSS kaynağından alınmıştır. Kaynak:'
                     )
                 )) : null;
+                // PRO'ya özel yazı: PRO olmayan okur yalnız ilk iki metin bloğunu görür.
+                $r6ProKilit = $post->proLockedFor(auth()->user()) && ! $post->canEdit(auth()->user());
+                if ($r6ProKilit && is_array($editorBlocks)) {
+                    $r6Gorunen = [];
+                    $r6MetinSay = 0;
+                    foreach ($editorBlocks as $r6Blok) {
+                        if (! is_array($r6Blok) || ! in_array($r6Blok['type'] ?? '', ['paragraph', 'header'], true)) continue;
+                        $r6Gorunen[] = $r6Blok;
+                        if (($r6Blok['type'] ?? '') === 'paragraph' && ++$r6MetinSay >= 2) break;
+                    }
+                    $editorBlocks = $r6Gorunen;
+                }
                 $imageMap = array_filter($post->galleryImageMap(), fn ($url) => $url !== $post->coverImageUrl());
                 $positionedPaths = collect($editorBlocks ?? [])->filter(fn ($block) => ($block['type'] ?? '') === 'postImage')
                     ->map(fn ($block) => data_get($block, 'data.path'))->filter(fn ($path) => is_string($path))->all();
@@ -250,7 +262,7 @@
                             @break
                         @case('paragraph')
                             @if (filled($blockData['text'] ?? ''))@if(isset($tocHeadings[$blockIndex]))<p id="{{ $tocHeadings[$blockIndex]['id'] }}" class="post-toc-heading">@else<p>@endif{!! \App\Support\SpamWordMask::editor($blockData['text']) !!}</p>@endif
-                            @if (! $galleryHasPosition && ! $inlineGalleryShown && filled($blockData['text'] ?? ''))
+                            @if (! $galleryHasPosition && ! $inlineGalleryShown && ! $r6ProKilit && filled($blockData['text'] ?? ''))
                                 @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
                                 @php $inlineGalleryShown = true; @endphp
                             @endif
@@ -343,20 +355,24 @@
                     @endswitch
                 @endforeach
             @else
-                @foreach (preg_split('/\\R{2,}/', trim($post->body)) ?: [] as $paragraph)
+                @foreach (($r6ProKilit ? array_slice(preg_split('/\\R{2,}/', trim($post->body)) ?: [], 0, 2) : (preg_split('/\\R{2,}/', trim($post->body)) ?: [])) as $paragraph)
                     @if (filled($paragraph) && ! str_starts_with(trim($paragraph), 'Bu içerik RSS kaynağından alınmıştır. Kaynak:'))
                         <p>{!! nl2br(\App\Support\SpamWordMask::render($paragraph)) !!}</p>
-                        @if (! $inlineGalleryShown)
+                        @if (! $inlineGalleryShown && ! $r6ProKilit)
                             @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
                             @php $inlineGalleryShown = true; @endphp
                         @endif
                     @endif
                 @endforeach
             @endif
-            @unless ($inlineGalleryShown)
+            @unless ($inlineGalleryShown || $r6ProKilit)
                 @include('posts._inline-gallery', ['urls' => $inlineGalleryUrls, 'post' => $post])
             @endunless
         </section>
+
+        @if ($r6ProKilit)
+            @include('posts._pro-kilit', ['post' => $post])
+        @endif
 
         @if ($post->quoted_post_id)
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])

@@ -199,7 +199,7 @@ Route::get('/feed/channels/{slug}.xml', [RssController::class, 'channel'])->name
 Route::get('/feed/tags/{slug}.xml', [RssController::class, 'tag'])->name('rss.tag');
 Route::get('/robots.txt', function () {
     // public/robots.txt sunucuda doğrudan verilir; bu rota yalnız o dosya yoksa devreye girer ve aynı kuralları üretir.
-    $disallow = ['/admin', '/signin', '/signup', '/forgot-password', '/reset-password/', '/messenger', '/favorites', '/settings', '/taslaklar', '/istatistiklerim', '/bulten/'];
+    $disallow = ['/admin', '/signin', '/signup', '/forgot-password', '/reset-password/', '/messenger', '/favorites', '/settings', '/taslaklar', '/yazar-araclari/', '/istatistiklerim', '/bulten/'];
     $content = "User-agent: *\nAllow: /\n".collect($disallow)->map(fn ($path) => "Disallow: {$path}\n")->implode('')
         ."\nSitemap: ".\App\Support\CanonicalUrl::normalize(url('/sitemap.xml'))."\n";
 
@@ -427,10 +427,13 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::get('/composer/tag-suggestions', [PostController::class, 'tagSuggestions'])->middleware('throttle:90,1,tag-suggestions')->name('posts.tag-suggestions');
     Route::get('/collaborations/suggestions', [\App\Http\Controllers\PostCollaborationController::class, 'suggestions'])->middleware('throttle:60,1,collaboration-suggestions')->name('collaborations.suggestions');
+    Route::get('/yazar-araclari/baglanti-onerileri', [\App\Http\Controllers\PostToolsController::class, 'linkSuggestions'])->middleware('throttle:60,1,post-link-suggestions')->name('posts.link-suggestions');
+    Route::get('/posts/{post:slug}/revisions/{revision}', [\App\Http\Controllers\PostToolsController::class, 'revision'])->whereNumber('revision')->middleware('throttle:60,1,post-revision')->name('posts.revision');
     Route::get('/collaborations', [\App\Http\Controllers\PostCollaborationController::class, 'index'])->name('collaborations.index');
     Route::post('/posts/{post:slug}/collaborators', [\App\Http\Controllers\PostCollaborationController::class, 'invite'])->middleware('throttle:5,1,collaboration-invite')->name('collaborations.invite');
     Route::post('/posts/{post:slug}/collaborators/respond', [\App\Http\Controllers\PostCollaborationController::class, 'respond'])->middleware('throttle:15,1,collaboration-respond')->name('collaborations.respond');
     Route::delete('/posts/{post:slug}/collaborators/{collaborator}', [\App\Http\Controllers\PostCollaborationController::class, 'remove'])->whereNumber('collaborator')->name('collaborations.remove');
+    Route::post('/posts/{post:slug}/collaborators/{collaborator}/role', [\App\Http\Controllers\PostCollaborationController::class, 'role'])->whereNumber('collaborator')->middleware('throttle:30,1,collaboration-role')->name('collaborations.role');
     Route::get('/taslaklar', [PostController::class, 'drafts'])->name('posts.drafts');
     Route::get('/istatistiklerim', [\App\Http\Controllers\AuthorStatisticsController::class, 'index'])->name('author-statistics.index');
     Route::post('/etiketler/{tag}/takip', [\App\Http\Controllers\TagFollowController::class, 'toggle'])->middleware('throttle:30,1,tag-follow')->name('tags.follow');
@@ -473,6 +476,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/posts/{post:slug}/comments', [PostInteractionController::class, 'comment'])->middleware('throttle:10,1,comments-store')->name('posts.comments.store');
     Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1,comments-update')->name('posts.comments.update');
     Route::post('/posts/{post:slug}/comments/moderate', [PostInteractionController::class, 'moderateComments'])->name('posts.comments.moderate');
+    Route::post('/posts/{post:slug}/comments/{comment}/pin', \App\Http\Controllers\CommentPinController::class)->whereNumber('comment')->middleware('throttle:20,1,comments-pin')->name('posts.comments.pin');
     Route::post('/posts/{post:slug}/comments/{comment}/reactions/like', [PostInteractionController::class, 'reactToComment'])->middleware('throttle:30,1,comment-reactions')->name('posts.comments.reactions.like');
     Route::post('/posts/{post:slug}/summary', \App\Http\Controllers\PostSummaryController::class)->middleware('throttle:6,1,post-summary')->name('posts.summary');
     Route::get('/posts/{post:slug}/reaction-viewers', [\App\Http\Controllers\ReactionViewerController::class, 'index'])->middleware('throttle:60,1,reaction-viewers')->name('posts.reaction-viewers');

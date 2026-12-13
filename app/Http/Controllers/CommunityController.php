@@ -156,6 +156,12 @@ class CommunityController extends Controller
                 $viewer->username ? '/@'.$viewer->username : '/users/'.$viewer->id,
             );
             $message = 'Kullanıcı takip ediliyor.';
+            // Takipçi sayısı rozetleri (koleksiyon): takip akışını hiçbir koşulda bozmaz.
+            try {
+                app(\App\Services\CollectibleService::class)->checkUser($target, true, ['followers_count']);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
         }
         if ($request->expectsJson()) {
             $following = $viewer->following()->whereKey($target->id)->exists();
