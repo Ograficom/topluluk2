@@ -35,7 +35,7 @@
                 <button type="button" class="r6-ortak-adlar" data-r6-ortak-ac aria-haspopup="dialog">
                     <span class="isim">{{ $r6Authors[0]->displayName() }}</span><x-redesign.dogrulama :user="$r6Authors[0]" :size="15" />
                     @if ($r6Authors->count() === 2)
-                        <span class="ve">ve</span><span class="isim">{{ $r6Authors[1]->displayName() }}</span><x-redesign.dogrulama :user="$r6Authors[1]" :size="15" />
+                        <span class="ve">ve</span> <span class="isim">{{ $r6Authors[1]->displayName() }}</span><x-redesign.dogrulama :user="$r6Authors[1]" :size="15" />
                     @else
                         <span class="ve">ve {{ $r6Authors->count() - 1 }} kişi daha</span>
                     @endif

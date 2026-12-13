@@ -245,6 +245,8 @@ Route::get('/last-comments', [CommunityController::class, 'latestComments'])->na
 Route::get('/tags', [CommunityController::class, 'tags'])->name('tags.index');
 Route::get('/tags/{tag}', [CommunityController::class, 'tag'])->where('tag', '.*')->name('tags.show');
 Route::get('/tags-catalog/{tag}', [CommunityController::class, 'tag'])->where('tag', '.*')->name('legacy.tag');
+// The short legacy privacy page duplicated the full policy; send everyone to the full one.
+Route::permanentRedirect('/page/privacy', '/page/privacy-policy');
 // Canonical public URL for dynamically managed site pages.
 Route::get('/page/{slug}', [CommunityController::class, 'page'])
     ->where('slug', '[A-Za-z0-9_-]+')
@@ -260,7 +262,7 @@ Route::get('/pages/{slug}', fn (string $slug) => redirect()->route('pages.show',
     ->where('slug', '[A-Za-z0-9_-]+');
 Route::get('/about', fn () => redirect()->route('pages.show', 'about'));
 Route::get('/rules', fn () => redirect()->route('pages.show', 'rules'));
-Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy'));
+Route::get('/privacy', fn () => redirect()->route('pages.show', 'privacy-policy', 301));
 Route::get('/contacts', [CommunityController::class, 'contacts'])->name('contacts');
 Route::get('/shop', function () {
     abort_unless(\App\Models\ShopSetting::isPublicEnabled(), 404);

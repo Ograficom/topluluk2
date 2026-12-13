@@ -6,9 +6,10 @@
 @php
     $r6Sayfalar = collect($footerPages ?? [])->map(fn ($page) => ['slug' => $page->slug, 'title' => $page->title]);
     if ($r6Sayfalar->isEmpty()) {
-        $r6Sayfalar = collect([['slug' => 'about', 'title' => 'Hakkında'], ['slug' => 'rules', 'title' => 'Kurallar'], ['slug' => 'privacy', 'title' => 'Gizlilik']]);
+        $r6Sayfalar = collect([['slug' => 'about', 'title' => 'Hakkında'], ['slug' => 'rules', 'title' => 'Kurallar'], ['slug' => 'privacy-policy', 'title' => 'Gizlilik politikası'], ['slug' => 'advertising-policy', 'title' => 'Reklam politikası']]);
     }
-    $r6Sayfalar = $r6Sayfalar->reject(fn ($page) => preg_match('/privacy|gizlilik|kvkk/i', $page['slug']) || mb_strtolower(trim($page['title']), 'UTF-8') === 'gizlilik');
+    // Eski kısa "privacy" sayfası /page/privacy-policy'ye yönlenir; menüde tekrar göstermeyelim.
+    $r6Sayfalar = $r6Sayfalar->reject(fn ($page) => $page['slug'] === 'privacy')->unique('slug');
     $r6SayfaIkonu = fn (string $slug) => match (true) {
         (bool) preg_match('/about|hakk|biz/i', $slug) => 'info',
         (bool) preg_match('/rule|kural|term|kosul|sozlesme/i', $slug) => 'scale',
