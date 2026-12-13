@@ -93,6 +93,12 @@ class AccountSettingsController extends Controller
             'method' => ['nullable', Rule::in(['havale', 'google_pay_test'])],
             'payer_name' => ['nullable', 'string', 'max:120'],
         ]);
+        // Panelde açıksa Pro talebinden önce telefon WhatsApp koduyla doğrulanmalı (WhatsAppOtpController).
+        if (\App\Models\WhatsAppOtpSetting::current()->requiredForPro() && ! $user->hasVerifiedPhone()) {
+            return redirect()->to(route('settings.section', 'pro').'#telefon')
+                ->withInput()
+                ->withErrors(['phone' => 'Pro için önce telefon numaranı WhatsApp koduyla doğrula.']);
+        }
         if (($validated['method'] ?? 'havale') === 'google_pay_test') {
             return redirect()->route('pro.checkout.test', ['plan' => $validated['plan']]);
         }

@@ -16,6 +16,10 @@ Route::view('/pro', 'pro.index')->name('pro.index');
 Route::get('/pro/odeme/test', function (\Illuminate\Http\Request $request) {
     $plan = $request->query('plan', 'monthly');
     abort_unless(is_string($plan) && isset(\App\Models\ProSubscription::PLANS[$plan]), 404);
+    if (\App\Models\WhatsAppOtpSetting::current()->requiredForPro() && ! $request->user()->hasVerifiedPhone()) {
+        return redirect()->to(route('settings.section', 'pro').'#telefon')
+            ->withErrors(['phone' => 'Pro için önce telefon numaranı WhatsApp koduyla doğrula.']);
+    }
     $price = config('redesign.pro.prices.'.$plan);
     abort_unless(is_numeric($price) && is_finite((float) $price) && (float) $price > 0, 503);
     $proPlan = $plan;
@@ -47,6 +51,14 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->middleware('throttle:10,1,pro-talep')->name('settings.pro.subscribe');
     Route::delete('/settings/pro/{subscription}', [AccountSettingsController::class, 'cancelPro'])
         ->whereNumber('subscription')->name('settings.pro.cancel');
+
+    // Telefonu WhatsApp koduyla doğrulama (Pro talebi için gerekebilir); panelde kapalıyken 404.
+    Route::post('/settings/telefon/kod', [\App\Http\Controllers\WhatsAppOtpController::class, 'sendVerifyCode'])
+        ->middleware('throttle:5,10,telefon-kod')->name('settings.phone.send');
+    Route::post('/settings/telefon/dogrula', [\App\Http\Controllers\WhatsAppOtpController::class, 'verifyPhone'])
+        ->middleware('throttle:10,10,telefon-dogrula')->name('settings.phone.verify');
+    Route::delete('/settings/telefon/kod', [\App\Http\Controllers\WhatsAppOtpController::class, 'cancelVerify'])
+        ->name('settings.phone.cancel');
 });
 
 // Sol sütundaki QR kod ve mağaza düğmeleri: telefonun mağazasına yönlendirir (config/redesign.php, "app").

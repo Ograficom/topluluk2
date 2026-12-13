@@ -372,6 +372,12 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1,password-email')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1,password-reset')->name('password.update');
+
+    // WhatsApp (NetGSM) ile şifre sıfırlama; panelde kapalıyken 404.
+    Route::get('/forgot-password/whatsapp', [\App\Http\Controllers\WhatsAppOtpController::class, 'resetRequestForm'])->name('password.whatsapp.request');
+    Route::post('/forgot-password/whatsapp', [\App\Http\Controllers\WhatsAppOtpController::class, 'sendResetCode'])->middleware('throttle:5,10,password-whatsapp-send')->name('password.whatsapp.send');
+    Route::get('/forgot-password/whatsapp/kod', [\App\Http\Controllers\WhatsAppOtpController::class, 'resetCodeForm'])->name('password.whatsapp.code');
+    Route::post('/forgot-password/whatsapp/kod', [\App\Http\Controllers\WhatsAppOtpController::class, 'resetWithCode'])->middleware('throttle:10,10,password-whatsapp-reset')->name('password.whatsapp.reset');
 });
 
 Route::middleware('guest')->group(function (): void {

@@ -23,7 +23,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // WhatsApp OTP istemcisi her istekte panelde kayıtlı NetGSM ayarlarıyla kurulur.
+        $this->app->bind(\App\Services\WhatsApp\NetgsmWhatsAppClient::class, fn () => \App\Services\WhatsApp\NetgsmWhatsAppClient::fromSettings());
     }
 
     public function boot(): void
