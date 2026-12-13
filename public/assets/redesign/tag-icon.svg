@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="tag-rear" x1="60" y1="18" x2="60" y2="106" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d6d7d8"/>
+      <stop offset="1" stop-color="#d1d3d5"/>
+    </linearGradient>
+    <linearGradient id="tag-front" x1="60" y1="30" x2="60" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#eff0f2"/>
+      <stop offset="1" stop-color="#edeef0"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="20" width="44" height="42" rx="11" fill="url(#tag-rear)"/>
+  <rect x="64" y="20" width="44" height="42" rx="11" fill="url(#tag-rear)"/>
+  <rect x="12" y="64" width="44" height="42" rx="11" fill="url(#tag-rear)"/>
+  <rect x="64" y="64" width="44" height="42" rx="11" fill="url(#tag-rear)"/>
+  <rect x="24" y="30" width="72" height="68" rx="20" fill="url(#tag-front)"/>
+  <path d="M54 46 49 82M71 46 66 82M42 57H80M40 71H78" stroke="#d3d5d8" stroke-width="7" stroke-linecap="round"/>
+  <rect x="86" y="10" width="17" height="17" rx="5" fill="url(#tag-front)"/>
+  <rect x="30" y="101" width="13" height="13" rx="4" fill="url(#tag-front)"/>
+  <circle cx="48" cy="14" r="2.2" fill="#d1d3d5"/>
+  <circle cx="7" cy="62" r="2.2" fill="#d1d3d5"/>
+  <circle cx="114" cy="64" r="2" fill="#d1d3d5"/>
+  <circle cx="60" cy="111" r="2.2" fill="#d1d3d5"/>
+</svg>

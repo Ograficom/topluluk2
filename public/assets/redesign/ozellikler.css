@@ -236,3 +236,6 @@
 .r6-ist-tablo tbody th small{font-size:12px;color:var(--muted)}
 .r6-ist-tablo tbody tr:last-child > *{border-bottom:0}
 @media (max-width:700px){.r6-ist-bas .seg{width:100%}.r6-ist-grafik{height:160px}}
+/* Etiket başlığındaki görsel: diğer sayfaların başlık simgesi kutusuyla (40px, mobilde 36px) aynı yer kaplar. */
+.r6-etiket-bas .ikon-k.r6-etiket-gorsel{background:transparent;overflow:visible}
+.r6-etiket-bas .ikon-k.r6-etiket-gorsel img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0}

@@ -13,7 +13,7 @@
         $r6EtiketTakipci = $tagRecord->followers()->count();
     @endphp
     <section class="kart bas-k r6-etiket-bas">
-        <span class="ikon-k"><x-redesign.icon name="hash" /></span>
+        <span class="ikon-k r6-etiket-gorsel"><img src="{{ asset('assets/redesign/tag-icon.svg') }}?v=1" alt="" width="40" height="40" decoding="async" draggable="false" aria-hidden="true"></span>
         <div class="bk-ic">
             <h1>#{{ $tag }}</h1>
             <p>Bu etiketle yayınlanan yazılar.@if ($r6EtiketTakipci > 0) <span class="r6-etiket-takipci">{{ number_format($r6EtiketTakipci, 0, ',', '.') }} takipçi</span>@endif</p>
