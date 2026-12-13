@@ -55,7 +55,14 @@
     pill.append(el('span', {}, 'Kaldığın yere git'));
     const close = el('span', { class: 'r6-devam-kapat', role: 'button', tabindex: '0', 'aria-label': 'Kapat' }, '×');
     pill.append(close);
-    document.body.append(pill);
+    // Masaüstünde yazının yüzen hapının (beğen, yorum, paylaş) üstünde; telefonda üst çubuğun altında.
+    const floating = document.querySelector('.yuzen');
+    if (floating && matchMedia('(min-width: 701px)').matches) {
+      pill.classList.add('yuzende');
+      floating.append(pill);
+    } else {
+      document.body.append(pill);
+    }
     requestAnimationFrame(() => pill.classList.add('acik'));
     const hide = () => { pill.classList.remove('acik'); setTimeout(() => pill.remove(), 300); };
     const autoHide = setTimeout(hide, 9000);
