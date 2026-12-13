@@ -92,6 +92,7 @@ class WhatsAppOtpTest extends TestCase
         $this->netgsmResponse = ['status' => false, 'message' => 'Şablon bulunamadı'];
 
         $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Şablon bulunamadı');
         app(NetgsmWhatsAppClient::class)->sendOtp('905321234567', '482910');
     }
 
@@ -237,12 +238,14 @@ class WhatsAppOtpTest extends TestCase
         \Livewire\Livewire::actingAs($admin)
             ->test(\App\Filament\Pages\WhatsAppOtpSettings::class)
             ->set('data.template', 'ografi_kod')
+            ->set('data.from_number', '+90 850 305 98 06')
             ->set('data.password', '')
             ->call('save')
             ->assertHasNoErrors();
 
         $settings = WhatsAppOtpSetting::current();
         $this->assertSame('ografi_kod', $settings->template);
+        $this->assertSame('908503059806', $settings->from_number);
         $this->assertSame('gizli-sifre', $settings->password, 'Boş şifre alanı kayıtlı şifreyi silmemeli.');
     }
 

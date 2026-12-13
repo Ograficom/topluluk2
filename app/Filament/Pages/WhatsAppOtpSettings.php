@@ -93,8 +93,12 @@ class WhatsAppOtpSettings extends Page
                         TextInput::make('from_number')
                             ->label('Gönderen WhatsApp numarası')
                             ->placeholder('908501234567')
-                            ->helperText('0850 numaranız, başında 90 ile ve boşluksuz. Hesaba tek numara bağlıysa boş bırakılabilir.')
-                            ->regex('/^90\d{10}$/')
+                            ->helperText('0850 numaranız, ör. 908501234567 ya da +90 850 123 45 67. Hesaba tek numara bağlıysa boş bırakılabilir.')
+                            ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                                if (filled($value) && self::normalizeSender((string) $value) === null) {
+                                    $fail('Numarayı 90 ile başlayan 12 hane olarak yazın (ör. 908501234567).');
+                                }
+                            })
                             ->maxLength(20),
                     ])
                     ->columns(2),
@@ -140,7 +144,7 @@ class WhatsAppOtpSettings extends Page
             'require_for_pro' => (bool) ($data['require_for_pro'] ?? false),
             'allow_password_reset' => (bool) ($data['allow_password_reset'] ?? false),
             'username' => trim((string) $data['username']),
-            'from_number' => filled($data['from_number'] ?? null) ? trim($data['from_number']) : null,
+            'from_number' => filled($data['from_number'] ?? null) ? self::normalizeSender((string) $data['from_number']) : null,
             'template' => trim((string) $data['template']),
             'language' => trim((string) $data['language']),
             'send_button_parameter' => (bool) ($data['send_button_parameter'] ?? false),
@@ -155,6 +159,19 @@ class WhatsAppOtpSettings extends Page
         $this->data['password'] = null;
 
         Notification::make()->title('WhatsApp OTP ayarları kaydedildi')->success()->send();
+    }
+
+    /** +90 850 123 45 67, 0850 123 45 67 ya da 908501234567 → 908501234567; geçersizse null. */
+    public static function normalizeSender(string $value): ?string
+    {
+        $digits = preg_replace('/\D+/', '', $value) ?? '';
+        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            $digits = '9'.$digits;
+        } elseif (strlen($digits) === 10) {
+            $digits = '90'.$digits;
+        }
+
+        return preg_match('/^90\d{10}$/', $digits) ? $digits : null;
     }
 
     public function sendTest(): void

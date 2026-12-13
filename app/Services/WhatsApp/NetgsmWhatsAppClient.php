@@ -84,13 +84,22 @@ class NetgsmWhatsAppClient
         $body = is_array($body) ? $body : [];
 
         if (! $response->successful() || $this->isEnvelopeFailure($body)) {
+            $errorCode = data_get($body, 'code') ?? data_get($body, 'error.code') ?? data_get($body, 'data.error.code');
+            $errorCode = is_scalar($errorCode) ? (string) $errorCode : null;
+            $errorMessage = data_get($body, 'message') ?? data_get($body, 'error.message') ?? data_get($body, 'data.error.message')
+                ?? (is_string($body['error'] ?? null) ? $body['error'] : null);
+            $errorMessage = $this->scrub(is_scalar($errorMessage) ? (string) $errorMessage : mb_substr($response->body(), 0, 300), $code);
+
             Log::warning('NetGSM WhatsApp gönderimi reddedildi.', [
                 'status' => $response->status(),
-                'code' => data_get($body, 'code') ?? data_get($body, 'error.code') ?? data_get($body, 'data.error.code'),
-                'message' => $this->scrub((string) (data_get($body, 'message') ?? data_get($body, 'error.message') ?? data_get($body, 'data.error.message') ?? ''), $code),
+                'code' => $errorCode,
+                'message' => $errorMessage,
             ]);
 
-            throw new RuntimeException('NetGSM WhatsApp mesajı gönderilemedi (HTTP '.$response->status().').');
+            // Bu metin yalnız yönetici test bildiriminde ve günlükte görünür; kullanıcılar genel bir mesaj görür (WhatsAppOtp).
+            $detail = trim(($errorCode !== null ? '['.$errorCode.'] ' : '').$errorMessage);
+
+            throw new RuntimeException('NetGSM WhatsApp mesajı gönderilemedi (HTTP '.$response->status().')'.($detail !== '' ? ': '.$detail : '').'.');
         }
 
         $id = data_get($body, 'data.id') ?? data_get($body, 'data.messages.0.id') ?? data_get($body, 'id');
