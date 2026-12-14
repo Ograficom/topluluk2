@@ -205,6 +205,18 @@
     }
   });
 
+  /* ---------- Okuma süresi: saat simgesine basınca "2 dk okuma" görünür ---------- */
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-r6-okuma-ac]');
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const label = button.querySelector('span');
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    if (label) label.hidden = !open;
+  });
+
   /* ---------- 4. Etkinlik / canlı tartışma ---------- */
   const initEvent = () => {
     const box = document.querySelector('[data-r6-etkinlik]');
