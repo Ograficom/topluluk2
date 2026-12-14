@@ -65,6 +65,8 @@ class SeoImprovementsTest extends TestCase
 
         // Filtreli/sayfalı listelerde konu satırı ve indeks davranışı.
         $this->get('/?sort=popular')->assertOk()->assertSee('noindex,follow', false);
+        // Akıştaki görseller Google Görseller'de ana sayfa başlığıyla çıkmasın; yazı sayfası görsellerini indeksletir.
+        $this->assertStringContainsString('<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1,noimageindex">', $html);
         $this->get('/?feed_time=123')->assertOk()->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'/">', false);
     }
 
@@ -79,6 +81,9 @@ class SeoImprovementsTest extends TestCase
         $html = $this->get('http://ografi.com/posts/rua-han-kimdir')->assertOk()->getContent();
         $this->assertStringContainsString('<link rel="canonical" href="https://ografi.com/posts/rua-han-kimdir">', $html);
         $this->assertStringContainsString('<meta property="og:url" content="https://ografi.com/posts/rua-han-kimdir">', $html);
+        // Görseller yazı sayfasından, yazının kendi başlığıyla indekslenir.
+        $this->assertStringContainsString('<title>Rua Han Kimdir?', $html);
+        $this->assertStringNotContainsString('noimageindex', $html);
     }
 
     public function test_http_and_www_redirect_permanently_to_the_canonical_host_only_when_enabled(): void
@@ -125,8 +130,8 @@ class SeoImprovementsTest extends TestCase
         $this->makePost([])->tagRecords()->attach([$rich->id]);
         $this->makePost(['is_published' => false])->tagRecords()->attach([$thin->id]);
 
-        $this->get(route('tags.show', ['tag' => 'tek']))->assertOk()->assertSee('<meta name="robots" content="noindex,follow">', false);
-        $this->get(route('tags.show', ['tag' => 'altin-orda']))->assertOk()->assertDontSee('<meta name="robots" content="noindex,follow">', false);
+        $this->get(route('tags.show', ['tag' => 'tek']))->assertOk()->assertSee('<meta name="robots" content="noindex,follow,noimageindex">', false);
+        $this->get(route('tags.show', ['tag' => 'altin-orda']))->assertOk()->assertDontSee('<meta name="robots" content="noindex', false);
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
         $this->assertNotFalse(simplexml_load_string($xml), 'Site haritası geçerli XML değil.');
