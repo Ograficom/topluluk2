@@ -649,9 +649,8 @@
   };
 
   /* ---------- 10. Galeri hareketi: kaydırdıkça kareler ölçeklenir/solar, görsel paralaks kayar; altta çizgi
-     göstergeler; masaüstünde fare galerinin üzerinde sağa-sola gidince kareler değişir ---------- */
+     göstergeler (fare üzerine gelince galeri kendiliğinden kaymaz) ---------- */
   const galleryStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fineHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const initGalleries = scope => {
     scope.querySelectorAll('[data-r6-gallery]:not([data-r6-hareket])').forEach(gallery => {
       gallery.dataset.r6Hareket = '1';
@@ -695,24 +694,6 @@
       addEventListener('resize', queue, { passive: true });
       paint();
 
-      if (fineHover) {
-        let lastX = null;
-        let target = -1;
-        shell.addEventListener('pointermove', event => {
-          if (event.pointerType !== 'mouse' || event.buttons) return;
-          if (event.target.closest('button, .sansur')) return;
-          if (lastX !== null && Math.abs(event.clientX - lastX) < 4) return;
-          lastX = event.clientX;
-          const r = gallery.getBoundingClientRect();
-          const index = Math.max(0, Math.min(slides.length - 1, Math.floor(((event.clientX - r.left) / Math.max(1, r.width)) * slides.length)));
-          if (index === target) return;
-          target = index;
-          const sr = slides[index].getBoundingClientRect();
-          const left = gallery.scrollLeft + (sr.left + sr.width / 2) - (r.left + r.width / 2);
-          gallery.scrollTo({ left: Math.max(0, left), behavior: galleryStill ? 'auto' : 'smooth' });
-        });
-        shell.addEventListener('pointerleave', () => { lastX = null; target = -1; });
-      }
     });
   };
 
