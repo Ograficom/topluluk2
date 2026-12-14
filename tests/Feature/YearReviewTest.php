@@ -56,4 +56,19 @@ class YearReviewTest extends TestCase
         $this->assertTrue($settings['review_enabled']);
         $this->assertSame([], $settings['review_stats']);
     }
+
+    public function test_signed_in_member_sees_their_real_year_and_guests_get_an_invite(): void
+    {
+        $this->withoutVite();
+        $user = \App\Models\User::factory()->create();
+        \App\Models\Post::create(['user_id' => $user->id, 'title' => 'Yılın yazısı', 'slug' => 'yilin-yazisi', 'excerpt' => 'Özet', 'body' => 'Metin', 'is_published' => true, 'published_at' => \Carbon\Carbon::create(2026, 6, 1, 12), 'audience' => 'public', 'views' => 42]);
+
+        $this->get('/2026-yil-ozeti')->assertOk()->assertSee('Kendi yılını gör');
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->actingAs($user)->get('/2026-yil-ozeti')->assertOk()
+            ->assertSee('işte senin yılın')
+            ->assertSee('data-yil-say="42"', false)
+            ->assertSee('Yılın yazısı')
+            ->assertSee('Yeni Ses');
+    }
 }

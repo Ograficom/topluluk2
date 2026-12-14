@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 {{--
-    2026'da neler yaptık? (yeni tasarım, tasarım 6'nın yil.html'i). Bütün metinler, rakamlar ve gelişmeler eskisi gibi yönetim
-    panelinin yeni yıl ayarlarından gelir ($review: review_title, review_intro, review_stats, review_milestones, review_closing).
-    Büyük "2026" yalnız görünüştür; sayfanın başlığı (h1) yine yöneticinin yazdığı başlıktır.
+    2026 yıl özeti (yeni tasarım; 2026-12-14 hareketli sürüm). Metinler yönetim panelinin yeni yıl ayarlarından gelir
+    ($review: review_title, review_intro, review_stats, review_milestones, review_closing). Topluluk ve kişisel rakamlar
+    veritabanındaki gerçek sayılardır (App\Support\YearReviewStats). Hareketler yil.js/yil.css'te; hareket azaltma
+    tercihinde her şey sabit görünür.
 --}}
 
 @section('r6', '1')
@@ -12,59 +13,182 @@
 @section('title', $review['review_title'])
 @section('description', \Illuminate\Support\Str::limit($review['review_intro'], 155))
 
+@push('head')
+    <link rel="stylesheet" href="{{ asset('assets/redesign/yil.css') }}?v={{ @filemtime(public_path('assets/redesign/yil.css')) }}">
+@endpush
+@push('scripts')
+    <script src="{{ asset('assets/redesign/yil.js') }}?v={{ @filemtime(public_path('assets/redesign/yil.js')) }}" defer></script>
+@endpush
+
 @section('content')
     @php
-        $r6Logo = \App\Models\SiteSetting::current()?->brandLogoUrl() ?: asset('assets/img/meta/logo.svg');
         $r6Rakamlar = collect($review['review_stats'] ?? [])->filter(fn ($stat) => is_array($stat) && (filled($stat['value'] ?? null) || filled($stat['label'] ?? null)))->values();
         $r6Gelismeler = collect($review['review_milestones'] ?? [])->filter(fn ($item) => is_array($item))->values();
-        $r6Sutun = $r6Rakamlar->count() >= 4 && $r6Rakamlar->count() % 3 !== 0 ? 4 : max(1, min(3, $r6Rakamlar->count()));
+        $r6Site = \App\Support\YearReviewStats::site();
+        $r6Ben = auth()->user();
+        $r6Benim = $r6Ben ? \App\Support\YearReviewStats::forUser($r6Ben) : [];
+        [$r6Unvan, $r6UnvanAciklama] = \App\Support\YearReviewStats::title($r6Benim);
+        $r6Sayi = fn ($n) => number_format((int) $n, 0, ',', '.');
+        $r6SiteKart = array_filter([
+            ['yazı yayımlandı', $r6Site['posts'] ?? 0, 'file-text'],
+            ['kez okundu', $r6Site['views'] ?? 0, 'eye'],
+            ['yorum yazıldı', $r6Site['comments'] ?? 0, 'message-circle'],
+            ['tepki bırakıldı', $r6Site['reactions'] ?? 0, 'heart'],
+            ['yeni üye katıldı', $r6Site['members'] ?? 0, 'users'],
+        ], fn ($row) => (int) $row[1] > 0);
+        $r6Paylas = $r6Ben && $r6Benim
+            ? 'Ografi’de 2026: '.$r6Sayi($r6Benim['posts'] ?? 0).' yazı, '.$r6Sayi($r6Benim['views'] ?? 0).' okunma, '.$r6Sayi($r6Benim['reactions_received'] ?? 0).' tepki. Unvanım: '.$r6Unvan.'.'
+            : ($review['review_title'] ?? 'Ografi 2026');
+        $r6AyMax = max(1, max($r6Benim['months'] ?? [0]));
+        $r6Aylar = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
     @endphp
 
-    <div class="yil-s">
-        <section class="kart yil-hero">
-            <a class="geri-l" href="{{ route('posts.index') }}"><x-redesign.icon name="arrow-left" />Ana sayfaya dön</a>
-            <div class="g">
-                <div class="ust-e">Ografi · Bir yılın hikâyesi</div>
-                <h1><span class="yil-no" aria-hidden="true">2026</span><span class="yil-ad">{{ $review['review_title'] }}</span></h1>
-                <p>{{ $review['review_intro'] }}</p>
+    <div class="yil-s yil-v2" data-yil>
+        {{-- 1. Giriş --}}
+        <section class="yil2-hero" aria-labelledby="yil2-baslik">
+            <div class="yil2-isik" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="yil2-tozlar" aria-hidden="true">
+                @for ($i = 0; $i < 18; $i++)
+                    <i style="--x:{{ ($i * 37) % 100 }}%;--d:{{ 6 + ($i * 7) % 9 }}s;--g:{{ -($i * 1.3) }}s;--s:{{ 3 + ($i % 4) * 2 }}px"></i>
+                @endfor
             </div>
-            <img class="isaret-b" src="{{ $r6Logo }}" alt="" onerror="this.remove()">
+            <a class="yil2-geri" href="{{ route('posts.index') }}"><x-redesign.icon name="arrow-left" />Ana sayfa</a>
+            <div class="yil2-hero-ic">
+                <span class="yil2-ust yil2-gir" style="--sira:0">Ografi · Bir yılın hikâyesi</span>
+                <div class="yil2-buyuk yil2-gir" style="--sira:1" aria-hidden="true">
+                    @foreach (str_split('2026') as $r6Hane)<span style="--h:{{ $loop->index }}">{{ $r6Hane }}</span>@endforeach
+                </div>
+                <h1 id="yil2-baslik" class="yil2-gir" style="--sira:2">{{ $review['review_title'] }}</h1>
+                <p class="yil2-gir" style="--sira:3">{{ $review['review_intro'] }}</p>
+                <a class="yil2-asagi yil2-gir" style="--sira:4" href="{{ $r6Ben ? '#yil2-sen' : '#yil2-topluluk' }}">Hikâyeyi başlat<x-redesign.icon name="chevron-down" /></a>
+            </div>
         </section>
 
-        @if ($r6Rakamlar->isNotEmpty())
-            <h2 class="bolum-bas">Rakamlarla 2026</h2>
-            <div @class(['kpi-s', 'dort' => $r6Sutun === 4]) @if ($r6Sutun < 3) style="grid-template-columns:repeat({{ $r6Sutun }},1fr)" @endif>
-                @foreach ($r6Rakamlar as $stat)
-                    <div class="kpi"><span>{{ $stat['label'] ?? '' }}</span><b>{{ $stat['value'] ?? '' }}</b></div>
-                @endforeach
-            </div>
+        {{-- 2. Senin yılın --}}
+        @if ($r6Ben)
+            <section class="yil2-bolum" id="yil2-sen" aria-labelledby="yil2-sen-baslik">
+                <div class="yil2-bolum-bas yil2-gor">
+                    <span class="yil2-etiket">Senin 2026’n</span>
+                    <h2 id="yil2-sen-baslik">{{ $r6Ben->displayName() }}, işte senin yılın</h2>
+                </div>
+                <div class="yil2-unvan kart yil2-gor">
+                    <div class="yil2-unvan-av"><x-redesign.avatar :user="$r6Ben" :size="72" /></div>
+                    <div>
+                        <small>Bu yılın unvanı</small>
+                        <b>{{ $r6Unvan }}</b>
+                        <p>{{ $r6UnvanAciklama }}</p>
+                    </div>
+                </div>
+                <div class="yil2-hikaye">
+                    @foreach ([
+                        ['posts', 'yazı yayımladın', 'pencil'],
+                        ['views', 'kez okundun', 'eye'],
+                        ['reactions_received', 'tepki aldın', 'heart'],
+                        ['comments', 'yorum yazdın', 'message-circle'],
+                        ['followers', 'yeni takipçi kazandın', 'user-plus'],
+                        ['reactions_given', 'yazıya tepki bıraktın', 'sparkles'],
+                    ] as [$r6Anahtar, $r6Yazi, $r6Ikon])
+                        <div class="kart yil2-sayi-k yil2-gor" style="--sira:{{ $loop->index }}">
+                            <span class="yil2-sayi-ikon"><x-redesign.icon name="{{ $r6Ikon }}" /></span>
+                            <b data-yil-say="{{ (int) ($r6Benim[$r6Anahtar] ?? 0) }}">{{ $r6Sayi($r6Benim[$r6Anahtar] ?? 0) }}</b>
+                            <span>{{ $r6Yazi }}</span>
+                        </div>
+                    @endforeach
+                </div>
+                @if (array_sum($r6Benim['months'] ?? []) > 0)
+                    <div class="kart yil2-aylar yil2-gor">
+                        <div class="yil2-aylar-bas">
+                            <b>Yılın ritmi</b>
+                            @if ($r6Benim['busiest_month'] ?? null)<span>En hareketli ayın: <em>{{ $r6Benim['busiest_month'] }}</em></span>@endif
+                        </div>
+                        <div class="yil2-cubuklar" role="img" aria-label="Aylara göre yazı ve yorum hareketin">
+                            @foreach ($r6Benim['months'] as $r6Ay => $r6Deger)
+                                <span style="--y:{{ round($r6Deger / $r6AyMax * 100) }}%;--sira:{{ $r6Ay }}" @class(['dolu' => $r6Deger === max($r6Benim['months'])])><i></i><small>{{ $r6Aylar[$r6Ay] }}</small></span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+                @if ($r6Benim['top_post'] ?? null)
+                    <a class="kart yil2-enler yil2-gor" href="{{ $r6Benim['top_post']['url'] }}">
+                        <small>En çok okunan yazın</small>
+                        <b>{{ $r6Benim['top_post']['title'] }}</b>
+                        <span><x-redesign.icon name="eye" />{{ $r6Sayi($r6Benim['top_post']['views']) }} okunma</span>
+                    </a>
+                @endif
+            </section>
+        @else
+            <section class="kart yil2-davet yil2-gor" id="yil2-sen">
+                <span class="yil2-sayi-ikon"><x-redesign.icon name="sparkles" /></span>
+                <div>
+                    <b>Senin 2026’n nasıl geçti?</b>
+                    <p>Giriş yap; yazıların, okunmaların, aldığın tepkiler ve yılın unvanın burada seni bekliyor.</p>
+                </div>
+                <a class="mavi b" href="{{ route('login') }}">Kendi yılını gör</a>
+            </section>
         @endif
 
-        @if ($r6Gelismeler->isNotEmpty())
-            <section class="kart bolum-k">
-                <h2>Yılın öne çıkan gelişmeleri</h2>
-                <div class="olay-l">
-                    @foreach ($r6Gelismeler as $milestone)
-                        <div class="olay">
-                            @if (filled($milestone['date'] ?? null))
-                                <time datetime="{{ $milestone['date'] }}">{{ \Carbon\CarbonImmutable::parse($milestone['date'])->locale('tr')->isoFormat('D MMMM') }}</time>
-                            @elseif (filled($milestone['period'] ?? null))
-                                <span class="donem">{{ $milestone['period'] }}</span>
-                            @else
-                                <span class="donem"></span>
-                            @endif
-                            <div><b>{{ $milestone['title'] ?? '' }}</b><p>{{ $milestone['description'] ?? '' }}</p></div>
+        {{-- 3. Topluluğun yılı --}}
+        @if ($r6SiteKart || $r6Rakamlar->isNotEmpty())
+            <section class="yil2-bolum" id="yil2-topluluk" aria-labelledby="yil2-top-baslik">
+                <div class="yil2-bolum-bas yil2-gor">
+                    <span class="yil2-etiket">Topluluk</span>
+                    <h2 id="yil2-top-baslik">Rakamlarla 2026</h2>
+                </div>
+                <div class="yil2-rakamlar">
+                    @foreach ($r6SiteKart as [$r6Yazi, $r6Deger, $r6Ikon])
+                        <div class="kart yil2-rakam yil2-gor" style="--sira:{{ $loop->index }}">
+                            <x-redesign.icon name="{{ $r6Ikon }}" />
+                            <b data-yil-say="{{ (int) $r6Deger }}">{{ $r6Sayi($r6Deger) }}</b>
+                            <span>{{ $r6Yazi }}</span>
+                        </div>
+                    @endforeach
+                    @foreach ($r6Rakamlar as $stat)
+                        <div class="kart yil2-rakam yil2-gor" style="--sira:{{ count($r6SiteKart) + $loop->index }}">
+                            <x-redesign.icon name="star" />
+                            <b data-yil-say-metin>{{ $stat['value'] ?? '' }}</b>
+                            <span>{{ $stat['label'] ?? '' }}</span>
                         </div>
                     @endforeach
                 </div>
             </section>
         @endif
 
-        <section class="kart son-k">
-            <span class="ikon-k"><x-redesign.icon name="party-popper" /></span>
+        {{-- 4. Gelişmeler --}}
+        @if ($r6Gelismeler->isNotEmpty())
+            <section class="kart yil2-zaman" aria-labelledby="yil2-zaman-baslik" data-yil-zaman>
+                <div class="yil2-bolum-bas yil2-gor">
+                    <span class="yil2-etiket">Yol haritası</span>
+                    <h2 id="yil2-zaman-baslik">Yılın öne çıkan gelişmeleri</h2>
+                </div>
+                <div class="yil2-cizgi"><i data-yil-cizgi></i></div>
+                <ol class="yil2-olaylar">
+                    @foreach ($r6Gelismeler as $milestone)
+                        <li class="yil2-olay yil2-gor">
+                            <span class="yil2-nokta" aria-hidden="true"></span>
+                            @if (filled($milestone['date'] ?? null))
+                                <time datetime="{{ $milestone['date'] }}">{{ \Carbon\CarbonImmutable::parse($milestone['date'])->locale('tr')->isoFormat('D MMMM') }}</time>
+                            @elseif (filled($milestone['period'] ?? null))
+                                <time>{{ $milestone['period'] }}</time>
+                            @endif
+                            <b>{{ $milestone['title'] ?? '' }}</b>
+                            @if (filled($milestone['description'] ?? null))<p>{{ $milestone['description'] }}</p>@endif
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
+
+        {{-- 5. Kapanış --}}
+        <section class="yil2-son yil2-gor" data-yil-son>
+            <canvas class="yil2-konfeti" data-yil-konfeti aria-hidden="true"></canvas>
+            <span class="yil2-son-ikon"><x-redesign.icon name="party-popper" /></span>
             <h2>2027’ye birlikte</h2>
             <p>{{ $review['review_closing'] }}</p>
-            <a class="mavi b" href="{{ route('posts.index') }}">Ografi’yi keşfet</a>
+            <div class="yil2-son-dug">
+                <button type="button" class="yil2-kutla" data-yil-kutla><x-redesign.icon name="sparkles" />Kutla</button>
+                <button type="button" class="yil2-paylas" data-yil-paylas data-metin="{{ $r6Paylas }}" data-url="{{ route('year-review.2026') }}"><x-redesign.icon name="share-2" />{{ $r6Ben ? 'Yılımı paylaş' : 'Paylaş' }}</button>
+                <a class="yil2-kesfet" href="{{ route('posts.index') }}">Ografi’yi keşfet</a>
+            </div>
         </section>
     </div>
 @endsection

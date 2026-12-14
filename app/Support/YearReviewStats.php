@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * 2026 yıl özeti sayfasının gerçek rakamları (veritabanından; uydurma yok). Topluluk rakamları 1 saat, kişisel
+ * rakamlar 10 dakika önbellekte. Bir sorgu hata verirse o rakam gösterilmez, sayfa bozulmaz.
+ */
+final class YearReviewStats
+{
+    public const YEAR = 2026;
+
+    private static function range(): array
+    {
+        $start = CarbonImmutable::create(self::YEAR, 1, 1, 0, 0, 0, 'Europe/Istanbul')->utc();
+
+        return [$start, $start->addYear()];
+    }
+
+    /** @return array<string,int> posts, comments, members, reactions, views */
+    public static function site(): array
+    {
+        try {
+            return Cache::remember('year-review:'.self::YEAR.':site:v1', now()->addHour(), function (): array {
+                [$from, $to] = self::range();
+                $posts = DB::table('posts')->where('is_published', true)->where('is_spam', false)->whereNull('advertisement_id')
+                    ->whereBetween('published_at', [$from, $to]);
+
+                return [
+                    'posts' => (clone $posts)->count(),
+                    'views' => (int) (clone $posts)->sum('views'),
+                    'comments' => DB::table('comments')->where('is_spam', false)->whereBetween('created_at', [$from, $to])->count(),
+                    'reactions' => DB::table('post_reactions')->whereBetween('created_at', [$from, $to])->count(),
+                    'members' => DB::table('users')->whereBetween('created_at', [$from, $to])->count(),
+                ];
+            });
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return [];
+        }
+    }
+
+    /** Kişisel yıl: yazılar, okunma, alınan tepkiler, yorumlar, yeni takipçiler, en çok okunan yazı, en hareketli ay. */
+    public static function forUser(User $user): array
+    {
+        try {
+            return Cache::remember('year-review:'.self::YEAR.':user:'.$user->id.':v1', now()->addMinutes(10), function () use ($user): array {
+                [$from, $to] = self::range();
+                $posts = DB::table('posts')->where('user_id', $user->id)->where('is_published', true)->where('is_spam', false)
+                    ->whereNull('advertisement_id')->whereBetween('published_at', [$from, $to]);
+                $top = (clone $posts)->where('audience', 'public')->orderByDesc('views')->orderByDesc('id')->first(['slug', 'title', 'views']);
+                $comments = DB::table('comments')->where('user_id', $user->id)->where('is_spam', false)->whereBetween('created_at', [$from, $to]);
+
+                $months = array_fill(1, 12, 0);
+                foreach ((clone $posts)->pluck('published_at') as $date) $months[(int) CarbonImmutable::parse($date)->setTimezone('Europe/Istanbul')->month] += 3;
+                foreach ((clone $comments)->pluck('created_at') as $date) $months[(int) CarbonImmutable::parse($date)->setTimezone('Europe/Istanbul')->month] += 1;
+                $busiest = max($months) > 0 ? array_search(max($months), $months, true) : null;
+
+                return [
+                    'posts' => (clone $posts)->count(),
+                    'views' => (int) (clone $posts)->sum('views'),
+                    'reactions_received' => DB::table('post_reactions')->join('posts', 'posts.id', '=', 'post_reactions.post_id')
+                        ->where('posts.user_id', $user->id)->where('post_reactions.user_id', '<>', $user->id)
+                        ->whereBetween('post_reactions.created_at', [$from, $to])->count(),
+                    'reactions_given' => DB::table('post_reactions')->where('user_id', $user->id)->whereBetween('created_at', [$from, $to])->count(),
+                    'comments' => (clone $comments)->count(),
+                    'followers' => DB::table('user_follows')->where('following_id', $user->id)->whereBetween('created_at', [$from, $to])->count(),
+                    'top_post' => $top && $top->views > 0 ? ['title' => $top->title, 'url' => route('posts.show', ['post' => $top->slug]), 'views' => (int) $top->views] : null,
+                    'busiest_month' => $busiest ? CarbonImmutable::create(self::YEAR, $busiest, 1)->locale('tr')->isoFormat('MMMM') : null,
+                    'months' => array_values($months),
+                ];
+            });
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return [];
+        }
+    }
+
+    /** Rakamlara göre eğlenceli bir unvan (yalnız gerçek sayılardan). */
+    public static function title(array $stats): array
+    {
+        $posts = (int) ($stats['posts'] ?? 0);
+        $comments = (int) ($stats['comments'] ?? 0);
+        $given = (int) ($stats['reactions_given'] ?? 0);
+
+        return match (true) {
+            $posts >= 20 => ['Yılın Kalemi', 'Bu yıl Ografi’nin en üretken yazarlarındandın.'],
+            $posts >= 5 => ['Hikâye Anlatıcısı', 'Yazıların topluluğa yeni kapılar açtı.'],
+            $comments >= 30 => ['Sohbetin Ruhu', 'Yorumlarınla tartışmaları canlı tuttun.'],
+            $posts >= 1 => ['Yeni Ses', 'İlk adımı attın; devamı 2027’de.'],
+            $given >= 20 => ['Cömert Okur', 'Beğendiğin yazıların yazarlarına hep destek oldun.'],
+            $comments >= 1 => ['Katılımcı', 'Fikirlerini paylaşmaktan çekinmedin.'],
+            default => ['Sessiz Gözlemci', 'Bu yıl çok okudun; 2027 senin sesinin yılı olsun.'],
+        };
+    }
+}
