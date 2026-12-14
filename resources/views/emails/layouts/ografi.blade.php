@@ -13,7 +13,8 @@
         @section('footer_note', 'İsteğe bağlı alt bilgi notu')
 
     Bileşenler: <x-mail.heading>, <x-mail.text>, <x-mail.button>, <x-mail.panel>, <x-mail.panel-row>,
-    <x-mail.divider>, <x-mail.badge>, <x-mail.link-fallback>
+    <x-mail.divider>, <x-mail.badge>, <x-mail.link-fallback>, <x-mail.code>, <x-mail.notice>
+    Bölümler: title, preheader, eyebrow, content, footer_note, footer_links
 --}}
 @php
     $mailSettings = \App\Models\SiteSetting::current();
@@ -118,11 +119,15 @@
                                 <p style="margin:0 0 10px;">@yield('footer_note')</p>
                             @endif
                             <p style="margin:0 0 6px;font-weight:500;">{{ $mailBrand }} · Topluluğun buluşma noktası</p>
+                            @hasSection('footer_links')
+                            <p style="margin:0;">@yield('footer_links')</p>
+                            @else
                             <p style="margin:0;">
                                 <a href="{{ $mailHome }}" class="og-link" style="color:#0B5DD7;text-decoration:none;font-weight:500;">Siteyi ziyaret et</a>
                                 <span style="color:#ADADAD;">&nbsp;·&nbsp;</span>
                                 <a href="{{ $settingsUrl ?? (\Illuminate\Support\Facades\Route::has('settings.section') ? route('settings.section', 'bildirimler') : url('/settings')) }}" class="og-link" style="color:#0B5DD7;text-decoration:none;font-weight:500;">Bildirim tercihleri</a>
                             </p>
+                            @endif
                             <p style="margin:10px 0 0;color:#ADADAD;">© {{ now()->year }} {{ $mailBrand }}. Bu e-posta otomatik olarak gönderilmiştir.</p>
                         </td>
                     </tr>

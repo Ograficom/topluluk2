@@ -42,10 +42,14 @@ class ContactEmailVerification
         try {
             Cache::lock($key.':lock', 120)->block(3, function () use ($key, $email): void {
                 $code = (string) random_int(100000, 999999);
-                $body = "Ografi iletişim formu doğrulama kodun: {$code}\n\nKod 10 dakika geçerlidir. Bu isteği sen yapmadıysan e-postayı yok sayabilirsin.";
-
                 try {
-                    Mail::raw($body, fn ($mail) => $mail->to($email)->subject('Ografi – E-posta doğrulama kodu'));
+                    Mail::send(['html' => 'emails.code', 'text' => 'emails.code-text'], [
+                        'code' => $code,
+                        'heading' => 'İletişim formu doğrulama kodun',
+                        'lead' => 'Mesajını gönderebilmemiz için e-posta adresini doğrulaman gerekiyor. Aşağıdaki kodu iletişim formuna yaz.',
+                        'eyebrow' => 'İletişim formu',
+                        'expiresText' => '10 dakika geçerli',
+                    ], fn ($mail) => $mail->to($email)->subject('Ografi – E-posta doğrulama kodu'));
                 } catch (Throwable $exception) {
                     // Never report a mail exception that may include the verification code.
                     $this->reject('Doğrulama e-postası gönderilemedi. Lütfen daha sonra tekrar dene.');

@@ -42,7 +42,7 @@ class WeeklyDigest extends Mailable
             'posts' => $this->posts,
             'personal' => $this->personal,
             'siteName' => $this->siteName(),
-            'logoUrl' => filled($settings?->brandLogoUrl()) ? url($settings->brandLogoUrl()) : url('/assets/img/meta/logo.svg'),
+            'logoUrl' => filled($settings?->brandLogoUrl()) ? url($settings->brandLogoUrl()) : url('/assets/img/meta/pwa-icon-192.png'),
             'unsubscribeUrl' => $this->unsubscribeUrl(),
             'settingsUrl' => route('settings.section', 'bildirimler'),
             'weekLabel' => now()->subDays(6)->locale('tr')->translatedFormat('j F').' – '.now()->locale('tr')->translatedFormat('j F Y'),

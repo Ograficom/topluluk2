@@ -141,7 +141,7 @@ class SiteActivityNotification extends Notification
         $siteName = filled($siteSettings?->brand_name) ? $siteSettings->brand_name : 'OgraFi';
         $logoUrl = filled($siteSettings?->brandLogoUrl())
             ? url($siteSettings->brandLogoUrl())
-            : url('/assets/img/meta/logo.svg');
+            : url('/assets/img/meta/pwa-icon-192.png');
 
         return (new MailMessage)
             ->subject($this->title.' — '.$siteName)
@@ -153,6 +153,8 @@ class SiteActivityNotification extends Notification
                 'target' => $target,
                 'siteName' => $siteName,
                 'logoUrl' => $logoUrl,
+                'category' => $this->category,
+                'notificationTitle' => $this->title,
             ]);
     }
 }

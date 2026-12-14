@@ -41,7 +41,13 @@ final class PendingRegistration
                     'attempts' => 0, 'expires' => now()->timestamp + 600,
                 ];
                 try {
-                    Mail::raw("OgraFi hesap oluşturma kodun: {$code}\n\nKod 10 dakika geçerlidir. Bu isteği sen yapmadıysan e-postayı yok say.", fn ($mail) => $mail->to($data['email'])->subject('OgraFi – Kayıt doğrulama kodu'));
+                    Mail::send(['html' => 'emails.code', 'text' => 'emails.code-text'], [
+                        'code' => $code,
+                        'heading' => 'Hesabını oluşturmak için kodun',
+                        'lead' => 'OgraFi’ye hoş geldin! Kaydını tamamlamak için aşağıdaki kodu kayıt sayfasına yaz.',
+                        'eyebrow' => 'Kayıt doğrulama',
+                        'expiresText' => '10 dakika geçerli',
+                    ], fn ($mail) => $mail->to($data['email'])->subject('OgraFi – Kayıt doğrulama kodu'));
                 } catch (Throwable) {
                     throw ValidationException::withMessages(['email' => 'Doğrulama e-postası gönderilemedi. Daha sonra tekrar dene.']);
                 }
