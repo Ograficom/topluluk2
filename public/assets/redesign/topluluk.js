@@ -140,6 +140,33 @@
       if (customRange) CSS.highlights.set('r6-secim', new Highlight(customRange));
       else CSS.highlights.delete('r6-secim');
     };
+    // Telefondaki gibi iki mavi seçim tutamacı (yalnız Ografi seçiminde): başta sağ üst köşesi, sonda sol üst köşesi sivri damla.
+    const makeHandle = start => {
+      const handle = el('span', { class: 'r6-secim-tutamac', 'aria-hidden': 'true' });
+      handle.style.cssText = 'position:fixed;z-index:69;width:22px;height:22px;display:none;touch-action:none;'
+        + 'background:var(--accent,#0B5DD7);border-radius:' + (start ? '50% 0 50% 50%' : '0 50% 50% 50%')
+        + ';box-shadow:0 1px 3px rgba(0,0,0,.25)';
+      document.body.append(handle);
+      return handle;
+    };
+    const handles = custom ? [makeHandle(true), makeHandle(false)] : [];
+    // Tutamaç konumu: seçimin ilk satır kutusunun sol altı ve son satır kutusunun sağ altı.
+    const caretRect = (range, atStart) => {
+      const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0);
+      const edge = atStart ? rects[0] : rects[rects.length - 1];
+      if (!edge) { const r = range.getBoundingClientRect(); return { left: atStart ? r.left : r.right, bottom: r.bottom }; }
+      return { left: atStart ? edge.left : edge.right, bottom: edge.bottom };
+    };
+    const placeHandles = range => {
+      if (!custom) return;
+      if (!range) { handles.forEach(h => { h.style.display = 'none'; }); return; }
+      const a = caretRect(range, true), b = caretRect(range, false);
+      handles[0].style.display = handles[1].style.display = 'block';
+      handles[0].style.left = (a.left - 22) + 'px';
+      handles[0].style.top = a.bottom + 'px';
+      handles[1].style.left = b.left + 'px';
+      handles[1].style.top = b.bottom + 'px';
+    };
     const activeRange = () => {
       if (custom) return customRange && !customRange.collapsed ? customRange : null;
       const sel = getSelection();
@@ -149,10 +176,12 @@
     const clearSelection = () => {
       if (custom) { customRange = null; paint(); } else getSelection()?.removeAllRanges();
     };
-    const hide = () => { bubble.hidden = true; current = ''; };
+    let dragging = false;
+    const hide = () => { bubble.hidden = true; current = ''; if (!customRange) placeHandles(null); };
     const update = () => {
       const range = activeRange();
-      if (!range) { hide(); return; }
+      if (!range) { hide(); placeHandles(null); return; }
+      placeHandles(range);
       if (!body.contains(range.commonAncestorContainer)) { hide(); return; }
       const text = range.toString().trim();
       if (text.length < 2) { hide(); return; }
@@ -165,6 +194,7 @@
       const rect = range.getBoundingClientRect();
       if (!rect.width && !rect.height) { hide(); return; }
       current = text;
+      if (dragging) { bubble.hidden = true; return; } // tutamaç sürüklenirken kutu gizli, bırakınca açılır
       bubble.hidden = false;
       const width = bubble.offsetWidth;
       const left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
@@ -183,7 +213,7 @@
     };
     let frame = 0;
     if (custom) {
-      document.head.append(el('style', {}, '::highlight(r6-secim){background-color:color-mix(in srgb,var(--accent,#0B5DD7) 28%,transparent);color:inherit}'));
+      document.head.append(el('style', {}, '::highlight(r6-secim){background-color:color-mix(in srgb,var(--accent,#0B5DD7) 30%,transparent);color:inherit}'));
       body.style.userSelect = 'none';
       body.style.webkitUserSelect = 'none';
       body.style.webkitTouchCallout = 'none';
@@ -196,8 +226,10 @@
       const wordRange = caret => {
         const node = caret.startContainer, text = node.textContent;
         let a = caret.startOffset, b = caret.startOffset;
-        while (a > 0 && isWord(text[a - 1])) a--;
-        while (b < text.length && isWord(text[b])) b++;
+        // Sayı içindeki nokta ve virgül (12.000, 3,5) kelimeyi bölmez.
+        const joins = i => /[.,]/.test(text[i] || '') && /\d/.test(text[i - 1] || '') && /\d/.test(text[i + 1] || '');
+        while (a > 0 && (isWord(text[a - 1]) || joins(a - 1))) a--;
+        while (b < text.length && (isWord(text[b]) || joins(b))) b++;
         if (a === b) return null;
         const r = document.createRange();
         r.setStart(node, a); r.setEnd(node, b);
@@ -243,9 +275,47 @@
       const endPress = () => { clearTimeout(timer); if (selecting) lastSelectEnd = Date.now(); press = null; selecting = false; };
       body.addEventListener('touchend', endPress);
       body.addEventListener('touchcancel', endPress);
+      // Tutamaç sürükleme: parmağın biraz üstündeki satıra göre seçimin o ucu taşınır; uçlar yer değiştirebilir.
+      handles.forEach((handle, index) => {
+        let fixedEnd = null;
+        handle.addEventListener('touchstart', event => {
+          if (!customRange) return;
+          event.preventDefault();
+          dragging = true;
+          handles.forEach(h => { h.style.pointerEvents = 'none'; });
+          const other = customRange.cloneRange();
+          other.collapse(index !== 0); // sabit kalan uç: başı sürüklerken son, sonu sürüklerken baş
+          fixedEnd = other;
+          bubble.hidden = true;
+        }, { passive: false });
+        handle.addEventListener('touchmove', event => {
+          if (!dragging || !fixedEnd) return;
+          event.preventDefault();
+          const t = event.touches[0];
+          const caret = caretAt(t.clientX, t.clientY - 30);
+          if (!caret) return;
+          const r = document.createRange();
+          if (fixedEnd.compareBoundaryPoints(Range.START_TO_START, caret) <= 0) {
+            r.setStart(fixedEnd.startContainer, fixedEnd.startOffset); r.setEnd(caret.startContainer, caret.startOffset);
+          } else {
+            r.setStart(caret.startContainer, caret.startOffset); r.setEnd(fixedEnd.startContainer, fixedEnd.startOffset);
+          }
+          if (r.collapsed) return;
+          customRange = r; paint(); update();
+        }, { passive: false });
+        const stop = () => {
+          if (!dragging) return;
+          dragging = false; fixedEnd = null;
+          handles.forEach(h => { h.style.pointerEvents = ''; });
+          lastSelectEnd = Date.now();
+          update();
+        };
+        handle.addEventListener('touchend', stop);
+        handle.addEventListener('touchcancel', stop);
+      });
       // Seçimin ve kutunun dışına dokununca seçim kalkar.
       document.addEventListener('touchstart', event => {
-        if (!customRange || bubble.contains(event.target)) return;
+        if (!customRange || bubble.contains(event.target) || handles.includes(event.target)) return;
         if (body.contains(event.target)) return; // yeni basılı tutma kendi seçimini kurar
         customRange = null; paint(); hide();
       }, { passive: true });
