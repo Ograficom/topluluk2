@@ -38,6 +38,7 @@
             ])->all()],
             'breadcrumb' => [
                 '@type' => 'BreadcrumbList',
+                'name' => $channel->name.' – sayfa yolu',
                 'itemListElement' => [
                     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('posts.index')],
                     ['@type' => 'ListItem', 'position' => 2, 'name' => 'Forum Kanalları', 'item' => route('channels.index')],

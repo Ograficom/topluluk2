@@ -14,7 +14,7 @@
             'description' => 'OgraFi üzerinde #'.$tag.' etiketiyle yayınlanan yazılar.',
             'url' => route('tags.show', ['tag' => $tagRecord->slug]),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
-            'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            'breadcrumb' => ['@type' => 'BreadcrumbList', 'name' => '#'.$tag.' – sayfa yolu', 'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('posts.index')],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Etiket bulutu', 'item' => route('tags.index')],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => '#'.$tag, 'item' => route('tags.show', ['tag' => $tagRecord->slug])],

@@ -20,7 +20,7 @@
             'inLanguage' => 'tr-TR',
             'datePublished' => ($page->published_at ?? $page->created_at)?->toAtomString(),
             'dateModified' => $page->updated_at?->toAtomString(),
-            'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            'breadcrumb' => ['@type' => 'BreadcrumbList', 'name' => $page->title.' – sayfa yolu', 'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => $brandName, 'item' => route('posts.index')],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => $page->title, 'item' => route('pages.show', $page->slug)],
             ]],

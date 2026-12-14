@@ -14,7 +14,7 @@
             'description' => 'OgraFi topluluk forumundaki ilgi alanı kanalları ve kategoriler.',
             'url' => route('channels.index'),
             'isPartOf' => ['@type' => 'WebSite', 'name' => 'OgraFi', 'url' => url('/')],
-            'breadcrumb' => ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            'breadcrumb' => ['@type' => 'BreadcrumbList', 'name' => 'Forum kanalları – sayfa yolu', 'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('posts.index')],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Forum Kanalları', 'item' => route('channels.index')],
             ]],

@@ -100,7 +100,7 @@
         $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => count($breadcrumbItems) + 1, 'name' => $post->title, 'item' => route('posts.show', $post)];
     @endphp
     <script type="application/ld+json">
-        {!! json_encode(['@@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $breadcrumbItems], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+        {!! json_encode(['@@context' => 'https://schema.org', '@type' => 'BreadcrumbList', '@@id' => route('posts.show', $post).'#breadcrumb', 'name' => \Illuminate\Support\Str::limit(trim(strip_tags($post->title)), 110, '').' – sayfa yolu', 'itemListElement' => $breadcrumbItems], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
     @endif
 @endpush
