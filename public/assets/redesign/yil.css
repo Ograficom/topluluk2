@@ -123,6 +123,161 @@
 .yil2-kesfet{background:#fff;color:#0a0f1f!important}
 .yil2-son-dug > *:hover{transform:translateY(-1px)}
 
+/* ---------- Yılbaşı deneyimi ---------- */
+/* Üst ilerleme çubuğu */
+.yil2-ilerleme{position:fixed;inset:0 0 auto;z-index:60;height:3px;pointer-events:none}
+.yil2-ilerleme i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff6fb5,#7aa8ff,#06d6a0);transform-origin:0 50%;transform:scaleX(var(--p,0));box-shadow:0 0 10px rgba(255,111,181,.6)}
+
+/* Havai fişek, kar, ses */
+.yil2-havai{position:absolute;inset:0;z-index:-1;width:100%;height:100%;cursor:crosshair}
+.yil2-hero{cursor:crosshair}
+.yil2-kar{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.yil2-kar i{position:absolute;top:-24px;left:var(--x);font-size:var(--s);font-style:normal;line-height:1;color:rgba(255,255,255,.85);text-shadow:0 0 6px rgba(255,255,255,.6);pointer-events:auto;cursor:pointer;animation:yil2-kar var(--d) linear infinite;animation-delay:var(--g)}
+.yil2-kar i.yakalandi{animation-play-state:paused;color:#ffd166;transform:scale(2.4) rotate(180deg)!important;transition:transform .4s ease,color .2s}
+@keyframes yil2-kar{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--k),110vh) rotate(360deg)}}
+.yil2-hero-ic,.yil2-geri,.yil2-ses{position:relative;z-index:2}
+.yil2-geri{position:absolute}
+.yil2-ses{position:absolute;top:16px;right:18px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;cursor:pointer}
+.yil2-ses svg{width:20px;height:20px}
+.yil2-ses .kapali,.yil2-ses.kapali .acik{display:none}
+.yil2-ses.kapali .kapali{display:block}
+.yil2-ipucu{position:absolute;right:20px;bottom:16px;z-index:2;margin:0;font:500 12px/16px var(--font);letter-spacing:.1em;color:rgba(255,255,255,.55);pointer-events:none;animation:yil2-nabiz 2.4s ease-in-out infinite}
+@keyframes yil2-nabiz{0%,100%{opacity:.35}50%{opacity:.9}}
+
+/* "2026" rakamları: dokununca titrer, 5. dokunuşta 6 → 7 döner */
+.yil2-buyuk{cursor:pointer;user-select:none;-webkit-user-select:none}
+.yil2-buyuk.titre{animation:yil2-titre .35s ease}
+@keyframes yil2-titre{25%{transform:rotate(-2deg) scale(1.03)}75%{transform:rotate(2deg) scale(1.03)}}
+.yil2-buyuk span.dondur{animation:yil2-dondur .55s ease both!important}
+@keyframes yil2-dondur{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+
+/* Geri sayım */
+.yil2-sayac{display:grid;gap:6px;margin-top:6px}
+.yil2-sayac small{font:500 12px/16px var(--font);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.yil2-sayac-k{display:flex;gap:8px}
+.yil2-sayac-k span{display:grid;justify-items:center;gap:2px;min-width:62px;padding:8px 6px 6px;border-radius:14px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);perspective:300px}
+.yil2-sayac-k b{display:block;font:800 28px/32px var(--font);font-variant-numeric:tabular-nums;color:#fff}
+.yil2-sayac-k b.cevrildi{animation:yil2-sayac .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes yil2-sayac{0%{transform:rotateX(-90deg);opacity:0}100%{transform:none;opacity:1}}
+.yil2-sayac-k em{font:400 11px/14px var(--font);font-style:normal;color:rgba(255,255,255,.65)}
+.yil2-sayac.son-saniye .yil2-sayac-k span{animation:yil2-nabiz2 1s ease-in-out infinite;box-shadow:inset 0 0 0 1px #ffd166,0 0 18px rgba(255,209,102,.5)}
+.yil2-sayac.bitti .yil2-sayac-k span{background:linear-gradient(135deg,rgba(255,209,102,.35),rgba(255,111,181,.35))}
+@keyframes yil2-nabiz2{50%{transform:scale(1.08)}}
+
+/* Dokunma patlamaları ve uçan şeyler */
+.yil2-katman{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.yil2-katman > i{position:fixed;font-style:normal;line-height:1;transform:translate(-50%,-50%);animation:yil2-sac .85s cubic-bezier(.15,.7,.3,1) forwards;will-change:transform,opacity}
+@keyframes yil2-sac{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(.4);opacity:0}}
+.yil2-katman > b{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,209,102,.9);animation:yil2-halka .55s ease-out forwards}
+@keyframes yil2-halka{to{transform:scale(6);opacity:0}}
+.yil2-katman > i.altin{top:-30px;transform:none;font-size:24px;animation:yil2-altin linear forwards}
+@keyframes yil2-altin{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* Kazı-kazan unvan */
+.yil2-unvan{touch-action:pan-y}
+.yil2-kazi{position:absolute;inset:0;z-index:3;width:100%;height:100%;border-radius:inherit;cursor:grab;touch-action:none;transition:opacity .6s ease}
+.yil2-kazi.bitti{opacity:0;pointer-events:none}
+.yil2-kazi-yazi{position:absolute;inset:0;z-index:4;display:grid;place-items:center;font:800 17px/1 var(--font);letter-spacing:.08em;color:#5c4300;text-shadow:0 1px 0 rgba(255,255,255,.6);pointer-events:none;animation:yil2-nabiz 1.8s ease-in-out infinite;transition:opacity .3s}
+.yil2-kazi-yazi.bitti{opacity:0;animation:none}
+
+/* Çevrilen kartlar */
+.yil2-cevir{position:relative;display:block;min-height:148px;padding:0;border:0;background:none;text-align:left;cursor:pointer;perspective:900px;font:inherit;color:inherit}
+.yil2-yuz,.yil2-arka{position:absolute;inset:0;display:grid;align-content:start;gap:2px;padding:18px 18px 16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.yil2-arka{align-content:center;justify-items:start;gap:10px;transform:rotateY(180deg);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card));font:600 16px/22px var(--font);color:var(--ink)}
+.yil2-arka svg{width:22px;height:22px;color:var(--accent)}
+.yil2-cevir.cevrik .yil2-yuz{transform:rotateY(-180deg)}
+.yil2-cevir.cevrik .yil2-arka{transform:rotateY(0)}
+.yil2-yuz b,.yil2-yuz > span:not(.yil2-sayi-ikon){display:block}
+.yil2-yuz b{font:800 34px/40px var(--font);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.yil2-yuz > span:not(.yil2-sayi-ikon){font:400 14px/20px var(--font);color:var(--muted)}
+.yil2-yuz b.vardi{animation:yil2-var .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes yil2-var{40%{transform:scale(1.18);color:var(--accent)}}
+.yil2-yuz.sayiyor .yil2-sayi-ikon{animation:yil2-don2 .6s linear infinite}
+@keyframes yil2-don2{to{transform:rotate(1turn)}}
+.yil2-cevir-ipucu{position:absolute;top:14px;right:16px;font:400 16px/1 var(--font);font-style:normal;color:var(--muted);opacity:.6;transition:transform .3s}
+.yil2-cevir:hover .yil2-cevir-ipucu{transform:rotate(180deg);opacity:1}
+.yil2-cevir:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-card,24px)}
+
+/* Eğilen topluluk kartları */
+.yil2-rakamlar{perspective:900px}
+.yil2-rakam{position:relative;overflow:hidden;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .15s ease;cursor:pointer}
+.yil2-rakam::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:opacity .2s;pointer-events:none}
+.yil2-rakam:hover::after{opacity:1}
+.yil2-rakam.zipla{animation:yil2-zipla2 .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes yil2-zipla2{40%{transform:translateY(-10px) scale(1.04)}}
+
+/* Çalınabilen ritim */
+.yil2-nota-ipucu{margin-left:6px;font:400 12px/16px var(--font);color:var(--muted)}
+.yil2-cubuklar button{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:6px;height:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit}
+.yil2-cubuklar button i{align-self:end;width:100%;max-width:26px;height:max(4px,var(--y));border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--accent) 30%,var(--chip));transform-origin:bottom}
+.yil2-cubuklar button.dolu i{background:linear-gradient(180deg,#b14dff,var(--accent))}
+.yil2-cubuklar button small{font:400 11px/14px var(--font);color:var(--muted)}
+.yil2-cubuklar button.caldi i{animation:yil2-cal .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes yil2-cal{40%{transform:scaleY(1.25);filter:brightness(1.4) drop-shadow(0 0 6px var(--accent))}}
+.yil-v2.js .yil2-aylar .yil2-cubuklar button i{transform:scaleY(0);transition:transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--sira) * 50ms)}
+.yil-v2.js .yil2-aylar.gorundu .yil2-cubuklar button i{transform:scaleY(1)}
+
+/* Hediye kutusu */
+.yil2-hediye{position:relative;overflow:hidden;min-height:150px;display:grid}
+.yil2-kutu{position:relative;display:grid;place-items:center;align-content:center;gap:10px;min-height:150px;padding:18px;border:0;background:linear-gradient(135deg,color-mix(in srgb,#ff6fb5 12%,var(--card)),color-mix(in srgb,#7aa8ff 12%,var(--card)));cursor:pointer;font:inherit;transition:opacity .4s ease}
+.yil2-kutu em{font:600 14px/18px var(--font);font-style:normal;color:var(--ink)}
+.yil2-govde{position:relative;display:block;width:70px;height:52px;border-radius:6px;background:linear-gradient(135deg,#ff5a5f,#d6336c);box-shadow:0 8px 18px rgba(214,51,108,.35)}
+.yil2-kapak{position:absolute;top:calc(50% - 62px);left:50%;width:82px;height:18px;margin-left:-41px;border-radius:5px;background:linear-gradient(135deg,#ff7a7f,#e0457b);z-index:2;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.yil2-kurdele{position:absolute;top:calc(50% - 62px);left:50%;width:12px;height:70px;margin-left:-6px;background:#ffd166;z-index:3;transition:transform .5s}
+.yil2-kurdele::before,.yil2-kurdele::after{content:"";position:absolute;top:-14px;width:22px;height:16px;border:4px solid #ffd166;border-radius:50% 50% 0 50%}
+.yil2-kurdele::before{right:6px;transform:rotate(-20deg)}
+.yil2-kurdele::after{left:6px;transform:scaleX(-1) rotate(-20deg)}
+.yil2-hediye.salla .yil2-kutu{animation:yil2-salla .65s ease}
+@keyframes yil2-salla{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.yil2-hediye.acik .yil2-kapak{transform:translate(40px,-70px) rotate(35deg)}
+.yil2-hediye.acik .yil2-kurdele{transform:translateY(-80px) scale(.6);opacity:0}
+.yil2-hediye.acik .yil2-kutu{opacity:0;pointer-events:none}
+.yil2-hediye .yil2-enler{position:absolute;inset:0;opacity:0;transform:scale(.85);transition:opacity .5s ease .25s,transform .6s cubic-bezier(.3,1.5,.5,1) .25s;pointer-events:none;align-content:center}
+.yil2-hediye.acik .yil2-enler{opacity:1;transform:none;pointer-events:auto}
+
+/* Yılbaşı ışıkları */
+.yil2-isik-ipucu{margin:0 0 0 44px;font:400 12px/16px var(--font);color:var(--muted)}
+.yil2-olay{cursor:pointer}
+.yil2-olay .yil2-nokta{box-shadow:inset 0 0 0 3px var(--renk,var(--accent));transition:background-color .4s,box-shadow .4s}
+.yil2-olay.gorundu .yil2-nokta{background:var(--renk,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--renk) 25%,transparent),0 0 16px 2px var(--renk);animation:yil2-isik 2.2s ease-in-out infinite;animation-delay:calc(var(--sira,0) * .2s)}
+.yil2-olay:nth-child(2n).gorundu .yil2-nokta{animation-delay:.7s}
+.yil2-olay:nth-child(3n).gorundu .yil2-nokta{animation-delay:1.3s}
+@keyframes yil2-isik{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6) saturate(1.3)}}
+.yil2-olay.parla{animation:yil2-zipla2 .5s cubic-bezier(.3,1.6,.5,1)}
+.yil2-olay time{color:var(--renk,var(--accent))}
+
+/* Kapanış: dilek ve sürprizler */
+.yil2-dilek{display:grid;gap:8px;width:min(460px,100%);margin-top:6px}
+.yil2-dilek label{font:600 14px/18px var(--font);color:rgba(255,255,255,.9)}
+.yil2-dilek div{display:flex;gap:8px}
+.yil2-dilek input{flex:1;min-width:0;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:#fff;font:400 16px/1 var(--font)}
+.yil2-dilek input::placeholder{color:rgba(255,255,255,.55)}
+.yil2-dilek input:focus{outline:0;box-shadow:inset 0 0 0 2px #ffd166}
+.yil2-dilek button{flex:none;height:44px;padding:0 18px;border:0;border-radius:22px;background:#ffd166;color:#2a1a00;font:700 15px/1 var(--font);cursor:pointer}
+.yil2-dilek small{font:400 12px/16px var(--font);color:rgba(255,255,255,.55)}
+.yil2-fener{position:fixed;z-index:72;display:grid;justify-items:center;gap:6px;transform:translate(-50%,0);animation:yil2-uc 6.8s ease-in forwards;pointer-events:none}
+.yil2-fener-govde{width:34px;height:44px;border-radius:12px 12px 16px 16px;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb347 45%,#e8590c);box-shadow:0 0 24px 8px rgba(255,170,60,.55);animation:yil2-titrek 1.2s ease-in-out infinite}
+.yil2-fener-yazi{max-width:200px;padding:4px 10px;border-radius:10px;background:rgba(10,15,31,.7);color:#ffe8a3;font:500 12px/16px var(--font);text-align:center}
+@keyframes yil2-uc{0%{transform:translate(-50%,0) scale(1);opacity:0}8%{opacity:1}100%{transform:translate(calc(-50% + var(--sal)),-110vh) scale(.5);opacity:0}}
+@keyframes yil2-titrek{50%{filter:brightness(1.25)}}
+.yil2-kutla.patla{animation:yil2-zipla2 .5s cubic-bezier(.3,1.6,.5,1)}
+.yil2-sir{margin:14px 0 0;font:500 13px/18px var(--font);color:rgba(255,255,255,.6)}
+.yil2-sir b{color:#ffd166}
+.yil2-sir.tamam{color:#ffd166;animation:yil2-nabiz 1.6s ease-in-out infinite}
+
+@media (max-width:700px){
+  .yil2-ses{top:10px;right:12px;width:36px;height:36px}
+  .yil2-ipucu{right:14px;bottom:10px;font-size:11px}
+  .yil2-sayac-k{gap:6px}
+  .yil2-sayac-k span{min-width:0;flex:1;padding:6px 4px 5px}
+  .yil2-sayac-k b{font-size:22px;line-height:26px}
+  .yil2-cevir{min-height:132px}
+  .yil2-yuz,.yil2-arka{padding:14px}
+  .yil2-yuz b{font-size:28px;line-height:34px}
+  .yil2-arka{font-size:14px;line-height:20px}
+  .yil2-isik-ipucu{margin-left:36px}
+}
+
 @media (max-width:700px){
   .yil2-hero{min-height:min(78vh,560px);padding:20px 18px 30px}
   .yil2-geri{top:16px;left:16px}
@@ -144,8 +299,12 @@
 }
 
 @media (prefers-reduced-motion:reduce){
+  .yil2-kar,.yil2-ipucu,.yil2-kazi,.yil2-kazi-yazi{display:none}
+  .yil2-hediye .yil2-kutu{display:none}
+  .yil2-hediye .yil2-enler{position:relative;opacity:1;transform:none;pointer-events:auto}
   .yil2-isik i,.yil2-tozlar i,.yil2-buyuk span,.yil2-asagi svg,.yil2-unvan::before,.yil2-gir{animation:none!important}
   .yil2-tozlar{display:none}
   .yil-v2.js .yil2-gor,.yil-v2.js .yil2-aylar .yil2-cubuklar i,.yil-v2.js .yil2-olay .yil2-nokta{opacity:1;transform:none;transition:none}
   .yil-v2.js .yil2-cizgi i{transform:none}
 }
+.yil2-cevir.yil2-sayi-k{padding:0;gap:0}
