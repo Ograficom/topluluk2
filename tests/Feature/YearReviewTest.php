@@ -63,7 +63,8 @@ class YearReviewTest extends TestCase
         $user = \App\Models\User::factory()->create();
         \App\Models\Post::create(['user_id' => $user->id, 'title' => 'Yılın yazısı', 'slug' => 'yilin-yazisi', 'excerpt' => 'Özet', 'body' => 'Metin', 'is_published' => true, 'published_at' => \Carbon\Carbon::create(2026, 6, 1, 12), 'audience' => 'public', 'views' => 42]);
 
-        $this->get('/2026-yil-ozeti')->assertOk()->assertSee('Kendi yılını gör');
+        \App\Models\Channel::create(['name' => 'Tarih', 'slug' => 'tarih', 'is_active' => true]);
+        $this->get('/2026-yil-ozeti')->assertOk()->assertSee('Kendi yılını gör')->assertSee('<span>Kanal</span>', false);
         \Illuminate\Support\Facades\Cache::flush();
         $this->actingAs($user)->get('/2026-yil-ozeti')->assertOk()
             ->assertSee('Senin 2026’n')

@@ -55,7 +55,7 @@ final class YearReviewStats
     public static function site(): array
     {
         try {
-            return Cache::remember('year-review:'.self::YEAR.':site:v3', now()->addHour(), function (): array {
+            return Cache::remember('year-review:'.self::YEAR.':site:v4', now()->addHour(), function (): array {
                 [$from, $to] = self::range();
                 $posts = DB::table('posts')->where('is_published', true)->where('is_spam', false)->whereNull('advertisement_id')
                     ->whereBetween('published_at', [$from, $to]);
@@ -76,6 +76,9 @@ final class YearReviewStats
                     'comments' => DB::table('comments')->where('is_spam', false)->whereBetween('created_at', [$from, $to])->count(),
                     'reactions' => DB::table('post_reactions')->whereBetween('created_at', [$from, $to])->count(),
                     'members' => DB::table('users')->whereBetween('created_at', [$from, $to])->count(),
+                    // Kanal sayısı: sitede açık olan bütün kanallar; çizgi bu yıl açılan kanalların aylara göre dağılımı.
+                    'channels' => DB::table('channels')->when(\Illuminate\Support\Facades\Schema::hasColumn('channels', 'is_active'), fn ($q) => $q->where('is_active', true))->count(),
+                    'channels_monthly' => self::monthly(DB::table('channels')->whereBetween('created_at', [$from, $to]), 'created_at'),
                 ];
             });
         } catch (\Throwable $exception) {

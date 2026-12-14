@@ -80,6 +80,7 @@
             ['Yorum', $r6Site['comments'] ?? 0, $r6Site['comments_monthly'] ?? []],
             ['Tepki', $r6Site['reactions'] ?? 0, $r6Site['reactions_monthly'] ?? []],
             ['Yeni üye', $r6Site['members'] ?? 0, $r6Site['members_monthly'] ?? []],
+            ['Kanal', $r6Site['channels'] ?? 0, $r6Site['channels_monthly'] ?? []],
         ], fn ($row) => (int) $row[1] > 0));
     @endphp
 
