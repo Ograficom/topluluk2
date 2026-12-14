@@ -542,7 +542,7 @@
                 $r6YayinEnGec = now()->setTimezone($r6Saat)->addYear()->format('Y-m-d\TH:i');
             @endphp
             @if ($r6YayinSecilebilir)
-                <div class="repost-source-group r6-yayin-zamani" data-r6-yayin-zamani data-r6-dugme-yayinla="{{ isset($post) ? 'Yayınla' : 'Yayınla' }}" data-r6-dugme-zamanla="Zamanla" data-r6-dugme-taslak="{{ isset($post) ? 'Taslağı kaydet' : 'Taslak olarak kaydet' }}">
+                <div class="repost-source-group r6-yayin-zamani" data-r6-yayin-zamani data-r6-dugme-yayinla="{{ isset($post) ? 'Yayınla' : 'Yayınla' }}" data-r6-dugme-zamanla="Zamanla" data-r6-dugme-taslak="Taslağı Kaydet">
                     <span class="repost-source-label" id="r6-yayin-zamani-baslik">Yayın zamanı</span>
                     <div class="r6-yayin-secim" role="radiogroup" aria-labelledby="r6-yayin-zamani-baslik">
                         <label><input type="radio" name="publish_mode" value="now" @checked($r6YayinModu === 'now')><span><x-redesign.icon name="send" />Hemen</span></label>
