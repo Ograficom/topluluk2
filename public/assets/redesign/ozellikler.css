@@ -12,7 +12,8 @@
 .yazar .ad span .r6-okuma-suresi[aria-expanded="true"] span{animation:r6-okuma-ac .15s ease-out}
 @media (hover:hover){.yazar .ad span .r6-okuma-suresi:hover{color:var(--ink)}}
 /* Saat (düzenleme geçmişi) ve iğne simgeleri okuma süresiyle aynı aralıkta */
-.yazar .ad .r6-post-meta-icons{gap:6px!important}
+.yazar .ad .r6-post-meta-icons{gap:2px!important}
+.yazar .ad > span .r6-okuma-suresi + *{margin-left:-4px}
 .yazar .ad .post-edit-history{display:inline-flex;align-items:center}
 @keyframes r6-okuma-ac{from{opacity:0}to{opacity:1}}
 
