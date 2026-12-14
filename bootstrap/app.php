@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\UpdateLastSeenAt::class);
         // Yeni tasarım: genel ara katman, hata sayfaları da kapsansın diye (config/redesign.php).
         $middleware->append(\App\Http\Middleware\UseRedesign::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Tek adres standardı: http:// ve www. → APP_URL (301). Bkz. config/seo.php
         $middleware->prepend(\App\Http\Middleware\CanonicalHost::class);
         $middleware->encryptCookies(except: ['ografi_tasarim', 'ografi_cookie_consent', '_ga']);
