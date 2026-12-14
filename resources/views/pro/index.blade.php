@@ -33,15 +33,19 @@
         ['users', 'Çoklu hesap kullanımı', 'İki hesap arasında şifresiz geçiş yap (herkese açık).'],
         ['heart', 'Ografi’ye destek', 'Topluluğun gelişimine ve sunucu giderlerine katkıda bulun.'],
     ];
+    // Karşılaştırma: [simge, özellik, ücretsiz, pro]; true = var, false = yok, metin = değer.
     $compare = [
-        ['İçerik okuma ve paylaşma', 'Var', 'Var'],
-        ['Reklamsız okuma', '—', 'Var'],
-        ['Günlük mesaj hakkı', '50', 'Sınırsız'],
-        ['Profilde sabitlenen gönderi', '1', '3'],
-        ['Gönderi başına ortak yazar', '1', '4'],
-        ['Yapay zekâ özeti ve premium ses', '—', 'Var'],
-        ['Özel tepkiler, tema ve simge', '—', 'Var'],
-        ['PRO rozeti ve özel kullanıcı adı', '—', 'Var'],
+        ['book-open', 'Okuma, yazma ve paylaşma', true, true],
+        ['eye-off', 'Reklamsız okuma', false, true],
+        ['messages-square', 'Günlük mesaj hakkı', '50', 'Sınırsız'],
+        ['pin', 'Sabitlenen gönderi', '1', '3'],
+        ['users-round', 'Ortak yazar', '1', '4'],
+        ['file-text', 'Yapay zekâ özeti', false, true],
+        ['headphones', 'Premium sesler', false, true],
+        ['smile', 'Özel tepkiler', false, true],
+        ['palette', 'Kendi temanı oluştur', false, true],
+        ['badge-check', 'PRO rozeti', false, true],
+        ['at-sign', 'Özel kullanıcı adı', false, true],
     ];
     $faq = [
         ['PRO üyeliğim ne zaman başlar?', 'Ödemen yönetici tarafından onaylandığında üyelik süren başlar ve sana bildirim gelir.'],
@@ -121,15 +125,47 @@
         </form>
     </section>
 
-    {{-- 5. Karşılaştırma --}}
+    {{-- 5. Karşılaştırma: iki sütunlu, ikonlu tablo --}}
+    @php($r6Hucre = 'display:inline-flex;justify-content:center;width:84px;flex:none')
     <section class="kart bolum-k" aria-labelledby="pro-fark-baslik">
         <h2 id="pro-fark-baslik">Ücretsiz ve PRO</h2>
         <p class="acik">Ücretsiz üyelik her zaman var; PRO, üstüne gelenler.</p>
-        <div class="alan">
-            <div class="bilgi-s"><span>Özellik</span><b><span class="cip-d">Ücretsiz</span><span class="cip-d mavi-c">PRO</span></b></div>
-            @foreach ($compare as [$label, $free, $pro])
-                <div class="bilgi-s"><span>{{ $label }}</span><b>{{ $free }} → {{ $pro }}</b></div>
+        <div class="alan" role="table" aria-label="Ücretsiz ve PRO karşılaştırması">
+            <div class="bilgi-s" role="row">
+                <span role="columnheader">Özellik</span>
+                <b style="display:flex;gap:8px">
+                    <span role="columnheader" style="{{ $r6Hucre }}"><span class="cip-d">Ücretsiz</span></span>
+                    <span role="columnheader" style="{{ $r6Hucre }}"><span class="cip-d mavi-c"><x-redesign.icon name="badge-check" />PRO</span></span>
+                </b>
+            </div>
+            @foreach ($compare as [$icon, $label, $free, $pro])
+                <div class="bilgi-s" role="row">
+                    <span role="rowheader" style="display:flex;align-items:center;gap:10px;color:var(--ink)"><span style="display:inline-flex;color:var(--accent)"><x-redesign.icon :name="$icon" /></span>{{ $label }}</span>
+                    <b style="display:flex;gap:8px">
+                        @foreach ([[$free, false], [$pro, true]] as [$value, $isPro])
+                            <span role="cell" style="{{ $r6Hucre }}">
+                                @if ($value === true)
+                                    <span class="cip-d yesil" aria-label="Var"><x-redesign.icon name="check" /></span>
+                                @elseif ($value === false)
+                                    <span class="cip-d" aria-label="Yok"><x-redesign.icon name="minus" /></span>
+                                @else
+                                    <span @class(['cip-d', 'mavi-c' => $isPro])>{{ $value }}</span>
+                                @endif
+                            </span>
+                        @endforeach
+                    </b>
+                </div>
             @endforeach
+            <div class="bilgi-s" role="row">
+                <span role="rowheader" style="display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:500"><span style="display:inline-flex;color:var(--accent)"><x-redesign.icon name="wallet" /></span>Fiyat</span>
+                <b style="display:flex;gap:8px">
+                    <span role="cell" style="{{ $r6Hucre }}"><span class="cip-d">Ücretsiz</span></span>
+                    <span role="cell" style="{{ $r6Hucre }}"><span class="cip-d mavi-c">{{ $money($monthly) }}/ay</span></span>
+                </b>
+            </div>
+        </div>
+        <div class="dug-sira">
+            <a class="mavi b" href="#pro-planlar">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}<x-redesign.icon name="arrow-right" /></a>
         </div>
     </section>
 
