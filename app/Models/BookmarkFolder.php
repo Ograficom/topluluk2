@@ -10,7 +10,21 @@ use Illuminate\Support\Str;
 /** Favorilerdeki klasör (Okunacaklar, Kaynaklar…). İstenirse herkese açık bağlantıyla paylaşılır. */
 class BookmarkFolder extends Model
 {
+    /** Ücretsiz üyelerin klasör sınırı; PRO üyelerde sınır yoktur (limitFor). */
     public const MAX_PER_USER = 30;
+
+    /** Kullanıcının oluşturabileceği en fazla klasör sayısı; PRO için null (sınırsız). */
+    public static function limitFor(?User $user): ?int
+    {
+        return $user?->isPro() ? null : self::MAX_PER_USER;
+    }
+
+    public static function canCreate(User $user): bool
+    {
+        $limit = self::limitFor($user);
+
+        return $limit === null || $user->bookmarkFolders()->count() < $limit;
+    }
 
     protected $fillable = ['user_id', 'name', 'slug', 'is_public', 'position'];
 

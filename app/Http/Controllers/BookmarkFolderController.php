@@ -19,8 +19,8 @@ class BookmarkFolderController extends Controller
         $validated = $request->validate(['name' => ['required', 'string', 'max:60']]);
         $name = trim(preg_replace('/\s+/u', ' ', $validated['name']) ?? '');
         abort_if($name === '', 422);
-        if ($user->bookmarkFolders()->count() >= BookmarkFolder::MAX_PER_USER) {
-            return $this->respond($request, 'En fazla '.BookmarkFolder::MAX_PER_USER.' klasör oluşturabilirsin.', null, 422);
+        if (! BookmarkFolder::canCreate($user)) {
+            return $this->respond($request, 'En fazla '.BookmarkFolder::MAX_PER_USER.' klasör oluşturabilirsin. PRO üyelikle sınırsız klasör oluşturabilirsin.', null, 422);
         }
 
         $folder = $user->bookmarkFolders()->create([

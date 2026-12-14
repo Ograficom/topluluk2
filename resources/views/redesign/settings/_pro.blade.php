@@ -18,6 +18,8 @@
         ['sparkles', 'Kısaca', 'Uzun gönderileri yapay zekâ ile özetle'],
         ['sparkles', 'Özel tepkiler', 'Yazı ve yorumlarda PRO üyelerine özel emoji ve GIF tepkilerini kullan'],
         ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir takma ad seç ve profil adresini kişiselleştir'],
+        ['circle-user', 'Özel profil çerçevesi', 'Profil fotoğrafına degrade çerçeve ekle'],
+        ['folder-plus', 'Sınırsız favori klasörü', 'Favorilerini istediğin kadar klasörde topla'],
         ['sparkles', 'Ografi\'ye destek', 'Topluluğun sunucularına ve geliştirilmesine katkı'],
     ];
 @endphp

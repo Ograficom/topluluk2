@@ -15,7 +15,7 @@
                     <x-redesign.icon :name="$folder->is_public ? 'globe' : 'folder'" />{{ $folder->name }}<span>{{ number_format($folder->posts_count, 0, ',', '.') }}</span>
                 </a>
             @endforeach
-            @if ($folders->count() < \App\Models\BookmarkFolder::MAX_PER_USER)
+            @if (\App\Models\BookmarkFolder::limitFor(auth()->user()) === null || $folders->count() < \App\Models\BookmarkFolder::MAX_PER_USER)
                 <details class="r6-klasor-yeni">
                     <summary class="r6-klasor-cip yeni"><x-redesign.icon name="folder-plus" />Yeni klasör</summary>
                     <form method="POST" action="{{ route('favorites.folders.store') }}" class="r6-klasor-form">

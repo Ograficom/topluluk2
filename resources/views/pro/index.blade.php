@@ -22,6 +22,8 @@
         ['badge-check', 'PRO profil rozeti', 'Profilinde ve gönderilerinde PRO üyeliğini göster.'],
         ['smile', 'Özel tepkiler', 'Özel emoji ve GIF tepkilerini kullan, tepki verenleri gör.'],
         ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir kullanıcı adıyla profil adresini kişiselleştir.'],
+        ['circle-user', 'Özel profil çerçevesi', 'Profil fotoğrafına hazır renklerden ya da kendi seçtiğin iki renkten degrade çerçeve ekle.'],
+        ['folder-plus', 'Sınırsız favori klasörü', 'Favorilerini istediğin kadar klasörde (koleksiyonda) topla (ücretsizde 30).'],
         ['file-text', 'Gönderi özetleme', 'Uzun gönderileri yapay zekâyla özetle, dilersen sesli dinle.'],
         ['messages-square', 'Sınırsız mesajlaşma', 'Günlük 50 mesaj kotasına takılmadan yazış.'],
         ['headphones', 'Premium sesler', 'Gönderileri premium ses seçenekleriyle dinle.'],
@@ -40,11 +42,13 @@
         ['messages-square', 'Günlük mesaj hakkı', '50', 'Sınırsız'],
         ['pin', 'Sabitlenen gönderi', '1', '3'],
         ['users-round', 'Ortak yazar', '1', '4'],
+        ['folder-plus', 'Favori klasörü', '30', 'Sınırsız'],
         ['file-text', 'Yapay zekâ özeti', false, true],
         ['headphones', 'Premium sesler', false, true],
         ['smile', 'Özel tepkiler', false, true],
         ['palette', 'Kendi temanı oluştur', false, true],
         ['badge-check', 'PRO rozeti', false, true],
+        ['circle-user', 'Özel profil çerçevesi', false, true],
         ['at-sign', 'Özel kullanıcı adı', false, true],
     ];
     $faq = [
