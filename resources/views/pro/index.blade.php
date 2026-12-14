@@ -63,7 +63,7 @@
             <h1>Ografi PRO</h1>
             <p>Ografi’nin en iyi hâli: reklamsız, sınırsız ve tamamen sana göre.</p>
         </div>
-        <a class="mavi" href="#pro-planlar">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}</a>
+        <a class="mavi" href="#pro-planlar" data-modal-btn="pro-plan">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}</a>
     </section>
 
     {{-- 2. Tanıtım --}}
@@ -81,7 +81,7 @@
         </div>
         <div class="dug-sira">
             <a class="gri b ilk" href="#ozellikler">Ayrıcalıkları gör</a>
-            <a class="mavi b" href="#pro-planlar">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}<x-redesign.icon name="arrow-right" /></a>
+            <a class="mavi b" href="#pro-planlar" data-modal-btn="pro-plan">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}<x-redesign.icon name="arrow-right" /></a>
         </div>
     </section>
 
@@ -94,35 +94,6 @@
                 <li><x-redesign.icon :name="$icon" /><span class="g"><b>{{ $title }}</b><span>{{ $desc }}</span></span></li>
             @endforeach
         </ul>
-    </section>
-
-    {{-- 4. Planlar (aynı form ve alanlar: plan=monthly|yearly) --}}
-    <section class="kart bolum-k" id="pro-planlar" aria-labelledby="pro-plan-baslik">
-        <h2 id="pro-plan-baslik">Sana uyanı seç</h2>
-        <p class="acik">İki seçenek, aynı ayrıcalıklar. Fark yalnızca ödeme dönemi.</p>
-        <form action="{{ route('settings.section', 'pro') }}" method="GET">
-            <div class="plan-sec">
-                <label class="plan-k">
-                    <input type="radio" name="plan" value="monthly">
-                    <span class="ic">
-                        <span class="ust-s"><b>Aylık</b></span>
-                        <span class="fiyat">{{ $money($monthly) }}<small> / ay</small></span>
-                    </span>
-                </label>
-                <label class="plan-k">
-                    <input type="radio" name="plan" value="yearly" checked>
-                    <span class="ic">
-                        <span class="ust-s"><b>Yıllık</b>@if ($freeMonths > 0)<span class="cip-d yesil">{{ $freeMonths }} ay bedava</span>@elseif ($saving > 0)<span class="cip-d yesil">%{{ $saving }} avantaj</span>@endif</span>
-                        <span class="fiyat">{{ $money($yearly) }}<small> / yıl · aylık {{ $money($yearly / 12) }}</small></span>
-                    </span>
-                </label>
-            </div>
-            <div class="kisa-b"><x-redesign.icon name="shield-check" /><div class="g"><b>Havale / EFT ile güvenli ödeme</b><span>Üyeliğin ödeme onayından sonra başlar; aboneliğini ayarlardan yönetirsin.</span></div></div>
-            <div class="dug-sira">
-                <button class="gri b ilk" type="submit" formaction="{{ route('pro.checkout.test') }}">Google Pay ile dene (Test)</button>
-                <button class="mavi b" type="submit">{{ $r6ProAktif ? 'Üyeliğini uzat' : 'PRO ile devam et' }}<x-redesign.icon name="arrow-right" /></button>
-            </div>
-        </form>
     </section>
 
     {{-- 5. Karşılaştırma: iki sütunlu, ikonlu tablo --}}
@@ -165,7 +136,7 @@
             </div>
         </div>
         <div class="dug-sira">
-            <a class="mavi b" href="#pro-planlar">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}<x-redesign.icon name="arrow-right" /></a>
+            <a class="mavi b" href="#pro-planlar" data-modal-btn="pro-plan">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}<x-redesign.icon name="arrow-right" /></a>
         </div>
     </section>
 
@@ -180,6 +151,46 @@
             <a class="gri b" href="{{ route('posts.index') }}">Ücretsiz devam et</a>
         </div>
     </section>
+
+{{-- Plan seçimi penceresi: "PRO'ya geç" düğmeleri açar (data-modal-btn="pro-plan", app.js modal sistemi).
+     Adres #pro-planlar ile gelinirse sayfa açılınca kendiliğinden açılır. --}}
+<div class="modal r6-modal" id="pro-planlar" data-modal="pro-plan" role="dialog" aria-modal="true" aria-labelledby="pro-plan-baslik" aria-hidden="true">
+    <div class="modal-content" tabindex="-1" style="width:560px">
+        <button type="button" class="idug modal-close" data-modal-close aria-label="Kapat"><x-redesign.icon name="x" /></button>
+        <h2 class="modal-title" id="pro-plan-baslik">Sana uyanı seç</h2>
+        <p class="acik">İki seçenek, aynı ayrıcalıklar. Fark yalnızca ödeme dönemi.</p>
+        <form action="{{ route('settings.section', 'pro') }}" method="GET">
+            <div class="plan-sec">
+                <label class="plan-k">
+                    <input type="radio" name="plan" value="monthly">
+                    <span class="ic">
+                        <span class="ust-s"><b>Aylık</b></span>
+                        <span class="fiyat">{{ $money($monthly) }}<small> / ay</small></span>
+                    </span>
+                </label>
+                <label class="plan-k">
+                    <input type="radio" name="plan" value="yearly" checked>
+                    <span class="ic">
+                        <span class="ust-s"><b>Yıllık</b>@if ($freeMonths > 0)<span class="cip-d yesil">{{ $freeMonths }} ay bedava</span>@elseif ($saving > 0)<span class="cip-d yesil">%{{ $saving }} avantaj</span>@endif</span>
+                        <span class="fiyat">{{ $money($yearly) }}<small> / yıl · aylık&nbsp;{{ str_replace(' ', "\u{00A0}", $money($yearly / 12)) }}</small></span>
+                    </span>
+                </label>
+            </div>
+            <div class="kisa-b"><x-redesign.icon name="shield-check" /><div class="g"><b>Havale / EFT ile güvenli ödeme</b><span>Üyeliğin ödeme onayından sonra başlar; aboneliğini ayarlardan yönetirsin.</span></div></div>
+            <div class="dug-sira">
+                <button class="gri b ilk" type="submit" formaction="{{ route('pro.checkout.test') }}">Google Pay ile dene (Test)</button>
+                <button class="mavi b" type="submit">{{ $r6ProAktif ? 'Üyeliğini uzat' : 'PRO ile devam et' }}<x-redesign.icon name="arrow-right" /></button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    (() => {
+        if (location.hash !== '#pro-planlar') return;
+        const open = () => document.querySelector('[data-modal-btn="pro-plan"]')?.click();
+        document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', open) : open();
+    })();
+</script>
 @endsection
 
 {{-- Sağ sütun: sayfaya özel kutular --}}
@@ -191,7 +202,7 @@
         @endif
         <div class="bilgi-s"><span>Aylık</span><b>{{ $money($monthly) }}</b></div>
         <div class="bilgi-s"><span>Yıllık</span><b>{{ $money($yearly) }}@if ($freeMonths > 0) <span class="cip-d yesil">{{ $freeMonths }} ay bedava</span>@endif</b></div>
-        <a class="mavi tam" href="#pro-planlar">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}</a>
+        <a class="mavi tam" href="#pro-planlar" data-modal-btn="pro-plan">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}</a>
     </section>
 
     <section class="kutu">
