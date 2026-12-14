@@ -43,12 +43,19 @@
     .yil-sade-liste a:hover{color:var(--accent)}
     .yil-sade-liste em{font:400 13px/18px var(--font);font-style:normal;color:var(--muted)}
     .yil-sade-davet{grid-template-columns:1fr auto;align-items:center}
+    /* Gelişmeler: tarih rozetli zaman çizgisi */
     .yil-sade-olaylar{display:grid;margin:0;padding:0;list-style:none}
-    .yil-sade-olaylar li{display:grid;gap:2px;padding:12px 0}
-    .yil-sade-olaylar li + li{box-shadow:inset 0 1px 0 var(--line)}
-    .yil-sade-olaylar time{font:500 13px/18px var(--font);color:var(--accent)}
-    .yil-sade-olaylar b{font:500 16px/22px var(--font);color:var(--ink)}
-    .yil-sade-olaylar p{font:400 15px/22px var(--font);color:var(--muted)}
+    .yil-sade-olaylar li{position:relative;display:grid;grid-template-columns:56px 1fr;gap:14px;padding:0 0 18px}
+    .yil-sade-olaylar li:last-child{padding-bottom:0}
+    .yil-sade-olaylar li:not(:last-child)::before{content:"";position:absolute;left:27px;top:60px;bottom:4px;width:2px;border-radius:1px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 15%,transparent))}
+    .yil-sade-tarih{display:grid;place-items:center;align-content:center;width:56px;height:56px;border-radius:16px;background:var(--unread);color:var(--accent);text-align:center}
+    .yil-sade-tarih b{font:700 20px/22px var(--font)}
+    .yil-sade-tarih small{font:600 11px/14px var(--font);letter-spacing:.04em;text-transform:uppercase}
+    .yil-sade-tarih.donem{font:600 12px/15px var(--font);padding:4px}
+    .yil-sade-olay-ic{display:grid;align-content:start;gap:4px;padding:12px 16px 14px;border-radius:16px;background:var(--chip)}
+    .yil-sade-olay-ic b{font:600 17px/24px var(--font);color:var(--ink)}
+    .yil-sade-olay-ic p{font:400 15px/22px var(--font);color:var(--muted)}
+    .yil-sade-olay-ic time{font:500 12px/16px var(--font);color:var(--muted)}
     .yil-sade-son{justify-items:start}
     @media (max-width:700px){
         .yil-sade .kart{padding:16px}
@@ -144,14 +151,20 @@
                 <h2 id="yil-sade-olay">Yılın öne çıkan gelişmeleri</h2>
                 <ol class="yil-sade-olaylar">
                     @foreach ($r6Gelismeler as $milestone)
+                        @php $r6Tarih = filled($milestone['date'] ?? null) ? \Carbon\CarbonImmutable::parse($milestone['date'])->locale('tr') : null; @endphp
                         <li>
-                            @if (filled($milestone['date'] ?? null))
-                                <time datetime="{{ $milestone['date'] }}">{{ \Carbon\CarbonImmutable::parse($milestone['date'])->locale('tr')->isoFormat('D MMMM') }}</time>
+                            @if ($r6Tarih)
+                                <time class="yil-sade-tarih" datetime="{{ $milestone['date'] }}"><b>{{ $r6Tarih->day }}</b><small>{{ $r6Tarih->isoFormat('MMM') }}</small></time>
                             @elseif (filled($milestone['period'] ?? null))
-                                <time>{{ $milestone['period'] }}</time>
+                                <span class="yil-sade-tarih donem">{{ $milestone['period'] }}</span>
+                            @else
+                                <span class="yil-sade-tarih" aria-hidden="true"><x-redesign.icon name="sparkles" /></span>
                             @endif
-                            <b>{{ $milestone['title'] ?? '' }}</b>
-                            @if (filled($milestone['description'] ?? null))<p>{{ $milestone['description'] }}</p>@endif
+                            <div class="yil-sade-olay-ic">
+                                <b>{{ $milestone['title'] ?? '' }}</b>
+                                @if (filled($milestone['description'] ?? null))<p>{{ $milestone['description'] }}</p>@endif
+                                @if ($r6Tarih)<time datetime="{{ $milestone['date'] }}">{{ $r6Tarih->isoFormat('D MMMM YYYY') }}</time>@endif
+                            </div>
                         </li>
                     @endforeach
                 </ol>
