@@ -68,7 +68,7 @@
             <div class="et">Profil çerçevesi @unless ($r6Pro)<span class="cip-d mavi-c">Pro</span>@endunless</div>
             <div class="r6-cerceve-onizleme">
                 <x-redesign.avatar :user="$user" :size="64" data-r6-cerceve-onizleme />
-                <p class="ipucu">PRO üyelerin profil fotoğrafı sitenin her yerinde degrade, parlayan bir çerçeveyle görünür.</p>
+                <p class="ipucu">Profil fotoğrafın sitenin her yerinde degrade bir çerçeveyle görünür. Çerçeveyi yalnız sen görürsün.</p>
             </div>
             <div @class(['renk-sec', 'kapali' => ! $r6Pro])>
                 @foreach (\App\Support\AvatarFrame::PRESETS as $r6CAnahtar => [$r6CAd, $r6C1, $r6C2])

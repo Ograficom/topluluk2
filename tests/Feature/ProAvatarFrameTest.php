@@ -28,12 +28,22 @@ class ProAvatarFrameTest extends TestCase
     public function test_pro_members_get_a_frame_and_others_do_not(): void
     {
         $buz = \App\Support\AvatarFrame::PRESETS['buz'];
-        $this->assertSame([$buz[1], $buz[2]], $this->pro()->avatarFrameColours());
-        $this->assertNull(User::factory()->create()->avatarFrameColours());
+        $pro = $this->pro();
+        $other = User::factory()->create();
 
-        $html = \Illuminate\Support\Facades\Blade::render('<x-redesign.avatar :user="$user" :size="40" />', ['user' => $this->pro()]);
+        // Yalnız sahibi görür
+        $this->actingAs($pro);
+        $this->assertSame([$buz[1], $buz[2]], $pro->avatarFrameColours());
+        $html = \Illuminate\Support\Facades\Blade::render('<x-redesign.avatar :user="$user" :size="40" />', ['user' => $pro]);
         $this->assertStringContainsString('data-r6-cerceve', $html);
         $this->assertStringContainsString('--c1:'.$buz[1].';--c2:'.$buz[2], $html);
+
+        $this->actingAs($other);
+        $this->assertNull($pro->avatarFrameColours());
+        $this->assertStringNotContainsString('data-r6-cerceve', \Illuminate\Support\Facades\Blade::render('<x-redesign.avatar :user="$user" :size="40" />', ['user' => $pro]));
+        auth()->logout();
+        $this->assertNull($pro->avatarFrameColours());
+        $this->assertNull(User::factory()->create()->avatarFrameColours());
     }
 
     public function test_frame_gradient_can_be_changed_in_appearance_settings(): void

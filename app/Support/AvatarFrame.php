@@ -5,7 +5,8 @@ namespace App\Support;
 use App\Models\User;
 
 /**
- * PRO profil fotoğrafı çerçevesi (2026-12-14): iki renkli degrade halka + parıltı (topluluk.css [data-r6-cerceve]).
+ * PRO profil fotoğrafı çerçevesi (2026-12-14): iki renkli degrade halka (topluluk.css [data-r6-cerceve]).
+ * Yalnız çerçevenin sahibi görür; başkaları ve misafirler fotoğrafı çerçevesiz görür.
  * Kayıt (users.avatar_frame): null = varsayılan (buz), hazır ad (altin, gul...), "tema", "kapali" ya da "#RRGGBB#RRGGBB".
  */
 final class AvatarFrame
@@ -27,7 +28,8 @@ final class AvatarFrame
     /** @return array{0:string,1:string}|null */
     public static function colours(?User $user): ?array
     {
-        if (! $user || ! $user->isPro()) return null;
+        // Çerçeveyi yalnız sahibi görür (2026-12-14, Enes): başkalarına fotoğraf çerçevesiz görünür.
+        if (! $user || ! $user->isPro() || (int) auth()->id() !== (int) $user->getKey()) return null;
         $value = SchemaFeatures::has('users', 'avatar_frame') ? ($user->getAttributes()['avatar_frame'] ?? null) : null;
 
         return self::resolve(is_string($value) ? $value : null, $user);
