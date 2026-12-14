@@ -118,6 +118,7 @@
     bubble.append(shareBtn);
     document.body.append(bubble);
     let current = '';
+    const coarse = matchMedia('(pointer: coarse)');
     const hide = () => { bubble.hidden = true; current = ''; };
     const update = () => {
       const sel = getSelection();
@@ -132,9 +133,19 @@
       bubble.hidden = false;
       const width = bubble.offsetWidth;
       const left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
-      const above = rect.top - bubble.offsetHeight - 10;
+      const height = bubble.offsetHeight;
+      let top;
+      if (coarse.matches) {
+        // Dokunmatik ekranda telefonun kendi "Kopyala · Tümünü seç" çubuğu seçimin üstünde açılır; kutu seçimin altına,
+        // bitiş tutamacının altına konur. Altta yer yoksa (alt menü ~96 px) seçimin üstüne, yerel çubuğun da üstüne çıkar.
+        const below = rect.bottom + 36;
+        top = below + height < innerHeight - 96 ? below : Math.max(8, rect.top - height - 72);
+      } else {
+        const above = rect.top - height - 10;
+        top = above > 8 ? above : rect.bottom + 10;
+      }
       bubble.style.left = left + 'px';
-      bubble.style.top = (above > 8 ? above : rect.bottom + 10) + 'px';
+      bubble.style.top = top + 'px';
     };
     let frame = 0;
     document.addEventListener('selectionchange', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); });
