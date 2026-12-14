@@ -25,9 +25,13 @@
             @if($viewerPreset === 'gobeklitepe')
                 <button type="button" data-moon-action="walk" aria-pressed="false" aria-label="İçeride yürü" title="İçeride yürü"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6 2.5 2v4M7 12l3-4h4l2 4 3 1M10 8l1.5 7"/></svg></button>
             @endif
+            @if($viewerPreset !== 'gobeklitepe')
             <button type="button" data-moon-action="out" aria-label="Uzaklaştır" title="Uzaklaştır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            @endif
             <input type="range" min="1" max="2.5" step=".05" value="1" aria-label="Yakınlaştırma" data-moon-zoom>
+            @if($viewerPreset !== 'gobeklitepe')
             <button type="button" data-moon-action="in" aria-label="Yakınlaştır" title="Yakınlaştır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></button>
+            @endif
             <button type="button" data-moon-action="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
         </div>
     </div>

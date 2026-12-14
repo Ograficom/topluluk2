@@ -388,17 +388,17 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
   const THREE = await import(THREE_URL);
   const touch = window.matchMedia('(pointer: coarse)').matches;
   const low = touch || (navigator.deviceMemory || 8) <= 4;
-  const Q = low ? 0.62 : 1;
+  const Q = touch ? 0.5 : low ? 0.62 : 1;
   const canvas = sourceCanvas.cloneNode(false);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = touch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const maxAniso = Math.min(touch ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
   const yieldFrame = () => new Promise(r => setTimeout(r, 0));
 
   const scene = new THREE.Scene();
@@ -528,7 +528,7 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
     if (Math.abs(pb.x) < 3 && Math.abs(pb.z) < 2) return false;
     const dx = x - pb.x, dz = z - pb.z, c = Math.cos(pb.rot), s = Math.sin(pb.rot);
     const lx = dx * c - dz * s, lz = dx * s + dz * c;
-    return Math.abs(lx) < pb.T / 2 + len * 0.45 && Math.abs(lz) < pb.L / 2 + 0.25;
+    return Math.abs(lx) < pb.T / 2 + len * 0.28 && Math.abs(lz) < pb.L / 2 + 0.25;
   });
   function ring(off, depth, y0, courses, ch, lenMin, lenMax, skipPillars) {
     const steps = 2400, pts = [];
@@ -647,7 +647,7 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
 
   // ---- çevre arazisi (Germuş sırtları, kuru bozkır) ----
   {
-    const SIZE = 340, SEG = low ? 170 : 240;
+    const SIZE = 340, SEG = touch ? 110 : low ? 170 : 240;
     const terrainY = (x, z) => {
       if (Math.hypot(x / (A + WALL_T + 0.15), z / (B + WALL_T + 0.15)) < 1) return -0.4;
       const dist = Math.hypot(x, z), far = Math.max(0, dist - 35);
@@ -676,7 +676,7 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
     scene.add(capMesh);
     // bozkır otları ve antep fıstığı/badem ağaçları
     const tuftGeo = new THREE.IcosahedronGeometry(0.32, 0); tuftGeo.scale(1, 0.55, 1); tuftGeo.translate(0, 0.1, 0);
-    const tufts = new THREE.InstancedMesh(tuftGeo, new THREE.MeshStandardMaterial({ color: 0x8f8a55, roughness: 1, flatShading: true }), low ? 500 : 1100);
+    const tufts = new THREE.InstancedMesh(tuftGeo, new THREE.MeshStandardMaterial({ color: 0x8f8a55, roughness: 1, flatShading: true }), touch ? 320 : low ? 500 : 1100);
     const heightAt = terrainY;
     for (let i = 0; i < tufts.count; i++) {
       let x, z;
@@ -691,7 +691,7 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
     const trunkGeo = new THREE.CylinderGeometry(0.12, 0.2, 1.6, 6); trunkGeo.translate(0, 0.8, 0);
     const crownGeo = new THREE.IcosahedronGeometry(1.6, 1);
     { const cp = crownGeo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < cp.count; i++) { v.fromBufferAttribute(cp, i); v.multiplyScalar(0.85 + hash2(Math.round(v.x * 9), Math.round(v.y * 9) + Math.round(v.z * 9) * 31, 4) * 0.3); v.y *= 0.62; cp.setXYZ(i, v.x, v.y + 2.3, v.z); } crownGeo.computeVertexNormals(); }
-    const NT = 34, trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5b4632, roughness: 1 }), NT);
+    const NT = touch ? 18 : 34, trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5b4632, roughness: 1 }), NT);
     const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ color: 0x6c7344, roughness: 1, flatShading: true }), NT);
     for (let i = 0; i < NT; i++) {
       const a = r() * Math.PI * 2, d = 24 + r() * 90, x = Math.sin(a) * d, z = Math.cos(a) * d, s = 0.8 + r() * 0.7;
@@ -767,6 +767,54 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
     return { lon: Math.PI - psi, lat: Math.atan2(dy, Math.hypot(dx, dz)) };
   }
   const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
+  // Street View tarzı yön okları ve zemin imleci (yalnızca yürüme modunda).
+  const floorMesh = pickables.find(m => m.userData.floor);
+  const navMat = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+  const chevron = new THREE.Shape();
+  [[-0.34, -0.12], [0, 0.2], [0.34, -0.12], [0.22, -0.24], [0, -0.04], [-0.22, -0.24]].forEach(([x, y], i) => (i ? chevron.lineTo(x, y) : chevron.moveTo(x, y)));
+  const chevronGeo = new THREE.ShapeGeometry(chevron); chevronGeo.rotateX(-Math.PI / 2);
+  const hitGeo = new THREE.CircleGeometry(0.55, 20); hitGeo.rotateX(-Math.PI / 2);
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const arrows = [0, 1, 2, 3].map(k => {
+    const g = new THREE.Group();
+    const shade = new THREE.Mesh(chevronGeo, navMat(0x000000, 0.28)); shade.scale.setScalar(1.18); shade.position.y = -0.002; shade.renderOrder = 5;
+    const arrow = new THREE.Mesh(chevronGeo, navMat(0xffffff, 0.95)); arrow.renderOrder = 6;
+    const hit = new THREE.Mesh(hitGeo, hitMat); hit.userData.arrow = k;
+    g.add(shade, arrow, hit); g.renderOrder = 5; g.visible = false;
+    scene.add(g);
+    return { g, arrow, hit, dir: new THREE.Vector2(), ok: false };
+  });
+  const cursor = new THREE.Group();
+  {
+    const ring = new THREE.RingGeometry(0.24, 0.31, 40); ring.rotateX(-Math.PI / 2);
+    const dot = new THREE.CircleGeometry(0.24, 40); dot.rotateX(-Math.PI / 2);
+    cursor.add(new THREE.Mesh(ring, navMat(0xffffff, 0.9)), new THREE.Mesh(dot, navMat(0xffffff, 0.22)));
+    cursor.visible = false; cursor.renderOrder = 5;
+    scene.add(cursor);
+  }
+  let hoverArrow = -1;
+  function placeArrows(lon) {
+    const on = mode === 'walk' && !tween;
+    const psi = Math.PI - lon;
+    arrows.forEach((a, k) => {
+      const ang = psi - k * Math.PI / 2;
+      a.dir.set(Math.sin(ang), Math.cos(ang));
+      const probe = resolve(new THREE.Vector2(walkPos.x + a.dir.x * 2.8, walkPos.y + a.dir.y * 2.8));
+      a.ok = on && probe.distanceTo(walkPos) > 1.0;
+      a.g.visible = a.ok;
+      if (!a.ok) return;
+      a.g.position.set(walkPos.x + a.dir.x * 2.8, 0.02, walkPos.y + a.dir.y * 2.8);
+      a.g.rotation.y = ang + Math.PI;
+      a.arrow.scale.setScalar(hoverArrow === k ? 1.2 : 1);
+    });
+    if (!on) cursor.visible = false;
+  }
+  function pick(x, y, w, h) {
+    ndc.set(x / w * 2 - 1, -(y / h) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.intersectObjects(arrows.filter(a => a.ok).map(a => a.hit), false)[0];
+    return hit ? hit.object.userData.arrow : -1;
+  }
   let width = 0, height = 0;
   sourceCanvas.replaceWith(canvas);
 
@@ -793,6 +841,7 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
         camera.position.set(walkPos.x, EYE + Math.sin(performance.now() / 260) * (tween ? 0.012 : 0), walkPos.y);
         camera.lookAt(tmp.set(walkPos.x + Math.sin(psi) * Math.cos(th), EYE + Math.sin(th), walkPos.y + Math.cos(psi) * Math.cos(th)));
       }
+      placeArrows(lon);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       scene.userData.sky.position.copy(camera.position);
@@ -802,7 +851,7 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
     mode: () => mode,
     setMode(next) {
       mode = next === 'walk' ? 'walk' : 'orbit'; tween = null;
-      if (mode === 'walk') { walkPos.set(0, 7.4); return { lon: 0, lat: 0.1 }; }
+      if (mode === 'walk') { walkPos.set(0, 7.4); return { lon: 0, lat: -0.16 }; }
       return { lon: 0, lat: 0.55 };
     },
     project(key, w, h) {
@@ -812,10 +861,28 @@ export async function createGobeklitepeRenderer(sourceCanvas) {
       if (mode === 'walk' && a.p.distanceTo(camera.position) < 0.9) return null;
       return { x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * h };
     },
+    hover(x, y, w, h) {
+      if (mode !== 'walk' || tween || x === null) { const changed = cursor.visible || hoverArrow !== -1; cursor.visible = false; hoverArrow = -1; return changed; }
+      const k = pick(x, y, w, h);
+      if (k !== -1) { const changed = hoverArrow !== k || cursor.visible; hoverArrow = k; cursor.visible = false; return changed; }
+      hoverArrow = -1;
+      const hit = floorMesh && raycaster.intersectObject(floorMesh, false)[0];
+      if (!hit || hit.distance > 25) { const changed = cursor.visible; cursor.visible = false; return changed; }
+      const p = resolve(new THREE.Vector2(hit.point.x, hit.point.z));
+      cursor.position.set(p.x, 0.02, p.y);
+      cursor.visible = true;
+      return true;
+    },
     walkTo(x, y, w, h) {
       if (mode !== 'walk') return false;
-      ndc.set(x / w * 2 - 1, -(y / h) * 2 + 1);
-      raycaster.setFromCamera(ndc, camera);
+      const k = pick(x, y, w, h);
+      if (k !== -1) {
+        const a = arrows[k];
+        startTween(new THREE.Vector2(walkPos.x + a.dir.x * 2.8, walkPos.y + a.dir.y * 2.8));
+        cursor.visible = false; hoverArrow = -1;
+        return true;
+      }
+      cursor.visible = false;
       const hit = raycaster.intersectObjects(pickables, false)[0];
       if (!hit || hit.distance > 40) return false;
       const to = new THREE.Vector2(hit.point.x, hit.point.z);

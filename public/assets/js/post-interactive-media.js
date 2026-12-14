@@ -146,7 +146,7 @@
     const {createBlackholeRenderer}=await import(brunetonModuleUrl);
     return createBlackholeRenderer(sourceCanvas);
   }
-  const gobeklitepeModuleUrl=new URL('gobeklitepe/renderer.js?v=1',document.currentScript.src).href;
+  const gobeklitepeModuleUrl=new URL('gobeklitepe/renderer.js?v=2',document.currentScript.src).href;
   async function makeGpuRenderer(sourceCanvas,preset,textureUrl) {
     if (preset === 'blackhole') return makeBlackholeRenderer(sourceCanvas);
     if (preset === 'gobeklitepe') {
@@ -330,11 +330,12 @@
           const mobile = touchDevice || vw <= 540;
           const blackholeMoving = preset === 'blackhole' && (moving() || spinning);
           const nativeDpr=window.devicePixelRatio || 1;
-          const dpr = preset === 'blackhole'
+          const siteMoving = site && (moving() || spinning || !!viewTween || gpu.animating());
+          const dpr = site ? Math.min(nativeDpr, mobile ? (siteMoving ? 1.25 : 1.75) : 2) : preset === 'blackhole'
             ? (blackholeMoving ? Math.min(Math.max(nativeDpr,1.5),2) : Math.min(Math.max(nativeDpr,2),3))
             : Math.min(nativeDpr,preset === 'jupiter' ? (mobile && lowPower ? 2 : 3) : (mobile && lowPower ? 1.5 : 2));
           // Preserve native detail on the GPU; use a smaller CPU raster only during movement.
-          const budget = preset === 'blackhole'
+          const budget = site ? (mobile ? (siteMoving ? 900000 : 1800000) : 6000000) : preset === 'blackhole'
             ? (blackholeMoving ? (mobile ? 1600000 : 2500000) : (mobile ? 3200000 : 6000000))
             : preset === 'jupiter' ? (mobile ? 4000000 : 12000000) : (mobile ? 2400000 : 8000000);
           scale = Math.min(dpr,4096/Math.max(vw,vh),Math.sqrt(budget/(vw*vh)));
@@ -441,6 +442,15 @@
             lon-=dx*turn/zoom;lat=clamp(lat+dy*turn/zoom,latMin,latMax);schedule();
           }
         });
+        if (site && !touchDevice) {
+          // Desktop walk mode: floor cursor and arrow highlight follow the mouse.
+          canvas.addEventListener('pointermove',e=>{
+            if(!walking || pointers.size || e.pointerType!=='mouse') return;
+            const box=canvas.getBoundingClientRect();
+            if(gpu.hover((e.clientX-box.left)/box.width*w,(e.clientY-box.top)/box.height*h,w,h)) schedule();
+          });
+          canvas.addEventListener('pointerleave',()=>{if(gpu.hover(null))schedule();});
+        }
         ['pointerup','pointercancel','lostpointercapture'].forEach(event=>canvas.addEventListener(event,e=>{
           if(!pointers.delete(e.pointerId))return;
           if(e.type==='pointerup' && walking && tap && tap.id===e.pointerId && performance.now()-tap.t<450){
