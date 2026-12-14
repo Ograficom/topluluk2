@@ -20,9 +20,6 @@
                 <div class="form-group"><input type="email" name="email" value="{{ old('email') }}" placeholder="E-posta adresin" autocomplete="email" required autofocus></div>
                 <button class="btn btn-primary btn-lg btn-full" type="submit">Sıfırlama bağlantısı gönder</button>
             </form>
-            @if (\App\Models\WhatsAppOtpSetting::current()->passwordResetAvailable())
-                <p class="small text-center mt-3"><a class="link" href="{{ route('password.whatsapp.request') }}">WhatsApp ile kod al</a></p>
-            @endif
             <p class="small color-gray text-center mt-3"><a class="link" href="{{ route('login') }}">Giriş sayfasına dön</a></p>
         </div>
     </section>

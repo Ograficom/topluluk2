@@ -61,58 +61,8 @@
     </section>
 @endif
 
-@php
-    $r6Wa = \App\Models\WhatsAppOtpSetting::current();
-    $r6WaBekleyen = session('wa_otp.verify_phone');
-@endphp
-@if ($r6Wa->isActive())
-    {{-- Telefon doğrulama: WhatsApp (NetGSM, 0850) ile kod. WhatsAppOtpController@sendVerifyCode / verifyPhone. --}}
-    <section class="kart bolum-k ayar-b" id="telefon">
-        <h2>Telefon doğrulama</h2>
-        @if ($user->hasVerifiedPhone() && ! is_string($r6WaBekleyen))
-            <div class="kisa-b"><x-redesign.icon name="shield-check" /><div class="g"><b>{{ \App\Services\WhatsApp\WhatsAppOtp::maskPhone($user->phone) }}</b><span>{{ $user->phone_verified_at->locale('tr')->translatedFormat('j F Y') }} tarihinde doğrulandı · şifreni WhatsApp ile de sıfırlayabilirsin</span></div></div>
-            <details class="alan">
-                <summary class="et">Numarayı değiştir</summary>
-                <form method="POST" action="{{ route('settings.phone.send') }}">
-                    @csrf
-                    <span class="girdi"><input type="tel" name="phone" value="{{ old('phone') }}" placeholder="0532 123 45 67" aria-label="Yeni cep telefonu numaran" autocomplete="tel" inputmode="tel" maxlength="25" required></span>
-                    <div class="dug-sira"><button class="mavi b" type="submit">WhatsApp ile kod gönder</button></div>
-                </form>
-            </details>
-        @elseif (is_string($r6WaBekleyen))
-            <p class="acik">{{ \App\Services\WhatsApp\WhatsAppOtp::maskPhone($r6WaBekleyen) }} numarasına WhatsApp ile gelen 6 haneli kodu yaz. Kod 10 dakika geçerli.</p>
-            <form method="POST" action="{{ route('settings.phone.verify') }}">
-                @csrf
-                <div class="alan">
-                    <label class="et" for="wa-kod">Doğrulama kodu</label>
-                    <span class="girdi"><input id="wa-kod" type="text" name="code" placeholder="6 haneli kod" autocomplete="one-time-code" inputmode="numeric" maxlength="12" required autofocus></span>
-                </div>
-                <div class="dug-sira"><button class="mavi b" type="submit">Doğrula</button></div>
-            </form>
-            <form method="POST" action="{{ route('settings.phone.cancel') }}" class="dug-sira">
-                @csrf
-                @method('DELETE')
-                <button class="gri b" type="submit">Numarayı değiştir</button>
-            </form>
-        @else
-            <p class="acik">{{ $r6Wa->require_for_pro ? 'Pro satın almadan önce' : 'Hesabını korumak için' }} cep telefonunu doğrula. Kod WhatsApp ile gelir; doğrulanan numarayla şifreni de sıfırlayabilirsin.</p>
-            <form method="POST" action="{{ route('settings.phone.send') }}">
-                @csrf
-                <div class="alan">
-                    <label class="et" for="wa-telefon">Cep telefonu</label>
-                    <span class="girdi"><input id="wa-telefon" type="tel" name="phone" value="{{ old('phone') }}" placeholder="0532 123 45 67" autocomplete="tel" inputmode="tel" maxlength="25" required></span>
-                </div>
-                <div class="dug-sira"><button class="mavi b" type="submit">WhatsApp ile kod gönder</button></div>
-            </form>
-        @endif
-    </section>
-@endif
-
 <section class="kart bolum-k ayar-b">
     <h2>{{ $r6Pro ? 'Süreyi uzat' : ($r6Bekleyen ? 'Planı değiştir' : 'Plan seç') }}</h2>
-    @if ($r6Wa->requiredForPro() && ! $user->hasVerifiedPhone())
-        <div class="kisa-b"><x-redesign.icon name="smartphone" /><div class="g"><b>Önce telefonunu doğrula</b><span>Pro talebi için yukarıdan numaranı WhatsApp koduyla doğrulaman gerekiyor</span></div></div>
-    @endif
     <form method="POST" action="{{ route('settings.pro.subscribe') }}" data-pro-payment-form>
         @csrf
         <div class="plan-sec">

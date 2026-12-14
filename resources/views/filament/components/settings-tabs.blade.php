@@ -9,10 +9,6 @@
         <x-filament::icon icon="heroicon-o-envelope" />
         <span>E-posta / SMTP</span>
     </a>
-    <a href="{{ \App\Filament\Pages\WhatsAppOtpSettings::getUrl() }}" @class(['cm-tab', 'is-active' => request()->routeIs('filament.admin.pages.whatsapp-otp-settings')])>
-        <x-filament::icon icon="heroicon-o-chat-bubble-left-right" />
-        <span>WhatsApp OTP</span>
-    </a>
     <a href="{{ \App\Filament\Pages\NotificationManagement::getUrl() }}" @class(['cm-tab', 'is-active' => request()->routeIs('filament.admin.pages.notification-management')])>
         <x-filament::icon icon="heroicon-o-bell" />
         <span>Bildirim merkezi</span>

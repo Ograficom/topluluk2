@@ -35,7 +35,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     protected $hidden = [
         'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'shop_customer_profile',
         'profile_note', 'profile_note_audience', 'profile_note_color', 'profile_note_days', 'profile_note_expires_at', 'profile_note_is_spam',
-        'phone', 'phone_verified_at',
     ];
 
     protected function casts(): array
@@ -61,7 +60,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'muted_words' => 'array',
             'muted_channels' => 'array',
             'pro_until' => 'datetime',
-            'phone_verified_at' => 'datetime',
             'profile_note_expires_at' => 'datetime',
             'profile_note_is_spam' => 'boolean',
         ];
@@ -80,12 +78,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function isPro(): bool
     {
         return $this->pro_until !== null && $this->pro_until->isFuture();
-    }
-
-    /** Telefonu WhatsApp koduyla doğrulanmış mı? */
-    public function hasVerifiedPhone(): bool
-    {
-        return filled($this->phone) && $this->phone_verified_at !== null;
     }
 
     public function proSubscriptions(): HasMany
