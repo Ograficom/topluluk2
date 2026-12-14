@@ -41,6 +41,18 @@
     ['Foton halkası', 0, 0, 'Bükülen ışık', 'Gölgenin çevresindeki ince halkalar', 'Kara deliğin yakınında dolaşan bazı ışınlar, dışarıdaki gözlemciye ulaşmadan önce birden fazla tur atabilir. Bu durum gölgenin kenarında ince görüntüler oluşturur.'],
     ['Doppler parlaklığı', 0, 0, 'Göreli hareket', 'Yaklaşan taraf daha parlak görünür', 'Diskin gözlemciye doğru hareket eden kısmı daha parlak, uzaklaşan kısmı daha sönük görülebilir. Bu görselleştirme parlaklık farkını temsili olarak gösterir.']
   ];
+  // Göbekli Tepe points: p[1] is the anchor key inside the procedural scene.
+  const gobeklitepePoints = [
+    ['Yapı D', 'D', null, 'Anıtsal yapı · Katman III', 'Yaklaşık 20 m çap · MÖ 10. binyıl', 'Göbekli Tepe’nin en iyi korunmuş anıtsal yapısıdır. Oval bir taş duvar ve duvarın iç yüzündeki sekiyle çevrelenir. Çevre dikilitaşları duvara gömülüdür. Ortadaki iki büyük T biçimli dikilitaş, yapının merkezini oluşturur. Model, kazı yayınlarına dayanan temsili bir rekonstrüksiyondur.'],
+    ['P18 · Doğu merkez dikilitaşı', 'P18', null, 'Antropomorfik T-dikilitaş', 'Yaklaşık 5,5 m yükseklik', 'T biçimli başlık bir başı, gövde ise bedeni temsil eder. Yan yüzlerde omuzdan inen kollar, ön yüzde birleşen eller, kemer ve kemerden sarkan tilki postu işlenmiştir. Kemerin üzerinde H ve U biçimli semboller bulunur. Boyun kısmında hilal ve disk motifi yer alır.'],
+    ['P31 · Batı merkez dikilitaşı', 'P31', null, 'Antropomorfik T-dikilitaş', 'P18 ile karşılıklı ikiz', 'P18 ile birlikte yapının merkezinde durur. Kollar, eller, kemer ve tilki postu P18’e benzer biçimde işlenmiştir. Boyun kısmında boğa başı (bukranyum) biçimli bir sarkıt bulunur. Ana kaya içine oyulmuş bir kaide üzerinde yükselir.'],
+    ['P18 kaidesi · Kuş frizi', 'P18ped', null, 'Ana kayaya oyulmuş kaide', 'Sıra hâlinde kuş kabartmaları', 'Merkez dikilitaşları, ana kayadan oyularak düzeltilmiş kaidelere oturtulmuştur. P18 kaidesinin yüzlerinde ördek benzeri kuşlardan oluşan bir friz bulunur. Kuşların sayısı ve dizilimi modelde temsili olarak gösterilmiştir.'],
+    ['P43 · Akbaba taşı', 'P43', null, 'Kabartmalı çevre dikilitaşı', 'Üç yüzü bezemeli', 'Göbekli Tepe’nin en zengin bezemeli dikilitaşlarındandır. Batı geniş yüzünde kanadını kaldırmış bir akbaba ve kanat ucunun üzerinde bir disk görülür. Üstte yılan, H sembolleri ve kuşlar; altta büyük bir akrep, bir kuş başı ve başsız bir insan figürü yer alır. Başlıkta üzerinde hayvan bulunan üç çanta biçimli nesne işlenmiştir.'],
+    ['P33 · Yılanlı dikilitaş', 'P33', null, 'Kabartmalı çevre dikilitaşı', 'Aşağı doğru inen yılanlar', 'Geniş yüzünde aşağıya doğru kıvrılarak inen yılanlar görülür. Yılan, Göbekli Tepe kabartmalarında en sık tekrarlanan motiflerdendir. Örümcek, turna ve H sembolü bu modelde temsili olarak işlenmiştir.'],
+    ['P38 · Kuş ve boğa başı', 'P38', null, 'Kabartmalı çevre dikilitaşı', 'Kuş ve bukranyum', 'Yayımlanmış kayıtlara göre P38 üzerinde bir kuş ve bir boğa başı (bukranyum) kabartması bulunur. Kabartmaların yerleşimi modelde temsilidir.'],
+    ['Çevre duvarı ve seki', 'wall', null, 'Kuru taş örgü', 'Duvarın iç yüzünde oturma sekisi', 'Çevre dikilitaşları, moloz taşlarla örülmüş oval bir duvarla birbirine bağlanır. Duvarın iç yüzü boyunca uzanan alçak seki, düz taş levhalarla örtülüdür. Yapı daha sonra bilinçli olarak dolguyla örtülmüştür.'],
+    ['Kabartmalı taş levha', 'slab', null, 'P18’in kuzeyinde bulunan levha', 'İnsan başı, akbaba ve sırtlan', 'Kazıda P18’in hemen kuzeyinde büyük bir taş levha bulunmuştur. Alt yüzündeki kabartmalarda hayvanlar arasında bir insan başı görülür; akbaba ve sırtlan belirgin olarak tanınır. Bu modelde kabartmalar okunabilirlik için üst yüzde gösterilmiştir.']
+  ];
   const rad = Math.PI / 180, clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   // The original NASA VTAD model for solar-system resource 2366.
   const moonSources = [
@@ -64,7 +76,8 @@
     sun: { title: 'Güneş', sources: sunSources, points: sunPoints },
     mars: { title: 'Mars', sources: marsSources, points: marsPoints },
     jupiter: { title: 'Jüpiter', sources: jupiterSources, points: jupiterPoints },
-    blackhole: { title: 'Kara delik', points: blackholePoints }
+    blackhole: { title: 'Kara delik', points: blackholePoints },
+    gobeklitepe: { title: 'Göbekli Tepe', points: gobeklitepePoints }
   };
   const modelPromises = new Map();
   async function getModel(preset) {
@@ -133,8 +146,13 @@
     const {createBlackholeRenderer}=await import(brunetonModuleUrl);
     return createBlackholeRenderer(sourceCanvas);
   }
+  const gobeklitepeModuleUrl=new URL('gobeklitepe/renderer.js?v=1',document.currentScript.src).href;
   async function makeGpuRenderer(sourceCanvas,preset,textureUrl) {
     if (preset === 'blackhole') return makeBlackholeRenderer(sourceCanvas);
+    if (preset === 'gobeklitepe') {
+      const {createGobeklitepeRenderer}=await import(gobeklitepeModuleUrl);
+      return createGobeklitepeRenderer(sourceCanvas);
+    }
     const {THREE,model}=await getModel(preset);
     const canvas=sourceCanvas.cloneNode(false);
     const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -248,8 +266,29 @@
         const gpu = await makeGpuRenderer(canvas,preset,root.dataset.jupiterTexture);
         canvas = gpu.canvas;
         let w = 0, h = 0, scale = 1;
-        const defaultLat = (preset === 'blackhole' ? 12 : -8)*rad;
+        const site = preset === 'gobeklitepe';
+        const defaultLat = site ? .55 : (preset === 'blackhole' ? 12 : -8)*rad;
         let lon = 0, lat = defaultLat, zoom = 1, spinning = false, labels = true, raf = 0, visible = true, lastTime = 0;
+        // Göbekli Tepe: orbit stays above the walls; walk mode looks around at eye level.
+        let latMin = site ? .06 : -Math.PI/2, latMax = site ? 1.45 : Math.PI/2, walking = false, viewTween = null, tap = null;
+        const walkButton = root.querySelector('[data-moon-action="walk"]');
+        function animateView(next) {
+          if (!next) return;
+          let targetLon = next.lon ?? lon;
+          targetLon = lon + Math.atan2(Math.sin(targetLon-lon),Math.cos(targetLon-lon));
+          viewTween = {lon0:lon, lat0:lat, lon1:targetLon, lat1:clamp(next.lat ?? lat,latMin,latMax), t0:performance.now()};
+          schedule();
+        }
+        function setWalking(on) {
+          if (!site) return;
+          walking = on;
+          const view = gpu.setMode(on ? 'walk' : 'orbit');
+          latMin = on ? -1.2 : .06; latMax = on ? 1.2 : 1.45;
+          lon = view.lon; lat = view.lat; viewTween = null; zoom = 1; range.value = 1;
+          walkButton?.setAttribute('aria-pressed',String(on));
+          canvas.setAttribute('aria-label', on ? 'Göbekli Tepe içinde yürüyüş: sürükleyerek bakın, zemine dokunarak ilerleyin, W A S D ile yürüyün' : 'Etkileşimli Göbekli Tepe modeli');
+          schedule();
+        }
         const touchDevice = window.matchMedia('(pointer: coarse)').matches;
         const lowPower = touchDevice && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
         const pointers = new Map();
@@ -265,7 +304,11 @@
           btn.setAttribute('aria-expanded','false');
           const dot = document.createElement('span'); dot.className = 'moon-point'; dot.setAttribute('aria-hidden','true');
           btn.append(dot);
-          btn.addEventListener('click', () => selectPoint(selected === p ? null : p));
+          btn.addEventListener('click', () => {
+            const next = selected === p ? null : p;
+            selectPoint(next);
+            if (next && site) animateView(gpu.focus(next[1]));
+          });
           markerLayer.append(btn); return btn;
         });
         function selectPoint(point) {
@@ -301,8 +344,14 @@
           const fullscreen = document.fullscreenElement === root || root.classList.contains('ogra-interactive--full');
           const r = Math.min(w,h,fullscreen ? Infinity : 440 * scale) * .3625 * zoom;
           const sl = Math.sin(lon), cl = Math.cos(lon), sp = Math.sin(lat), cp = Math.cos(lat);
-          gpu.draw(w,h,r,sl,cl,sp,cp,blackholeMoving);
+          gpu.draw(w,h,r,sl,cl,sp,cp,blackholeMoving,zoom);
           points.forEach((p,i) => {
+            if (site) {
+              const q=gpu.project(p[1],w,h),btn=buttons[i];
+              btn.hidden=!labels||!q||q.x<0||q.x>w||q.y<0||q.y>h;
+              if(!btn.hidden){btn.style.left=(q.x/w*100)+'%';btn.style.top=(q.y/h*100)+'%';}
+              return;
+            }
             if (preset === 'blackhole') {
               // Anchors move with the projected disk and lensed arc. They are
               // illustrative callouts, so do not use a spherical visibility test.
@@ -326,6 +375,12 @@
           raf=0;
           if (!root.isConnected) return;
           if (!visible || document.hidden) {lastTime=0;return;}
+          if (viewTween) {
+            const k=Math.min(1,(t-viewTween.t0)/900), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+            lon=viewTween.lon0+(viewTween.lon1-viewTween.lon0)*e; lat=viewTween.lat0+(viewTween.lat1-viewTween.lat0)*e;
+            if(k>=1) viewTween=null;
+          }
+          if (viewTween || (site && gpu.animating())) {lastTime=0; lastDraw=t; draw(); raf=requestAnimationFrame(tick); return;}
           if (spinning && !moving()) {
             const interval = touchDevice ? 1000/30 : 0;
             if (t-lastDraw>=interval) {
@@ -352,11 +407,16 @@
         const keyHandler = e => {
           if(e.key==='Escape' && root.classList.contains('ogra-interactive--full')) setFallbackFull(false);
           if(e.target!==canvas) return;
+          if(walking && ['w','a','s','d','W','A','S','D'].includes(e.key)){
+            e.preventDefault();
+            const k=e.key.toLowerCase();
+            gpu.step(k==='w'?.45:k==='s'?-.45:0,k==='d'?.45:k==='a'?-.45:0,lon);schedule();return;
+          }
           if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key)){
             e.preventDefault();
             if(e.key==='ArrowLeft')lon-=.12; if(e.key==='ArrowRight')lon+=.12;
-            if(e.key==='ArrowUp')lat=clamp(lat+.12,-Math.PI/2,Math.PI/2);
-            if(e.key==='ArrowDown')lat=clamp(lat-.12,-Math.PI/2,Math.PI/2);
+            if(e.key==='ArrowUp')lat=clamp(lat+.12,latMin,latMax);
+            if(e.key==='ArrowDown')lat=clamp(lat-.12,latMin,latMax);
             if(e.key==='+')setZoom(zoom+.15); if(e.key==='-')setZoom(zoom-.15); schedule();
           }
         };
@@ -364,6 +424,8 @@
           if (e.pointerType==='mouse' && e.button!==0) return;
           if (pointers.size>=2) return;
           pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+          tap = pointers.size===1 ? {id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()} : null;
+          viewTween = null;
           try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
           if (pointers.size===2) pinch={distance:Math.max(1,distance()),zoom};
           lastTime=0;schedule();
@@ -374,19 +436,26 @@
           p.x=e.clientX;p.y=e.clientY;
           if (pointers.size===2 && pinch) setZoom(pinch.zoom*distance()/pinch.distance);
           else if(pointers.size===1){
-            lon-=dx*.008/zoom;lat=clamp(lat+dy*.008/zoom,-Math.PI/2,Math.PI/2);schedule();
+            if(tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6) tap=null;
+            const turn=walking?.005:.008;
+            lon-=dx*turn/zoom;lat=clamp(lat+dy*turn/zoom,latMin,latMax);schedule();
           }
         });
         ['pointerup','pointercancel','lostpointercapture'].forEach(event=>canvas.addEventListener(event,e=>{
           if(!pointers.delete(e.pointerId))return;
-          pinch=null;lastTime=0;schedule();
+          if(e.type==='pointerup' && walking && tap && tap.id===e.pointerId && performance.now()-tap.t<450){
+            const box=canvas.getBoundingClientRect();
+            gpu.walkTo((e.clientX-box.left)/box.width*w,(e.clientY-box.top)/box.height*h,w,h);
+          }
+          tap=null;pinch=null;lastTime=0;schedule();
         }));
         canvas.addEventListener('wheel',e=>{if(!e.ctrlKey && document.activeElement!==canvas)return;e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.002));},{passive:false});
         range.addEventListener('input',()=>setZoom(Number(range.value)));
         controls.addEventListener('click',e=>{
           const btn=e.target.closest('[data-moon-action]'); if(!btn)return;
           switch(btn.dataset.moonAction){
-            case 'reset':lon=0;lat=defaultLat;selectPoint(null);setZoom(1);break;
+            case 'reset':if(walking){setWalking(true);}else{lon=0;lat=defaultLat;}viewTween=null;selectPoint(null);setZoom(1);break;
+            case 'walk':setWalking(!walking);break;
             case 'spin':spinning=!spinning;lastTime=0;btn.setAttribute('aria-pressed',String(spinning));btn.querySelector('[data-moon-play]')?.toggleAttribute('hidden',spinning);btn.querySelector('[data-moon-pause]')?.toggleAttribute('hidden',!spinning);schedule();break;
             case 'labels':labels=!labels;btn.setAttribute('aria-pressed',String(labels));selectPoint(null);schedule();break;
             case 'out':setZoom(zoom-.15);break;
@@ -417,7 +486,7 @@
         schedule();
       } catch(e) {
         active=false; loading.hidden=false; start.hidden=false; start.disabled=false;
-        status.textContent=(preset==='blackhole'?'':'NASA ')+title+' modeli yüklenemedi';
+        status.textContent=(preset==='blackhole'||preset==='gobeklitepe'?'':'NASA ')+title+' modeli yüklenemedi';
         console.warn('Ografi 3D:',e);
       }
     }
