@@ -129,13 +129,32 @@
     document.body.append(bubble);
     let current = '';
     const coarse = matchMedia('(pointer: coarse)');
+    // Dokunmatik ekranda tarayıcının kendi seçimi kapatılır (telefonun "Kopyala · Web arama" çubuğu ve Chrome'un alttaki
+    // "Dokunarak Ara" önerisi açılmasın); yerine Ografi'nin seçimi çalışır: basılı tut = kelime seçilir, parmağı kaydır =
+    // seçim uzar. Seçim CSS Custom Highlight API ile boyanır; desteklemeyen tarayıcıda yerel seçim olduğu gibi kalır.
+    const custom = coarse.matches && typeof Highlight === 'function' && !!globalThis.CSS?.highlights
+        && typeof document.caretRangeFromPoint === 'function';
+    let customRange = null;
+    const paint = () => {
+      if (!custom) return;
+      if (customRange) CSS.highlights.set('r6-secim', new Highlight(customRange));
+      else CSS.highlights.delete('r6-secim');
+    };
+    const activeRange = () => {
+      if (custom) return customRange && !customRange.collapsed ? customRange : null;
+      const sel = getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+      return sel.getRangeAt(0);
+    };
+    const clearSelection = () => {
+      if (custom) { customRange = null; paint(); } else getSelection()?.removeAllRanges();
+    };
     const hide = () => { bubble.hidden = true; current = ''; };
     const update = () => {
-      const sel = getSelection();
-      if (!sel || sel.isCollapsed || !sel.rangeCount) { hide(); return; }
-      const range = sel.getRangeAt(0);
+      const range = activeRange();
+      if (!range) { hide(); return; }
       if (!body.contains(range.commonAncestorContainer)) { hide(); return; }
-      const text = sel.toString().trim();
+      const text = range.toString().trim();
       if (text.length < 2) { hide(); return; }
       // Alıntı ve paylaşım kısa seçimler içindir; uzun seçimde (ör. Tümünü seç) yalnız kopyala/ara kalır.
       const short = text.length >= 8 && text.length <= 600;
@@ -151,20 +170,89 @@
       const left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
       const height = bubble.offsetHeight;
       let top;
-      if (coarse.matches) {
-        // Dokunmatik ekranda telefonun kendi "Kopyala · Tümünü seç" çubuğu seçimin üstünde açılır; kutu seçimin altına,
-        // bitiş tutamacının altına konur. Altta yer yoksa (alt menü ~96 px) seçimin üstüne, yerel çubuğun da üstüne çıkar.
+      if (coarse.matches && !custom) {
+        // Yerel seçimde telefonun çubuğu seçimin üstünde açılır; kutu seçimin altına konur.
         const below = rect.bottom + 36;
         top = below + height < innerHeight - 96 ? below : Math.max(8, rect.top - height - 72);
       } else {
         const above = rect.top - height - 10;
-        top = above > 8 ? above : rect.bottom + 10;
+        top = above > 8 ? above : (rect.bottom + 10 + height < innerHeight - 96 ? rect.bottom + 10 : Math.max(8, innerHeight - 96 - height));
       }
       bubble.style.left = left + 'px';
       bubble.style.top = top + 'px';
     };
     let frame = 0;
-    document.addEventListener('selectionchange', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); });
+    if (custom) {
+      document.head.append(el('style', {}, '::highlight(r6-secim){background-color:color-mix(in srgb,var(--accent,#0B5DD7) 28%,transparent);color:inherit}'));
+      body.style.userSelect = 'none';
+      body.style.webkitUserSelect = 'none';
+      body.style.webkitTouchCallout = 'none';
+      // Kelime sınırları: harf/rakam dışı karakterde biter.
+      const isWord = ch => /[\p{L}\p{N}’'-]/u.test(ch);
+      const caretAt = (x, y) => {
+        const r = document.caretRangeFromPoint(x, y);
+        return r && body.contains(r.startContainer) && r.startContainer.nodeType === 3 ? r : null;
+      };
+      const wordRange = caret => {
+        const node = caret.startContainer, text = node.textContent;
+        let a = caret.startOffset, b = caret.startOffset;
+        while (a > 0 && isWord(text[a - 1])) a--;
+        while (b < text.length && isWord(text[b])) b++;
+        if (a === b) return null;
+        const r = document.createRange();
+        r.setStart(node, a); r.setEnd(node, b);
+        return r;
+      };
+      let press = null, timer = 0, anchor = null, selecting = false, lastSelectEnd = 0;
+      const extendTo = (x, y) => {
+        const caret = caretAt(x, y);
+        if (!caret || !anchor) return;
+        const focus = wordRange(caret) || caret;
+        const r = document.createRange();
+        if (anchor.compareBoundaryPoints(Range.START_TO_START, focus) <= 0) {
+          r.setStart(anchor.startContainer, anchor.startOffset); r.setEnd(focus.endContainer, focus.endOffset);
+        } else {
+          r.setStart(focus.startContainer, focus.startOffset); r.setEnd(anchor.endContainer, anchor.endOffset);
+        }
+        customRange = r; paint(); update();
+      };
+      body.addEventListener('contextmenu', event => event.preventDefault());
+      body.addEventListener('touchstart', event => {
+        if (event.touches.length !== 1) { clearTimeout(timer); return; }
+        const t = event.touches[0];
+        press = { x: t.clientX, y: t.clientY };
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const caret = caretAt(press.x, press.y);
+          const word = caret && wordRange(caret);
+          if (!word) return;
+          anchor = word; selecting = true;
+          customRange = word.cloneRange(); paint(); update();
+          navigator.vibrate?.(8);
+        }, 420);
+      }, { passive: true });
+      body.addEventListener('touchmove', event => {
+        const t = event.touches[0];
+        if (!selecting) {
+          if (press && Math.hypot(t.clientX - press.x, t.clientY - press.y) > 10) clearTimeout(timer);
+          return;
+        }
+        event.preventDefault(); // seçim sürerken sayfa kaymasın
+        extendTo(t.clientX, t.clientY);
+      }, { passive: false });
+      const endPress = () => { clearTimeout(timer); if (selecting) lastSelectEnd = Date.now(); press = null; selecting = false; };
+      body.addEventListener('touchend', endPress);
+      body.addEventListener('touchcancel', endPress);
+      // Seçimin ve kutunun dışına dokununca seçim kalkar.
+      document.addEventListener('touchstart', event => {
+        if (!customRange || bubble.contains(event.target)) return;
+        if (body.contains(event.target)) return; // yeni basılı tutma kendi seçimini kurar
+        customRange = null; paint(); hide();
+      }, { passive: true });
+      body.addEventListener('click', () => { if (customRange && !selecting && Date.now() - lastSelectEnd > 600) { customRange = null; paint(); hide(); } });
+    } else {
+      document.addEventListener('selectionchange', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); });
+    }
     addEventListener('scroll', () => { if (!bubble.hidden) update(); }, { passive: true });
     bubble.addEventListener('pointerdown', event => event.preventDefault());
     copyBtn.addEventListener('click', async () => {
@@ -175,12 +263,13 @@
       } catch (_) {
         try { document.execCommand('copy'); toast('success', 'Metin kopyalandı.'); } catch (__) { toast('error', 'Kopyalanamadı.'); }
       }
-      getSelection()?.removeAllRanges();
+      clearSelection();
       hide();
     });
     allBtn.addEventListener('click', () => {
       const range = document.createRange();
       range.selectNodeContents(body);
+      if (custom) { customRange = range; paint(); update(); return; }
       const sel = getSelection();
       sel?.removeAllRanges();
       sel?.addRange(range);
@@ -189,12 +278,13 @@
       if (!current) return;
       const query = current.replace(/\s+/g, ' ').slice(0, 200);
       window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank', 'noopener');
+      clearSelection();
       hide();
     });
     quoteBtn.addEventListener('click', () => {
       if (!current) return;
       fillComment(current, '', null);
-      getSelection()?.removeAllRanges();
+      clearSelection();
       hide();
     });
     shareBtn.addEventListener('click', async () => {
@@ -204,6 +294,7 @@
       const parts = fragmentText.split(',').map(encodeURIComponent).join(',');
       const url = canonicalUrl() + '#:~:text=' + parts;
       const title = document.querySelector('article.makale h1')?.textContent?.trim() || document.title;
+      clearSelection();
       hide();
       if (navigator.share) {
         try { await navigator.share({ title, text: '“' + short + '”', url }); return; } catch (error) { if (error?.name === 'AbortError') return; }
