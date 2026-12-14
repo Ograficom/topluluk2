@@ -98,6 +98,12 @@
                 'settings.*', 'favorites.*', 'messenger.*', 'subscriptions.*',
                 'community.following', 'advertisements.*', 'verification.*'
             );
+        // Akış/liste sayfaları (ana sayfa, kanal, etiket, profil) yazı görsellerini tam boyutta gösterir.
+        // Google Görseller bu görselleri yazı sayfası yerine güçlü ana sayfaya bağlayıp sonuçta
+        // "Ografi | Bilgi, Fikir ve Topluluk…" gibi liste başlığını gösteriyordu. Bu sayfalardaki
+        // görseller indekslenmez; aynı görseller yazı sayfasından (ve site haritasından) yazının
+        // kendi başlığıyla indekslenir.
+        $seoNoImageIndex = request()->routeIs('posts.index', 'legacy.home', 'channels.show', 'tags.show', 'profiles.show');
         if (! $seoNoindex && (int) request()->query('page', 1) > 1 && request()->routeIs('posts.index', 'legacy.home', 'channels.show', 'tags.show') && ! str_contains($seoCanonical, '?')) {
             $seoCanonical .= '?page='.max(1, (int) request()->query('page'));
         }
@@ -107,7 +113,7 @@
     @if (filled($seoKeywords))
         <meta name="keywords" content="{{ $seoKeywords }}">
     @endif
-    <meta name="robots" content="{{ $seoNoindex ? 'noindex,follow' : ($seoRobotsOverride ?: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1') }}">
+    <meta name="robots" content="{{ ($seoNoindex ? 'noindex,follow' : ($seoRobotsOverride ?: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1')).($seoNoImageIndex ? ',noimageindex' : '') }}">
     <link rel="canonical" href="{{ $seoCanonical }}">
     <meta property="og:locale" content="tr_TR">
     @if (filled(config('services.facebook.app_id')))

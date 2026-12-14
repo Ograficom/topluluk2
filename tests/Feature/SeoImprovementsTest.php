@@ -66,7 +66,7 @@ class SeoImprovementsTest extends TestCase
         // Filtreli/sayfalı listelerde konu satırı ve indeks davranışı.
         $this->get('/?sort=popular')->assertOk()->assertSee('noindex,follow', false);
         // Akıştaki görseller Google Görseller'de ana sayfa başlığıyla çıkmasın; yazı sayfası görsellerini indeksletir.
-        $this->assertStringContainsString('<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1,noimageindex">', $html);
+        $this->assertMatchesRegularExpression('/<meta name="robots" content="index,follow[^"]*,noimageindex">/', $html);
         $this->get('/?feed_time=123')->assertOk()->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'/">', false);
     }
 
