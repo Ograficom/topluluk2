@@ -22,16 +22,44 @@ final class YearReviewStats
         return [$start, $start->addYear()];
     }
 
-    /** @return array<string,int> posts, comments, members, reactions, views */
+    /** Aylara göre sayım (Türkiye saatiyle); 12 elemanlı dizi. */
+    private static function monthly($query, string $column): array
+    {
+        $months = array_fill(0, 12, 0);
+        $driver = DB::connection()->getDriverName();
+        $expr = match ($driver) {
+            'mysql', 'mariadb' => "MONTH(CONVERT_TZ($column, '+00:00', '+03:00'))",
+            'pgsql' => "EXTRACT(MONTH FROM ($column + INTERVAL '3 hours'))",
+            default => "CAST(strftime('%m', datetime($column, '+3 hours')) AS INTEGER)",
+        };
+        try {
+            foreach ((clone $query)->selectRaw("$expr as ay, COUNT(*) as sayi")->groupBy('ay')->pluck('sayi', 'ay') as $month => $count) {
+                $month = (int) $month;
+                if ($month >= 1 && $month <= 12) $months[$month - 1] = (int) $count;
+            }
+        } catch (\Throwable) {
+            // CONVERT_TZ saat dilimi tabloları olmadan null dönebilir: UTC ile tekrar dene.
+            foreach ((clone $query)->get([$column]) as $row) {
+                $months[(int) CarbonImmutable::parse($row->{$column})->setTimezone('Europe/Istanbul')->month - 1]++;
+            }
+        }
+
+        return $months;
+    }
+
+    /** @return array<string,int|array> posts, comments, members, reactions, views, posts_monthly, comments_monthly */
     public static function site(): array
     {
         try {
-            return Cache::remember('year-review:'.self::YEAR.':site:v1', now()->addHour(), function (): array {
+            return Cache::remember('year-review:'.self::YEAR.':site:v2', now()->addHour(), function (): array {
                 [$from, $to] = self::range();
                 $posts = DB::table('posts')->where('is_published', true)->where('is_spam', false)->whereNull('advertisement_id')
                     ->whereBetween('published_at', [$from, $to]);
+                $comments = DB::table('comments')->where('is_spam', false)->whereBetween('created_at', [$from, $to]);
 
                 return [
+                    'posts_monthly' => self::monthly($posts, 'published_at'),
+                    'comments_monthly' => self::monthly($comments, 'created_at'),
                     'posts' => (clone $posts)->count(),
                     'views' => (int) (clone $posts)->sum('views'),
                     'comments' => DB::table('comments')->where('is_spam', false)->whereBetween('created_at', [$from, $to])->count(),
@@ -50,7 +78,7 @@ final class YearReviewStats
     public static function forUser(User $user): array
     {
         try {
-            return Cache::remember('year-review:'.self::YEAR.':user:'.$user->id.':v1', now()->addMinutes(10), function () use ($user): array {
+            return Cache::remember('year-review:'.self::YEAR.':user:'.$user->id.':v2', now()->addMinutes(10), function () use ($user): array {
                 [$from, $to] = self::range();
                 $posts = DB::table('posts')->where('user_id', $user->id)->where('is_published', true)->where('is_spam', false)
                     ->whereNull('advertisement_id')->whereBetween('published_at', [$from, $to]);
@@ -74,6 +102,8 @@ final class YearReviewStats
                     'top_post' => $top && $top->views > 0 ? ['title' => $top->title, 'url' => route('posts.show', ['post' => $top->slug]), 'views' => (int) $top->views] : null,
                     'busiest_month' => $busiest ? CarbonImmutable::create(self::YEAR, $busiest, 1)->locale('tr')->isoFormat('MMMM') : null,
                     'months' => array_values($months),
+                    'posts_monthly' => self::monthly($posts, 'published_at'),
+                    'comments_monthly' => self::monthly($comments, 'created_at'),
                 ];
             });
         } catch (\Throwable $exception) {

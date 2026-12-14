@@ -46,10 +46,24 @@
     .yil-sade-olaylar b{font:500 16px/22px var(--font);color:var(--ink)}
     .yil-sade-olaylar p{font:400 15px/22px var(--font);color:var(--muted)}
     .yil-sade-son{justify-items:start}
+    .yil-grafik{display:grid;gap:6px}
+    .yil-grafik svg{display:block;width:100%;height:150px;overflow:visible}
+    .yil-grafik-izgara{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+    .yil-grafik-aylar{display:flex;justify-content:space-between;font:400 11px/14px var(--font);color:var(--muted)}
+    .yil-grafik-aylar span{width:0;display:flex;justify-content:center;white-space:nowrap}
+    .yil-grafik-aylar span:first-child{justify-content:flex-start}
+    .yil-grafik-aylar span:last-child{justify-content:flex-end}
+    .yil-grafik-lejant{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 13px/18px var(--font);color:var(--muted)}
+    .yil-grafik-lejant span{display:inline-flex;align-items:center;gap:6px}
+    .yil-grafik-lejant i{width:10px;height:10px;border-radius:50%}
+    .yil-grafik-lejant b{font-weight:600;color:var(--ink)}
+    .yil-sade-alt{font:500 14px/20px var(--font);color:var(--ink)}
     @media (max-width:700px){
         .yil-sade .kart{padding:16px}
         .yil-sade-sayilar{grid-template-columns:repeat(2,minmax(0,1fr))}
         .yil-sade-davet{grid-template-columns:1fr}
+        .yil-grafik svg{height:120px}
+        .yil-grafik-aylar{font-size:10px}
     }
 </style>
 @endpush
@@ -100,6 +114,13 @@
                         <div><b>{{ $r6Sayi($r6Benim[$r6Anahtar] ?? 0) }}</b><span>{{ $r6Ad }}</span></div>
                     @endforeach
                 </div>
+                @if (array_sum($r6Benim['posts_monthly'] ?? []) + array_sum($r6Benim['comments_monthly'] ?? []) > 0)
+                    <div class="yil-sade-alt">Aylara göre hareketin</div>
+                    @include('pages._yil-grafik', ['id' => 'yil-ben', 'seriler' => array_values(array_filter([
+                        ['Yazı', $r6Benim['posts_monthly'] ?? array_fill(0, 12, 0), '#F5A524'],
+                        ['Yorum', $r6Benim['comments_monthly'] ?? array_fill(0, 12, 0), 'var(--accent)'],
+                    ], fn ($s) => array_sum($s[1]) > 0))])
+                @endif
                 @if (($r6Benim['top_post'] ?? null) || ($r6Benim['busiest_month'] ?? null))
                     <ul class="yil-sade-liste">
                         @if ($r6Benim['top_post'] ?? null)
@@ -132,6 +153,13 @@
                         <div><b>{{ $stat['value'] ?? '' }}</b><span>{{ $stat['label'] ?? '' }}</span></div>
                     @endforeach
                 </div>
+                @if (array_sum($r6Site['posts_monthly'] ?? []) + array_sum($r6Site['comments_monthly'] ?? []) > 0)
+                    <div class="yil-sade-alt">Aylara göre topluluk</div>
+                    @include('pages._yil-grafik', ['id' => 'yil-site', 'seriler' => array_values(array_filter([
+                        ['Yazı', $r6Site['posts_monthly'] ?? array_fill(0, 12, 0), '#F5A524'],
+                        ['Yorum', $r6Site['comments_monthly'] ?? array_fill(0, 12, 0), 'var(--accent)'],
+                    ], fn ($s) => array_sum($s[1]) > 0))])
+                @endif
             </section>
         @endif
 
