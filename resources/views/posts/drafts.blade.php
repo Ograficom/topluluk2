@@ -36,7 +36,7 @@
                     <div class="r6-taslak-eylem">
                         <a class="gri" href="{{ route('posts.show', $post) }}" aria-label="Önizle: {{ $post->title }}"><x-redesign.icon name="eye" /><span>Önizle</span></a>
                         <a class="mavi" href="{{ route('posts.edit', $post) }}" data-post-composer-trigger aria-label="Düzenle: {{ $post->title }}"><x-redesign.icon name="pencil" /><span>Düzenle</span></a>
-                        <form method="POST" action="{{ route('posts.destroy', $post) }}" data-r6-onay="Bu taslak kalıcı olarak silinsin mi?">
+                        <form method="POST" action="{{ route('posts.destroy', $post) }}" data-confirm="Bu taslak kalıcı olarak silinecek." data-confirm-title="Taslak silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="yuv r6-taslak-sil" aria-label="Sil: {{ $post->title }}" title="Sil"><x-redesign.icon name="trash-2" /></button>

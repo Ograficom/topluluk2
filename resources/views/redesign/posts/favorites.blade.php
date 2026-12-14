@@ -53,7 +53,7 @@
                                 <input type="text" name="name" maxlength="60" required value="{{ $activeFolder->name }}" aria-label="Klasör adı">
                                 <button type="submit" class="mavi">Kaydet</button>
                             </form>
-                            <form method="POST" action="{{ route('favorites.folders.destroy', $activeFolder) }}" data-r6-onay="&quot;{{ $activeFolder->name }}&quot; klasörü silinsin mi? İçindeki yazılar favorilerinde kalır.">
+                            <form method="POST" action="{{ route('favorites.folders.destroy', $activeFolder) }}" data-r6-onay="&quot;{{ $activeFolder->name }}&quot; klasörü silinsin mi? İçindeki yazılar favorilerinde kalır." data-confirm-title="Klasör silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="r6-klasor-sil"><x-redesign.icon name="trash-2" />Klasörü sil</button>

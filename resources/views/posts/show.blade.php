@@ -169,7 +169,7 @@
                     <li><button type="button" class="post-report-trigger" data-post-report-open>Yazıyı bildir</button></li>
                     @if (auth()->user()?->is($post->user) || auth()->user()?->is_admin)
                         <li>
-                            <form action="{{ route('posts.destroy', $post) }}" method="POST" class="post-delete-form" onsubmit="return window.confirm('Bu yazıyı kalıcı olarak silmek istediğinizden emin misiniz?');">
+                            <form action="{{ route('posts.destroy', $post) }}" method="POST" class="post-delete-form" data-confirm="Bu yazı kalıcı olarak silinecek. Bu işlem geri alınamaz." data-confirm-title="Yazı silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="post-delete-trigger">Yazıyı sil</button>

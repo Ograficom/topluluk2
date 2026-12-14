@@ -34,7 +34,7 @@
                     @csrf
                     <button type="submit"><x-redesign.icon :name="$notification->read_at ? 'mail' : 'mail-open'" />{{ $notification->read_at ? 'Okunmadı say' : 'Okundu say' }}</button>
                 </form>
-                <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}" onsubmit="return confirm('Bu bildirimi silmek istediğine emin misin?')">
+                <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}" data-confirm="Bu bildirim kalıcı olarak silinecek." data-confirm-title="Bildirim silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="kirmizi"><x-redesign.icon name="trash-2" />Sil</button>

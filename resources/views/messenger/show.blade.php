@@ -261,9 +261,7 @@
             });
 
             messages.querySelectorAll('[data-delete-message]').forEach((form) => {
-                form.addEventListener('submit', (event) => {
-                    if (!window.confirm('Bu mesajı silmek istediğine emin misin?')) event.preventDefault();
-                });
+                Object.assign(form.dataset, { confirm: 'Bu mesaj kalıcı olarak silinecek.', confirmTitle: 'Mesaj silinsin mi?', confirmOk: 'Sil', confirmDanger: '' });
             });
         })();
     </script>

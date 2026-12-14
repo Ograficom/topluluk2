@@ -489,9 +489,7 @@
                 });
 
                 messages.querySelectorAll('[data-delete-message]').forEach((deleteForm) => {
-                    deleteForm.addEventListener('submit', (event) => {
-                        if (!window.confirm('Bu mesajı silmek istediğine emin misin?')) event.preventDefault();
-                    });
+                    Object.assign(deleteForm.dataset, { confirm: 'Bu mesaj kalıcı olarak silinecek.', confirmTitle: 'Mesaj silinsin mi?', confirmOk: 'Sil', confirmDanger: '' });
                 });
             }
 
@@ -502,9 +500,7 @@
                 textarea?.focus();
             }));
             document.querySelectorAll('[data-delete-conversation]').forEach((deleteForm) => {
-                deleteForm.addEventListener('submit', (event) => {
-                    if (!window.confirm('Bu konuşmayı mesaj listenden kaldırmak istiyor musun?')) event.preventDefault();
-                });
+                Object.assign(deleteForm.dataset, { confirm: 'Bu konuşma mesaj listenden kaldırılacak.', confirmTitle: 'Konuşma kaldırılsın mı?', confirmOk: 'Kaldır', confirmDanger: '' });
             });
             // "Okunmamış olarak işaretle": istek gönderilir, yönlendirme izlenmez (bu sayfayı yeniden açmak konuşmayı yine okundu
             // sayardı); sonra mesaj listesine dönülür, sunucunun durum mesajı orada görünür.

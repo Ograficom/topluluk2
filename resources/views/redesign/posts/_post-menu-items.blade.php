@@ -20,7 +20,7 @@
     <li><button type="button" class="post-report-trigger" data-post-report-open><x-redesign.icon name="flag" />Yazıyı bildir</button></li>
 @endif
 @if ($menuOwner || $menuAdmin)
-    <li><form action="{{ route('posts.destroy', $post) }}" method="POST" class="post-delete-form" onsubmit="return window.confirm('Bu yazıyı kalıcı olarak silmek istediğinizden emin misiniz?');">
+    <li><form action="{{ route('posts.destroy', $post) }}" method="POST" class="post-delete-form" data-confirm="Bu yazı kalıcı olarak silinecek. Bu işlem geri alınamaz." data-confirm-title="Yazı silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
         @csrf @method('DELETE')
         <button type="submit" class="post-delete-trigger kirmizi"><x-redesign.icon name="trash-2" />Sil</button>
     </form></li>

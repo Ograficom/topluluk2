@@ -38,7 +38,7 @@
                     @csrf
                     <button type="submit">{{ $notification->read_at ? 'Okunmamış olarak işaretle' : 'Okundu olarak işaretle' }}</button>
                 </form>
-                <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}" onsubmit="return confirm('Bu bildirimi silmek istediğine emin misin?')">
+                <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}" data-confirm="Bu bildirim kalıcı olarak silinecek." data-confirm-title="Bildirim silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="is-danger">Silmek</button>

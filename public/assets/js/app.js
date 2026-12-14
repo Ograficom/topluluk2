@@ -2526,6 +2526,134 @@ if (document.readyState === "loading") {
     { passive: true },
   );
 
+  // Ografi onay penceresi: tarayıcının confirm() kutusu yerine sitenin kendi penceresi.
+  // Kullanım: window.ografiConfirm("Mesaj", { title, confirmText, cancelText, danger }) → Promise<boolean>
+  // ya da işaretleme ile: <form data-confirm="Silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
+  let confirmModal = null;
+  let confirmResolve = null;
+
+  function settleConfirm(value) {
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    if (resolve) resolve(value);
+  }
+
+  function buildConfirmModal() {
+    const modal = document.createElement("div");
+    modal.className = "modal ografi-confirm-modal";
+    modal.dataset.modal = "ografi-confirm";
+    modal.setAttribute("aria-hidden", "true");
+    modal.innerHTML =
+      '<div class="modal-content" aria-labelledby="ografiConfirmTitle" aria-describedby="ografiConfirmText">' +
+      '<header class="modal-header"><h2 class="modal-title" id="ografiConfirmTitle"></h2></header>' +
+      '<div class="modal-body"><p id="ografiConfirmText"></p></div>' +
+      '<footer class="modal-footer"><button type="button" data-confirm-cancel></button><button type="button" data-confirm-accept></button></footer>' +
+      "</div>";
+    modal.addEventListener("modal:close", () => settleConfirm(false));
+    modal.addEventListener("click", (event) => {
+      if (event.target.closest("[data-confirm-cancel]")) {
+        settleConfirm(false);
+        closeModal(modal);
+      } else if (event.target.closest("[data-confirm-accept]")) {
+        settleConfirm(true);
+        closeModal(modal);
+      }
+    });
+    document.body.append(modal);
+    initModal(modal);
+    return modal;
+  }
+
+  window.ografiConfirm = (message, options = {}) => {
+    if (!document.body) return Promise.resolve(window.confirm(message));
+    confirmModal = confirmModal?.isConnected ? confirmModal : buildConfirmModal();
+    settleConfirm(false);
+
+    const redesign =
+      document.body.classList.contains("r6") &&
+      !document.body.classList.contains("eski-sayfa");
+    const danger = Boolean(options.danger);
+    const title = confirmModal.querySelector(".modal-title");
+    const text = confirmModal.querySelector(".modal-body p");
+    const footer = confirmModal.querySelector(".modal-footer");
+    const cancel = confirmModal.querySelector("[data-confirm-cancel]");
+    const accept = confirmModal.querySelector("[data-confirm-accept]");
+
+    title.textContent = options.title || "Emin misin?";
+    text.textContent = message || "Bu işlemi onaylıyor musun?";
+    text.className = redesign ? "acik" : "color-gray";
+    cancel.textContent = options.cancelText || "Vazgeç";
+    accept.textContent = options.confirmText || "Onayla";
+    cancel.className = redesign ? "gri b" : "btn btn-secondary btn-md";
+    accept.className = redesign
+      ? danger ? "gri b kirmizi" : "mavi b"
+      : danger ? "btn btn-red btn-md" : "btn btn-primary btn-md";
+    // Yeni tasarımda pencere altlığı için hazır düzen yok; düğmeleri sağa hizala.
+    footer.style.cssText = redesign
+      ? "display:flex;justify-content:flex-end;gap:8px;margin-top:20px"
+      : "";
+    accept.toggleAttribute("autofocus", !danger);
+    cancel.toggleAttribute("autofocus", danger);
+
+    return new Promise((resolve) => {
+      confirmResolve = resolve;
+      openModal(confirmModal, document.activeElement);
+    });
+  };
+
+  const confirmOptions = (el) => ({
+    title: el.dataset.confirmTitle,
+    confirmText: el.dataset.confirmOk,
+    cancelText: el.dataset.confirmCancel,
+    danger: el.hasAttribute("data-confirm-danger"),
+  });
+  const confirmed = new WeakSet();
+
+  document.addEventListener(
+    "submit",
+    (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      const message = form.dataset.confirm ?? form.dataset.r6Onay;
+      if (message === undefined) return;
+      if (confirmed.has(form)) {
+        confirmed.delete(form);
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const submitter =
+        event.submitter && event.submitter.form === form ? event.submitter : null;
+      window.ografiConfirm(message, confirmOptions(form)).then((ok) => {
+        if (!ok || !form.isConnected) return;
+        confirmed.add(form);
+        if (form.requestSubmit) form.requestSubmit(submitter || undefined);
+        else form.submit();
+      });
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      const el = event.target.closest?.("a[data-confirm], button[data-confirm]");
+      if (!el) return;
+      if (confirmed.has(el)) {
+        confirmed.delete(el);
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.ografiConfirm(el.dataset.confirm, confirmOptions(el)).then((ok) => {
+        if (!ok || !el.isConnected) return;
+        confirmed.add(el);
+        el.click();
+      });
+    },
+    true,
+  );
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startModals);
   } else {

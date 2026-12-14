@@ -179,7 +179,7 @@
     <p class="acik">Hesabın hemen kapanır; kalıcı silme yönetici incelemesinden sonra yapılır. Yazıların ve yorumların da kaldırılır.</p>
     <details class="ac-kapa" @if ($errors->has('current_password') && old('_r6_sil')) open @endif>
         <summary class="gri kirmizi">Hesabımı silmek istiyorum</summary>
-        <form method="POST" action="{{ route('settings.account.destroy') }}" class="ic-form" onsubmit="return confirm('Hesabın kapatılacak. Emin misin?')">
+        <form method="POST" action="{{ route('settings.account.destroy') }}" class="ic-form" data-confirm="Hesabın kapatılacak. Bu işlem geri alınamaz." data-confirm-title="Hesabın kapatılsın mı?" data-confirm-ok="Hesabı kapat" data-confirm-danger>
             @csrf
             @method('DELETE')
             <input type="hidden" name="_r6_sil" value="1">

@@ -116,7 +116,7 @@
         <form id="notificationInboxReadAll" method="POST" action="{{ route('notifications.read-all') }}" hidden>
             @csrf
         </form>
-        <form id="notificationInboxDeleteAll" method="POST" action="{{ route('notifications.destroy-all') }}" onsubmit="return confirm('Tüm bildirimlerini silmek istiyor musun?')" hidden>
+        <form id="notificationInboxDeleteAll" method="POST" action="{{ route('notifications.destroy-all') }}" data-confirm="Bildirimlerinin hepsi kalıcı olarak silinecek." data-confirm-title="Tüm bildirimler silinsin mi?" data-confirm-ok="Tümünü sil" data-confirm-danger hidden>
             @csrf
             @method('DELETE')
         </form>

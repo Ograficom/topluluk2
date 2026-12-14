@@ -321,9 +321,7 @@
     <script>
         (() => {
             document.querySelectorAll('[data-delete-conversation]').forEach((form) => {
-                form.addEventListener('submit', (event) => {
-                    if (!window.confirm('Bu konuşmayı mesaj listenden kaldırmak istiyor musun?')) event.preventDefault();
-                });
+                Object.assign(form.dataset, { confirm: 'Bu konuşma mesaj listenden kaldırılacak.', confirmTitle: 'Konuşma kaldırılsın mı?', confirmOk: 'Kaldır', confirmDanger: '' });
             });
 
             // Arama ve "Sadece okunmamışlar": bu sayfadaki satırlar süzülür.

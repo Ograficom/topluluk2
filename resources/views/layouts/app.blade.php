@@ -675,7 +675,7 @@
                                  @endif
                                 <div class="notification-menu__bulk">
                                     <form method="POST" action="{{ route('notifications.read-all') }}">@csrf<button type="submit">Tümünü okundu işaretle</button></form>
-                                    <form method="POST" action="{{ route('notifications.destroy-all') }}" onsubmit="return confirm('Tüm bildirimlerini silmek istiyor musun?')">@csrf @method('DELETE')<button type="submit" class="is-danger">Tümünü sil</button></form>
+                                    <form method="POST" action="{{ route('notifications.destroy-all') }}" data-confirm="Bildirimlerinin hepsi kalıcı olarak silinecek." data-confirm-title="Tüm bildirimler silinsin mi?" data-confirm-ok="Tümünü sil" data-confirm-danger>@csrf @method('DELETE')<button type="submit" class="is-danger">Tümünü sil</button></form>
                                 </div>
                             </div>
                         </div>

@@ -154,15 +154,7 @@
     for (const record of records) record.addedNodes.forEach(node => { if (node.nodeType === 1) initComposer(node); });
   }).observe(document.documentElement, { childList: true, subtree: true });
 
-  // ---- Onay isteyen formlar: <form data-r6-onay="Silinsin mi?"> ----
-  document.addEventListener('submit', event => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-r6-onay')) return;
-    if (!window.confirm(form.dataset.r6Onay || 'Emin misin?')) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
+  // Onay isteyen formlar (<form data-r6-onay="…"> / data-confirm) app.js'teki Ografi onay penceresiyle açılır.
 
   // ---- Anket: oy sayfa yenilenmeden gönderilir, sonuçlar aynı yerde açılır ----
   document.addEventListener('submit', async event => {
