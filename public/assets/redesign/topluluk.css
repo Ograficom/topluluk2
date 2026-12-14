@@ -151,3 +151,8 @@
 .r6-cerceve-ozel-renkler{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .renk.r6-cerceve-yok{--r-acik:var(--chip,#f1f3f5);--r-koyu:var(--chip,#2c2c2d);color:var(--muted,#64748b)!important;background-image:linear-gradient(135deg,transparent calc(50% - 1px),var(--muted,#94a3b8) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
 .renk-k input:checked + .renk.r6-cerceve-yok{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--muted,#94a3b8)}
+
+/* Galeri hareketi (topluluk.js initGalleryMotion): kenara kayan görsel solar ve küçülür, resim içinde hafif paralaks */
+.galeri > .medya.r6-g-hareket{opacity:var(--g-op,1);transform:scale(var(--g-sc,1));transform-origin:center;will-change:opacity,transform;overflow:hidden;border-radius:var(--r-img,14px)}
+.galeri > .medya.r6-g-hareket > img{transform:translateX(var(--g-px,0)) scale(1.12);will-change:transform}
+@media (prefers-reduced-motion:reduce){.galeri > .medya.r6-g-hareket,.galeri > .medya.r6-g-hareket > img{opacity:1;transform:none}}
