@@ -22,26 +22,30 @@ final class YearReviewStats
         return [$start, $start->addYear()];
     }
 
-    /** Aylara göre sayım (Türkiye saatiyle); 12 elemanlı dizi. */
-    private static function monthly($query, string $column): array
+    /** Aylara göre sayım ya da toplam (Türkiye saatiyle; $isDate ise gün sütunu, saat kaydırması yok); 12 elemanlı dizi. */
+    private static function monthly($query, string $column, ?string $sum = null, bool $isDate = false): array
     {
         $months = array_fill(0, 12, 0);
         $driver = DB::connection()->getDriverName();
-        $expr = match ($driver) {
-            'mysql', 'mariadb' => "MONTH(CONVERT_TZ($column, '+00:00', '+03:00'))",
-            'pgsql' => "EXTRACT(MONTH FROM ($column + INTERVAL '3 hours'))",
-            default => "CAST(strftime('%m', datetime($column, '+3 hours')) AS INTEGER)",
-        };
+        $expr = $isDate
+            ? match ($driver) {
+                'mysql', 'mariadb' => "MONTH($column)",
+                'pgsql' => "EXTRACT(MONTH FROM $column)",
+                default => "CAST(strftime('%m', $column) AS INTEGER)",
+            }
+            : match ($driver) {
+                'mysql', 'mariadb' => "MONTH(CONVERT_TZ($column, '+00:00', '+03:00'))",
+                'pgsql' => "EXTRACT(MONTH FROM ($column + INTERVAL '3 hours'))",
+                default => "CAST(strftime('%m', datetime($column, '+3 hours')) AS INTEGER)",
+            };
+        $aggregate = $sum ? "COALESCE(SUM($sum), 0)" : 'COUNT(*)';
         try {
-            foreach ((clone $query)->selectRaw("$expr as ay, COUNT(*) as sayi")->groupBy('ay')->pluck('sayi', 'ay') as $month => $count) {
+            foreach ((clone $query)->selectRaw("$expr as ay, $aggregate as sayi")->groupBy('ay')->pluck('sayi', 'ay') as $month => $count) {
                 $month = (int) $month;
                 if ($month >= 1 && $month <= 12) $months[$month - 1] = (int) $count;
             }
-        } catch (\Throwable) {
-            // CONVERT_TZ saat dilimi tabloları olmadan null dönebilir: UTC ile tekrar dene.
-            foreach ((clone $query)->get([$column]) as $row) {
-                $months[(int) CarbonImmutable::parse($row->{$column})->setTimezone('Europe/Istanbul')->month - 1]++;
-            }
+        } catch (\Throwable $exception) {
+            report($exception);
         }
 
         return $months;
@@ -51,15 +55,22 @@ final class YearReviewStats
     public static function site(): array
     {
         try {
-            return Cache::remember('year-review:'.self::YEAR.':site:v2', now()->addHour(), function (): array {
+            return Cache::remember('year-review:'.self::YEAR.':site:v3', now()->addHour(), function (): array {
                 [$from, $to] = self::range();
                 $posts = DB::table('posts')->where('is_published', true)->where('is_spam', false)->whereNull('advertisement_id')
                     ->whereBetween('published_at', [$from, $to]);
                 $comments = DB::table('comments')->where('is_spam', false)->whereBetween('created_at', [$from, $to]);
 
+                $reactions = DB::table('post_reactions')->whereBetween('created_at', [$from, $to]);
+                $members = DB::table('users')->whereBetween('created_at', [$from, $to]);
+                $views = DB::table('post_daily_stats')->whereBetween('date', [self::YEAR.'-01-01', self::YEAR.'-12-31']);
+
                 return [
                     'posts_monthly' => self::monthly($posts, 'published_at'),
                     'comments_monthly' => self::monthly($comments, 'created_at'),
+                    'reactions_monthly' => self::monthly($reactions, 'created_at'),
+                    'members_monthly' => self::monthly($members, 'created_at'),
+                    'views_monthly' => self::monthly($views, 'date', 'views', true),
                     'posts' => (clone $posts)->count(),
                     'views' => (int) (clone $posts)->sum('views'),
                     'comments' => DB::table('comments')->where('is_spam', false)->whereBetween('created_at', [$from, $to])->count(),
@@ -78,7 +89,7 @@ final class YearReviewStats
     public static function forUser(User $user): array
     {
         try {
-            return Cache::remember('year-review:'.self::YEAR.':user:'.$user->id.':v2', now()->addMinutes(10), function () use ($user): array {
+            return Cache::remember('year-review:'.self::YEAR.':user:'.$user->id.':v3', now()->addMinutes(10), function () use ($user): array {
                 [$from, $to] = self::range();
                 $posts = DB::table('posts')->where('user_id', $user->id)->where('is_published', true)->where('is_spam', false)
                     ->whereNull('advertisement_id')->whereBetween('published_at', [$from, $to]);
@@ -104,6 +115,13 @@ final class YearReviewStats
                     'months' => array_values($months),
                     'posts_monthly' => self::monthly($posts, 'published_at'),
                     'comments_monthly' => self::monthly($comments, 'created_at'),
+                    'views_monthly' => self::monthly(DB::table('post_daily_stats')->join('posts', 'posts.id', '=', 'post_daily_stats.post_id')
+                        ->where('posts.user_id', $user->id)->whereBetween('post_daily_stats.date', [self::YEAR.'-01-01', self::YEAR.'-12-31']), 'post_daily_stats.date', 'post_daily_stats.views', true),
+                    'reactions_received_monthly' => self::monthly(DB::table('post_reactions')->join('posts', 'posts.id', '=', 'post_reactions.post_id')
+                        ->where('posts.user_id', $user->id)->where('post_reactions.user_id', '<>', $user->id)
+                        ->whereBetween('post_reactions.created_at', [$from, $to]), 'post_reactions.created_at'),
+                    'followers_monthly' => self::monthly(DB::table('user_follows')->where('following_id', $user->id)->whereBetween('created_at', [$from, $to]), 'created_at'),
+                    'reactions_given_monthly' => self::monthly(DB::table('post_reactions')->where('user_id', $user->id)->whereBetween('created_at', [$from, $to]), 'created_at'),
                 ];
             });
         } catch (\Throwable $exception) {

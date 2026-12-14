@@ -28,7 +28,11 @@
     .yil-sade-kisi p{margin-top:2px;font:400 14px/20px var(--font);color:var(--muted)}
     .yil-sade-kisi p b{font-weight:600;color:var(--accent)}
     .yil-sade-sayilar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .yil-sade-sayilar > div{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--chip)}
+    .yil-sade-sayilar > div{position:relative;overflow:hidden;display:grid;align-content:start;gap:2px;min-height:96px;padding:12px 14px 34px;border-radius:14px;background:var(--chip)}
+    .yil-sade-sayilar b,.yil-sade-sayilar span{position:relative;z-index:1}
+    .yil-iz{position:absolute;left:0;right:0;bottom:6px;width:100%;height:30px}
+    .yil-iz-cizgi{fill:none;stroke:var(--muted);stroke-opacity:.75;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+    .yil-iz-dolgu{fill:var(--muted);fill-opacity:.07}
     .yil-sade-sayilar b{font:600 22px/28px var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
     .yil-sade-sayilar span{font:400 13px/18px var(--font);color:var(--muted)}
     .yil-sade-liste{display:grid;margin:0;padding:0;list-style:none}
@@ -78,11 +82,11 @@
         [$r6Unvan, $r6UnvanAciklama] = \App\Support\YearReviewStats::title($r6Benim);
         $r6Sayi = fn ($n) => number_format((int) $n, 0, ',', '.');
         $r6SiteKart = array_values(array_filter([
-            ['Yazı', $r6Site['posts'] ?? 0],
-            ['Okunma', $r6Site['views'] ?? 0],
-            ['Yorum', $r6Site['comments'] ?? 0],
-            ['Tepki', $r6Site['reactions'] ?? 0],
-            ['Yeni üye', $r6Site['members'] ?? 0],
+            ['Yazı', $r6Site['posts'] ?? 0, $r6Site['posts_monthly'] ?? []],
+            ['Okunma', $r6Site['views'] ?? 0, $r6Site['views_monthly'] ?? []],
+            ['Yorum', $r6Site['comments'] ?? 0, $r6Site['comments_monthly'] ?? []],
+            ['Tepki', $r6Site['reactions'] ?? 0, $r6Site['reactions_monthly'] ?? []],
+            ['Yeni üye', $r6Site['members'] ?? 0, $r6Site['members_monthly'] ?? []],
         ], fn ($row) => (int) $row[1] > 0));
     @endphp
 
@@ -111,7 +115,7 @@
                         ['followers', 'Yeni takipçi'],
                         ['reactions_given', 'Verdiğin tepki'],
                     ] as [$r6Anahtar, $r6Ad])
-                        <div><b>{{ $r6Sayi($r6Benim[$r6Anahtar] ?? 0) }}</b><span>{{ $r6Ad }}</span></div>
+                        <div><b>{{ $r6Sayi($r6Benim[$r6Anahtar] ?? 0) }}</b><span>{{ $r6Ad }}</span>@include('pages._yil-iz', ['veri' => $r6Benim[$r6Anahtar.'_monthly'] ?? []])</div>
                     @endforeach
                 </div>
                 @if (array_sum($r6Benim['posts_monthly'] ?? []) + array_sum($r6Benim['comments_monthly'] ?? []) > 0)
@@ -146,8 +150,8 @@
             <section class="kart yil-sade-k" aria-labelledby="yil-sade-rakam">
                 <h2 id="yil-sade-rakam">Rakamlarla 2026</h2>
                 <div class="yil-sade-sayilar">
-                    @foreach ($r6SiteKart as [$r6Ad, $r6Deger])
-                        <div><b>{{ $r6Sayi($r6Deger) }}</b><span>{{ $r6Ad }}</span></div>
+                    @foreach ($r6SiteKart as [$r6Ad, $r6Deger, $r6Aylik])
+                        <div><b>{{ $r6Sayi($r6Deger) }}</b><span>{{ $r6Ad }}</span>@include('pages._yil-iz', ['veri' => $r6Aylik])</div>
                     @endforeach
                     @foreach ($r6Rakamlar as $stat)
                         <div><b>{{ $stat['value'] ?? '' }}</b><span>{{ $stat['label'] ?? '' }}</span></div>
