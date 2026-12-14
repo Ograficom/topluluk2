@@ -576,6 +576,46 @@
     });
   };
 
+  /* ---------- 9. Ayarlar > Tasarım: PRO profil çerçevesi önizlemesi ---------- */
+  const initFrame = () => {
+    const field = document.querySelector('[data-r6-cerceve-alan]');
+    const preview = field?.querySelector('[data-r6-cerceve-onizleme]');
+    if (!field || !preview) return;
+    const custom = field.querySelector('[data-r6-cerceve-ozel]');
+    const picker = field.querySelector('[data-r6-cerceve-renk]');
+    const output = field.querySelector('[data-r6-cerceve-deger]');
+    const apply = color => {
+      if (!color) { preview.classList.remove('r6-cerceve'); return; }
+      if (color === 'tema') color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2AA8FF';
+      preview.classList.add('r6-cerceve');
+      preview.style.setProperty('--cv', color);
+      preview.style.setProperty('--cs', '64px');
+    };
+    const current = () => {
+      const checked = field.querySelector('input[name="avatar_frame"]:checked');
+      // PRO olmayana nasıl görüneceği varsayılan renkle gösterilir.
+      apply(checked ? checked.dataset.cerceve : (field.querySelector('input[name="avatar_frame"]')?.dataset.cerceve || ''));
+    };
+    field.addEventListener('change', event => { if (event.target.name === 'avatar_frame') current(); });
+    picker?.addEventListener('input', () => {
+      const value = picker.value.toUpperCase();
+      if (custom) {
+        custom.value = value;
+        custom.dataset.cerceve = value;
+        custom.checked = true;
+        custom.nextElementSibling?.style.setProperty('--r-acik', value);
+        custom.nextElementSibling?.style.setProperty('--r-koyu', value);
+      }
+      if (output) output.textContent = value;
+      apply(value);
+    });
+    // Tema rengi seçimi değişince "Tema rengim" önizlemesi de güncellenir.
+    document.querySelector('[data-r6-gorunus-form]')?.addEventListener('change', event => {
+      if (event.target.name === 'accent') requestAnimationFrame(current);
+    });
+    current();
+  };
+
   const ready = fn => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn());
   ready(() => {
     const run = fn => { try { fn(); } catch (error) { console.error(error); } };
@@ -585,6 +625,7 @@
     run(initOffline);
     run(() => initComposer(document));
     run(() => initSelects(document));
+    run(initFrame);
     // "Yaz" penceresi sonradan yüklenir: yeni eklenen form için de kur.
     new MutationObserver(records => {
       if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]') || n.querySelector?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]'))))) {

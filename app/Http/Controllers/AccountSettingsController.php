@@ -61,6 +61,7 @@ class AccountSettingsController extends Controller
                     $fail('Geçerli bir renk seç.');
                 }
             }],
+            'avatar_frame' => ['sometimes', 'nullable', 'string', 'regex:/\A(varsayilan|tema|kapali|#[0-9a-fA-F]{6})\z/'],
         ]);
 
         $accent = $validated['accent'] ?? null;
@@ -75,10 +76,15 @@ class AccountSettingsController extends Controller
         if (array_key_exists('accent', $validated)) {
             $changes['accent'] = $accent === 'mavi' ? null : $accent;
         }
+        // PRO profil çerçevesi; göç çalışmadıysa ya da PRO değilse yok sayılır.
+        if (array_key_exists('avatar_frame', $validated) && $user->isPro() && \App\Support\SchemaFeatures::has('users', 'avatar_frame')) {
+            $frame = (string) ($validated['avatar_frame'] ?? '');
+            $changes['avatar_frame'] = in_array($frame, ['', 'varsayilan'], true) ? null : (str_starts_with($frame, '#') ? strtoupper($frame) : $frame);
+        }
         $user->forceFill($changes)->save();
 
         if ($request->expectsJson()) {
-            return response()->json(['theme' => $user->theme, 'accent' => $user->accent]);
+            return response()->json(['theme' => $user->theme, 'accent' => $user->accent, 'avatar_frame' => $user->avatar_frame ?? null]);
         }
 
         return back()->with('status', 'Görünüş ayarın kaydedildi.');

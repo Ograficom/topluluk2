@@ -74,6 +74,34 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $url;
     }
 
+    /** PRO çerçevesi için hazır renkler (Ayarlar > Tasarım). */
+    public const AVATAR_FRAMES = [
+        '#2AA8FF' => 'Buz mavisi',
+        '#D4A63A' => 'Altın',
+        '#E0457B' => 'Gül',
+        '#1FB57A' => 'Zümrüt',
+        '#8B5CF6' => 'Ametist',
+        '#F05A28' => 'Alev',
+    ];
+
+    public const AVATAR_FRAME_DEFAULT = '#2AA8FF';
+
+    /** PRO üyenin profil fotoğrafı çerçeve rengi; PRO değilse ya da kapattıysa null. */
+    public function avatarFrameColor(): ?string
+    {
+        if (! $this->isPro()) return null;
+        $value = \App\Support\SchemaFeatures::has('users', 'avatar_frame') ? ($this->attributes['avatar_frame'] ?? null) : null;
+        if ($value === 'kapali') return null;
+        if (is_string($value) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $value)) return strtoupper($value);
+        if ($value === 'tema') {
+            $accent = $this->attributes['accent'] ?? null;
+            if (is_string($accent) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $accent)) return strtoupper($accent);
+            return (string) (config('redesign.accents.'.($accent ?: 'mavi').'.light') ?: self::AVATAR_FRAME_DEFAULT);
+        }
+
+        return self::AVATAR_FRAME_DEFAULT;
+    }
+
     /** Pro abonelik süresi bitmemiş mi (yeni ayarlar bölümü, ProSubscription). */
     public function isPro(): bool
     {
