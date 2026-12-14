@@ -124,7 +124,18 @@
 #createPostBox .r6-anket-duzen-liste{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #createPostBox .r6-anket-duzen-liste li{padding:9px 14px;border-radius:14px;background:var(--chip,#f1f3f5);color:var(--ink,#111);font:400 14px/18px var(--font,inherit)}
 #createPostBox [data-r6-anket-ac][aria-expanded="true"]{color:var(--accent,#0b5dd7)}
-@media (max-width:700px){#createPostBox .r6-anket-duzen{margin:0 16px 8px}}
+@media (max-width:700px){
+  /* Telefonda anket kutusu sıkı: alttaki araç çubuğu ve Yayınla görünür kalır */
+  #createPostBox .r6-anket-duzen{gap:8px;margin:0 12px 8px;padding:10px 12px 8px;border-radius:16px}
+  #createPostBox .r6-anket-duzen-bas button{width:28px;height:28px}
+  #createPostBox .r6-anket-girdi{height:38px;padding:0 12px;border-radius:19px;font-size:16px}
+  #createPostBox .r6-anket-secenekler{gap:6px}
+  #createPostBox .r6-anket-secenek-satir button{width:28px;height:28px}
+  #createPostBox .r6-anket-ekle{height:32px;padding:0 8px}
+  #createPostBox .r6-anket-sure select{height:32px}
+  #createPostBox:has(.r6-anket-duzen:not([hidden])) .codex-editor{min-height:72px!important}
+  #createPostBox:has(.r6-anket-duzen:not([hidden])) .codex-editor .codex-editor__redactor{padding-bottom:24px!important}
+}
 
 /* ---- Etiket takibi ---- */
 .r6-etiket-bas .r6-etiket-takipci{margin-left:6px;color:var(--muted)}

@@ -99,8 +99,16 @@
       const open = panel.hidden;
       setPollOpen(panel, open, toggle);
       if (open) {
-        panel.scrollIntoView?.({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
         panel.querySelector('[data-r6-anket-satir] input, .r6-anket-girdi')?.focus({ preventScroll: true });
+        // Anket ve altındaki araç çubuğu/Yayınla birlikte görünsün; telefonda alt menünün üstünde kalsın.
+        requestAnimationFrame(() => {
+          const footer = panel.closest('form')?.querySelector('.repost-modal-footer') || panel;
+          const nav = document.querySelector('.alt-menu');
+          const limit = (nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight) - 8;
+          const overflow = footer.getBoundingClientRect().bottom - limit;
+          const room = panel.getBoundingClientRect().top - 64;
+          if (overflow > 0) scrollBy({ top: Math.min(overflow, Math.max(0, room)), behavior: reduceMotion() ? 'auto' : 'smooth' });
+        });
       }
       return;
     }
