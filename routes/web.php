@@ -456,6 +456,21 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::delete('/settings/social/{provider}', [SocialAuthController::class, 'unlink'])->middleware('throttle:10,1,oauth-unlink')->name('oauth.unlink');
 
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+
+    // Yönetici: OgraFi e-posta şablonunun tarayıcıda önizlemesi.
+    Route::get('/mail-onizleme', function () {
+        abort_unless(auth()->user()?->is_admin, 403);
+        $user = auth()->user();
+
+        return \App\Mail\OgrafiMail::make('Yazın yayında')
+            ->eyebrow('Yeni bildirim')
+            ->heading('Yazın yayınlandı')
+            ->greeting('Merhaba '.$user->displayName().',')
+            ->line('"Göbekli Tepe: 12.000 yıllık tapınak" başlıklı yazın topluluğa açıldı. Okurların yorumlarını ve tepkilerini bildirimlerinden takip edebilirsin.')
+            ->panel(['Kanal' => 'Tarih', 'Yayın tarihi' => now()->locale('tr')->translatedFormat('d F Y, H:i'), 'Durum' => 'Yayında'], 'Yazı bilgileri')
+            ->action('Yazıyı görüntüle', url('/'))
+            ->outro('Bu e-postayı, yazıların yayınlandığında haber almayı seçtiğin için aldın.');
+    })->name('mail.preview');
     Route::get('/settings/two-factor', fn () => redirect()->route('settings.edit', ['tab' => 'security']))->name('settings.two-factor');
     Route::get('/setting.html', [SettingsController::class, 'edit'])->name('settings.legacy');
     Route::patch('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile.update');
