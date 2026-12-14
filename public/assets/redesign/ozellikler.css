@@ -295,3 +295,11 @@ html.r6-yenile-acik{overscroll-behavior-y:contain}
   .r6-summary-trigger{box-sizing:border-box;width:28px!important;min-width:28px!important;height:28px;padding:0!important;justify-content:center;gap:0!important}
   .r6-summary-trigger .r6-summary-trigger-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* Mobilde akış görselleri daha büyük: tek görsel daha yüksek, galeride her kare kart genişliğinin %86'sı ve sabit yükseklikte */
+@media (max-width:700px){
+  .yazi .medya-k{--r6-feed-media-height:440px;--r6-feed-gallery-height:76cqw}
+  .yazi .medya-k:has(> .medya > img.r6-feed-portrait){--r6-feed-media-height:540px;--r6-feed-gallery-height:104cqw}
+  .yazi .galeri > .medya{flex:0 0 86%;max-width:none;height:min(var(--r6-feed-media-height),var(--r6-feed-gallery-height))}
+  .yazi .galeri > .medya > img.post__media-image{width:100%;height:100%;object-fit:cover}
+}
