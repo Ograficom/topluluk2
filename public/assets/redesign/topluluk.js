@@ -114,6 +114,16 @@
     quoteBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-5-2-5-5V8a1 1 0 0 1 1-1Zm8 0h4v4h-3c0 2 1 3 3 3v2c-3 0-5-2-5-5V8a1 1 0 0 1 1-1Z"/></svg><span>Alıntıla</span>';
     const shareBtn = el('button', { type: 'button' });
     shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Paylaş</span>';
+    // Telefonun kendi seçim çubuğundaki işlemler de burada: kopyala, tümünü seç, web'de ara (simge düğmeler).
+    const iconBtn = (label, path) => {
+      const button = el('button', { type: 'button', 'aria-label': label, title: label });
+      button.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+      return button;
+    };
+    const copyBtn = iconBtn('Kopyala', '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>');
+    const allBtn = iconBtn('Tümünü seç', '<path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M21 19a2 2 0 0 1-2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h1M14 3h1M14 21h1M3 9v1M21 9v1M3 14v1M21 14v1"/>');
+    const searchBtn = iconBtn('Web’de ara', '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>');
+    bubble.append(copyBtn, allBtn, searchBtn);
     if (document.getElementById('comment-body')) bubble.append(quoteBtn);
     bubble.append(shareBtn);
     document.body.append(bubble);
@@ -126,7 +136,13 @@
       const range = sel.getRangeAt(0);
       if (!body.contains(range.commonAncestorContainer)) { hide(); return; }
       const text = sel.toString().trim();
-      if (text.length < 8 || text.length > 600) { hide(); return; }
+      if (text.length < 2) { hide(); return; }
+      // Alıntı ve paylaşım kısa seçimler içindir; uzun seçimde (ör. Tümünü seç) yalnız kopyala/ara kalır.
+      const short = text.length >= 8 && text.length <= 600;
+      // .r6-secim button "display" verdiği için hidden yerine satır içi display kullanılır.
+      quoteBtn.style.display = short ? '' : 'none';
+      shareBtn.style.display = short ? '' : 'none';
+      allBtn.style.display = body.textContent.trim().length <= text.length + 2 ? 'none' : '';
       const rect = range.getBoundingClientRect();
       if (!rect.width && !rect.height) { hide(); return; }
       current = text;
@@ -151,6 +167,30 @@
     document.addEventListener('selectionchange', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); });
     addEventListener('scroll', () => { if (!bubble.hidden) update(); }, { passive: true });
     bubble.addEventListener('pointerdown', event => event.preventDefault());
+    copyBtn.addEventListener('click', async () => {
+      if (!current) return;
+      try {
+        await navigator.clipboard.writeText(current);
+        toast('success', 'Metin kopyalandı.');
+      } catch (_) {
+        try { document.execCommand('copy'); toast('success', 'Metin kopyalandı.'); } catch (__) { toast('error', 'Kopyalanamadı.'); }
+      }
+      getSelection()?.removeAllRanges();
+      hide();
+    });
+    allBtn.addEventListener('click', () => {
+      const range = document.createRange();
+      range.selectNodeContents(body);
+      const sel = getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    });
+    searchBtn.addEventListener('click', () => {
+      if (!current) return;
+      const query = current.replace(/\s+/g, ' ').slice(0, 200);
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank', 'noopener');
+      hide();
+    });
     quoteBtn.addEventListener('click', () => {
       if (!current) return;
       fillComment(current, '', null);
