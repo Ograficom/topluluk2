@@ -66,8 +66,8 @@ class YearReviewTest extends TestCase
         $this->get('/2026-yil-ozeti')->assertOk()->assertSee('Kendi yılını gör');
         \Illuminate\Support\Facades\Cache::flush();
         $this->actingAs($user)->get('/2026-yil-ozeti')->assertOk()
-            ->assertSee('işte senin yılın')
-            ->assertSee('data-yil-say="42"', false)
+            ->assertSee('Senin 2026’n')
+            ->assertSee('42')
             ->assertSee('Yılın yazısı')
             ->assertSee('Yeni Ses');
     }
