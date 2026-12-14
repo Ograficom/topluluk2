@@ -584,6 +584,7 @@
         for(const user of data.users||[]){
           const a=document.createElement('a');a.className='r6-viewers-user';a.href=user.url;
           const img=document.createElement('img');img.src=user.avatar;img.alt='';img.width=30;img.height=30;
+          if(Array.isArray(user.frame)){img.setAttribute('data-r6-cerceve','');img.style.setProperty('--c1',user.frame[0]);img.style.setProperty('--c2',user.frame[1]);img.style.setProperty('--cs','30px');}
           const name=document.createElement('span');name.textContent=user.name;a.append(img,name);body.append(a);
         }
         if(page===1&&!data.users?.length){status.textContent='Gösterilebilecek kullanıcı yok.';body.append(status);}
@@ -1513,6 +1514,7 @@ document.addEventListener('click', async event => {
         for(const user of data.users||[]){
           const link=document.createElement('a');link.className='r6-card-reaction-user';link.href=user.url;
           const img=document.createElement('img');img.src=user.avatar;img.alt='';img.loading='lazy';
+          if(Array.isArray(user.frame)){img.setAttribute('data-r6-cerceve','');img.style.setProperty('--c1',user.frame[0]);img.style.setProperty('--c2',user.frame[1]);img.style.setProperty('--cs','28px');}
           const name=document.createElement('span');name.textContent=user.name;link.append(img,name);list.append(link);
         }
         if(data.more){const more=document.createElement('button');more.type='button';more.dataset.loadMore='';more.textContent='Daha fazla göster';more.onclick=()=>{more.disabled=true;page++;load();};list.append(more);}

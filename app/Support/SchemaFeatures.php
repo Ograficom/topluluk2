@@ -19,10 +19,14 @@ final class SchemaFeatures
         if (array_key_exists($key, self::$memo)) return self::$memo[$key];
 
         try {
+            // Yalnız "var" sonucu önbelleğe girer; göç çalışır çalışmaz özellik açılır.
             $cacheKey = 'schema-feature:'.$key;
-            $value = app()->runningUnitTests()
-                ? Schema::hasColumn($table, $column)
-                : (bool) Cache::remember($cacheKey, now()->addMinutes(10), fn () => Schema::hasColumn($table, $column) ? 1 : 0);
+            if (! app()->runningUnitTests() && Cache::get($cacheKey) === 1) {
+                $value = true;
+            } else {
+                $value = Schema::hasColumn($table, $column);
+                if ($value && ! app()->runningUnitTests()) Cache::put($cacheKey, 1, now()->addDay());
+            }
         } catch (\Throwable) {
             $value = false;
         }

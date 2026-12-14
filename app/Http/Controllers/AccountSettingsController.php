@@ -61,7 +61,7 @@ class AccountSettingsController extends Controller
                     $fail('Geçerli bir renk seç.');
                 }
             }],
-            'avatar_frame' => ['sometimes', 'nullable', 'string', 'regex:/\A(varsayilan|tema|kapali|#[0-9a-fA-F]{6})\z/'],
+            'avatar_frame' => ['sometimes', 'nullable', 'string', 'regex:/\A([a-z]{2,12}|#[0-9a-fA-F]{6}(#[0-9a-fA-F]{6})?)\z/'],
         ]);
 
         $accent = $validated['accent'] ?? null;
@@ -79,7 +79,10 @@ class AccountSettingsController extends Controller
         // PRO profil çerçevesi; göç çalışmadıysa ya da PRO değilse yok sayılır.
         if (array_key_exists('avatar_frame', $validated) && $user->isPro() && \App\Support\SchemaFeatures::has('users', 'avatar_frame')) {
             $frame = (string) ($validated['avatar_frame'] ?? '');
-            $changes['avatar_frame'] = in_array($frame, ['', 'varsayilan'], true) ? null : (str_starts_with($frame, '#') ? strtoupper($frame) : $frame);
+            if ($frame !== '' && ! str_starts_with($frame, '#') && ! in_array($frame, ['tema', 'kapali'], true) && ! isset(\App\Support\AvatarFrame::PRESETS[$frame])) {
+                throw ValidationException::withMessages(['avatar_frame' => 'Geçerli bir çerçeve seç.']);
+            }
+            $changes['avatar_frame'] = in_array($frame, ['', \App\Support\AvatarFrame::DEFAULT], true) ? null : (str_starts_with($frame, '#') ? strtoupper($frame) : $frame);
         }
         $user->forceFill($changes)->save();
 

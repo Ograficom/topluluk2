@@ -41,6 +41,7 @@ class ReactionViewerController extends Controller
                 'name' => $user->displayName(),
                 'url' => route('profiles.show', $user->username ?: $user->id),
                 'avatar' => $user->avatarUrl(),
+                'frame' => \App\Support\AvatarFrame::colours($user),
             ])->values(), 'more' => $ids->hasMorePages()])->header('Cache-Control', 'private, no-store');
         }
         $data = $request->validate(['emoji'=>['required','string','max:64']]);
@@ -68,6 +69,7 @@ class ReactionViewerController extends Controller
                 'name'=>$row->user->displayName(),
                 'url'=>route('profiles.show',$row->user->username ?: $row->user->id),
                 'avatar'=>$row->user->avatarUrl(),
+                'frame'=>\App\Support\AvatarFrame::colours($row->user),
             ])->values(),
             'more'=>$rows->hasMorePages(),
         ])->header('Cache-Control','private, no-store');

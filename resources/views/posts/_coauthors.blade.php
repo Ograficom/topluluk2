@@ -10,7 +10,7 @@
     @if ($avatarsOnly ?? false)
         @foreach ($coauthorList->take(2) as $coauthor)
             <a class="post-coauthor-avatar" href="{{ route('profiles.show', $coauthor) }}" aria-label="{{ $coauthor->displayName() }}" title="{{ $coauthor->displayName() }}" style="position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin-inline-start:-17px;border:2px solid var(--card,var(--body-bg,#fff));border-radius:50%;box-sizing:border-box;background:var(--chip,#e9edf2);overflow:hidden">
-                <img src="{{ $coauthor->avatarUrl() }}" alt="" width="36" height="36" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:50%">
+                <img src="{{ $coauthor->avatarUrl() }}" alt="" width="36" height="36" loading="lazy" @if (\App\Support\AvatarFrame::vars($coauthor, 36)) data-r6-cerceve @endif style="display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;{{ \App\Support\AvatarFrame::vars($coauthor, 36) }}">
             </a>
         @endforeach
         @if ($coauthorList->count() > 2)

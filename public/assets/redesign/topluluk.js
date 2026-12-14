@@ -576,40 +576,41 @@
     });
   };
 
-  /* ---------- 9. Ayarlar > Tasarım: PRO profil çerçevesi önizlemesi ---------- */
+  /* ---------- 9. Ayarlar > Tasarım: PRO profil çerçevesi (degrade) önizlemesi ---------- */
   const initFrame = () => {
     const field = document.querySelector('[data-r6-cerceve-alan]');
     const preview = field?.querySelector('[data-r6-cerceve-onizleme]');
     if (!field || !preview) return;
     const custom = field.querySelector('[data-r6-cerceve-ozel]');
-    const picker = field.querySelector('[data-r6-cerceve-renk]');
-    const output = field.querySelector('[data-r6-cerceve-deger]');
-    const apply = color => {
-      if (!color) { preview.classList.remove('r6-cerceve'); return; }
-      if (color === 'tema') color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2AA8FF';
-      preview.classList.add('r6-cerceve');
-      preview.style.setProperty('--cv', color);
+    const pickers = [...field.querySelectorAll('[data-r6-cerceve-renk]')];
+    const apply = (c1, c2) => {
+      if (!c1) { preview.removeAttribute('data-r6-cerceve'); return; }
+      if (c1 === 'tema') { c1 = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0B5DD7'; c2 = c1; }
+      preview.setAttribute('data-r6-cerceve', '');
+      preview.style.setProperty('--c1', c1);
+      preview.style.setProperty('--c2', c2 || c1);
       preview.style.setProperty('--cs', '64px');
+      if (preview.classList.contains('harf')) preview.style.setProperty('--hb', preview.style.backgroundColor || '');
     };
     const current = () => {
-      const checked = field.querySelector('input[name="avatar_frame"]:checked');
-      // PRO olmayana nasıl görüneceği varsayılan renkle gösterilir.
-      apply(checked ? checked.dataset.cerceve : (field.querySelector('input[name="avatar_frame"]')?.dataset.cerceve || ''));
+      // Seçim yoksa (PRO olmayan) varsayılan çerçeve gösterilir.
+      const checked = field.querySelector('input[name="avatar_frame"]:checked') || field.querySelector('input[name="avatar_frame"]');
+      apply(checked?.dataset.c1 || '', checked?.dataset.c2 || '');
     };
     field.addEventListener('change', event => { if (event.target.name === 'avatar_frame') current(); });
-    picker?.addEventListener('input', () => {
-      const value = picker.value.toUpperCase();
+    pickers.forEach(picker => picker.addEventListener('input', () => {
+      const c1 = (pickers[0]?.value || '#8FDBFF').toUpperCase();
+      const c2 = (pickers[1]?.value || c1).toUpperCase();
       if (custom) {
-        custom.value = value;
-        custom.dataset.cerceve = value;
+        custom.value = c1 + c2;
+        custom.dataset.c1 = c1;
+        custom.dataset.c2 = c2;
         custom.checked = true;
-        custom.nextElementSibling?.style.setProperty('--r-acik', value);
-        custom.nextElementSibling?.style.setProperty('--r-koyu', value);
+        custom.nextElementSibling?.style.setProperty('--c1', c1);
+        custom.nextElementSibling?.style.setProperty('--c2', c2);
       }
-      if (output) output.textContent = value;
-      apply(value);
-    });
-    // Tema rengi seçimi değişince "Tema rengim" önizlemesi de güncellenir.
+      apply(c1, c2);
+    }));
     document.querySelector('[data-r6-gorunus-form]')?.addEventListener('change', event => {
       if (event.target.name === 'accent') requestAnimationFrame(current);
     });

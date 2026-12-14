@@ -27,37 +27,44 @@ class ProAvatarFrameTest extends TestCase
 
     public function test_pro_members_get_a_frame_and_others_do_not(): void
     {
-        $this->assertSame(User::AVATAR_FRAME_DEFAULT, $this->pro()->avatarFrameColor());
-        $this->assertNull(User::factory()->create()->avatarFrameColor());
+        $buz = \App\Support\AvatarFrame::PRESETS['buz'];
+        $this->assertSame([$buz[1], $buz[2]], $this->pro()->avatarFrameColours());
+        $this->assertNull(User::factory()->create()->avatarFrameColours());
 
-        $html = view('components.redesign.avatar', ['user' => $this->pro(), 'size' => 40, 'attributes' => new \Illuminate\View\ComponentAttributeBag])->render();
-        $this->assertStringContainsString('r6-cerceve', $html);
-        $this->assertStringContainsString('--cv:'.User::AVATAR_FRAME_DEFAULT, $html);
+        $html = \Illuminate\Support\Facades\Blade::render('<x-redesign.avatar :user="$user" :size="40" />', ['user' => $this->pro()]);
+        $this->assertStringContainsString('data-r6-cerceve', $html);
+        $this->assertStringContainsString('--c1:'.$buz[1].';--c2:'.$buz[2], $html);
     }
 
-    public function test_frame_colour_can_be_changed_in_appearance_settings(): void
+    public function test_frame_gradient_can_be_changed_in_appearance_settings(): void
     {
         $user = $this->pro();
-        $this->actingAs($user)->patch(route('settings.appearance.update'), ['theme' => 'light', 'avatar_frame' => '#d4a63a'])->assertSessionHasNoErrors();
-        $this->assertSame('#D4A63A', $user->fresh()->avatarFrameColor());
+        $altin = \App\Support\AvatarFrame::PRESETS['altin'];
+        $this->actingAs($user)->patch(route('settings.appearance.update'), ['theme' => 'light', 'avatar_frame' => 'altin'])->assertSessionHasNoErrors();
+        $this->assertSame([$altin[1], $altin[2]], $user->fresh()->avatarFrameColours());
+
+        $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => '#112233#aabbcc'])->assertSessionHasNoErrors();
+        $this->assertSame(['#112233', '#AABBCC'], $user->fresh()->avatarFrameColours());
 
         $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'tema', 'accent' => 'mor']);
-        $this->assertSame(config('redesign.accents.mor.light'), $user->fresh()->avatarFrameColor());
+        $mor = config('redesign.accents.mor.light');
+        $this->assertSame([$mor, $mor], $user->fresh()->avatarFrameColours());
 
         $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'kapali']);
-        $this->assertNull($user->fresh()->avatarFrameColor());
+        $this->assertNull($user->fresh()->avatarFrameColours());
 
-        $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'varsayilan']);
-        $this->assertSame(User::AVATAR_FRAME_DEFAULT, $user->fresh()->avatarFrameColor());
+        $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'buz']);
+        $this->assertNull($user->fresh()->avatar_frame);
 
+        $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'yokboyle'])->assertSessionHasErrors('avatar_frame');
         $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'url(javascript:1)'])->assertSessionHasErrors('avatar_frame');
-        $this->actingAs($user)->get(route('settings.section', 'tasarim'))->assertOk()->assertSee('Profil çerçevesi');
+        $this->actingAs($user)->get(route('settings.section', 'tasarim'))->assertOk()->assertSee('Profil çerçevesi')->assertSee('Aurora');
     }
 
     public function test_non_pro_cannot_set_a_frame(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => '#D4A63A'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->patch(route('settings.appearance.update'), ['avatar_frame' => 'altin'])->assertSessionHasNoErrors();
         $this->assertNull($user->fresh()->avatar_frame);
     }
 }

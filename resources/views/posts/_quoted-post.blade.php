@@ -3,7 +3,7 @@
         <a class="post-quote-preview__link" href="{{ route('posts.show', $source) }}">
             <div class="post-quote-preview__content">
                 <span class="post-quote-preview__author small color-gray">
-                    <img class="post-quote-preview__avatar" src="{{ $source->user?->avatarUrl() ?? asset('assets/img/noavatar.png') }}" alt="" width="24" height="24" loading="lazy">
+                    <img class="post-quote-preview__avatar" src="{{ $source->user?->avatarUrl() ?? asset('assets/img/noavatar.png') }}" alt="" width="24" height="24" loading="lazy"{!! \App\Support\AvatarFrame::attr($source->user, 24) !!}>
                     <span>{{ $source->user?->displayName() ?? 'OgraFi yazarı' }}</span>
                 </span>
                 <strong class="color-title">{!! \App\Support\SpamWordMask::render($source->title) !!}</strong>

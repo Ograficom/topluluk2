@@ -58,62 +58,64 @@
                 <p class="ipucu">Vurgu rengini değiştirmek Pro aboneler içindir. <a href="{{ route('settings.section', 'pro') }}">Pro'ya bak</a></p>
             @endunless
         </div>
-        @if (\App\Support\SchemaFeatures::has('users', 'avatar_frame'))
-            @php
-                $r6Cerceve = old('avatar_frame', $user->avatar_frame ?: 'varsayilan');
-                $r6CerceveOzel = is_string($r6Cerceve) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $r6Cerceve) && ! array_key_exists(strtoupper($r6Cerceve), \App\Models\User::AVATAR_FRAMES);
-                $r6CerceveOzelRenk = $r6CerceveOzel ? strtoupper($r6Cerceve) : '#2AA8FF';
-                $r6CerceveSimdi = $r6Pro ? ($user->avatarFrameColor() ?? '') : \App\Models\User::AVATAR_FRAME_DEFAULT;
-            @endphp
-            <div class="alan" data-r6-cerceve-alan>
-                <div class="et">Profil çerçevesi @unless ($r6Pro)<span class="cip-d mavi-c">Pro</span>@endunless</div>
-                <div class="r6-cerceve-onizleme">
-                    <x-redesign.avatar :user="$user" :size="64" data-r6-cerceve-onizleme />
-                    <p class="ipucu">PRO üyelerin profil fotoğrafı her yerde parlayan bir çerçeveyle görünür. Rengini buradan seç.</p>
-                </div>
-                <div @class(['renk-sec', 'kapali' => ! $r6Pro])>
-                    <label class="renk-k" title="Varsayılan">
-                        <input type="radio" name="avatar_frame" value="varsayilan" data-cerceve="{{ \App\Models\User::AVATAR_FRAME_DEFAULT }}" @checked(in_array($r6Cerceve, ['varsayilan', ''], true) || $r6Cerceve === null) @disabled(! $r6Pro)>
-                        <span class="renk" style="--r-acik:{{ \App\Models\User::AVATAR_FRAME_DEFAULT }};--r-koyu:{{ \App\Models\User::AVATAR_FRAME_DEFAULT }}"><x-redesign.icon name="check" /></span>
-                        <span class="ad">Varsayılan</span>
+        @php
+            $r6CerceveVar = \App\Support\SchemaFeatures::has('users', 'avatar_frame');
+            $r6Cerceve = old('avatar_frame', ($r6CerceveVar ? $user->avatar_frame : null) ?: \App\Support\AvatarFrame::DEFAULT);
+            $r6CerceveOzel = is_string($r6Cerceve) && str_starts_with($r6Cerceve, '#');
+            [$r6COzel1, $r6COzel2] = $r6CerceveOzel ? \App\Support\AvatarFrame::resolve($r6Cerceve) : ['#8FDBFF', '#7A3BE6'];
+        @endphp
+        <div class="alan" data-r6-cerceve-alan>
+            <div class="et">Profil çerçevesi @unless ($r6Pro)<span class="cip-d mavi-c">Pro</span>@endunless</div>
+            <div class="r6-cerceve-onizleme">
+                <x-redesign.avatar :user="$user" :size="64" data-r6-cerceve-onizleme />
+                <p class="ipucu">PRO üyelerin profil fotoğrafı sitenin her yerinde degrade, parlayan bir çerçeveyle görünür.</p>
+            </div>
+            <div @class(['renk-sec', 'kapali' => ! $r6Pro])>
+                @foreach (\App\Support\AvatarFrame::PRESETS as $r6CAnahtar => [$r6CAd, $r6C1, $r6C2])
+                    <label class="renk-k" title="{{ $r6CAd }}">
+                        <input type="radio" name="avatar_frame" value="{{ $r6CAnahtar }}" data-c1="{{ $r6C1 }}" data-c2="{{ $r6C2 }}" @checked($r6Cerceve === $r6CAnahtar) @disabled(! $r6Pro)>
+                        <span class="renk r6-cerceve-renk" style="--c1:{{ $r6C1 }};--c2:{{ $r6C2 }}"><x-redesign.icon name="check" /></span>
+                        <span class="ad">{{ $r6CAd }}</span>
                     </label>
-                    @foreach (array_slice(\App\Models\User::AVATAR_FRAMES, 1, null, true) as $r6CRenk => $r6CAd)
-                        <label class="renk-k" title="{{ $r6CAd }}">
-                            <input type="radio" name="avatar_frame" value="{{ $r6CRenk }}" data-cerceve="{{ $r6CRenk }}" @checked(strtoupper((string) $r6Cerceve) === $r6CRenk) @disabled(! $r6Pro)>
-                            <span class="renk" style="--r-acik:{{ $r6CRenk }};--r-koyu:{{ $r6CRenk }}"><x-redesign.icon name="check" /></span>
-                            <span class="ad">{{ $r6CAd }}</span>
-                        </label>
-                    @endforeach
-                    <label class="renk-k" title="Tema rengim">
-                        <input type="radio" name="avatar_frame" value="tema" data-cerceve="tema" @checked($r6Cerceve === 'tema') @disabled(! $r6Pro)>
-                        <span class="renk r6-cerceve-tema"><x-redesign.icon name="check" /></span>
-                        <span class="ad">Tema rengim</span>
-                    </label>
-                    <label class="renk-k" title="Kendi rengini seç">
-                        <input type="radio" name="avatar_frame" value="{{ $r6CerceveOzelRenk }}" data-cerceve="{{ $r6CerceveOzelRenk }}" data-r6-cerceve-ozel @checked($r6CerceveOzel) @disabled(! $r6Pro)>
-                        <span class="renk r6-custom-swatch" style="--r-acik:{{ $r6CerceveOzelRenk }};--r-koyu:{{ $r6CerceveOzelRenk }}"><x-redesign.icon name="check" /></span>
-                        <span class="ad">Özel renk</span>
-                    </label>
-                    <label class="renk-k" title="Çerçevesiz">
-                        <input type="radio" name="avatar_frame" value="kapali" data-cerceve="" @checked($r6Cerceve === 'kapali') @disabled(! $r6Pro)>
-                        <span class="renk r6-cerceve-yok"><x-redesign.icon name="check" /></span>
-                        <span class="ad">Kapalı</span>
-                    </label>
-                </div>
-                @if ($r6Pro)
-                    <div class="r6-custom-color-panel">
+                @endforeach
+                <label class="renk-k" title="Tema rengim">
+                    <input type="radio" name="avatar_frame" value="tema" data-c1="tema" @checked($r6Cerceve === 'tema') @disabled(! $r6Pro)>
+                    <span class="renk r6-cerceve-tema"><x-redesign.icon name="check" /></span>
+                    <span class="ad">Tema rengim</span>
+                </label>
+                <label class="renk-k" title="Kendi degradeni oluştur">
+                    <input type="radio" name="avatar_frame" value="{{ $r6COzel1.$r6COzel2 }}" data-c1="{{ $r6COzel1 }}" data-c2="{{ $r6COzel2 }}" data-r6-cerceve-ozel @checked($r6CerceveOzel) @disabled(! $r6Pro)>
+                    <span class="renk r6-cerceve-renk" style="--c1:{{ $r6COzel1 }};--c2:{{ $r6COzel2 }}"><x-redesign.icon name="check" /></span>
+                    <span class="ad">Özel</span>
+                </label>
+                <label class="renk-k" title="Çerçevesiz">
+                    <input type="radio" name="avatar_frame" value="kapali" data-c1="" @checked($r6Cerceve === 'kapali') @disabled(! $r6Pro)>
+                    <span class="renk r6-cerceve-yok"><x-redesign.icon name="check" /></span>
+                    <span class="ad">Kapalı</span>
+                </label>
+            </div>
+            @if ($r6Pro)
+                <div class="r6-custom-color-panel">
+                    <div class="r6-cerceve-ozel-renkler">
                         <div class="r6-custom-color-field">
-                            <label for="r6CerceveRenk">Çerçeve rengi</label>
-                            <input type="color" id="r6CerceveRenk" value="{{ $r6CerceveOzelRenk }}" aria-label="Özel çerçeve rengini seç" data-r6-cerceve-renk>
-                            <output for="r6CerceveRenk" data-r6-cerceve-deger>{{ $r6CerceveOzelRenk }}</output>
+                            <label for="r6CerceveRenk1">Başlangıç</label>
+                            <input type="color" id="r6CerceveRenk1" value="{{ $r6COzel1 }}" aria-label="Degradenin başlangıç rengi" data-r6-cerceve-renk="1">
+                        </div>
+                        <div class="r6-custom-color-field">
+                            <label for="r6CerceveRenk2">Bitiş</label>
+                            <input type="color" id="r6CerceveRenk2" value="{{ $r6COzel2 }}" aria-label="Degradenin bitiş rengi" data-r6-cerceve-renk="2">
                         </div>
                     </div>
-                @else
-                    <p class="ipucu">Profil çerçevesi Pro aboneler içindir. <a href="{{ route('settings.section', 'pro') }}">Pro'ya bak</a></p>
-                @endif
-                @error('avatar_frame')<p class="ipucu" role="alert" style="color:var(--red)">{{ $message }}</p>@enderror
-            </div>
-        @endif
+                    <p class="ipucu">İki rengi seçerek kendi degradeni oluştur. Kalıcı yapmak için Kaydet'e bas.</p>
+                </div>
+                @unless ($r6CerceveVar)
+                    <p class="ipucu">Çerçeve rengini kaydetmek için sunucuda güncelleme (göç) bekleniyor; şimdilik varsayılan çerçeve görünür.</p>
+                @endunless
+            @else
+                <p class="ipucu">Profil çerçevesi Pro aboneler içindir. <a href="{{ route('settings.section', 'pro') }}">Pro'ya bak</a></p>
+            @endif
+            @error('avatar_frame')<p class="ipucu" role="alert" style="color:var(--red)">{{ $message }}</p>@enderror
+        </div>
         <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
     </form>
 </section>

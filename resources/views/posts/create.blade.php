@@ -338,7 +338,7 @@
 
     <!-- 2. Kullanıcı + Kategori Seç Satırı -->
     <div class="repost-modal-userbar">
-      <img src="{{ $user->avatarUrl() }}" alt="" class="repost-modal-avatar">
+      <img src="{{ $user->avatarUrl() }}" alt="" class="repost-modal-avatar"{!! \App\Support\AvatarFrame::attr($user, 40) !!}>
       <span class="repost-modal-username">{{ $user->displayName() }}</span>
       <span class="repost-modal-sep">›</span>
       <div class="repost-channel-select" data-repost-channel>

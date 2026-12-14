@@ -12,7 +12,7 @@
                 @if ($isCollabOwner)
                     @foreach ($collabRows as $member)
                         <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
-                            <img src="{{ $member->avatarUrl() }}" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover">
+                            <img src="{{ $member->avatarUrl() }}" alt="" width="28" height="28" @if (\App\Support\AvatarFrame::vars($member, 28)) data-r6-cerceve @endif style="border-radius:50%;object-fit:cover;{{ \App\Support\AvatarFrame::vars($member, 28) }}">
                             <a href="{{ route('profiles.show', $member) }}" style="flex:1">{{ $member->displayName() }}</a>
                             <small>{{ $member->pivot->accepted_at ? 'Kabul edildi' : 'Bekliyor' }}</small>
                             @if (\App\Support\SchemaFeatures::has('post_collaborators', 'role'))
