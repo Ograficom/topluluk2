@@ -648,8 +648,8 @@
     current();
   };
 
-  /* ---------- 10. Galeri hareketi: kaydırdıkça kareler ölçeklenir/solar, görsel paralaks kayar; altta çizgi
-     göstergeler (fare üzerine gelince galeri kendiliğinden kaymaz) ---------- */
+  /* ---------- 10. Galeri hareketi: kaydırdıkça kareler ölçeklenir/solar, görsel paralaks kayar
+     (fare üzerine gelince galeri kendiliğinden kaymaz) ---------- */
   const galleryStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const initGalleries = scope => {
     scope.querySelectorAll('[data-r6-gallery]:not([data-r6-hareket])').forEach(gallery => {
@@ -658,36 +658,21 @@
       if (slides.length < 2) return;
       const shell = gallery.closest('[data-r6-gallery-shell]') || gallery.parentElement;
       shell.classList.add('r6-galeri-hareket');
-      const bars = el('div', { class: 'r6-galeri-cizgi', 'aria-hidden': 'true' });
-      slides.forEach(() => bars.append(el('i')));
-      shell.append(bars);
-      let active = -1;
       let frame = 0;
       const paint = () => {
         frame = 0;
+        if (galleryStill) return;
         const box = gallery.getBoundingClientRect();
         const center = box.left + box.width / 2;
-        let best = 0, bestDistance = Infinity;
-        slides.forEach((slide, index) => {
+        slides.forEach(slide => {
           const r = slide.getBoundingClientRect();
           const d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - center) / Math.max(1, box.width)));
-          if (Math.abs(d) < bestDistance) { bestDistance = Math.abs(d); best = index; }
-          if (galleryStill) return;
           const a = Math.abs(d);
           slide.style.setProperty('--g-s', (1 - a * 0.1).toFixed(4));
           slide.style.setProperty('--g-o', (1 - a * 0.45).toFixed(4));
           slide.style.setProperty('--g-r', (d * -4).toFixed(3) + 'deg');
           slide.style.setProperty('--g-p', (d * -22).toFixed(2) + 'px');
         });
-        // Galeri sonuna gelindiyse son kare etkin sayılır.
-        if (gallery.scrollLeft >= gallery.scrollWidth - gallery.clientWidth - 2) best = slides.length - 1;
-        if (best !== active) {
-          active = best;
-          [...bars.children].forEach((bar, index) => {
-            bar.classList.toggle('etkin', index === best);
-            bar.classList.toggle('gecti', index < best);
-          });
-        }
       };
       const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
       gallery.addEventListener('scroll', queue, { passive: true });
