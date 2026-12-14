@@ -1315,10 +1315,61 @@
   });
 })();
 
-/* Native horizontal galleries: arrow navigation and mouse drag, without swallowing ordinary image clicks. */
+/* Native horizontal galleries: arrow navigation and mouse drag, without swallowing ordinary image clicks.
+   Yaylı kenar (2026-12-14): galerinin başında ya da sonunda çekmeye devam edince görseller lastik gibi esneyip
+   bırakınca yerine sekerek döner (karelerin derinlik hareketi topluluk.js'te). */
 (() => {
   let drag = null;
   let suppress = null;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const maxLeft = g => Math.max(0, g.scrollWidth - g.clientWidth);
+  const rubber = d => { const limit = 140; const a = Math.abs(d); return Math.sign(d) * (1 - 1 / (a * 0.55 / limit + 1)) * limit; };
+  const stretch = (g, d) => {
+    if (still()) return;
+    g.style.transition = 'none';
+    g.style.transform = d ? `translate3d(${rubber(d).toFixed(1)}px,0,0)` : '';
+    g._stretched = Boolean(d);
+  };
+  const release = g => {
+    if (!g._stretched) return;
+    g._stretched = false;
+    g.style.transition = 'transform .6s cubic-bezier(.18,1.45,.4,1)';
+    g.style.transform = '';
+    setTimeout(() => { if (!g._stretched) g.style.transition = ''; }, 650);
+  };
+  const bounce = (g, dir) => {
+    if (still()) return;
+    stretch(g, -dir * 70);
+    requestAnimationFrame(() => requestAnimationFrame(() => release(g)));
+  };
+  /* Dokunmatik: kenarda dışarı çekince esner (iOS zaten kendisi esnettiği için orada kapalı) */
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  document.addEventListener('touchstart', event => {
+    if (ios || event.touches.length !== 1) return;
+    const g = event.target.closest?.('[data-r6-gallery]');
+    if (!g || g.querySelector('.sansur:not([hidden])')) return;
+    const t = event.touches[0];
+    const state = {x: t.clientX, y: t.clientY, edgeX: null, axis: null};
+    const move = e => {
+      const p = e.touches[0];
+      const dx = p.clientX - state.x, dy = p.clientY - state.y;
+      if (!state.axis && Math.hypot(dx, dy) > 6) state.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (state.axis !== 'x') return;
+      const atStart = g.scrollLeft <= 1, atEnd = g.scrollLeft >= maxLeft(g) - 1;
+      const pullingRight = p.clientX > (state.lastX ?? state.x), pullingLeft = p.clientX < (state.lastX ?? state.x);
+      state.lastX = p.clientX;
+      if ((atStart && (pullingRight || g._stretched)) || (atEnd && (pullingLeft || g._stretched))) {
+        if (state.edgeX === null) state.edgeX = p.clientX;
+        const over = p.clientX - state.edgeX;
+        if ((atStart && over > 0) || (atEnd && over < 0)) { e.preventDefault(); stretch(g, over); return; }
+        state.edgeX = null; stretch(g, 0);
+      }
+    };
+    const end = () => { g.removeEventListener('touchmove', move); g.removeEventListener('touchend', end); g.removeEventListener('touchcancel', end); release(g); };
+    g.addEventListener('touchmove', move, {passive: false});
+    g.addEventListener('touchend', end);
+    g.addEventListener('touchcancel', end);
+  }, {passive: true});
   const shellOf = gallery => gallery.closest('[data-r6-gallery-shell]');
   const update = gallery => {
     const shell = shellOf(gallery);
@@ -1345,6 +1396,8 @@
     if (!gallery) return;
     const slides = [...gallery.querySelectorAll(':scope > .medya')];
     const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : gallery.clientWidth;
+    const dir = Number(arrow.dataset.r6GalleryStep);
+    if ((dir < 0 && gallery.scrollLeft <= 1) || (dir > 0 && gallery.scrollLeft >= maxLeft(gallery) - 1)) { bounce(gallery, dir); return; }
     gallery.scrollBy({left: Number(arrow.dataset.r6GalleryStep) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   });
   document.addEventListener('dragstart', event => {
@@ -1368,13 +1421,18 @@
       try { drag.gallery.setPointerCapture(event.pointerId); } catch {}
     }
     event.preventDefault();
-    drag.gallery.scrollLeft = drag.left - dx;
+    const target = drag.left - dx;
+    const max = maxLeft(drag.gallery);
+    if (target < 0) { drag.gallery.scrollLeft = 0; stretch(drag.gallery, -target); }
+    else if (target > max) { drag.gallery.scrollLeft = max; stretch(drag.gallery, max - target); }
+    else { if (drag.gallery._stretched) stretch(drag.gallery, 0); drag.gallery.scrollLeft = target; }
   }, {capture:true, passive:false});
   function finish(event) {
     if (!drag || drag.id !== event.pointerId) return;
     const {gallery, moved, id} = drag;
     drag = null;
     gallery.classList.remove('r6-gallery-dragging');
+    release(gallery);
     if (gallery.hasPointerCapture(id)) gallery.releasePointerCapture(id);
     if (moved) {
       suppress = gallery;

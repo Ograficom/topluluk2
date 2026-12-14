@@ -648,36 +648,6 @@
     current();
   };
 
-  /* ---------- 10. Galeri: kaydırdıkça kenara giden görsel solar, küçülür; içindeki resim hafifçe kayar ---------- */
-  const initGalleryMotion = root => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    root.querySelectorAll('[data-r6-gallery]:not([data-r6-hareket])').forEach(track => {
-      track.dataset.r6Hareket = '1';
-      const slides = () => [...track.children].filter(el => el.matches('.medya'));
-      let frame = 0;
-      const update = () => {
-        frame = 0;
-        const box = track.getBoundingClientRect();
-        if (!box.width) return;
-        const center = box.left + box.width / 2;
-        slides().forEach(slide => {
-          const r = slide.getBoundingClientRect();
-          const visible = Math.max(0, Math.min(r.right, box.right) - Math.max(r.left, box.left)) / Math.max(1, r.width);
-          const offset = ((r.left + r.width / 2) - center) / box.width; // -1..1
-          slide.style.setProperty('--g-op', (0.3 + 0.7 * Math.pow(visible, 1.4)).toFixed(3));
-          slide.style.setProperty('--g-sc', (0.9 + 0.1 * visible).toFixed(3));
-          slide.style.setProperty('--g-px', (offset * -14).toFixed(2) + '%');
-          slide.classList.add('r6-g-hareket');
-        });
-      };
-      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-      track.addEventListener('scroll', schedule, { passive: true });
-      addEventListener('resize', schedule, { passive: true });
-      track.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', schedule, { once: true }); });
-      update();
-    });
-  };
-
   /* ---------- 10. Galeri hareketi: kaydırdıkça kareler ölçeklenir/solar, görsel paralaks kayar; altta çizgi
      göstergeler; masaüstünde fare galerinin üzerinde sağa-sola gidince kareler değişir ---------- */
   const galleryStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -757,7 +727,6 @@
     run(() => initSelects(document));
     run(initFrame);
     run(() => initGalleries(document));
-    run(() => initGalleryMotion(document));
     // "Yaz" penceresi sonradan yüklenir: yeni eklenen form için de kur.
     new MutationObserver(records => {
       if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]') || n.querySelector?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]'))))) {
@@ -765,9 +734,6 @@
       }
       if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-gallery]') || n.querySelector?.('[data-r6-gallery]'))))) {
         initGalleries(document);
-      }
-      if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-gallery]') || n.querySelector?.('[data-r6-gallery]'))))) {
-        initGalleryMotion(document);
       }
     }).observe(document.body, { childList: true, subtree: true });
   });
