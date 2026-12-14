@@ -128,7 +128,7 @@
 .ara-sonuc-kart:has(.r6-secim-liste:not([hidden])){overflow:visible}
 
 /* PRO profil fotoğrafı çerçevesi (App\Support\AvatarFrame; renkler Ayarlar > Tasarım'dan). Fotoğrafın kendi kutusu
-   içinde çizilir, yerleşimi değiştirmez: degrade halka (--c1 → --c2), kart renginde ince boşluk ve aynı renklerde parıltı. */
+   içinde çizilir, yerleşimi değiştirmez: degrade halka (--c1 → --c2) ve kart renginde ince boşluk; gölge yok. */
 [data-r6-cerceve]{
   --cg:clamp(1.5px,calc(var(--cs,40px) * .045),4px);
   --cr:clamp(2px,calc(var(--cs,40px) * .065),5px);
@@ -137,10 +137,11 @@
     linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,
     linear-gradient(135deg,var(--c1),var(--c2)) border-box!important;
   background-clip:content-box,padding-box,border-box!important;
-  object-fit:cover;
-  box-shadow:0 0 clamp(4px,calc(var(--cs,40px) * .22),18px) 0 color-mix(in srgb,var(--c2) 45%,transparent),
-    0 0 clamp(2px,calc(var(--cs,40px) * .08),8px) 0 color-mix(in srgb,var(--c1) 40%,transparent)!important}
+  object-fit:cover;object-position:center}
+/* Kapsayıcısı fotoğraftan küçükse (ör. üst çubuktaki hesap düğmesi) çerçeve kapsayıcıya sığar, ortalı kalır. */
+.ben > [data-r6-cerceve],.ben-k [data-r6-cerceve]{width:100%!important;height:100%!important}
 .yav.harf[data-r6-cerceve]{display:grid;place-items:center;line-height:1}
+.profil .buyuk[data-r6-cerceve]{box-shadow:none}
 .r6-cerceve-onizleme{display:flex;align-items:center;gap:18px;margin:4px 0 16px}
 .r6-cerceve-onizleme .yav{flex:none;margin-left:6px;width:64px;height:64px;border-radius:50%;object-fit:cover}
 .r6-cerceve-onizleme .ipucu{margin:0}

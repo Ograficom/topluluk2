@@ -14,14 +14,14 @@ final class AvatarFrame
 
     /** ad => [görünen ad, başlangıç rengi, bitiş rengi] */
     public const PRESETS = [
-        'buz' => ['Buz', '#8FDBFF', '#1E6BFF'],
-        'altin' => ['Altın', '#FFE38A', '#C27C0E'],
-        'gul' => ['Gül', '#FFB8CC', '#E0336F'],
-        'zumrut' => ['Zümrüt', '#9BF5C9', '#0F8F63'],
-        'ametist' => ['Ametist', '#DCC2FF', '#7A3BE6'],
-        'alev' => ['Alev', '#FFD066', '#F0302F'],
-        'aurora' => ['Aurora', '#4BEBD9', '#A25CFF'],
-        'gece' => ['Gece', '#9AA8FF', '#232A7A'],
+        'buz' => ['Buz', '#3CC4FF', '#1D5BFF'],
+        'altin' => ['Altın', '#F7C948', '#C27C0E'],
+        'gul' => ['Gül', '#FF7AA2', '#D6336C'],
+        'zumrut' => ['Zümrüt', '#3DDC97', '#0F8F63'],
+        'ametist' => ['Ametist', '#B388FF', '#6D28D9'],
+        'alev' => ['Alev', '#FFB224', '#EF2F2F'],
+        'aurora' => ['Aurora', '#2DD4BF', '#8B5CF6'],
+        'gece' => ['Gece', '#6C7BFF', '#1E2A78'],
     ];
 
     /** @return array{0:string,1:string}|null */
