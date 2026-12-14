@@ -6,10 +6,10 @@
 .yazar .ad > span{align-items:center}
 .yazar .ad span .r6-okuma-suresi{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:14px;height:18px;margin:0;padding:0;border:0;border-radius:9px;background:none;font:inherit;line-height:18px;color:var(--muted);flex:none;cursor:pointer;transition:background-color .15s,color .15s}
 .yazar .ad span .r6-okuma-suresi svg{display:block;flex:none;width:14px;height:14px}
-.yazar .ad span .r6-okuma-suresi[aria-expanded="true"]{padding:0 7px 0 5px;background:var(--chip);color:var(--ink)}
-.yazar .ad span .r6-okuma-suresi span{display:inline;overflow:visible}
+.yazar .ad span .r6-okuma-suresi[aria-expanded="true"]{color:var(--accent)}
+/* Süre, satırın taşmasını önlemek için simgenin altında küçük bir baloncukta açılır (konumu topluluk.js verir). */
+.yazar .ad span .r6-okuma-suresi span{position:fixed;z-index:45;display:block;padding:5px 9px;border-radius:9px;background:var(--ink,#0f172a);color:var(--card,#fff);font:500 12px/16px var(--font);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.16);pointer-events:none;animation:r6-okuma-ac .15s ease-out}
 .yazar .ad span .r6-okuma-suresi span[hidden]{display:none}
-.yazar .ad span .r6-okuma-suresi[aria-expanded="true"] span{animation:r6-okuma-ac .15s ease-out}
 @media (hover:hover){.yazar .ad span .r6-okuma-suresi:hover{color:var(--ink)}}
 /* Saat (düzenleme geçmişi) ve iğne simgeleri okuma süresiyle aynı aralıkta */
 /* Simgeler kendi boyutlarında, aralarında 3px: kutu boşluğu olmadan sıkı grup */

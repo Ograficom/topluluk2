@@ -205,17 +205,36 @@
     }
   });
 
-  /* ---------- Okuma süresi: saat simgesine basınca "2 dk okuma" görünür ---------- */
+  /* ---------- Okuma süresi: saat simgesine basınca "2 dk okuma" simgenin altında baloncukta görünür ---------- */
+  const closeReading = except => {
+    document.querySelectorAll('[data-r6-okuma-ac][aria-expanded="true"]').forEach(button => {
+      if (button === except) return;
+      button.setAttribute('aria-expanded', 'false');
+      const label = button.querySelector('span');
+      if (label) label.hidden = true;
+    });
+  };
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-r6-okuma-ac]');
-    if (!button) return;
+    if (!button) { closeReading(null); return; }
     event.preventDefault();
     event.stopPropagation();
+    closeReading(button);
     const label = button.querySelector('span');
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
-    if (label) label.hidden = !open;
+    if (!label) return;
+    label.hidden = !open;
+    if (!open) return;
+    const rect = button.getBoundingClientRect();
+    label.style.left = '0px';
+    label.style.top = '0px';
+    const width = label.offsetWidth;
+    label.style.left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2)) + 'px';
+    label.style.top = (rect.bottom + 6) + 'px';
   });
+  addEventListener('scroll', () => closeReading(null), { passive: true });
+  addEventListener('resize', () => closeReading(null), { passive: true });
 
   /* ---------- 4. Etkinlik / canlı tartışma ---------- */
   const initEvent = () => {
