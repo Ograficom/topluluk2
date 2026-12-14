@@ -278,3 +278,9 @@ html.r6-yenile-acik{overscroll-behavior-y:contain}
 .makale .r6-yazi-tarih{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 0;font:400 13px/18px var(--font);color:var(--muted)}
 .makale .r6-yazi-tarih a{color:var(--accent)}
 .makale .r6-kaynaklar-baslik{margin:18px 0 8px;font:500 16px/22px var(--font);color:var(--ink)}
+
+/* Mobilde "Kısaca" düğmesi yalnız simge: yanındaki ⋯ düğmesiyle aynı 28px yuvarlak */
+@media (max-width:700px){
+  .r6-summary-trigger{box-sizing:border-box;width:28px!important;min-width:28px!important;height:28px;padding:0!important;justify-content:center;gap:0!important}
+  .r6-summary-trigger .r6-summary-trigger-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
