@@ -157,19 +157,7 @@
         @include('posts._author', ['post' => $post, 'r6Menu' => true])
 
         <h1>{!! \App\Support\SpamWordMask::render($post->title) !!}</h1>
-        @php
-            // Görünür kesin tarihler: yayın ve (içerik gerçekten düzenlendiyse) son güncelleme.
-            $r6SaatDilimi = auth()->user()?->timezone ?: config('app.timezone');
-            $r6SonDuzenleme = $postLastEditedAt ?? null;
-        @endphp
-        @if ($post->published_at)
-            <p class="r6-yazi-tarih">
-                <span>Yayın: <time datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->copy()->setTimezone($r6SaatDilimi)->locale('tr')->translatedFormat('j F Y') }}</time></span>
-                @if ($r6SonDuzenleme && $r6SonDuzenleme->gt($post->published_at->copy()->addHour()))
-                    <span aria-hidden="true">·</span><span>Güncelleme: <time datetime="{{ $r6SonDuzenleme->toAtomString() }}">{{ $r6SonDuzenleme->copy()->setTimezone($r6SaatDilimi)->locale('tr')->translatedFormat('j F Y') }}</time></span>
-                @endif
-            </p>
-        @endif
+        {{-- Başlık altındaki "Yayın / Güncelleme" tarih satırı kaldırıldı (2026-12-14); tarihler JSON-LD'de duruyor. --}}
 
         @if (\App\Support\SchemaFeatures::has('posts', 'event_starts_at') && $post->event_starts_at)
             @include('posts._etkinlik', ['post' => $post])

@@ -154,8 +154,8 @@ class SeoImprovementsTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('<h2 id="r6-kaynaklar-baslik" class="r6-kaynaklar-baslik">Kaynaklar</h2>', $html);
         $this->assertStringContainsString('href="https://turkdunyasiansiklopedisi.gov.tr/rua"', $html);
-        $this->assertStringContainsString('Yayın: <time', $html);
-        $this->assertStringContainsString('Güncelleme: <time', $html);
+        // Başlık altındaki tarih satırı kaldırıldı (2026-12-14, Enes); tarihler yalnız yapılandırılmış veride.
+        $this->assertStringNotContainsString('Yayın: <time', $html);
         $this->assertStringContainsString('href="'.route('channels.show', $channel).'"', $html);
 
         $article = collect($this->jsonLd($html))->firstWhere('@type', 'BlogPosting');
