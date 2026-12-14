@@ -678,6 +678,74 @@
     });
   };
 
+  /* ---------- 10. Galeri hareketi: kaydırdıkça kareler ölçeklenir/solar, görsel paralaks kayar; altta çizgi
+     göstergeler; masaüstünde fare galerinin üzerinde sağa-sola gidince kareler değişir ---------- */
+  const galleryStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fineHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const initGalleries = scope => {
+    scope.querySelectorAll('[data-r6-gallery]:not([data-r6-hareket])').forEach(gallery => {
+      gallery.dataset.r6Hareket = '1';
+      const slides = [...gallery.querySelectorAll(':scope > .medya')];
+      if (slides.length < 2) return;
+      const shell = gallery.closest('[data-r6-gallery-shell]') || gallery.parentElement;
+      shell.classList.add('r6-galeri-hareket');
+      const bars = el('div', { class: 'r6-galeri-cizgi', 'aria-hidden': 'true' });
+      slides.forEach(() => bars.append(el('i')));
+      shell.append(bars);
+      let active = -1;
+      let frame = 0;
+      const paint = () => {
+        frame = 0;
+        const box = gallery.getBoundingClientRect();
+        const center = box.left + box.width / 2;
+        let best = 0, bestDistance = Infinity;
+        slides.forEach((slide, index) => {
+          const r = slide.getBoundingClientRect();
+          const d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - center) / Math.max(1, box.width)));
+          if (Math.abs(d) < bestDistance) { bestDistance = Math.abs(d); best = index; }
+          if (galleryStill) return;
+          const a = Math.abs(d);
+          slide.style.setProperty('--g-s', (1 - a * 0.1).toFixed(4));
+          slide.style.setProperty('--g-o', (1 - a * 0.45).toFixed(4));
+          slide.style.setProperty('--g-r', (d * -4).toFixed(3) + 'deg');
+          slide.style.setProperty('--g-p', (d * -22).toFixed(2) + 'px');
+        });
+        // Galeri sonuna gelindiyse son kare etkin sayılır.
+        if (gallery.scrollLeft >= gallery.scrollWidth - gallery.clientWidth - 2) best = slides.length - 1;
+        if (best !== active) {
+          active = best;
+          [...bars.children].forEach((bar, index) => {
+            bar.classList.toggle('etkin', index === best);
+            bar.classList.toggle('gecti', index < best);
+          });
+        }
+      };
+      const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
+      gallery.addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue, { passive: true });
+      paint();
+
+      if (fineHover) {
+        let lastX = null;
+        let target = -1;
+        shell.addEventListener('pointermove', event => {
+          if (event.pointerType !== 'mouse' || event.buttons) return;
+          if (event.target.closest('button, .sansur')) return;
+          if (lastX !== null && Math.abs(event.clientX - lastX) < 4) return;
+          lastX = event.clientX;
+          const r = gallery.getBoundingClientRect();
+          const index = Math.max(0, Math.min(slides.length - 1, Math.floor(((event.clientX - r.left) / Math.max(1, r.width)) * slides.length)));
+          if (index === target) return;
+          target = index;
+          const sr = slides[index].getBoundingClientRect();
+          const left = gallery.scrollLeft + (sr.left + sr.width / 2) - (r.left + r.width / 2);
+          gallery.scrollTo({ left: Math.max(0, left), behavior: galleryStill ? 'auto' : 'smooth' });
+        });
+        shell.addEventListener('pointerleave', () => { lastX = null; target = -1; });
+      }
+    });
+  };
+
   const ready = fn => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn());
   ready(() => {
     const run = fn => { try { fn(); } catch (error) { console.error(error); } };
@@ -688,11 +756,15 @@
     run(() => initComposer(document));
     run(() => initSelects(document));
     run(initFrame);
+    run(() => initGalleries(document));
     run(() => initGalleryMotion(document));
     // "Yaz" penceresi sonradan yüklenir: yeni eklenen form için de kur.
     new MutationObserver(records => {
       if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]') || n.querySelector?.('[data-r6-etkinlik-secim],[data-r6-baglanti-oneri]'))))) {
         initComposer(document);
+      }
+      if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-gallery]') || n.querySelector?.('[data-r6-gallery]'))))) {
+        initGalleries(document);
       }
       if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-r6-gallery]') || n.querySelector?.('[data-r6-gallery]'))))) {
         initGalleryMotion(document);

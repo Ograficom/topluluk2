@@ -156,3 +156,18 @@
 .galeri > .medya.r6-g-hareket{opacity:var(--g-op,1);transform:scale(var(--g-sc,1));transform-origin:center;will-change:opacity,transform;overflow:hidden;border-radius:var(--r-img,14px)}
 .galeri > .medya.r6-g-hareket > img{transform:translateX(var(--g-px,0)) scale(1.12);will-change:transform}
 @media (prefers-reduced-motion:reduce){.galeri > .medya.r6-g-hareket,.galeri > .medya.r6-g-hareket > img{opacity:1;transform:none}}
+
+/* Galeri hareketi (topluluk.js §10): ortadaki kare tam, yanlara gidenler hafif küçülüp solar ve döner;
+   görsel karenin içinde ters yöne kayar (paralaks). Altta Instagram benzeri çizgi göstergeler. */
+.r6-galeri-hareket .galeri > .medya{overflow:hidden;border-radius:var(--r-img,12px);transform:perspective(900px) rotateY(var(--g-r,0deg)) scale(var(--g-s,1));opacity:var(--g-o,1);transform-origin:center;will-change:transform,opacity;transition:opacity .12s linear}
+.r6-galeri-hareket .galeri > .medya > img.post__media-image{transform:translateX(var(--g-p,0px)) scale(1.08);transition:transform .08s linear}
+.r6-galeri-hareket .galeri.r6-gallery-dragging > .medya,.r6-galeri-hareket .galeri.r6-gallery-dragging > .medya > img{transition:none}
+.r6-galeri-cizgi{position:absolute;left:50%;bottom:12px;z-index:3;display:flex;gap:4px;width:min(180px,46%);transform:translateX(-50%);pointer-events:none;opacity:.95}
+.r6-galeri-cizgi i{position:relative;flex:1;height:3px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.4);box-shadow:0 0 3px rgba(0,0,0,.25)}
+.r6-galeri-cizgi i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.r6-galeri-cizgi i.gecti::after,.r6-galeri-cizgi i.etkin::after{transform:scaleX(1)}
+.r6-galeri-cizgi i.gecti::after{opacity:.75}
+@media (prefers-reduced-motion:reduce){
+  .r6-galeri-hareket .galeri > .medya,.r6-galeri-hareket .galeri > .medya > img.post__media-image{transform:none;opacity:1}
+  .r6-galeri-cizgi i::after{transition:none}
+}
