@@ -6,7 +6,6 @@
 
 @section('content')
     <section class="kart giris-k">
-        <div class="ikon-b"><x-redesign.icon name="key-round" /></div>
         <h1>Şifremi unuttum</h1>
         <p class="alt-y">Hesabına bağlı e-posta adresine sıfırlama bağlantısı gönderelim.</p>
         @include('auth._errors')

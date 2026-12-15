@@ -7,7 +7,6 @@
 @section('content')
     <form class="kart giris-k" action="{{ route('register.store') }}" method="POST">
         @csrf
-        @include('auth._logo')
         <h1>Hesap oluştur</h1>
         <p class="alt-y">{{ \App\Models\SiteSetting::current()?->brand_name ?? 'OgraFi' }} topluluğuna katıl ve tüm özelliklere eriş. Kayıt sırasında sorun yaşarsan <a href="{{ route('contacts') }}">destek ekibine</a> ulaş.</p>
         @include('auth._errors')

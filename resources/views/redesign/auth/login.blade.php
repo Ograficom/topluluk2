@@ -6,7 +6,6 @@
 
 @section('content')
     <section class="kart giris-k">
-        @include('auth._logo')
 
     @if (!empty($accountLogin) && auth()->check())
         @if (($savedProfiles ?? collect([auth()->user()]))->count() > 1)
