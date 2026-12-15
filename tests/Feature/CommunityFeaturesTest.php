@@ -109,18 +109,15 @@ class CommunityFeaturesTest extends TestCase
         ]))->assertSessionHasErrors('event_starts_at');
     }
 
-    public function test_support_link_is_saved_only_as_https_and_shown_under_posts(): void
+    public function test_support_link_is_no_longer_saved_or_shown(): void
     {
         $author = User::factory()->create();
-        $base = ['full_name' => 'Yazar Kişi'];
-        $this->actingAs($author)->patch(route('settings.profile.update'), $base + ['support_url' => 'http://ornek.com/destek'])
-            ->assertSessionHasErrors('support_url');
-        $this->actingAs($author)->patch(route('settings.profile.update'), $base + ['support_url' => 'https://ornek.com/destek'])
+        $this->actingAs($author)->patch(route('settings.profile.update'), ['full_name' => 'Yazar Kişi', 'support_url' => 'https://ornek.com/destek'])
             ->assertSessionHasNoErrors();
-        $this->assertSame('https://ornek.com/destek', $author->fresh()->support_url);
+        $this->assertNull($author->fresh()->support_url);
 
         $post = $this->publishedPost($author->fresh());
-        $this->get(route('posts.show', $post))->assertOk()->assertSee('Yazarı destekle')->assertSee('https://ornek.com/destek');
+        $this->get(route('posts.show', $post))->assertOk()->assertDontSee('Yazarı destekle');
     }
 
     public function test_contributor_role_cannot_edit_but_editor_can(): void

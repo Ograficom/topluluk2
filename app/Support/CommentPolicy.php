@@ -6,7 +6,7 @@ use App\Models\Post;
 use App\Models\User;
 
 /**
- * Yorum izni (Ayarlar > Blog ayarları > Yorumlar): yazar yazılarına kimin yorum yapabileceğini seçer.
+ * Yorum izni (Ayarlar > Hesap ayarları > Yorumlar): yazar yazılarına kimin yorum yapabileceğini seçer.
  * Yazar kendisi ve yöneticiler her zaman yorum yapabilir. Sütun yoksa (göç çalışmadıysa) herkes yapabilir.
  */
 final class CommentPolicy

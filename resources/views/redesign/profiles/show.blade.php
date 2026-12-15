@@ -668,7 +668,7 @@
         </script>
     @endif
     <section class="kart profil">
-        {{-- Kapak fotoğrafı: Ayarlar > Blog ayarları (users.cover_path); yoksa düz bant --}}
+        {{-- Kapak fotoğrafı: Ayarlar > Hesap ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
             @if ($r6Me)
                 <form class="r6-cover-upload" method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">

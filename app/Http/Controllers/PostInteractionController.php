@@ -148,7 +148,7 @@ class PostInteractionController extends Controller
     public function comment(Request $request, Post $post): RedirectResponse
     {
         $this->ensurePublished($post);
-        // Ayarlar > Blog ayarları > Yorumlar: yazar yorumları kapattıysa ya da yalnız takipçilerine açtıysa.
+        // Ayarlar > Hesap ayarları > Yorumlar: yazar yorumları kapattıysa ya da yalnız takipçilerine açtıysa.
         if (! \App\Support\CommentPolicy::allows($request->user(), $post)) {
             throw ValidationException::withMessages(['body' => \App\Support\CommentPolicy::reason($post) ?? 'Bu yazıya yorum yapamazsın.']);
         }

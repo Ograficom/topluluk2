@@ -396,10 +396,6 @@
         @endif
 
         @unless ($isPreview ?? false)
-            @include('posts._destek-cevrimdisi', ['post' => $post])
-        @endunless
-
-        @unless ($isPreview ?? false)
         @include('posts._reactions', ['post' => $post])
         @include('posts._yuzen', ['post' => $post])
         @include('posts._interactions', ['post' => $post, 'showPostStatistics' => true])
@@ -417,7 +413,7 @@
         @endphp
         @auth
             @unless ($r6YorumIzni)
-                {{-- Ayarlar > Blog ayarları > Yorumlar: yazar yorumları kapattı ya da yalnız takipçilerine açtı. --}}
+                {{-- Ayarlar > Hesap ayarları > Yorumlar: yazar yorumları kapattı ya da yalnız takipçilerine açtı. --}}
                 <p class="yaz-kutu kapali"><x-redesign.icon name="message-circle-off" />{{ \App\Support\CommentPolicy::reason($post) ?? 'Bu yazıya yorum yapamazsın.' }}</p>
             @else
             {{-- dtf gibi tek alan: yazdıkça büyür; içinde görsel, GIF ve @ düğmeleri; yazı ya da ek olunca yuvarlak gönder düğmesi.
