@@ -25,6 +25,9 @@
                 <x-repost-icon :name="$network" size="16" class="color-gray" />
             </a>
         @endforeach
+        <a class="btn btn-sm btn-secondary btn-square" href="https://brandfetch.com/ografi.com" aria-label="Brand assets on Brandfetch" target="_blank" rel="noopener">
+            <x-repost-icon name="brandfetch" size="16" class="color-gray" />
+        </a>
     </nav>
 
     @include('layouts._store-buttons')
