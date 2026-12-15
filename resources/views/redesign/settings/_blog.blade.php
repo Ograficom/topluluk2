@@ -6,36 +6,37 @@
     <form method="POST" action="{{ route('settings.profile.update') }}" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
+        {{-- Profil görünümü: kapak (users.cover_path) + üstüne binen profil fotoğrafı; ikisi de bu formla kaydedilir (SettingsController@updateProfile). --}}
         <div class="alan">
-            <div class="dosya">
-                <span class="onizleme yuvarlak-o" data-r6-onizleme><x-redesign.avatar :user="$user" :size="72" /></span>
-                <div class="bilgi">
-                    <b>Profil fotoğrafı</b>
-                    <span>{{ $user->isPro() ? 'JPG, PNG (2 MB); GIF veya video (en fazla 5 saniye, 10 MB)' : 'JPG, PNG (2 MB). Hareketli profil PRO üyelerine özeldir.' }}</span>
-                    <div class="secs">
-                        <label class="gri"><x-redesign.icon name="image-plus" />{{ $user->isPro() ? 'Fotoğraf / video seç' : 'Fotoğraf seç' }}<input type="file" name="avatar" accept="{{ $user->isPro() ? 'image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png' }}" data-r6-dosya></label>
-                        <span data-r6-dosya-ad>Dosya seçilmedi</span>
-                        @if ($user->avatar_path)
-                            <label class="onay"><input type="checkbox" name="delete_avatar" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Fotoğrafı kaldır</label>
-                        @endif
+            <div class="et">Profil görünümü<small>kapak ve profil fotoğrafı</small></div>
+            <div class="pg-kart">
+                <div class="dosya pg-kapak">
+                    <span class="pg-kapak-o" data-r6-onizleme>@if ($user->coverUrl())<img src="{{ $user->coverUrl() }}" alt="">@endif</span>
+                    <div class="secs pg-kapak-dug">
+                        <label class="gri"><x-redesign.icon name="image-plus" />{{ $user->coverUrl() ? 'Kapağı değiştir' : 'Kapak ekle' }}<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-r6-dosya aria-label="Kapak fotoğrafı seç"></label>
+                        <span class="pg-dosya-ad" data-r6-dosya-ad></span>
                     </div>
                 </div>
-            </div>
-        </div>
-        {{-- Kapak fotoğrafı: profilin üstündeki bant (users.cover_path). Aynı formla kaydedilir (SettingsController@updateProfile). --}}
-        <div class="alan">
-            <div class="dosya kapak-sec">
-                <span class="onizleme kapak-o" data-r6-onizleme>@if ($user->coverUrl())<img src="{{ $user->coverUrl() }}" alt="">@endif</span>
-                <div class="bilgi">
-                    <b>Kapak fotoğrafı</b>
-                    <span>Profilinin üstünde görünür. JPG, PNG veya WEBP, en fazla 4 MB; en iyisi 1280 × 400</span>
+                <div class="dosya pg-avatar">
+                    <span class="pg-avatar-o" data-r6-onizleme><x-redesign.avatar :user="$user" :size="96" /></span>
                     <div class="secs">
-                        <label class="gri"><x-redesign.icon name="image-plus" />Kapak seç<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-r6-dosya></label>
-                        <span data-r6-dosya-ad>Dosya seçilmedi</span>
-                        @if ($user->cover_path ?? null)
-                            <label class="onay"><input type="checkbox" name="delete_cover" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Kapağı kaldır</label>
-                        @endif
+                        <label class="pg-avatar-dug" title="{{ $user->isPro() ? 'Fotoğraf / video seç' : 'Fotoğraf seç' }}"><x-redesign.icon name="camera" /><input type="file" name="avatar" accept="{{ $user->isPro() ? 'image/jpeg,image/png,image/gif,video/mp4,video/quicktime,video/webm' : 'image/jpeg,image/png' }}" data-r6-dosya aria-label="{{ $user->isPro() ? 'Profil fotoğrafı ya da videosu seç' : 'Profil fotoğrafı seç' }}"></label>
+                        <span class="pg-dosya-ad" data-r6-dosya-ad></span>
                     </div>
+                </div>
+                <div class="pg-alt">
+                    <p><b>Profil fotoğrafı:</b> {{ $user->isPro() ? 'JPG, PNG (2 MB); GIF veya video (en fazla 5 saniye, 10 MB)' : 'JPG, PNG (2 MB). Hareketli profil PRO üyelerine özeldir.' }}</p>
+                    <p><b>Kapak:</b> JPG, PNG veya WEBP, en fazla 4 MB · en iyi boyut 1280 × 400</p>
+                    @if ($user->avatar_path || ($user->cover_path ?? null))
+                        <div class="pg-kaldir">
+                            @if ($user->avatar_path)
+                                <label class="onay"><input type="checkbox" name="delete_avatar" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Fotoğrafı kaldır</label>
+                            @endif
+                            @if ($user->cover_path ?? null)
+                                <label class="onay"><input type="checkbox" name="delete_cover" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Kapağı kaldır</label>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
