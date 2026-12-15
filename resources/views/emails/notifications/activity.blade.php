@@ -68,6 +68,11 @@
     };
     $isSecurity = ($category ?? null) === 'security';
     $headline = filled($notificationTitle ?? null) ? $notificationTitle : $kind['eyebrow'];
+    $post = $post ?? null;
+    if ($post) {
+        $headline = filled($post['author']) ? $post['author'].' yeni bir yazı yayınladı' : 'Yeni yazı yayınlandı';
+        $summary = $post['title'];
+    }
 @endphp
 @extends('emails.layouts.ografi')
 
@@ -77,6 +82,46 @@
 @section('footer_note', 'Bu e-postayı Ayarlar › Bildirimler’de '.$kind['why'].' açtığın için aldın.')
 
 @section('content')
+@if ($post)
+    {{-- Yeni yazı: kapak, kanal, başlık, özet ve yazarla yazı kartı --}}
+    <x-mail.heading>{{ $headline }}</x-mail.heading>
+    <x-mail.text :muted="true">Merhaba {{ $recipientName }}, takip ettiklerinden yeni bir yazı var.</x-mail.text>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="og-chip" style="margin:8px 0 24px;border:1px solid #E5E5E5;border-radius:20px;border-collapse:separate;overflow:hidden;">
+        @if (filled($post['cover']))
+            <tr>
+                <td style="padding:0;line-height:0;font-size:0;">
+                    <a href="{{ $target }}" target="_blank" style="text-decoration:none;"><img src="{{ $post['cover'] }}" alt="{{ $post['title'] }}" width="560" style="display:block;width:100%;max-width:100%;height:auto;max-height:300px;object-fit:cover;border:0;border-radius:20px 20px 0 0;"></a>
+                </td>
+            </tr>
+        @endif
+        <tr>
+            <td style="padding:20px 22px 22px;">
+                @if (filled($post['channel']) || filled($post['reading']))
+                    <p class="og-link" style="margin:0 0 8px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:#0B5DD7;">{{ collect([$post['channel'], $post['reading']])->filter()->implode(' · ') }}</p>
+                @endif
+                <a href="{{ $target }}" target="_blank" class="og-ink" style="display:block;margin:0 0 8px;font-size:20px;line-height:27px;font-weight:700;letter-spacing:-.3px;color:#000000;text-decoration:none;">{{ $post['title'] }}</a>
+                @if (filled($post['excerpt']))
+                    <p class="og-muted" style="margin:0 0 16px;font-size:15px;line-height:23px;color:#595959;">{{ $post['excerpt'] }}</p>
+                @endif
+                @if (filled($post['author']))
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">
+                        <tr>
+                            @if (filled($post['avatar']))
+                                <td valign="middle" style="padding-right:10px;"><img src="{{ $post['avatar'] }}" alt="" width="32" height="32" style="display:block;width:32px;height:32px;border-radius:16px;border:0;object-fit:cover;"></td>
+                            @endif
+                            <td valign="middle" class="og-ink" style="font-size:14px;line-height:18px;font-weight:600;color:#000000;">{{ $post['author'] }}<br><span class="og-muted" style="font-size:12px;font-weight:400;color:#595959;">{{ $sentAt }}</span></td>
+                        </tr>
+                    </table>
+                @endif
+            </td>
+        </tr>
+    </table>
+
+    <x-mail.button :url="$target">Yazıyı oku</x-mail.button>
+    <x-mail.divider />
+    <x-mail.link-fallback :url="$target" />
+@else
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;">
         <tr>
             <td width="48" height="48" align="center" valign="middle" style="width:48px;height:48px;border-radius:24px;background:{{ $chip[0] }};color:{{ $chip[1] }};font-size:22px;line-height:48px;font-weight:700;">{{ $kind['icon'] }}</td>
@@ -111,4 +156,5 @@
 
     <x-mail.divider />
     <x-mail.link-fallback :url="$target" />
+@endif
 @endsection

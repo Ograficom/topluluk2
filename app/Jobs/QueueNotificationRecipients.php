@@ -22,6 +22,8 @@ class QueueNotificationRecipients implements ShouldQueue
         public string $url,
         public ?array $recipientIds = null,
         public ?int $maxUserId = null,
+        public ?string $senderName = null,
+        public ?int $postId = null,
     ) {}
 
     public function handle(): void
@@ -43,6 +45,7 @@ class QueueNotificationRecipients implements ShouldQueue
             foreach ($users as $user) {
                 Bus::dispatch(new DeliverUserNotification(
                     $user->id, $this->category, $this->title, $this->message, $this->url,
+                    $this->senderName, $this->postId,
                 ));
             }
         });

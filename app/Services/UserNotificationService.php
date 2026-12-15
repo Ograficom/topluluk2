@@ -19,12 +19,13 @@ class UserNotificationService
         string $url,
         ?string $senderName = null,
         ?string $mailSummary = null,
+        ?int $postId = null,
     ): void {
         if (! in_array($category, ['replies', 'likes', 'posts', 'announcements', 'followers', 'messages', 'mentions', 'security'], true)) {
             throw new \InvalidArgumentException('Unknown notification category: '.$category);
         }
 
-        $notification = new SiteActivityNotification($title, $message, $url, null, $category, $senderName, $mailSummary);
+        $notification = new SiteActivityNotification($title, $message, $url, null, $category, $senderName, $mailSummary, $postId);
         $notification->id = (string) Str::uuid();
 
         try {

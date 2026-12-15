@@ -46,6 +46,8 @@ class PostPublicationAnnouncer
                     $author->displayName().' yeni bir yazı yayınladı: '.$post->title,
                     route('posts.show', $post),
                     recipientIds: $recipientIds,
+                    senderName: $author->displayName(),
+                    postId: (int) $post->id,
                 ));
             }
         } catch (\Throwable $exception) {

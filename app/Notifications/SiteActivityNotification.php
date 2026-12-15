@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\NotificationSystemSetting;
 use App\Models\MailSetting;
+use App\Models\Post;
 use App\Models\SiteSetting;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
@@ -11,6 +12,7 @@ use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 class SiteActivityNotification extends Notification
@@ -23,6 +25,7 @@ class SiteActivityNotification extends Notification
         public readonly ?string $category = null,
         public readonly ?string $senderName = null,
         public readonly ?string $mailSummary = null,
+        public readonly ?int $postId = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -148,13 +151,50 @@ class SiteActivityNotification extends Notification
             ->view('emails.notifications.activity', [
                 'recipientName' => $notifiable->displayName(),
                 'senderName' => $this->senderName ?: 'OgraFi',
-                'summary' => $this->mailSummary ?: 'Hesabında yeni bir etkinlik var.',
+                // Özet verilmediyse bildirimin kendi metni gösterilir (genel "yeni etkinlik" yazısı yerine).
+                'summary' => $this->mailSummary ?: ($this->message ?: 'Hesabında yeni bir etkinlik var.'),
                 'sentAt' => now()->timezone(config('app.timezone'))->locale('tr')->translatedFormat('d F Y, H:i'),
                 'target' => $target,
                 'siteName' => $siteName,
                 'logoUrl' => $logoUrl,
                 'category' => $this->category,
                 'notificationTitle' => $this->title,
+                'post' => $this->mailPost(),
             ]);
+    }
+
+    /**
+     * Yeni yazı e-postasındaki yazı kartı. Yayında olmayan, arkadaşlara özel ya da silinmiş yazıda null döner;
+     * şablon o zaman düz bildirim düzenine geçer. 18+ yazının kapak görseli e-postaya konmaz.
+     *
+     * @return array{title: string, excerpt: ?string, cover: ?string, author: ?string, avatar: ?string, channel: ?string, reading: ?string}|null
+     */
+    private function mailPost(): ?array
+    {
+        if ($this->postId === null || $this->category !== 'posts') return null;
+
+        try {
+            $post = Post::query()->with(['user', 'channel'])->find($this->postId);
+            if (! $post || ! $post->is_published || $post->audience === 'friends') return null;
+
+            $absolute = fn (?string $url) => filled($url) ? (str_starts_with($url, 'http') ? $url : url($url)) : null;
+            $excerpt = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($post->excerpt ?: $post->meta_description))));
+            $avatar = $post->user?->avatarUrl();
+
+            return [
+                'title' => (string) $post->title,
+                'excerpt' => $excerpt !== '' ? Str::limit($excerpt, 180) : null,
+                'cover' => $post->is_adult ? null : $absolute($post->coverImageUrl()),
+                'author' => $post->user?->displayName(),
+                // SVG varsayılan avatarlar çoğu e-posta istemcisinde görünmez.
+                'avatar' => filled($avatar) && ! str_ends_with(strtolower((string) parse_url($avatar, PHP_URL_PATH)), '.svg') ? $absolute($avatar) : null,
+                'channel' => $post->channel?->name,
+                'reading' => \App\Support\ReadingTime::label($post),
+            ];
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
     }
 }

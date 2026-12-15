@@ -22,6 +22,8 @@ class DeliverUserNotification implements ShouldQueue
         public string $title,
         public string $message,
         public string $url,
+        public ?string $senderName = null,
+        public ?int $postId = null,
     ) {}
 
     public function handle(): void
@@ -33,6 +35,6 @@ class DeliverUserNotification implements ShouldQueue
 
         // SMTP settings can change while a queue worker is running.
         Mail::purge('smtp');
-        UserNotificationService::send($recipient, $this->category, $this->title, $this->message, $this->url);
+        UserNotificationService::send($recipient, $this->category, $this->title, $this->message, $this->url, $this->senderName ?? null, null, $this->postId ?? null);
     }
 }
