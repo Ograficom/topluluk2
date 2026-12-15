@@ -34,6 +34,7 @@ class SettingsController extends Controller
             'socialAccounts' => $user->socialAccounts()->get()->keyBy('provider'),
             'googleLoginAvailable' => SiteSetting::current()?->isGoogleLoginEnabled() ?? false,
             'yandexLoginAvailable' => SiteSetting::current()?->isYandexLoginEnabled() ?? false,
+            'facebookLoginAvailable' => SiteSetting::current()?->isFacebookLoginEnabled() ?? false,
             'activeTab' => in_array($activeTab, self::TABS, true) ? $activeTab : 'profile',
             'timezones' => timezone_identifiers_list(),
             'vapidPublicKey' => config('webpush.public_key'),

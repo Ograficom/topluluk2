@@ -1,0 +1,81 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SiteSetting;
+use App\Models\SocialAccount;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class FacebookLoginTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function enableFacebook(): void
+    {
+        $settings = SiteSetting::current() ?? new SiteSetting;
+        $settings->id = 1;
+        $settings->forceFill([
+            'facebook_login_enabled' => true,
+            'facebook_client_id' => '123456',
+            'facebook_client_secret' => 'gizli',
+        ])->save();
+    }
+
+    public function test_kapaliyken_facebook_girisi_kullanilamaz(): void
+    {
+        $this->get(route('oauth.redirect', ['provider' => 'facebook']))->assertRedirect(route('login'));
+    }
+
+    public function test_facebook_izin_ekranina_yonlendirir(): void
+    {
+        $this->enableFacebook();
+
+        $response = $this->get(route('oauth.redirect', ['provider' => 'facebook']));
+
+        $location = $response->headers->get('Location');
+        $this->assertStringStartsWith('https://www.facebook.com/', $location);
+        $this->assertStringContainsString('client_id=123456', $location);
+        $this->assertStringContainsString('scope=email%2Cpublic_profile', $location);
+        $this->assertStringContainsString(urlencode(route('oauth.callback', ['provider' => 'facebook'])), $location);
+    }
+
+    public function test_facebook_ile_yeni_hesap_acilir(): void
+    {
+        $this->enableFacebook();
+        Http::fake([
+            'graph.facebook.com/*/oauth/access_token*' => Http::response(['access_token' => 'tok']),
+            'graph.facebook.com/*/me*' => Http::response([
+                'id' => '998877', 'name' => 'Ayşe Yılmaz', 'email' => 'ayse@example.com',
+                'picture' => ['data' => ['url' => 'https://example.com/a.jpg', 'is_silhouette' => false]],
+            ]),
+        ]);
+
+        $this->withSession(['oauth_state_facebook' => 'durum'])
+            ->get(route('oauth.callback', ['provider' => 'facebook', 'state' => 'durum', 'code' => 'kod']))
+            ->assertRedirect();
+
+        $user = User::query()->where('email', 'ayse@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue(SocialAccount::query()->where('provider', 'facebook')->where('provider_user_id', '998877')->where('user_id', $user->id)->exists());
+    }
+
+    public function test_eposta_paylasilmazsa_hesap_acilmaz(): void
+    {
+        $this->enableFacebook();
+        Http::fake([
+            'graph.facebook.com/*/oauth/access_token*' => Http::response(['access_token' => 'tok']),
+            'graph.facebook.com/*/me*' => Http::response(['id' => '1', 'name' => 'X']),
+        ]);
+
+        $this->withSession(['oauth_state_facebook' => 'durum'])
+            ->get(route('oauth.callback', ['provider' => 'facebook', 'state' => 'durum', 'code' => 'kod']))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('social');
+
+        $this->assertGuest();
+    }
+}

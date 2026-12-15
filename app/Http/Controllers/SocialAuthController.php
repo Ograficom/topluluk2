@@ -14,17 +14,17 @@ use Throwable;
 
 class SocialAuthController extends Controller
 {
+    private const PROVIDERS = ['google', 'yandex', 'facebook'];
+
+    private const PROVIDER_NAMES = ['google' => 'Google', 'yandex' => 'Yandex', 'facebook' => 'Facebook'];
 
     public function linkRedirect(Request $request, string $provider): RedirectResponse
     {
-        abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
+        abort_unless(in_array($provider, self::PROVIDERS, true), 404);
 
         $settings = SiteSetting::current();
-        $enabled = $provider === 'google'
-            ? $settings?->isGoogleLoginEnabled()
-            : $settings?->isYandexLoginEnabled();
 
-        if (! $enabled) {
+        if (! $settings?->isSocialLoginEnabled($provider)) {
             return redirect()->route('settings.edit', ['tab' => 'security'])
                 ->with('activeTab', 'security')
                 ->withErrors(['social' => 'Bu bağlantı yöntemi şu anda kullanılamıyor.']);
@@ -33,33 +33,15 @@ class SocialAuthController extends Controller
         $state = Str::random(48);
         $request->session()->put('oauth_link_state_'.$provider, $state);
 
-        $query = [
-            'client_id' => $provider === 'google' ? $settings->google_client_id : $settings->yandex_client_id,
-            'redirect_uri' => route('oauth.callback', ['provider' => $provider]),
-            'response_type' => 'code',
-            'state' => $state,
-        ];
-
-        if ($provider === 'google') {
-            $query['scope'] = 'openid email profile';
-            $query['prompt'] = 'select_account';
-
-            return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($query));
-        }
-
-        $query['scope'] = 'login:email login:info';
-
-        return redirect()->away('https://oauth.yandex.com/authorize?'.http_build_query($query));
+        return redirect()->away($this->authorizeUrl($provider, $settings, $state));
     }
 
     public function linkCallback(Request $request, string $provider): RedirectResponse
     {
-        abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
+        abort_unless(in_array($provider, self::PROVIDERS, true), 404);
 
         $settings = SiteSetting::current();
-        $enabled = $provider === 'google'
-            ? $settings?->isGoogleLoginEnabled()
-            : $settings?->isYandexLoginEnabled();
+        $enabled = (bool) $settings?->isSocialLoginEnabled($provider);
 
         $expectedState = (string) $request->session()->pull('oauth_link_state_'.$provider);
         $receivedState = (string) $request->query('state');
@@ -77,26 +59,7 @@ class SocialAuthController extends Controller
         }
 
         try {
-            $token = Http::asForm()->acceptJson()->post(
-                $provider === 'google' ? 'https://oauth2.googleapis.com/token' : 'https://oauth.yandex.com/token',
-                [
-                    'grant_type' => 'authorization_code',
-                    'code' => $request->query('code'),
-                    'client_id' => $provider === 'google' ? $settings->google_client_id : $settings->yandex_client_id,
-                    'client_secret' => $provider === 'google' ? $settings->google_client_secret : $settings->yandex_client_secret,
-                    'redirect_uri' => route('oauth.link.callback', ['provider' => $provider]),
-                ],
-            )->throw()->json();
-
-            $profileRequest = $provider === 'google'
-                ? Http::withToken($token['access_token'] ?? '')
-                : Http::withHeaders(['Authorization' => 'OAuth '.($token['access_token'] ?? '')]);
-
-            $profile = $profileRequest->acceptJson()->get(
-                $provider === 'google'
-                    ? 'https://openidconnect.googleapis.com/v1/userinfo'
-                    : 'https://login.yandex.ru/info?format=json'
-            )->throw()->json();
+            $identity = $this->fetchIdentity($provider, $settings, (string) $request->query('code'));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -105,15 +68,9 @@ class SocialAuthController extends Controller
                 ->withErrors(['social' => 'Sağlayıcıdan hesap bilgileri alınamadı. Daha sonra tekrar deneyin.']);
         }
 
-        $providerUserId = $provider === 'google' ? ($profile['sub'] ?? null) : ($profile['id'] ?? null);
-        $providerEmail = $provider === 'google'
-            ? (($profile['email_verified'] ?? false) ? ($profile['email'] ?? null) : null)
-            : ($profile['default_email'] ?? null);
-        $providerAvatarUrl = $provider === 'google'
-            ? ($profile['picture'] ?? null)
-            : (filled($profile['default_avatar_id'] ?? null)
-                ? 'https://avatars.yandex.net/get-yapic/'.$profile['default_avatar_id'].'/islands-200'
-                : null);
+        $providerUserId = $identity['id'];
+        $providerEmail = $identity['email'];
+        $providerAvatarUrl = $identity['avatar'];
 
         if (! filled($providerUserId)) {
             return redirect()->route('settings.edit', ['tab' => 'security'])
@@ -136,7 +93,7 @@ class SocialAuthController extends Controller
         if ($alreadyLinked && (string) $alreadyLinked->provider_user_id !== (string) $providerUserId) {
             return redirect()->route('settings.edit', ['tab' => 'security'])
                 ->with('activeTab', 'security')
-                ->withErrors(['social' => 'Önce mevcut '.$provider.' bağlantısını kaldırın.']);
+                ->withErrors(['social' => 'Önce mevcut '.self::PROVIDER_NAMES[$provider].' bağlantısını kaldırın.']);
         }
 
         if (! $existing) {
@@ -156,12 +113,12 @@ class SocialAuthController extends Controller
 
         return redirect()->route('settings.edit', ['tab' => 'security'])
             ->with('activeTab', 'security')
-            ->with('status', ucfirst($provider).' hesabınız OgraFi hesabınıza bağlandı.');
+            ->with('status', self::PROVIDER_NAMES[$provider].' hesabınız OgraFi hesabınıza bağlandı.');
     }
 
     public function unlink(Request $request, string $provider): RedirectResponse
     {
-        abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
+        abort_unless(in_array($provider, self::PROVIDERS, true), 404);
 
         $account = $request->user()->socialAccounts()->where('provider', $provider)->first();
 
@@ -175,7 +132,7 @@ class SocialAuthController extends Controller
 
         return redirect()->route('settings.edit', ['tab' => 'security'])
             ->with('activeTab', 'security')
-            ->with('status', ucfirst($provider).' bağlantısı kaldırıldı.');
+            ->with('status', self::PROVIDER_NAMES[$provider].' bağlantısı kaldırıldı.');
     }
 
     public function accountRedirect(Request $request, string $provider): RedirectResponse
@@ -189,36 +146,18 @@ class SocialAuthController extends Controller
 
     public function redirect(Request $request, string $provider): RedirectResponse
     {
-        abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
+        abort_unless(in_array($provider, self::PROVIDERS, true), 404);
 
         $settings = SiteSetting::current();
-        $enabled = $provider === 'google'
-            ? $settings?->isGoogleLoginEnabled()
-            : $settings?->isYandexLoginEnabled();
 
-        if (! $enabled) {
+        if (! $settings?->isSocialLoginEnabled($provider)) {
             return redirect()->route('login')->withErrors(['social' => 'Bu giriş yöntemi şu anda kullanılamıyor.']);
         }
 
         $state = Str::random(48);
         $request->session()->put('oauth_state_'.$provider, $state);
-        $query = [
-            'client_id' => $provider === 'google' ? $settings->google_client_id : $settings->yandex_client_id,
-            'redirect_uri' => route('oauth.callback', ['provider' => $provider]),
-            'response_type' => 'code',
-            'state' => $state,
-        ];
 
-        if ($provider === 'google') {
-            $query['scope'] = 'openid email profile';
-            $query['prompt'] = 'select_account';
-
-            return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($query));
-        }
-
-        $query['scope'] = 'login:email login:info';
-
-        return redirect()->away('https://oauth.yandex.com/authorize?'.http_build_query($query));
+        return redirect()->away($this->authorizeUrl($provider, $settings, $state));
     }
 
     public function callback(Request $request, string $provider): RedirectResponse
@@ -227,7 +166,7 @@ class SocialAuthController extends Controller
             return $this->linkCallback($request, $provider);
         }
 
-        abort_unless(in_array($provider, ['google', 'yandex'], true), 404);
+        abort_unless(in_array($provider, self::PROVIDERS, true), 404);
 
         $addingUser = $request->session()->pull('oauth_add_account_'.$provider);
         $expectedState = (string) $request->session()->pull('oauth_state_'.$provider);
@@ -242,47 +181,127 @@ class SocialAuthController extends Controller
         }
 
         $settings = SiteSetting::current();
-        $enabled = $provider === 'google'
-            ? $settings?->isGoogleLoginEnabled()
-            : $settings?->isYandexLoginEnabled();
 
-        if (! $enabled) {
+        if (! $settings?->isSocialLoginEnabled($provider)) {
             return redirect()->route('login')->withErrors(['social' => 'Bu giriş yöntemi şu anda devre dışı.']);
         }
 
-        $clientId = $provider === 'google' ? $settings->google_client_id : $settings->yandex_client_id;
-        $clientSecret = $provider === 'google' ? $settings->google_client_secret : $settings->yandex_client_secret;
-
         try {
-            $token = Http::asForm()->acceptJson()->post(
-                $provider === 'google' ? 'https://oauth2.googleapis.com/token' : 'https://oauth.yandex.com/token',
-                [
-                    'grant_type' => 'authorization_code',
-                    'code' => $request->query('code'),
-                    'client_id' => $clientId,
-                    'client_secret' => $clientSecret,
-                    'redirect_uri' => route('oauth.callback', ['provider' => $provider]),
-                ],
-            )->throw()->json();
-
-            $profileRequest = $provider === 'google'
-                ? Http::withToken($token['access_token'] ?? '')
-                : Http::withHeaders(['Authorization' => 'OAuth '.($token['access_token'] ?? '')]);
-
-            $profile = $profileRequest
-                ->acceptJson()
-                ->get($provider === 'google'
-                    ? 'https://openidconnect.googleapis.com/v1/userinfo'
-                    : 'https://login.yandex.ru/info?format=json')
-                ->throw()
-                ->json();
+            $identity = $this->fetchIdentity($provider, $settings, (string) $request->query('code'));
         } catch (Throwable $exception) {
             report($exception);
 
             return redirect()->route('login')->withErrors(['social' => 'Kimlik sağlayıcısından kullanıcı bilgileri alınamadı. Daha sonra tekrar deneyin.']);
         }
 
-        $identity = $provider === 'google'
+        if (! filled($identity['id']) || ! filled($identity['email']) || ! filter_var($identity['email'], FILTER_VALIDATE_EMAIL)) {
+            $message = $provider === 'facebook'
+                ? 'Facebook e-posta adresini paylaşmadı. Facebook hesabına doğrulanmış bir e-posta ekleyip e-posta iznini vererek tekrar dene ya da e-posta ile kayıt ol.'
+                : 'Sağlayıcı doğrulanmış bir e-posta adresi döndürmedi. E-posta ile kayıt olup tekrar deneyin.';
+
+            return redirect()->route('login')->withErrors(['social' => $message]);
+        }
+
+        if ($addingUser !== null) {
+            abort_unless($request->user() && (int) $request->user()->id === (int) $addingUser, 403);
+            $social = SocialAccount::query()->where('provider', $provider)->where('provider_user_id', (string) $identity['id'])->first();
+            if (! $social || ! $social->user) {
+                return redirect()->route('accounts.login')->withErrors(['social' => 'Bu sosyal hesap henüz bir Ografi hesabına bağlı değil. Önce ilgili hesabın güvenlik ayarlarından bağlantı kur.']);
+            }
+            return app(AuthController::class)->completeSocialAccount($request, $social->user);
+        }
+        return $this->finishLogin($request, $provider, $identity);
+    }
+
+    /** Sağlayıcının izin ekranı adresi. Giriş ve hesap bağlama aynı geri dönüş adresini (oauth.callback) kullanır. */
+    private function authorizeUrl(string $provider, SiteSetting $settings, string $state): string
+    {
+        $query = [
+            'client_id' => $this->clientId($provider, $settings),
+            'redirect_uri' => route('oauth.callback', ['provider' => $provider]),
+            'response_type' => 'code',
+            'state' => $state,
+        ];
+
+        if ($provider === 'google') {
+            $query['scope'] = 'openid email profile';
+            $query['prompt'] = 'select_account';
+
+            return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($query);
+        }
+
+        if ($provider === 'facebook') {
+            $query['scope'] = 'email,public_profile';
+
+            return 'https://www.facebook.com/'.$this->facebookGraphVersion().'/dialog/oauth?'.http_build_query($query);
+        }
+
+        $query['scope'] = 'login:email login:info';
+
+        return 'https://oauth.yandex.com/authorize?'.http_build_query($query);
+    }
+
+    /**
+     * Yetki kodunu erişim anahtarına çevirip profili okur.
+     *
+     * @return array{id: ?string, email: ?string, name: ?string, username: ?string, avatar: ?string}
+     */
+    private function fetchIdentity(string $provider, SiteSetting $settings, string $code): array
+    {
+        $redirectUri = route('oauth.callback', ['provider' => $provider]);
+        $clientId = $this->clientId($provider, $settings);
+        $clientSecret = $this->clientSecret($provider, $settings);
+
+        if ($provider === 'facebook') {
+            $graph = 'https://graph.facebook.com/'.$this->facebookGraphVersion();
+            $token = Http::acceptJson()->get($graph.'/oauth/access_token', [
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'redirect_uri' => $redirectUri,
+                'code' => $code,
+            ])->throw()->json();
+
+            $accessToken = (string) ($token['access_token'] ?? '');
+            $profile = Http::acceptJson()->get($graph.'/me', [
+                'fields' => 'id,name,email,picture.width(200).height(200)',
+                'access_token' => $accessToken,
+                'appsecret_proof' => hash_hmac('sha256', $accessToken, (string) $clientSecret),
+            ])->throw()->json();
+
+            // Facebook yalnızca onaylanmış e-posta adresini döndürür.
+            return [
+                'id' => isset($profile['id']) ? (string) $profile['id'] : null,
+                'email' => $profile['email'] ?? null,
+                'name' => $profile['name'] ?? null,
+                'username' => $profile['email'] ?? null,
+                'avatar' => data_get($profile, 'picture.data.is_silhouette') ? null : data_get($profile, 'picture.data.url'),
+            ];
+        }
+
+        $token = Http::asForm()->acceptJson()->post(
+            $provider === 'google' ? 'https://oauth2.googleapis.com/token' : 'https://oauth.yandex.com/token',
+            [
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'redirect_uri' => $redirectUri,
+            ],
+        )->throw()->json();
+
+        $profileRequest = $provider === 'google'
+            ? Http::withToken($token['access_token'] ?? '')
+            : Http::withHeaders(['Authorization' => 'OAuth '.($token['access_token'] ?? '')]);
+
+        $profile = $profileRequest
+            ->acceptJson()
+            ->get($provider === 'google'
+                ? 'https://openidconnect.googleapis.com/v1/userinfo'
+                : 'https://login.yandex.ru/info?format=json')
+            ->throw()
+            ->json();
+
+        return $provider === 'google'
             ? [
                 'id' => $profile['sub'] ?? null,
                 'email' => ($profile['email_verified'] ?? false) ? ($profile['email'] ?? null) : null,
@@ -299,20 +318,23 @@ class SocialAuthController extends Controller
                     ? 'https://avatars.yandex.net/get-yapic/'.$profile['default_avatar_id'].'/islands-200'
                     : null,
             ];
+    }
 
-        if (! filled($identity['id']) || ! filled($identity['email']) || ! filter_var($identity['email'], FILTER_VALIDATE_EMAIL)) {
-            return redirect()->route('login')->withErrors(['social' => 'Sağlayıcı doğrulanmış bir e-posta adresi döndürmedi. E-posta ile kayıt olup tekrar deneyin.']);
-        }
+    private function clientId(string $provider, SiteSetting $settings): ?string
+    {
+        return $settings->getAttribute($provider.'_client_id');
+    }
 
-        if ($addingUser !== null) {
-            abort_unless($request->user() && (int) $request->user()->id === (int) $addingUser, 403);
-            $social = SocialAccount::query()->where('provider', $provider)->where('provider_user_id', (string) $identity['id'])->first();
-            if (! $social || ! $social->user) {
-                return redirect()->route('accounts.login')->withErrors(['social' => 'Bu sosyal hesap henüz bir Ografi hesabına bağlı değil. Önce ilgili hesabın güvenlik ayarlarından bağlantı kur.']);
-            }
-            return app(AuthController::class)->completeSocialAccount($request, $social->user);
-        }
-        return $this->finishLogin($request, $provider, $identity);
+    private function clientSecret(string $provider, SiteSetting $settings): ?string
+    {
+        return $settings->getAttribute($provider.'_client_secret');
+    }
+
+    private function facebookGraphVersion(): string
+    {
+        $version = (string) config('services.facebook.graph_version', 'v27.0');
+
+        return preg_match('/\Av\d+\.\d+\z/', $version) ? $version : 'v27.0';
     }
 
     public function oneTapChallenge(Request $request): \Illuminate\Http\JsonResponse

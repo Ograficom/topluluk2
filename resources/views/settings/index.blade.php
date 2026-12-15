@@ -435,7 +435,7 @@
                             <section class="setting__list">
                                 <h2 class="h5">Sosyal ağlar</h2>
                                 <div class="setting__social">
-                                    @foreach (['google' => 'Google', 'yandex' => 'Yandex'] as $provider => $socialProvider)
+                                    @foreach (['google' => 'Google', 'facebook' => 'Facebook', 'yandex' => 'Yandex'] as $provider => $socialProvider)
                                         @php($connectedAccount = $socialAccounts->get($provider))
                                         @if ($connectedAccount)
                                             <button type="button" class="btn btn-secondary" data-modal-btn="social-unlink-{{ $provider }}" aria-controls="socialUnlink{{ ucfirst($provider) }}Modal">
@@ -446,7 +446,7 @@
                                                 @endif
                                                 {{ $socialProvider }}
                                             </button>
-                                        @elseif ($provider === 'google' ? $googleLoginAvailable : $yandexLoginAvailable)
+                                        @elseif (['google' => $googleLoginAvailable, 'facebook' => $facebookLoginAvailable ?? false, 'yandex' => $yandexLoginAvailable][$provider])
                                             <button type="button" class="btn btn-secondary" data-modal-btn="social-link-{{ $provider }}" aria-controls="socialLink{{ ucfirst($provider) }}Modal">
                                                 <x-repost-icon :name="$provider" size="20" />{{ $socialProvider }}
                                             </button>
@@ -458,7 +458,7 @@
                                     @endforeach
                                 </div>
                             </section>
-                            @foreach (['google' => 'Google', 'yandex' => 'Yandex'] as $provider => $socialProvider)
+                            @foreach (['google' => 'Google', 'facebook' => 'Facebook', 'yandex' => 'Yandex'] as $provider => $socialProvider)
                                 @php($connectedAccount = $socialAccounts->get($provider))
                                 @if ($connectedAccount)
                                     <div class="modal" id="socialUnlink{{ ucfirst($provider) }}Modal" data-modal="social-unlink-{{ $provider }}" role="dialog" aria-modal="true" aria-labelledby="socialUnlink{{ ucfirst($provider) }}Title" aria-hidden="true">
@@ -476,7 +476,7 @@
                                             </footer>
                                         </div>
                                     </div>
-                                @elseif ($provider === 'google' ? $googleLoginAvailable : $yandexLoginAvailable)
+                                @elseif (['google' => $googleLoginAvailable, 'facebook' => $facebookLoginAvailable ?? false, 'yandex' => $yandexLoginAvailable][$provider])
                                     <div class="modal" id="socialLink{{ ucfirst($provider) }}Modal" data-modal="social-link-{{ $provider }}" role="dialog" aria-modal="true" aria-labelledby="socialLink{{ ucfirst($provider) }}Title" aria-hidden="true">
                                         <div class="modal-content">
                                             <button type="button" class="btn btn-secondary btn-md btn-circle modal-close" data-modal-close aria-label="Kapat"><x-repost-icon name="close" size="16" /></button>

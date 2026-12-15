@@ -53,6 +53,9 @@ class SiteBranding extends Page
             'google_client_secret' => null,
             'yandex_client_id' => $settings?->yandex_client_id,
             'yandex_client_secret' => null,
+            'facebook_login_enabled' => (bool) ($settings?->facebook_login_enabled ?? false),
+            'facebook_client_id' => $settings?->facebook_client_id,
+            'facebook_client_secret' => null,
         ]);
     }
 
@@ -89,6 +92,13 @@ class SiteBranding extends Page
                     ->schema([
                         TextInput::make('yandex_client_id')->label('OAuth Client ID')->maxLength(255)->nullable(),
                         TextInput::make('yandex_client_secret')->label('OAuth Client Secret')->password()->revealable()->nullable()->helperText('Kayıtlı anahtar güvenlik için gösterilmez. Değiştirmeyecekseniz boş bırakın.'),
+                    ])->columns(2),
+                Section::make('Facebook ile giriş')
+                    ->description('developers.facebook.com > Uygulamam > Facebook Girişi > Ayarlar > Geçerli OAuth Yönlendirme URI\'leri: '.route('oauth.callback', ['provider' => 'facebook']))
+                    ->schema([
+                        Toggle::make('facebook_login_enabled')->label('Facebook ile girişi aç')->columnSpanFull(),
+                        TextInput::make('facebook_client_id')->label('Uygulama Kimliği (App ID)')->maxLength(255)->nullable(),
+                        TextInput::make('facebook_client_secret')->label('Uygulama Sırrı (App Secret)')->password()->revealable()->nullable()->helperText('Kayıtlı anahtar güvenlik için gösterilmez. Değiştirmeyecekseniz boş bırakın.'),
                     ])->columns(2),
                 Section::make('Sosyal bağlantılar')
                     ->description('Boş bıraktığınız bağlantılar sitede gösterilmez.')
@@ -133,6 +143,10 @@ class SiteBranding extends Page
         $settings->yandex_login_enabled = in_array('yandex', $socialNetworks, true);
         $settings->yandex_client_id = filled($data['yandex_client_id'] ?? null) ? $data['yandex_client_id'] : null;
         if (filled($data['yandex_client_secret'] ?? null)) $settings->yandex_client_secret = $data['yandex_client_secret'];
+        $settings->facebook_login_enabled = (bool) ($data['facebook_login_enabled'] ?? false);
+        $settings->facebook_client_id = filled($data['facebook_client_id'] ?? null) ? trim($data['facebook_client_id']) : null;
+        if (filled($data['facebook_client_secret'] ?? null)) $settings->facebook_client_secret = trim($data['facebook_client_secret']);
+        if ($settings->facebook_login_enabled && (! filled($settings->facebook_client_id) || ! filled($settings->facebook_client_secret))) { Notification::make()->title('Facebook girişi için App ID ve App Secret gerekli.')->danger()->send(); return; }
         if ($settings->google_login_enabled && (! filled($settings->google_client_id) || ! filled($settings->google_client_secret))) { Notification::make()->title('Google girişi için Client ID ve Secret gerekli.')->danger()->send(); return; }
         if ($settings->yandex_login_enabled && (! filled($settings->yandex_client_id) || ! filled($settings->yandex_client_secret))) { Notification::make()->title('Yandex girişi için Client ID ve Secret gerekli.')->danger()->send(); return; }
         $settings->save();

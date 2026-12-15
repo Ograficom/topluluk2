@@ -198,7 +198,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $providerAvatar = $this->socialAccounts()
             ->whereNotNull('provider_avatar_url')
             ->where('provider_avatar_url', '<>', '')
-            ->orderByRaw("CASE provider WHEN 'google' THEN 0 WHEN 'yandex' THEN 1 ELSE 2 END")
+            ->orderByRaw("CASE provider WHEN 'google' THEN 0 WHEN 'facebook' THEN 1 WHEN 'yandex' THEN 2 ELSE 3 END")
             ->value('provider_avatar_url');
 
         return filled($providerAvatar)

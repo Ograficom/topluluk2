@@ -2,8 +2,8 @@
      hesap doğrulama ve hesap silme. Kayıtların hepsi sitenin kendi SettingsController'ında. --}}
 @php
     $r6IkiAdim = (bool) $user->two_factor_confirmed_at;
-    $r6Saglayicilar = array_filter(['google' => $googleLoginAvailable ? 'Google' : null, 'yandex' => $yandexLoginAvailable ? 'Yandex' : null]);
-    $r6Saglayicilar += array_intersect_key(['google' => 'Google', 'yandex' => 'Yandex'], $socialAccounts->all());
+    $r6Saglayicilar = array_filter(['google' => $googleLoginAvailable ? 'Google' : null, 'facebook' => ($facebookLoginAvailable ?? false) ? 'Facebook' : null, 'yandex' => $yandexLoginAvailable ? 'Yandex' : null]);
+    $r6Saglayicilar += array_intersect_key(['google' => 'Google', 'facebook' => 'Facebook', 'yandex' => 'Yandex'], $socialAccounts->all());
 @endphp
 @include('settings._durum')
 
@@ -68,7 +68,7 @@
                     $r6Bagli = $socialAccounts->get($r6Saglayici);
                 @endphp
                 <div class="kisa-b ust-yok sosyal">
-                    <span @class(['mk', $r6Saglayici])>{{ $r6Saglayici === 'google' ? 'G' : 'Я' }}</span>
+                    <span @class(['mk', $r6Saglayici])>{{ ['google' => 'G', 'facebook' => 'f'][$r6Saglayici] ?? 'Я' }}</span>
                     <div class="g"><b>{{ $r6SaglayiciAd }}</b><span>{{ $r6Bagli ? (($r6Bagli->provider_email ?: 'Hesap').' ile bağlı') : 'Bağlı değil' }}</span></div>
                     @if ($r6Bagli)
                         <form method="POST" action="{{ route('oauth.unlink', $r6Saglayici) }}">

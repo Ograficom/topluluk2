@@ -119,8 +119,8 @@
     @if (filled(config('services.facebook.domain_verification')))
         <meta name="facebook-domain-verification" content="{{ config('services.facebook.domain_verification') }}">
     @endif
-    @if (filled(config('services.facebook.app_id')))
-        <meta property="fb:app_id" content="{{ config('services.facebook.app_id') }}">
+    @if (filled(config('services.facebook.app_id') ?: \App\Models\SiteSetting::current()?->facebook_client_id))
+        <meta property="fb:app_id" content="{{ config('services.facebook.app_id') ?: \App\Models\SiteSetting::current()?->facebook_client_id }}">
     @endif
     <meta property="og:site_name" content="{{ $brandName }}">
     <meta property="og:type" content="@yield('og_type', 'website')">

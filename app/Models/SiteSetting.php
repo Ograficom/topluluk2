@@ -22,6 +22,9 @@ class SiteSetting extends Model
         'yandex_login_enabled',
         'yandex_client_id',
         'yandex_client_secret',
+        'facebook_login_enabled',
+        'facebook_client_id',
+        'facebook_client_secret',
         'advertisement_daily_price',
         'advertisement_creation_enabled',
         'seo_default_title', 'seo_default_description', 'seo_default_keywords', 'seo_og_image',
@@ -41,6 +44,8 @@ class SiteSetting extends Model
             'yandex_login_enabled' => 'boolean',
             'google_client_secret' => 'encrypted',
             'yandex_client_secret' => 'encrypted',
+            'facebook_login_enabled' => 'boolean',
+            'facebook_client_secret' => 'encrypted',
             'advertisement_daily_price' => 'decimal:2',
             'advertisement_creation_enabled' => 'boolean',
             'home_seo_index' => 'boolean',
@@ -63,6 +68,22 @@ class SiteSetting extends Model
     public function isYandexLoginEnabled(): bool
     {
         return $this->yandex_login_enabled && filled($this->yandex_client_id) && filled($this->yandex_client_secret);
+    }
+
+    public function isFacebookLoginEnabled(): bool
+    {
+        return $this->facebook_login_enabled && filled($this->facebook_client_id) && filled($this->facebook_client_secret);
+    }
+
+    /** Sosyal giriş sağlayıcısı açık mı (google, yandex, facebook). */
+    public function isSocialLoginEnabled(string $provider): bool
+    {
+        return match ($provider) {
+            'google' => $this->isGoogleLoginEnabled(),
+            'yandex' => $this->isYandexLoginEnabled(),
+            'facebook' => $this->isFacebookLoginEnabled(),
+            default => false,
+        };
     }
 
     public static function advertisementCreationEnabled(): bool
