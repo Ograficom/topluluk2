@@ -1,6 +1,6 @@
 @php($oauthSettings = \App\Models\SiteSetting::current())
 @if ($oauthSettings?->isGoogleLoginEnabled() || $oauthSettings?->isYandexLoginEnabled() || $oauthSettings?->isFacebookLoginEnabled())
-    <div class="sosyal">
+    <div class="sosyal giris-sosyal">
         @if ($oauthSettings?->isGoogleLoginEnabled())
             <a href="{{ route(!empty($accountLogin) ? 'accounts.oauth' : 'oauth.redirect', ['provider' => 'google']) }}"><x-repost-icon name="google" size="22" />Google ile devam et</a>
         @endif
