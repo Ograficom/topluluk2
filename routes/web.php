@@ -338,9 +338,9 @@ Route::get('/support-tickets/{supportTicket}/attachments/{index}', function (Sup
 })->middleware('auth')->whereNumber('index')->name('support-tickets.attachments.download');
 
 // Meta geri çağrıları (Facebook Girişi > Ayarlar): Yetkiyi Kaldır ve Veri Silme İsteği.
-Route::post('/auth/facebook/deauthorize', [\App\Http\Controllers\FacebookCallbackController::class, 'deauthorize'])->middleware('throttle:60,1')->name('oauth.facebook.deauthorize');
-Route::post('/auth/facebook/data-deletion', [\App\Http\Controllers\FacebookCallbackController::class, 'dataDeletion'])->middleware('throttle:60,1')->name('oauth.facebook.data-deletion');
-Route::get('/auth/facebook/data-deletion/{code}', [\App\Http\Controllers\FacebookCallbackController::class, 'deletionStatus'])->middleware('throttle:30,1')->name('oauth.facebook.deletion-status');
+Route::post('/auth/facebook/deauthorize', [\App\Http\Controllers\FacebookCallbackController::class, 'deauthorize'])->middleware('throttle:60,1,facebook-deauthorize')->name('oauth.facebook.deauthorize');
+Route::post('/auth/facebook/data-deletion', [\App\Http\Controllers\FacebookCallbackController::class, 'dataDeletion'])->middleware('throttle:60,1,facebook-data-deletion')->name('oauth.facebook.data-deletion');
+Route::get('/auth/facebook/data-deletion/{code}', [\App\Http\Controllers\FacebookCallbackController::class, 'deletionStatus'])->middleware('throttle:30,1,facebook-deletion-status')->name('oauth.facebook.deletion-status');
 Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->middleware('throttle:10,1,oauth-callback')->name('oauth.callback');
 
 Route::middleware('auth')->group(function (): void {
