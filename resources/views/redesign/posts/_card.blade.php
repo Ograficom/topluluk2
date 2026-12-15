@@ -41,7 +41,7 @@
         @include('posts._poll', ['post' => $post])
     @endif
     @if ($r6HasMedia)
-        @include('posts._media', ['post' => $post])
+        @include('posts._media', ['post' => $post, 'listeGorseli' => true])
     @endif
     @if ($r6Long && ($r6Censored || $r6ProKilitli))
         <a class="devam" href="{{ route('posts.show', $post) }}">Devamını oku<x-redesign.icon name="chevron-down" /></a>

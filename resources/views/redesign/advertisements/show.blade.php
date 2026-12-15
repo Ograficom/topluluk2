@@ -49,7 +49,7 @@
         @if (filled($advertisement->html_code))
             @include('advertisements._html-creative', ['creativeAd' => $advertisement, 'creativeHeight' => 360])
         @elseif ($r6PostMedya)
-            @include('posts._media', ['post' => $r6Post])
+            @include('posts._media', ['post' => $r6Post, 'listeGorseli' => true])
         @elseif ($advertisement->imageUrl())
             <div class="medya-k"><div class="medya"><img src="{{ $advertisement->imageUrl() }}" alt="{{ $advertisement->title }}"></div></div>
         @endif

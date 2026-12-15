@@ -83,7 +83,7 @@
                 <a class="pop" href="{{ route('posts.show', $post) }}">
                     <div><b>{!! \App\Support\SpamWordMask::render($post->title) !!}</b><span><x-redesign.icon name="eye" />{{ \App\Support\CompactNumber::format($post->views) }}</span></div>
                     @if ($post->coverImageUrl())
-                        <img src="{{ $post->coverImageUrl() }}" alt="" loading="lazy">
+                        <img src="{{ \App\Support\ListeGorseli::url($post->coverImageUrl()) }}" alt="" loading="lazy">
                     @endif
                 </a>
             @endforeach

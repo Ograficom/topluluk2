@@ -19,18 +19,20 @@
     $mediaGroup = 'post-images-'.$post->id;
     $censored = $post->is_adult && ! auth()->user()?->show_adult_content;
     $r6Link = $r6MediaLink ?? null;
+    // Kart/liste kopyası: Google Görseller görseli bu sayfaya değil yazının kendi sayfasına bağlasın (App\Support\ListeGorseli).
+    $gorsel = fn ($url) => ($listeGorseli ?? false) ? \App\Support\ListeGorseli::url($url) : $url;
 @endphp
 
 @if (filled($post->video_path))
     <div class="medya video">
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-upload">
-                @if (! ($hideCover ?? false) && $post->coverImageUrl())<img class="sansur-arka" src="{{ $post->coverImageUrl() }}" alt="" aria-hidden="true" decoding="async">@endif
+                @if (! ($hideCover ?? false) && $post->coverImageUrl())<img class="sansur-arka" src="{{ $gorsel($post->coverImageUrl()) }}" alt="" aria-hidden="true" decoding="async">@endif
                 <span>18+ içerik</span>
                 <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-upload"><x-redesign.icon name="eye" />Göster</button>
             </div>
         @endif
-        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if ($videoPoster) poster="{{ $videoPoster }}" @endif>
+        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if ($videoPoster) poster="{{ $gorsel($videoPoster) }}" @endif>
             <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
             Tarayıcınız video oynatmayı desteklemiyor.
         </video>
@@ -38,7 +40,7 @@
 @endif
 
 @if (filled($post->video_url))
-    <div class="medya video post__media post__media-video is-media-loading" data-player-url="{{ $post->video_url }}" data-player-script="{{ asset('assets/libs/playerjs/playerjs.js') }}" @if ($videoPoster) data-player-poster="{{ $videoPoster }}" @endif>
+    <div class="medya video post__media post__media-video is-media-loading" data-player-url="{{ $post->video_url }}" data-player-script="{{ asset('assets/libs/playerjs/playerjs.js') }}" @if ($videoPoster) data-player-poster="{{ $gorsel($videoPoster) }}" @endif>
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-video">
                 <span>18+ içerik</span>
@@ -57,7 +59,7 @@
     <div @class(['medya-k', 'galeri' => $mediaUrls->count() > 1]) @if ($mediaUrls->count() > 1) aria-label="Görsel galerisi" data-r6-gallery @endif>
         @if ($censored)
             <div class="sansur post__censored" data-censored="post-{{ $post->id }}-images">
-                <img class="sansur-arka" src="{{ $mediaUrls->first() }}" alt="" aria-hidden="true" decoding="async">
+                <img class="sansur-arka" src="{{ $gorsel($mediaUrls->first()) }}" alt="" aria-hidden="true" decoding="async">
                 <span>18+ içerik</span>
                 <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-images"><x-redesign.icon name="eye" />Göster</button>
             </div>
@@ -66,8 +68,8 @@
             @if ($individualAdultUrls->contains($mediaUrl))
                 @include('posts._adult-photo', ['url' => $mediaUrl, 'post' => $post, 'photoSlideNumber' => $mediaUrls->count() > 1 ? $loop->iteration.'/'.$mediaUrls->count() : null])
             @else
-            <a class="medya" href="{{ $mediaUrl }}" data-post-image-group="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="{{ trim('Görseli büyüt: '.Str::limit((string) ($censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions)), 90, '…'), ': ') }}{{ $mediaUrls->count() > 1 ? ' ('.$loop->iteration.'/'.$mediaUrls->count().')' : '' }}">
-                <img src="{{ $mediaUrl }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" @if ($loop->first && ! $censored && ! request()->attributes->get('ografi_lcp_image')) @php(request()->attributes->set('ografi_lcp_image', true)) fetchpriority="high" @endif draggable="false">
+            <a class="medya" href="{{ $gorsel($mediaUrl) }}" data-post-image-group="{{ $mediaGroup }}" @unless ($censored) data-ografi-panorama-candidate="{{ $post->is_panorama ? 'explicit' : 'auto' }}" @endunless @if ($censored) tabindex="-1" aria-hidden="true" data-sansur-gizli @endif aria-label="{{ trim('Görseli büyüt: '.Str::limit((string) ($censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions)), 90, '…'), ': ') }}{{ $mediaUrls->count() > 1 ? ' ('.$loop->iteration.'/'.$mediaUrls->count().')' : '' }}">
+                <img src="{{ $gorsel($mediaUrl) }}" alt="{{ $censored ? '' : $post->imageAltText($mediaUrl, $imageSeoDescriptions) }}" class="post__media-image" decoding="async" loading="{{ $loop->first ? 'eager' : 'lazy' }}" @if ($loop->first && ! $censored && ! request()->attributes->get('ografi_lcp_image')) @php(request()->attributes->set('ografi_lcp_image', true)) fetchpriority="high" @endif draggable="false">
                 @if ($mediaUrls->count() > 1)<span class="galeri-say">{{ $loop->iteration }}/{{ $mediaUrls->count() }}</span>@endif
             </a>
             @endif

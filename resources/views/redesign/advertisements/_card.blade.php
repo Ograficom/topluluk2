@@ -54,7 +54,7 @@
     @if (filled($ad->html_code))
         @include('advertisements._html-creative', ['creativeAd' => $ad, 'creativeHeight' => 320])
     @elseif ($post && ($post->coverImageUrl() || count($post->galleryImageUrls()) > 0 || filled($post->video_url)))
-        @include('posts._media', ['post' => $post])
+        @include('posts._media', ['post' => $post, 'listeGorseli' => true])
     @elseif ($ad->imageUrl())
         <div class="medya-k"><a class="medya" href="{{ $detailUrl ?? '#' }}"><img src="{{ $ad->imageUrl() }}" alt="{{ $ad->title ?: $ad->advertiser_company_name ?: 'Reklam' }}" loading="lazy"></a></div>
     @endif

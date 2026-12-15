@@ -63,6 +63,8 @@
 # Yazı görselleri (storage/posts/) dizine açık kalır; onları yazı sayfası ve site haritası tanıtır.
 <IfModule mod_setenvif.c>
     SetEnvIf Request_URI "^/storage/(avatars|covers|channels|site-branding|messages|comments|support-tickets|advertisements)/" OGRAFI_GORSEL_NOINDEX=1
+    # Kart/liste kopyaları (?k=liste, App\Support\ListeGorseli): görsel yalnızca yazı sayfasındaki eksiz adresiyle indekslenir.
+    SetEnvIf Query_String "(^|&)k=liste(&|$)" OGRAFI_GORSEL_NOINDEX=1
 </IfModule>
 <IfModule mod_headers.c>
     Header set X-Robots-Tag "noindex, noimageindex" env=OGRAFI_GORSEL_NOINDEX

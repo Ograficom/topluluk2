@@ -93,7 +93,7 @@
                 <div class="ust-e">Reklam performansı</div>
                 <div class="reklam-s">
                     @if ($r6Resim)
-                        <img src="{{ $r6Resim }}" alt="" loading="lazy">
+                        <img src="{{ \App\Support\ListeGorseli::url($r6Resim) }}" alt="" loading="lazy">
                     @else
                         <span class="r6f-resim-yok" aria-hidden="true"><x-redesign.icon name="megaphone" /></span>
                     @endif
