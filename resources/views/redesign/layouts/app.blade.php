@@ -116,6 +116,9 @@
     <meta name="robots" content="{{ ($seoNoindex ? 'noindex,follow' : ($seoRobotsOverride ?: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1')).($seoNoImageIndex ? ',noimageindex' : '') }}">
     <link rel="canonical" href="{{ $seoCanonical }}">
     <meta property="og:locale" content="tr_TR">
+    @if (filled(config('services.facebook.domain_verification')))
+        <meta name="facebook-domain-verification" content="{{ config('services.facebook.domain_verification') }}">
+    @endif
     @if (filled(config('services.facebook.app_id')))
         <meta property="fb:app_id" content="{{ config('services.facebook.app_id') }}">
     @endif

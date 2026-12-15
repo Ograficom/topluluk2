@@ -47,6 +47,8 @@ return [
         'app_id' => env('FACEBOOK_APP_ID', env('FACEBOOK_CLIENT_ID')),
         'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v27.0'),
         'access_token' => env('FACEBOOK_GRAPH_ACCESS_TOKEN'),
+        // Meta Business > Marka güvenliği > Alan adları > "Meta etiketi" yöntemindeki content değeri.
+        'domain_verification' => env('FACEBOOK_DOMAIN_VERIFICATION'),
     ],
 
     'postmark' => [
