@@ -27,16 +27,6 @@
                 <div class="pg-alt">
                     <p><b>Profil fotoğrafı:</b> {{ $user->isPro() ? 'JPG, PNG (2 MB); GIF veya video (en fazla 5 saniye, 10 MB)' : 'JPG, PNG (2 MB). Hareketli profil PRO üyelerine özeldir.' }}</p>
                     <p><b>Kapak:</b> JPG, PNG veya WEBP, en fazla 4 MB · en iyi boyut 1280 × 400</p>
-                    @if ($user->avatar_path || ($user->cover_path ?? null))
-                        <div class="pg-kaldir">
-                            @if ($user->avatar_path)
-                                <label class="onay"><input type="checkbox" name="delete_avatar" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Fotoğrafı kaldır</label>
-                            @endif
-                            @if ($user->cover_path ?? null)
-                                <label class="onay"><input type="checkbox" name="delete_cover" value="1"><span class="kutucuk"><x-redesign.icon name="check" /></span>Kapağı kaldır</label>
-                            @endif
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>
