@@ -78,4 +78,53 @@ class FacebookLoginTest extends TestCase
 
         $this->assertGuest();
     }
+
+    private function signedRequest(string $userId, string $secret = 'gizli'): string
+    {
+        $b64 = fn ($v) => rtrim(strtr(base64_encode($v), '+/', '-_'), '=');
+        $payload = $b64(json_encode(['algorithm' => 'HMAC-SHA256', 'user_id' => $userId, 'issued_at' => time()]));
+
+        return $b64(hash_hmac('sha256', $payload, $secret, true)).'.'.$payload;
+    }
+
+    private function linkedFacebookAccount(): SocialAccount
+    {
+        $user = User::factory()->create();
+
+        return SocialAccount::create(['user_id' => $user->id, 'provider' => 'facebook', 'provider_user_id' => '555', 'provider_email' => 'x@example.com']);
+    }
+
+    public function test_yetkiyi_kaldir_baglantiyi_siler(): void
+    {
+        $this->enableFacebook();
+        $account = $this->linkedFacebookAccount();
+
+        $this->post(route('oauth.facebook.deauthorize'), ['signed_request' => $this->signedRequest('555')])->assertNoContent();
+
+        $this->assertModelMissing($account);
+    }
+
+    public function test_sahte_imza_reddedilir(): void
+    {
+        $this->enableFacebook();
+        $account = $this->linkedFacebookAccount();
+
+        $this->post(route('oauth.facebook.deauthorize'), ['signed_request' => $this->signedRequest('555', 'yanlis')])->assertStatus(400);
+        $this->post(route('oauth.facebook.data-deletion'), ['signed_request' => 'bozuk'])->assertStatus(400);
+
+        $this->assertModelExists($account);
+    }
+
+    public function test_veri_silme_onay_kodu_doner(): void
+    {
+        $this->enableFacebook();
+        $account = $this->linkedFacebookAccount();
+
+        $response = $this->post(route('oauth.facebook.data-deletion'), ['signed_request' => $this->signedRequest('555')])
+            ->assertOk()
+            ->assertJsonStructure(['url', 'confirmation_code']);
+
+        $this->assertModelMissing($account);
+        $this->get($response->json('url'))->assertOk()->assertSee($response->json('confirmation_code'));
+    }
 }

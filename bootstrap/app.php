@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'advertisements/*/read',
             // Okunma sayacı (yazar istatistikleri): misafir sayfasında CSRF jetonu yok.
             'posts/*/okundu',
+            // Meta sunucudan sunucuya çağırır; signed_request imzası App Secret ile doğrulanır.
+            'auth/facebook/deauthorize',
+            'auth/facebook/data-deletion',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
