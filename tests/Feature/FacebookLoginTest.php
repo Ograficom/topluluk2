@@ -127,4 +127,9 @@ class FacebookLoginTest extends TestCase
         $this->assertModelMissing($account);
         $this->get($response->json('url'))->assertOk()->assertSee($response->json('confirmation_code'));
     }
+
+    public function test_veri_silme_talimatlari_sayfasi_acilir(): void
+    {
+        $this->get(route('pages.show', 'facebook-veri-silme'))->assertOk()->assertSee('Uygulamalar ve internet siteleri');
+    }
 }
