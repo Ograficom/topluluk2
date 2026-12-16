@@ -135,6 +135,28 @@
             .ografi-messenger-loading [data-messenger-skeleton] *::after,
             .ografi-messenger-ready [data-messenger-skeleton] { animation: none !important; }
         }
+        /* Dokunma efekti: basınca hemen (80 ms) tepki, tarayıcının tıklama gecikmesi yok */
+        [data-messenger-skeleton] :is(.kon-ac,.sayfa-bas > a,.ara-k,.anah,.kon-menu button,.kon-menu .menu-k :is(a,button)) {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        [data-messenger-skeleton] .kon-liste > .konusma::before { transition-duration: .08s; }
+        html:not(.ografi-messenger-loading) [data-messenger-skeleton] .kon-liste > .konusma:has(.kon-ac:active)::before {
+            background-color: var(--chip);
+            transition-duration: 0s;
+        }
+        [data-messenger-skeleton] .konusma .avk { transition: transform .08s ease-out; }
+        [data-messenger-skeleton] .konusma:has(.kon-ac:active) .avk { transform: scale(.94); }
+        [data-messenger-skeleton] .sayfa-bas > a { transition: transform .08s ease-out, filter .08s ease-out; }
+        [data-messenger-skeleton] .sayfa-bas > a:active { transform: scale(.95); filter: brightness(.9); }
+        [data-messenger-skeleton] .ara-k { transition: filter .08s ease-out; }
+        [data-messenger-skeleton] .ara-k:active:not(:focus-within) { filter: brightness(.95); }
+        [data-messenger-skeleton] .anah { transition: opacity .08s ease-out; }
+        [data-messenger-skeleton] .anah:active { opacity: .7; }
+        [data-messenger-skeleton] .kon-menu .menu-k :is(a,button):active { background: var(--chip); }
+        @media (prefers-reduced-motion: reduce) {
+            [data-messenger-skeleton] :is(.konusma .avk,.sayfa-bas > a) { transform: none !important; transition: none; }
+        }
     </style>
     <script>
         (() => {
@@ -150,6 +172,8 @@
                 setTimeout(() => root.classList.remove(ready), 220);
             };
             root.classList.add(loading);
+            // iOS'ta :active dokunma efektleri ancak bir dokunma dinleyicisiyle çalışır
+            document.addEventListener('touchstart', () => {}, {passive: true});
             watchdog = setTimeout(reveal, 3000);
             const loaded = () => {
                 const art = document.querySelector('[data-messenger-skeleton] .pm-empty-art img');
