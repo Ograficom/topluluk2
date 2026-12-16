@@ -42,13 +42,13 @@
                     <x-redesign.icon name="chevron-down" class="ok" />
                 </button>
             @else
-            <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
+            <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" style="font-size:17px;line-height:24px">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
             @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             <x-redesign.dogrulama :user="$r6Author" />
             @endif
         </b>
         <span>
-            @if ($r6Channel)<em><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif
+            @if ($r6Channel)<em style="font-size:15px;line-height:20px"><a href="{{ route('channels.show', $r6Channel) }}">{{ $r6Channel->name }}</a></em>@endif
             <time datetime="{{ $r6Time?->toAtomString() }}">{{ $r6Time?->diffForHumans() }}</time>
             @if (! $post->advertisement_id && ($r6ReadingLabel = \App\Support\ReadingTime::label($post)))<button type="button" class="r6-okuma-suresi" data-r6-okuma-ac aria-expanded="false" aria-label="Okuma süresi: {{ $r6ReadingLabel }}" title="Okuma süresi"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M11 2v2.06c-4.49.5-8 4.32-8 8.94c0 4.96 4.04 9 9 9s9-4.04 9-9c0-2.12-.74-4.07-1.98-5.61l1.46-1.46l-1.41-1.41l-1.46 1.46A9 9 0 0 0 13 4.06V2zm8 11c0 3.86-3.14 7-7 7s-7-3.14-7-7s3.14-7 7-7s7 3.14 7 7"/><path fill="currentColor" d="M11 8h2v6h-2z"/></svg><span hidden>{{ $r6ReadingLabel }}</span></button>@endif
             @if ($post->profile_is_pinned && request()->routeIs('profiles.show'))
