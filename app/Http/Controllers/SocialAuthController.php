@@ -221,10 +221,21 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->withErrors(['social' => 'Kimlik sağlayıcısından kullanıcı bilgileri alınamadı. Daha sonra tekrar deneyin.'.($detail !== '' ? ' ('.$detail.')' : '')]);
         }
 
-        if (! filled($identity['id']) || ! filled($identity['email']) || ! filter_var($identity['email'], FILTER_VALIDATE_EMAIL)) {
-            $message = $provider === 'facebook'
-                ? 'Facebook e-posta adresini paylaşmadı. Facebook hesabına doğrulanmış bir e-posta ekleyip e-posta iznini vererek tekrar dene ya da e-posta ile kayıt ol.'
-                : 'Sağlayıcı doğrulanmış bir e-posta adresi döndürmedi. E-posta ile kayıt olup tekrar deneyin.';
+        $hasEmail = filled($identity['email']) && filter_var($identity['email'], FILTER_VALIDATE_EMAIL);
+        $alreadyLinked = filled($identity['id']) && SocialAccount::query()
+            ->where('provider', $provider)
+            ->where('provider_user_id', (string) $identity['id'])
+            ->exists();
+
+        // Daha önce bağlanmış hesap e-posta gelmese de giriş yapabilir; yeni hesap için e-posta şart.
+        if (! filled($identity['id']) || (! $hasEmail && ! $alreadyLinked)) {
+            if ($provider === 'facebook') {
+                $message = ($identity['email_declined'] ?? false)
+                    ? 'Facebook girişinde e-posta iznini kapattın. Tekrar "Facebook ile devam et"e bas, izin ekranında "Düzenle" kısmından e-posta iznini açık bırak.'
+                    : 'Facebook hesabında doğrulanmış bir e-posta adresi yok. Facebook\'ta Hesap Merkezi > Kişisel bilgiler > İletişim bilgileri bölümünden e-posta ekleyip doğrula, sonra tekrar dene ya da e-posta ile kayıt ol.';
+            } else {
+                $message = 'Sağlayıcı doğrulanmış bir e-posta adresi döndürmedi. E-posta ile kayıt olup tekrar deneyin.';
+            }
 
             return redirect()->route('login')->withErrors(['social' => $message]);
         }
@@ -297,10 +308,23 @@ class SocialAuthController extends Controller
                 'appsecret_proof' => hash_hmac('sha256', $accessToken, (string) $clientSecret),
             ])->throw()->json();
 
+            $emailDeclined = false;
+            if (empty($profile['email'])) {
+                try {
+                    $permissions = Http::acceptJson()->get($graph.'/me/permissions', [
+                        'access_token' => $accessToken,
+                        'appsecret_proof' => hash_hmac('sha256', $accessToken, (string) $clientSecret),
+                    ])->json('data') ?? [];
+                    $emailDeclined = collect($permissions)->contains(fn ($p) => ($p['permission'] ?? null) === 'email' && ($p['status'] ?? null) !== 'granted');
+                } catch (Throwable) {
+                }
+            }
+
             // Facebook yalnızca onaylanmış e-posta adresini döndürür.
             return [
                 'id' => isset($profile['id']) ? (string) $profile['id'] : null,
                 'email' => $profile['email'] ?? null,
+                'email_declined' => $emailDeclined,
                 'name' => $profile['name'] ?? null,
                 'username' => $profile['email'] ?? null,
                 'avatar' => data_get($profile, 'picture.data.is_silhouette') ? null : data_get($profile, 'picture.data.url'),
@@ -492,7 +516,7 @@ class SocialAuthController extends Controller
 
         if ($social) {
             $social->forceFill([
-                'provider_email' => $identity['email'],
+                'provider_email' => $identity['email'] ?: $social->provider_email,
                 'provider_avatar_url' => $identity['avatar'],
             ])->save();
         }
