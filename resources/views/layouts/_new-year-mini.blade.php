@@ -220,7 +220,9 @@
             const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (!azHareket) {
                 patlat(r.left + r.width / 2, r.top + r.height / 2);
-                kizak(Math.max(8, kart.getBoundingClientRect().top - (matchMedia('(max-width: 700px)').matches ? 72 : 98)), sure);
+                // kızak kartın tam üstünden, kartın ortasından geçer (sayfanın en üstüne, başlığın üstüne çıkmaz)
+                const kr = kart.getBoundingClientRect(), kh = matchMedia('(max-width: 700px)').matches ? 70 : 96;
+                kizak(Math.max(64, kr.top + kr.height / 2 - kh / 2 - 6), sure);
             }
             ses(sure);
             setTimeout(() => { surprizde = false; }, sure);
