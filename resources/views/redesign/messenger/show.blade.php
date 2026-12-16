@@ -381,7 +381,8 @@
     html:has(body.is-messenger-conversation),body.is-messenger-conversation{height:100%;overflow:hidden;overscroll-behavior:none}
     body.is-messenger-conversation .akis{padding:0}
     body.is-messenger-conversation .sohbet-d{display:block}
-    body.is-messenger-conversation .kart.sohbet-k{margin:0;border-radius:0;height:100vh;height:100dvh;min-height:0}
+    /* vh/dvh uygulama içi tarayıcıda (WebView) durum ve gezinme çubuklarını da sayıyor, yazma alanı ekranın altına taşıyordu: görünür alana sabitlenir */
+    body.is-messenger-conversation .kart.sohbet-k{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;height:auto;min-height:0}
     body.is-messenger-conversation .sohbet-k .s-ust{height:auto;min-height:60px;gap:10px;padding:env(safe-area-inset-top,0px) 8px 0 4px}
     body.is-messenger-conversation .sohbet-k .s-ust .geri-s{width:40px;height:40px}
     body.is-messenger-conversation .sohbet-k .s-ust .kim-l{gap:10px}
