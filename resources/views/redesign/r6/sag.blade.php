@@ -82,8 +82,10 @@
             @foreach ($r6SidebarPosts as $post)
                 <a class="pop" href="{{ route('posts.show', $post) }}">
                     <div><b>{!! \App\Support\SpamWordMask::render($post->title) !!}</b><span><x-redesign.icon name="eye" />{{ \App\Support\CompactNumber::format($post->views) }}</span></div>
-                    @if ($post->coverImageUrl())
-                        <img src="{{ \App\Support\ListeGorseli::url($post->coverImageUrl()) }}" alt="" loading="lazy">
+                    {{-- Kapak yoksa yazının ilk görseli (paylaşım önizlemesiyle aynı seçim; 18+ görseller atlanır) --}}
+                    @php($r6PopGorsel = $post->coverImageUrl() ?: $post->socialPreviewImageUrl())
+                    @if ($r6PopGorsel)
+                        <img src="{{ \App\Support\ListeGorseli::url($r6PopGorsel) }}" alt="" loading="lazy">
                     @endif
                 </a>
             @endforeach
