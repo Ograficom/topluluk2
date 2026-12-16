@@ -14,6 +14,9 @@
     let arac = null; // kar küreme aracı: { x, yon, yuk, hiz }
     const telefon = () => matchMedia('(max-width: 700px)').matches;
     const tavan = () => telefon() ? 26 : 40;                 // birikintinin en çok yüksekliği (px)
+    const KENAR = 9;                                         // ekranın iki ucundaki sütunlar (köşe yığınları)
+    const kenarTavan = () => telefon() ? 64 : 80;            // köşelerde kar daha yükseğe yığılır
+    const tavanAt = i => (i < KENAR || i >= yigin.length - KENAR) ? kenarTavan() : tavan();
     const koyu = () => document.documentElement.dataset.theme === 'dark';
 
     // Zemin: normalde ekranın altı; telefonda yüzen alt menünün üst kenarı (menü görünürken)
@@ -41,7 +44,8 @@
         const n = Math.ceil(G / SUTUN) + 1;
         let kayitli = [];
         try { kayitli = JSON.parse(sessionStorage.getItem(ANAHTAR) || '[]'); } catch (_) {}
-        yigin = Array.from({ length: n }, (_, i) => Math.min(tavan(), Number(kayitli[Math.round(i * kayitli.length / n)]) || 0));
+        yigin = Array.from({ length: n }, (_, i) => Number(kayitli[Math.round(i * kayitli.length / n)]) || 0);
+        yigin = yigin.map((h, i) => Math.min(tavanAt(i), h));
         zeminOlc();
         const adet = telefon() ? 14 : 24;                    // seyrek
         while (taneler.length < adet) taneler.push(yeniTane(false));
@@ -54,14 +58,14 @@
         for (let d = -3; d <= 3; d++) {
             const j = i + d;
             if (j < 0 || j >= yigin.length) continue;
-            yigin[j] = Math.min(tavan(), yigin[j] + ek * (1 - Math.abs(d) / 4));
+            yigin[j] = Math.min(tavanAt(j), yigin[j] + ek * (1 - Math.abs(d) / 4) * (j >= yigin.length - KENAR ? 1.6 : 1));
         }
         for (let k = 1; k < yigin.length - 1; k++) yigin[k] = yigin[k] * 0.6 + (yigin[k - 1] + yigin[k + 1]) * 0.2;
     };
 
     // ---- kar küreme aracı ----
     const aracBaslat = () => {
-        const yon = Math.random() < .5 ? 1 : -1;            // 1: soldan sağa
+        const yon = -1;                                      // hep sağdan sola küreler
         arac = { yon, x: yon > 0 ? -90 : G + 90, yuk: 0, hiz: telefon() ? 55 : 75 };
     };
     const aracIlerle = (dt) => {
@@ -71,11 +75,23 @@
         const a = Math.min(bicak(onceki), bicak(arac.x)), b = Math.max(bicak(onceki), bicak(arac.x));
         for (let i = sutun(a); i <= sutun(b); i++) {
             if (i * SUTUN < a - SUTUN || i * SUTUN > b + SUTUN) continue;
+            if (i < KENAR) continue;                         // sol köşedeki yığına dokunmaz, karı oraya iter
             const kalan = Math.min(yigin[i], 1.5);
             arac.yuk += yigin[i] - kalan;
             yigin[i] = kalan;
         }
-        if ((arac.yon > 0 && arac.x > G + 140) || (arac.yon < 0 && arac.x < -140)) { arac = null; kaydet(); }
+        if ((arac.yon > 0 && arac.x > G + 140) || (arac.yon < 0 && arac.x < -140)) {
+            // küreyip getirdiği karı sol köşeye boşaltır: köşede yamaca benzer bir yığın
+            let yuk = arac.yuk;
+            for (let tur = 0; tur < 40 && yuk > 1; tur++) {
+                for (let i = 0; i < KENAR + 6 && yuk > 0; i++) {
+                    const hedef = kenarTavan() * Math.max(.15, 1 - i / (KENAR + 6));
+                    const ek = Math.min(yuk, Math.max(0, hedef - yigin[i]) * .25);
+                    yigin[i] += ek; yuk -= ek;
+                }
+            }
+            arac = null; kaydet();
+        }
     };
     const olcek = () => telefon() ? .72 : 1;
     const yuvarlak = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
@@ -137,7 +153,8 @@
             if (t.y + t.r >= (zemin[i] ?? Y) - yigin[i]) { biriktir(t.x, t.r); Object.assign(t, yeniTane(true)); continue; }
             c.beginPath(); c.arc(t.x, t.y, t.r, 0, Math.PI * 2); c.fill();
         }
-        // birikinti (zemin değişen yerlerde ayrı parçalar halinde)
+        // birikinti (zemin değişen yerlerde ayrı parçalar halinde), tam opak beyaz
+        c.fillStyle = koyu() ? '#e9eff6' : '#fff';
         c.shadowBlur = 6;
         let i = 0;
         while (i < yigin.length) {
@@ -153,7 +170,8 @@
         }
         c.shadowBlur = 0;
         // dolmaya yakınsa küreme aracı gelir
-        if (!arac && yigin.length && yigin.reduce((a, b) => a + b, 0) / yigin.length > tavan() * .7) aracBaslat();
+        const orta = yigin.slice(KENAR, -KENAR);
+        if (!arac && orta.length && orta.reduce((a, b) => a + b, 0) / orta.length > tavan() * .7) aracBaslat();
         if (arac) { aracIlerle(dt); if (arac) aracCiz(zaman); }
         if (zaman - sonKayit > 2000) { sonKayit = zaman; kaydet(); }
     };
