@@ -375,6 +375,74 @@
 @endsection
 
 @push('head')
+<style id="ografi-chat-skeleton-styles">
+/* Sohbet iskeleti: sayfa yüklenirken gerçek öğelerin üstüne aynı boyutta yer tutucu çizilir (düzen kaymaz), yüklenince yumuşakça açılır */
+.sohbet-k{--sk-taban:#ececec;--sk-parilti:rgba(255,255,255,.6)}
+html[data-theme="dark"] .sohbet-k{--sk-taban:#2f3134;--sk-parilti:rgba(255,255,255,.06)}
+@keyframes ografi-chat-shimmer{from{background-position:150% 0}to{background-position:-150% 0}}
+@keyframes ografi-chat-reveal{from{opacity:.6}to{opacity:1}}
+html.ografi-chat-loading .sohbet-k{pointer-events:none}
+html.ografi-chat-loading .sohbet-k .geri-s{pointer-events:auto}
+html.ografi-chat-loading .sohbet-k :is(
+    .s-ust .avk,.s-ust .kim-s > b,.s-ust .kim-s > .durum,.s-ust .eyl .idug,
+    .gun-m,.balon,.sohbet-bos > :is(img,b,span),.sayfa-s > a,
+    .yazici .yuv,.yazici .girdi,.yazici .gonder
+){position:relative;color:transparent!important;box-shadow:none!important}
+html.ografi-chat-loading .sohbet-k :is(.s-ust .avk,.s-ust .eyl .idug,.balon,.gun-m,.sayfa-s > a,.sohbet-bos > img,.yazici .yuv,.yazici .girdi,.yazici .gonder) > *{visibility:hidden}
+html.ografi-chat-loading .sohbet-k :is(.gun-m,.balon,.sayfa-s > a,.yazici .yuv,.yazici .girdi,.yazici .gonder){background:transparent!important}
+html.ografi-chat-loading .sohbet-k :is(
+    .s-ust .avk,.s-ust .kim-s > b,.s-ust .kim-s > .durum,.s-ust .eyl .idug,
+    .gun-m,.balon,.sohbet-bos > :is(img,b,span),.sayfa-s > a,
+    .yazici .yuv,.yazici .girdi,.yazici .gonder
+)::after{
+    content:"";position:absolute;inset:0;z-index:3;visibility:visible;pointer-events:none;border-radius:999px;
+    background:var(--sk-taban) linear-gradient(90deg,transparent 30%,var(--sk-parilti) 50%,transparent 70%);
+    background-size:220% 100%;animation:ografi-chat-shimmer 1.6s linear infinite;will-change:background-position
+}
+/* yazı satırları: ortalanmış ince yuvarlak çizgi, farklı uzunluklarda */
+html.ografi-chat-loading .sohbet-k :is(.s-ust .kim-s > b,.s-ust .kim-s > .durum,.sohbet-bos > b,.sohbet-bos > span)::after{inset:50% auto auto 0;height:11px;transform:translateY(-50%)}
+html.ografi-chat-loading .sohbet-k .s-ust .kim-s > b::after{width:min(120px,60%);height:13px}
+html.ografi-chat-loading .sohbet-k .s-ust .kim-s > .durum::after{width:min(84px,42%);height:9px}
+html.ografi-chat-loading .sohbet-k .sohbet-bos > b::after{left:15%;width:70%}
+html.ografi-chat-loading .sohbet-k .sohbet-bos > span::after{left:25%;width:50%;height:9px}
+html.ografi-chat-loading .sohbet-k .sohbet-bos > img{visibility:hidden}
+html.ografi-chat-loading .sohbet-k .sohbet-bos > img::after{border-radius:20px}
+/* balonlar: kendi boyutunda, kendi köşeleriyle; foto balonları biraz daha köşeli */
+html.ografi-chat-loading .sohbet-k .balon::after{border-radius:inherit}
+html.ografi-chat-loading .sohbet-k .balon .msj-menu{display:none}
+html.ografi-chat-loading .sohbet-k .s-ust .avk .cevrim{display:none}
+html.ografi-chat-loading .sohbet-k .yazici .girdi > .yazici-sec{display:none}
+html.ografi-chat-ready .sohbet-k :is(.s-ust,.mesajlar-a,.yazici){animation:ografi-chat-reveal .2s ease-out both}
+@media (prefers-reduced-motion:reduce){
+    html.ografi-chat-loading .sohbet-k *::after{animation:none!important}
+    html.ografi-chat-ready .sohbet-k *{animation:none!important}
+}
+</style>
+<script>
+(() => {
+    const kok = document.documentElement, yukleniyor = 'ografi-chat-loading', hazir = 'ografi-chat-ready';
+    let bekci;
+    const ac = () => {
+        clearTimeout(bekci);
+        if (!kok.classList.contains(yukleniyor)) return;
+        kok.classList.remove(yukleniyor);
+        kok.classList.add(hazir);
+        setTimeout(() => kok.classList.remove(hazir), 240);
+    };
+    kok.classList.add(yukleniyor);
+    bekci = setTimeout(ac, 2500);
+    const bekle = () => {
+        // yalnız görünen ilk görseller (avatar, son mesajlardaki fotoğraflar) beklenir; geç yüklenenler iskeleti tutmaz
+        const gorseller = [...document.querySelectorAll('.sohbet-k .s-ust img, .sohbet-k .mesajlar-a img:not([loading=lazy])')].filter(i => !i.complete);
+        if (!gorseller.length) return ac();
+        let kalan = gorseller.length;
+        const bitti = () => { if (--kalan <= 0) ac(); };
+        gorseller.forEach(i => { i.addEventListener('load', bitti, {once:true}); i.addEventListener('error', bitti, {once:true}); });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bekle, {once:true}); else bekle();
+    window.addEventListener('pageshow', e => { if (e.persisted) ac(); });
+})();
+</script>
 <style>
 /* Sohbet sayfası: telefonda tam ekran, sayfa kaymaz, yalnız mesaj alanı kayar */
 @media (max-width:700px){
