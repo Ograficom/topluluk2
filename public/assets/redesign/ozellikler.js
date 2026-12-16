@@ -286,7 +286,12 @@
     let busy = false;
 
     const blocked = target => {
-      if (busy || document.querySelector('dialog[open], .modal.show, [aria-modal="true"]:not([hidden])')) return true;
+      if (busy) return true;
+      // Gizli duran paneller (ör. arama paneli #r6Ara: aria-hidden="true", hidden niteliği yok) açık pencere sayılmaz;
+      // yalnız ekranda gerçekten görünen pencere çekip yenilemeyi durdurur.
+      const openDialog = [...document.querySelectorAll('dialog[open], .modal.show, [aria-modal="true"]:not([hidden]):not([aria-hidden="true"])')]
+        .some(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+      if (openDialog) return true;
       if (target.closest?.('input, textarea, select, [contenteditable="true"], .codex-editor, #createPostBox, [data-r6-yenile-yok], .fancybox__container, .sohbet-k')) return true;
       // İçeriği kaydırılmış bir iç alanda (liste, panel) çekme o alanı kaydırır.
       for (let node = target; node && node !== document.body; node = node.parentElement) {
@@ -313,7 +318,7 @@
     };
 
     window.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1 || window.scrollY > 0 || blocked(event.target)) { tracking = false; return; }
+      if (event.touches.length !== 1 || window.scrollY > 1 || blocked(event.target)) { tracking = false; return; }
       tracking = true;
       active = false;
       startY = event.touches[0].clientY;
@@ -326,7 +331,7 @@
       const dx = event.touches[0].clientX - startX;
       if (!active) {
         // Yatay kaydırma (galeri, sekmeler) ya da yukarı hareket: devralma.
-        if (dy < 8 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 0) { if (Math.abs(dx) > 10 || dy < -4) tracking = false; return; }
+        if (dy < 8 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 1) { if (Math.abs(dx) > 10 || dy < -4) tracking = false; return; }
         active = true;
         const header = document.querySelector('.ust');
         indicator.style.setProperty('--r6-yenile-ust', `${Math.max(0, Math.round(header?.getBoundingClientRect().bottom ?? 0))}px`);
