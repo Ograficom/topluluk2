@@ -8,7 +8,6 @@
 @section('content')
     @php(\App\Support\ViewerState::prime($posts->pluck('id')))
     <section class="kart bas-k">
-        <span class="ikon-k"><x-redesign.icon name="folder" /></span>
         <div class="bk-ic">
             <h1>{{ $folder->name }}</h1>
             <p><a href="{{ route('profiles.show', $owner) }}">{{ $owner->displayName() }}</a> · {{ number_format($posts->total(), 0, ',', '.') }} yazı @unless ($folder->is_public)· Gizli klasör @endunless</p>
