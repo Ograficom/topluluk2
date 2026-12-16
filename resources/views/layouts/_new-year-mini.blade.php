@@ -25,6 +25,8 @@
         @keyframes ny-salla{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1.5deg)}}
         @keyframes ny-parilti{from{opacity:.35}to{opacity:1}}
         @media (max-width:700px){.ny-kizak .ny-sahne{width:240px}}
+        .ny-dusen{position:fixed;top:-60px;z-index:58;pointer-events:none;will-change:transform}
+        .ny-dusen svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
         .ny-mini .ny-k{position:absolute;top:-8px;width:6px;height:10px;border-radius:2px;pointer-events:none;animation:ny-dus 1.6s cubic-bezier(.2,.6,.4,1) forwards}
         @keyframes ny-parla{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(8deg)}}
         @keyframes ny-dus{to{transform:translate(var(--dx),120px) rotate(540deg);opacity:0}}
@@ -168,7 +170,36 @@
             });
             setTimeout(() => ac2.close(), (z - t0 + 1) * 1000);
         };
+        // Yılbaşı süsleri (çam, çorap, şeker, kardan adam): her dokunuşta ekranın tepesinden yağar
+        const SUSLER = [
+            '<svg viewBox="0 0 48 48"><path d="M24 4 L36 20 H31 L40 31 H34 L42 41 H6 L14 31 H8 L17 20 H12 Z" fill="#2e9d5b"/><path d="M24 4 L36 20 H31 L40 31 H34 L42 41 H24Z" fill="#23864b"/><rect x="20.5" y="41" width="7" height="5" rx="1" fill="#8a5530"/><path d="M15 23 Q24 27 33 22 M11 34 Q24 38 37 33" fill="none" stroke="#f2b632" stroke-width="1.8" stroke-linecap="round"/><circle cx="19" cy="17" r="1.8" fill="#e5484d"/><circle cx="28" cy="27" r="1.8" fill="#4a90e2"/><circle cx="17" cy="30" r="1.8" fill="#f2b632"/><circle cx="31" cy="36" r="1.8" fill="#e5484d"/><path d="M24 .5l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4Z" fill="#f7c948"/></svg>',
+            '<svg viewBox="0 0 48 48"><path d="M15 4 H31 V26 L37 32 Q41 37 37 42 Q33 46 28 43 L17 34 Q15 32 15 29 Z" fill="#d63b3b"/><path d="M15 15 H31 M15 21 H31" stroke="#fff" stroke-width="2" opacity=".55"/><rect x="13" y="3" width="20" height="8" rx="3" fill="#fff"/></svg>',
+            '<svg viewBox="0 0 48 48"><path d="M30 44 V16 A8 8 0 0 0 14 16 V19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M30 44 V16 A8 8 0 0 0 14 16 V19" fill="none" stroke="#e5484d" stroke-width="7" stroke-dasharray="3.5 3.5"/></svg>',
+            '<svg viewBox="0 0 48 48"><circle cx="24" cy="34" r="11" fill="#fff" stroke="#d7e3ef" stroke-width="1.5"/><circle cx="24" cy="17" r="8" fill="#fff" stroke="#d7e3ef" stroke-width="1.5"/><rect x="16" y="6" width="16" height="3" rx="1.5" fill="#2b2b2b"/><rect x="19" y=".5" width="10" height="7" rx="1.5" fill="#2b2b2b"/><circle cx="21" cy="15.5" r="1.2" fill="#2b2b2b"/><circle cx="27" cy="15.5" r="1.2" fill="#2b2b2b"/><path d="M24 18 L30 19.5 L24 20.5Z" fill="#f39c35"/><path d="M15 24 Q24 28 33 24 L33 26.5 Q24 30.5 15 26.5Z" fill="#e5484d"/><path d="M29 26 L31 32 L28 32Z" fill="#e5484d"/><circle cx="24" cy="31" r="1.2" fill="#2b2b2b"/><circle cx="24" cy="36" r="1.2" fill="#2b2b2b"/></svg>',
+        ];
+        let yagan = 0;
+        const susYagdir = () => {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches || yagan > 60) return;
+            const adet = innerWidth < 700 ? 12 : 18;
+            for (let i = 0; i < adet; i++) {
+                const d = document.createElement('div');
+                const boy = 26 + Math.random() * 22;
+                d.className = 'ny-dusen';
+                d.innerHTML = SUSLER[i % SUSLER.length];
+                d.style.cssText = `left:${Math.random() * (innerWidth - boy)}px;width:${boy}px;height:${boy}px`;
+                document.body.append(d);
+                yagan++;
+                const sure = 2600 + Math.random() * 1800, salinim = (Math.random() - .5) * 120, don = (Math.random() - .5) * 540;
+                d.animate([
+                    { transform: 'translate(0,0) rotate(0)' },
+                    { transform: `translate(${salinim * .6}px, ${(innerHeight + 120) * .5}px) rotate(${don * .5}deg)`, offset: .5 },
+                    { transform: `translate(${salinim}px, ${innerHeight + 120}px) rotate(${don}deg)` },
+                ], { duration: sure, delay: Math.random() * 500, easing: 'cubic-bezier(.35,.05,.6,1)', fill: 'backwards' })
+                    .finished.then(() => { d.remove(); yagan--; }, () => { d.remove(); yagan--; });
+            }
+        };
         dugme?.addEventListener('click', () => {
+            susYagdir(); // her dokunuşta, gösteri sürerken de
             if (surprizde) return;
             surprizde = true;
             const r = dugme.getBoundingClientRect(), sure = 3800;
