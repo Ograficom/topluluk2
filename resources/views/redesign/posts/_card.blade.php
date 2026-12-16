@@ -28,6 +28,27 @@
     // PRO'ya özel yazı: PRO olmayan okur için kartın içinde açılmaz, yazı sayfasına gider.
     $r6ProKilitli = $post->proLockedFor(auth()->user());
 @endphp
+@once
+    <style>
+        /* Yazı kartı: dokunma efekti, basınca hemen (80 ms) tepki, tarayıcının tıklama gecikmesi yok */
+        article.kart.yazi :is(.yavk,.ad a,.hap,.idug,h2 a,.devam,.tepki-ekle,.tepkiler button,.alt .adug,.yorum-on,.r6-okuma-suresi,.medya img,.menu-k a,.menu-k button){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+        article.kart.yazi :is(.yavk,.hap,.idug,.devam,.tepki-ekle,.tepkiler button,.yorum-on,.r6-okuma-suresi,.ad a,h2 a){transition:transform .08s ease-out,filter .08s ease-out,opacity .08s ease-out,background-color .08s ease-out}
+        article.kart.yazi .alt .adug > i{transition-duration:.08s}
+        article.kart.yazi .yavk:active{transform:scale(.94)}
+        article.kart.yazi :is(.ad a,h2 a,.r6-okuma-suresi):active{opacity:.6}
+        article.kart.yazi .hap:active{transform:scale(.95);filter:brightness(.92)}
+        article.kart.yazi .idug:active{transform:scale(.9);background:var(--chip)}
+        article.kart.yazi .devam:active{opacity:.6;transform:scale(.98)}
+        article.kart.yazi :is(.tepki-ekle,.tepkiler button):active{transform:scale(.9);filter:brightness(.94)}
+        article.kart.yazi .alt .adug:active > i{transform:scale(.88)}
+        article.kart.yazi .yorum-on:active{background:var(--chip)}
+        article.kart.yazi .medya img{transition:filter .08s ease-out}
+        article.kart.yazi .medya:active img{filter:brightness(.92)}
+        article.kart.yazi .menu-k :is(a,button):active{background:var(--chip)}
+        @media (prefers-reduced-motion:reduce){article.kart.yazi *:active,article.kart.yazi *:active > i{transform:none!important}}
+    </style>
+    <script>document.addEventListener('touchstart',function(){},{passive:true});</script>
+@endonce
 <article class="kart yazi" data-post-id="{{ $post->id }}">
     @include('posts._author', ['post' => $post])
     <h2><a href="{{ route('posts.show', $post) }}">{!! \App\Support\SpamWordMask::render($post->title) !!}</a>@if ($post->isProOnly())<span class="r6-pro-etiket" title="PRO üyelere özel">PRO</span>@endif</h2>
