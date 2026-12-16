@@ -30,7 +30,7 @@
     </a>
     @endif
     <div class="ad">
-        <b>
+        <b style="gap:0">
             @if ($r6Authors->count() > 1)
                 <button type="button" class="r6-ortak-adlar" data-r6-ortak-ac aria-haspopup="dialog">
                     <span class="isim">{{ $r6Authors[0]->displayName() }}</span><x-redesign.dogrulama :user="$r6Authors[0]" :size="15" />
@@ -44,7 +44,7 @@
             @else
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" style="font-size:17px;line-height:24px">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
             <x-redesign.dogrulama :user="$r6Author" />
-            @if ($r6Author?->isPro())<span class="pro-r" style="margin-left:0" title="Pro üye">PRO</span>@endif
+            @if ($r6Author?->isPro())<span class="pro-r" style="margin-left:4px" title="Pro üye">PRO</span>@endif
             @endif
         </b>
         <span>
