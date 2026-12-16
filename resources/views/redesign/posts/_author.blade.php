@@ -43,8 +43,8 @@
                 </button>
             @else
             <a href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" style="font-size:17px;line-height:24px">{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}</a>
-            @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             <x-redesign.dogrulama :user="$r6Author" />
+            @if ($r6Author?->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif
             @endif
         </b>
         <span>
