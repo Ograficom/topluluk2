@@ -7,7 +7,13 @@
 
 @section('content')
     @if ($posts->isEmpty())
-        @include('redesign.r6.bos', ['ikon' => 'notebook-pen', 'baslik' => 'Taslağın yok', 'aciklama' => 'Yazı penceresinde "Yayın ayarları" bölümünden "Taslak" ya da "Zamanla" seçtiğin yazılar burada durur.', 'dugme' => 'Yazı yaz', 'url' => route('posts.create')])
+        {{-- Boş durum: Favoriler sayfasıyla aynı boyutta (64px) görsel. --}}
+        <section class="kart bos">
+            <img src="{{ asset('assets/redesign/empty-drafts.webp') }}?v=1" alt="" width="64" height="64" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:64px;height:64px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
+            <b>Taslağın yok</b>
+            <p>Yazı penceresinde "Yayın ayarları" bölümünden "Taslak" ya da "Zamanla" seçtiğin yazılar burada durur.</p>
+            <a class="mavi" href="{{ route('posts.create') }}">Yazı yaz</a>
+        </section>
     @else
         <section class="kart r6-taslak-liste" aria-label="Taslaklar ve zamanlanmış yazılar">
             @foreach ($posts as $post)
