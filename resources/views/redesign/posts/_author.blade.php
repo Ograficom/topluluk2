@@ -24,9 +24,9 @@
             @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="r6-ortak-kanal" />@endif
         </button>
     @else
-    <a class="yavk" href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" aria-label="{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}">
-        <x-redesign.avatar :user="$r6Author" :size="40" :name="$r6Author ? null : 'OgraFi yazarı'" />
-        @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="mini" />@endif
+    <a class="yavk" style="width:46px;height:46px" href="{{ $r6Author ? route('profiles.show', $r6Author) : route('posts.index') }}" aria-label="{{ $r6Author?->displayName() ?? 'OgraFi yazarı' }}">
+        <x-redesign.avatar :user="$r6Author" :size="46" :name="$r6Author ? null : 'OgraFi yazarı'" />
+        @if ($r6Channel)<x-redesign.channel-icon :channel="$r6Channel" class="mini" style="left:29px;top:25px;width:24px;height:24px" />@endif
     </a>
     @endif
     <div class="ad">
