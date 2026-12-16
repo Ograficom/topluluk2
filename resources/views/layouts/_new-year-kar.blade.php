@@ -1,6 +1,8 @@
-{{-- Seyrek kar: tek tuval, birkaç tane yavaşça düşer ve ekranın altında birikir. Birikinti sekme açık kaldıkça
-     sayfalar arasında korunur (sessionStorage) ve belli bir yükseklikte durur. Tıklamaları engellemez,
-     sekme arka plandayken durur, "hareketi azalt" açık okurda hiç çalışmaz. Alt menünün (z-index 30) altında kalır. --}}
+{{-- Seyrek kar: tek tuval, birkaç tane yavaşça düşer ve ekranın altında birikir. Birikinti dolmaya yakınken
+     turuncu bir kar küreme aracı geçer: önündeki küreğe karı toplar, arkasında ince bir tabaka bırakır, ekrandan çıkar.
+     Telefonda kar alt menünün (yüzen sekme çubuğu) üstünde birikir, araç da onun üstünden geçer.
+     Birikinti sekme açık kaldıkça sayfalar arasında korunur (sessionStorage). Tıklamaları engellemez,
+     sekme arka plandayken durur, "hareketi azalt" açık okurda hiç çalışmaz. --}}
 <canvas id="ografiKar" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:29"></canvas>
 <script>
 (() => {
@@ -8,11 +10,22 @@
     if (!tuval || matchMedia('(prefers-reduced-motion: reduce)').matches) { tuval?.remove(); return; }
     const c = tuval.getContext('2d');
     const ANAHTAR = 'ografi-kar-birikinti', SUTUN = 6;
-    let G = 0, Y = 0, oran = 1, taneler = [], yigin = [], kare = 0, sonKayit = 0;
+    let G = 0, Y = 0, oran = 1, taneler = [], yigin = [], zemin = [], kare = 0, sonKayit = 0, sayac = 0, sonZaman = 0;
+    let arac = null; // kar küreme aracı: { x, yon, yuk, hiz }
     const telefon = () => matchMedia('(max-width: 700px)').matches;
-    const tavan = () => telefon() ? 16 : 22;                 // birikintinin en çok yüksekliği (px)
+    const tavan = () => telefon() ? 26 : 40;                 // birikintinin en çok yüksekliği (px)
     const koyu = () => document.documentElement.dataset.theme === 'dark';
 
+    // Zemin: normalde ekranın altı; telefonda yüzen alt menünün üst kenarı (menü görünürken)
+    const zeminOlc = () => {
+        const menu = document.querySelector('.alt-menu');
+        const r = menu && getComputedStyle(menu).display !== 'none' ? menu.getBoundingClientRect() : null;
+        const ust = r && r.height > 0 && r.top < Y ? r.top : null;
+        zemin = yigin.map((_, i) => {
+            const x = i * SUTUN;
+            return ust !== null && x >= r.left + 6 && x <= r.right - 6 ? ust : Y;
+        });
+    };
     const yeniTane = (ust) => ({
         x: Math.random() * G,
         y: ust ? -10 - Math.random() * Y : Math.random() * Y,
@@ -29,50 +42,122 @@
         let kayitli = [];
         try { kayitli = JSON.parse(sessionStorage.getItem(ANAHTAR) || '[]'); } catch (_) {}
         yigin = Array.from({ length: n }, (_, i) => Math.min(tavan(), Number(kayitli[Math.round(i * kayitli.length / n)]) || 0));
+        zeminOlc();
         const adet = telefon() ? 14 : 24;                    // seyrek
         while (taneler.length < adet) taneler.push(yeniTane(false));
         taneler.length = adet;
     };
     const kaydet = () => { try { sessionStorage.setItem(ANAHTAR, JSON.stringify(yigin.map(h => Math.round(h * 10) / 10))); } catch (_) {} };
+    const sutun = x => Math.max(0, Math.min(yigin.length - 1, Math.round(x / SUTUN)));
     const biriktir = (x, r) => {
-        const i = Math.max(0, Math.min(yigin.length - 1, Math.round(x / SUTUN)));
-        const ek = r * 0.8;
+        const i = sutun(x), ek = r * 0.8;
         for (let d = -3; d <= 3; d++) {
             const j = i + d;
             if (j < 0 || j >= yigin.length) continue;
             yigin[j] = Math.min(tavan(), yigin[j] + ek * (1 - Math.abs(d) / 4));
         }
-        // yumuşat: komşularla farkı azalt, tepecikler kayar
         for (let k = 1; k < yigin.length - 1; k++) yigin[k] = yigin[k] * 0.6 + (yigin[k - 1] + yigin[k + 1]) * 0.2;
     };
-    const ciz = () => {
+
+    // ---- kar küreme aracı ----
+    const aracBaslat = () => {
+        const yon = Math.random() < .5 ? 1 : -1;            // 1: soldan sağa
+        arac = { yon, x: yon > 0 ? -90 : G + 90, yuk: 0, hiz: telefon() ? 55 : 75 };
+    };
+    const aracIlerle = (dt) => {
+        const onceki = arac.x;
+        arac.x += arac.yon * arac.hiz * dt;
+        const bicak = x => x + arac.yon * 34 * olcek();      // küreğin ön kenarı
+        const a = Math.min(bicak(onceki), bicak(arac.x)), b = Math.max(bicak(onceki), bicak(arac.x));
+        for (let i = sutun(a); i <= sutun(b); i++) {
+            if (i * SUTUN < a - SUTUN || i * SUTUN > b + SUTUN) continue;
+            const kalan = Math.min(yigin[i], 1.5);
+            arac.yuk += yigin[i] - kalan;
+            yigin[i] = kalan;
+        }
+        if ((arac.yon > 0 && arac.x > G + 140) || (arac.yon < 0 && arac.x < -140)) { arac = null; kaydet(); }
+    };
+    const olcek = () => telefon() ? .72 : 1;
+    const yuvarlak = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+    const aracCiz = (zaman) => {
+        const s = olcek(), i = sutun(arac.x), taban = zemin[i] ?? Y;
+        c.save();
+        c.translate(arac.x, taban - 1.5);
+        c.scale(arac.yon * s, s);                           // araç yönüne bakar (+x = ön)
+        // önde biriken kar yığını (küreğin önünde, taşıdıkça büyür)
+        const yk = Math.min(30, 6 + Math.sqrt(arac.yuk) * 1.2), yg = Math.min(46, 14 + Math.sqrt(arac.yuk) * 1.8);
+        c.fillStyle = koyu() ? 'rgba(235,242,250,.92)' : '#fff';
+        c.shadowColor = koyu() ? 'transparent' : 'rgba(90,130,180,.6)'; c.shadowBlur = 5;
+        c.beginPath(); c.moveTo(36, 0); c.quadraticCurveTo(38 + yg * .2, -yk * 1.1, 38 + yg * .55, -yk * .6); c.quadraticCurveTo(38 + yg, -yk * .2, 38 + yg, 0); c.closePath(); c.fill();
+        c.shadowBlur = 0;
+        // kürek
+        c.fillStyle = '#5b6573';
+        c.beginPath(); c.moveTo(30, -2); c.lineTo(38, -1); c.lineTo(36, -24); c.lineTo(28, -22); c.closePath(); c.fill();
+        c.fillStyle = '#7d8896'; c.fillRect(22, -14, 8, 4);
+        // gövde ve kabin
+        c.fillStyle = '#f39a1d'; yuvarlak(-32, -24, 56, 16, 4); c.fill();
+        c.fillStyle = '#e2861a'; c.fillRect(-32, -12, 56, 4);
+        c.fillStyle = '#f39a1d'; yuvarlak(-24, -40, 24, 18, 4); c.fill();
+        c.fillStyle = '#bfe3ff'; yuvarlak(-19, -36, 15, 10, 2); c.fill();
+        c.fillStyle = '#2b2f36'; c.fillRect(-34, -22, 3, 12);     // arka tampon
+        // egzoz ve duman
+        c.fillStyle = '#4a4f57'; c.fillRect(6, -34, 3, 10);
+        c.fillStyle = 'rgba(160,170,180,.45)';
+        const d = (zaman / 300) % 1;
+        c.beginPath(); c.arc(8 - d * 10, -38 - d * 14, 3 + d * 4, 0, Math.PI * 2); c.fill();
+        // tepe lambası (yanıp söner)
+        const yan = Math.floor(zaman / 220) % 2 === 0;
+        c.fillStyle = '#2b2f36'; c.fillRect(-16, -43, 8, 3);
+        c.fillStyle = yan ? '#ffcc33' : '#ff8a00';
+        c.shadowColor = '#ffcc33'; c.shadowBlur = yan ? 10 : 2;
+        yuvarlak(-15, -48, 6, 5, 2); c.fill(); c.shadowBlur = 0;
+        // tekerlekler (dönen jant çizgisi)
+        const don = (arac.x / 9) * arac.yon;
+        [[-18, 0], [12, 0]].forEach(([tx]) => {
+            c.fillStyle = '#23262b'; c.beginPath(); c.arc(tx, -7, 7, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#9aa3ad'; c.beginPath(); c.arc(tx, -7, 2.8, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = '#9aa3ad'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(tx, -7); c.lineTo(tx + Math.cos(don) * 5, -7 + Math.sin(don) * 5); c.stroke();
+        });
+        c.restore();
+    };
+
+    const ciz = (zaman) => {
         kare = requestAnimationFrame(ciz);
+        const dt = Math.min(.05, sonZaman ? (zaman - sonZaman) / 1000 : 0); sonZaman = zaman;
+        if (++sayac % 15 === 0) zeminOlc();
         c.clearRect(0, 0, G, Y);
-        const beyaz = koyu() ? 'rgba(235,242,250,.85)' : 'rgba(255,255,255,.95)';
-        c.fillStyle = beyaz;
+        c.fillStyle = koyu() ? 'rgba(235,242,250,.85)' : 'rgba(255,255,255,.95)';
         c.shadowColor = koyu() ? 'rgba(0,0,0,0)' : 'rgba(90,130,180,.75)';
         c.shadowBlur = 4;
         for (const t of taneler) {
             t.salinim += 0.012;
             t.y += t.hiz;
             t.x += Math.sin(t.salinim) * 0.35;
-            const i = Math.max(0, Math.min(yigin.length - 1, Math.round(t.x / SUTUN)));
-            if (t.y + t.r >= Y - yigin[i]) { biriktir(t.x, t.r); Object.assign(t, yeniTane(true)); continue; }
+            const i = sutun(t.x);
+            if (t.y + t.r >= (zemin[i] ?? Y) - yigin[i]) { biriktir(t.x, t.r); Object.assign(t, yeniTane(true)); continue; }
             c.beginPath(); c.arc(t.x, t.y, t.r, 0, Math.PI * 2); c.fill();
         }
-        // birikinti
+        // birikinti (zemin değişen yerlerde ayrı parçalar halinde)
         c.shadowBlur = 6;
-        c.beginPath();
-        c.moveTo(0, Y);
-        yigin.forEach((h, i) => c.lineTo(i * SUTUN, Y - h));
-        c.lineTo(G, Y);
-        c.closePath();
-        c.fill();
+        let i = 0;
+        while (i < yigin.length) {
+            const z = zemin[i] ?? Y;
+            let j = i;
+            while (j + 1 < yigin.length && (zemin[j + 1] ?? Y) === z) j++;
+            c.beginPath();
+            c.moveTo(i * SUTUN, z);
+            for (let k = i; k <= j; k++) c.lineTo(k * SUTUN, z - yigin[k]);
+            c.lineTo(j * SUTUN, z);
+            c.closePath(); c.fill();
+            i = j + 1;
+        }
         c.shadowBlur = 0;
-        const simdi = performance.now();
-        if (simdi - sonKayit > 2000) { sonKayit = simdi; kaydet(); }
+        // dolmaya yakınsa küreme aracı gelir
+        if (!arac && yigin.length && yigin.reduce((a, b) => a + b, 0) / yigin.length > tavan() * .7) aracBaslat();
+        if (arac) { aracIlerle(dt); if (arac) aracCiz(zaman); }
+        if (zaman - sonKayit > 2000) { sonKayit = zaman; kaydet(); }
     };
-    const baslat = () => { if (!kare && !document.hidden) kare = requestAnimationFrame(ciz); };
+    const baslat = () => { if (!kare && !document.hidden) { sonZaman = 0; kare = requestAnimationFrame(ciz); } };
     const durdur = () => { cancelAnimationFrame(kare); kare = 0; kaydet(); };
     boyutla();
     baslat();
