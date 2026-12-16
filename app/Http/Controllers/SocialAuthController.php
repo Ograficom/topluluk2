@@ -154,10 +154,29 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->withErrors(['social' => 'Bu giriş yöntemi şu anda kullanılamıyor.']);
         }
 
-        $state = Str::random(48);
+        $state = $this->signedState($provider);
         $request->session()->put('oauth_state_'.$provider, $state);
 
         return redirect()->away($this->authorizeUrl($provider, $settings, $state));
+    }
+
+    /** İmzalı state: nonce.süre.imza. Dönüş başka tarayıcıda açılıp oturum kaybolsa da doğrulanabilir. */
+    private function signedState(string $provider): string
+    {
+        $nonce = Str::random(32);
+        $expires = (string) now()->addMinutes(10)->timestamp;
+
+        return $nonce.'.'.$expires.'.'.hash_hmac('sha256', $provider.'|'.$nonce.'|'.$expires, (string) config('app.key'));
+    }
+
+    private function validSignedState(string $provider, string $state): bool
+    {
+        $parts = explode('.', $state);
+        if (count($parts) !== 3 || ! ctype_digit($parts[1]) || (int) $parts[1] < time()) {
+            return false;
+        }
+
+        return hash_equals(hash_hmac('sha256', $provider.'|'.$parts[0].'|'.$parts[1], (string) config('app.key')), $parts[2]);
     }
 
     public function callback(Request $request, string $provider): RedirectResponse
@@ -172,7 +191,13 @@ class SocialAuthController extends Controller
         $expectedState = (string) $request->session()->pull('oauth_state_'.$provider);
         $receivedState = (string) $request->query('state');
 
-        if ($expectedState === '' || $receivedState === '' || ! hash_equals($expectedState, $receivedState)) {
+        // Oturum varsa birebir eşleşme şart. Oturum yoksa (uygulama içi tarayıcıdan dışarı çıkıp dönüldüyse)
+        // yalnızca normal giriş için imzalı ve süresi geçmemiş state kabul edilir.
+        $stateOk = $expectedState !== ''
+            ? ($receivedState !== '' && hash_equals($expectedState, $receivedState))
+            : ($addingUser === null && $this->validSignedState($provider, $receivedState));
+
+        if (! $stateOk) {
             return redirect()->route('login')->withErrors(['social' => 'Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.']);
         }
 
@@ -232,6 +257,8 @@ class SocialAuthController extends Controller
 
         if ($provider === 'facebook') {
             $query['scope'] = 'email,public_profile';
+            // Daha önce e-posta izni reddedildiyse Facebook tekrar sormaz; rerequest izni yeniden ister.
+            $query['auth_type'] = 'rerequest';
 
             return 'https://www.facebook.com/'.$this->facebookGraphVersion().'/dialog/oauth?'.http_build_query($query);
         }
