@@ -838,7 +838,7 @@
                     @endunless
                 @endauth
             </div>
-            <h1>{{ $user->displayName() }}<x-redesign.dogrulama :user="$user" :size="22" /> @if ($user->isPro())<span class="pro-r" title="Pro üye">PRO</span>@endif</h1>
+            <h1>{{ $user->displayName() }}<x-redesign.dogrulama :user="$user" :size="22" /> @if ($user->isPro())<span class="pro-r" style="margin-left:0;padding-top:1px" title="Pro üye">PRO</span>@endif</h1>
             <div class="tut">
                     @if ($user->editorialRoleLabel())
                         <span title="Ografi tarafından atanan editoryal rol" style="display:inline-flex;align-items:center;padding:3px 8px;border:1px solid currentColor;border-radius:8px;font-size:12px;font-weight:600;">{{ $user->editorialRoleLabel() }}</span>
