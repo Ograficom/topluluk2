@@ -222,6 +222,8 @@
 .r6-klasor-tasi select{height:30px;max-width:200px;padding:0 8px;border:0;border-radius:15px;background:var(--chip);color:var(--ink);font:500 13px/18px var(--font);cursor:pointer}
 .r6-klasor-tasi select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .r6-favori.cikiyor{opacity:0;transform:scale(.98);transition:opacity .25s,transform .25s}
+/* Mobil: yeni klasör formu çip satırının altında tam genişlik açılır; ekrandan taşmaz, iOS odak yakınlaştırması olmaz. */
+@media (max-width:560px){.r6-klasor-yeni[open]{flex-basis:100%}.r6-klasor-yeni .r6-klasor-form{position:static;width:auto;margin-top:8px;padding:0;border-radius:0;background:none;box-shadow:none}.r6-klasor-form input{height:42px;font-size:16px}.r6-klasor-form .mavi{height:42px;flex:none}}
 @media (max-width:560px){.r6-klasor-tasi-ad{display:none}.r6-klasor-dugmeler{width:100%}.r6-klasor-dugmeler .gri span{display:none}.r6-klasor-dugmeler .gri{width:34px;padding:0}}
 
 /* ---- İstatistiklerim ---- */
