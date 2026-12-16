@@ -276,6 +276,8 @@
     indicator.setAttribute('aria-hidden', 'true');
     indicator.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>';
     document.body.append(indicator);
+    // Sohbet kartı telefonda sabit katmanda (z-index 50); gösterge onun üstünde kalmalı.
+    if (document.querySelector('.sohbet-k')) indicator.style.zIndex = '60';
 
     let startY = 0;
     let startX = 0;
@@ -292,7 +294,7 @@
       const openDialog = [...document.querySelectorAll('dialog[open], .modal.show, [aria-modal="true"]:not([hidden]):not([aria-hidden="true"])')]
         .some(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
       if (openDialog) return true;
-      if (target.closest?.('input, textarea, select, [contenteditable="true"], .codex-editor, #createPostBox, [data-r6-yenile-yok], .fancybox__container, .sohbet-k')) return true;
+      if (target.closest?.('input, textarea, select, [contenteditable="true"], .codex-editor, #createPostBox, [data-r6-yenile-yok], .fancybox__container, .yazici-f, .sohbet-yan')) return true;
       // İçeriği kaydırılmış bir iç alanda (liste, panel) çekme o alanı kaydırır.
       for (let node = target; node && node !== document.body; node = node.parentElement) {
         if (node.scrollTop > 0 && node.scrollHeight > node.clientHeight) {
@@ -333,7 +335,8 @@
         // Yatay kaydırma (galeri, sekmeler) ya da yukarı hareket: devralma.
         if (dy < 8 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 1) { if (Math.abs(dx) > 10 || dy < -4) tracking = false; return; }
         active = true;
-        const header = document.querySelector('.ust');
+        // Sohbet sayfasında site başlığı gizli: gösterge sohbetin kendi üst çubuğunun altından iner.
+        const header = document.querySelector('.sohbet-k .s-ust') || document.querySelector('.ust');
         indicator.style.setProperty('--r6-yenile-ust', `${Math.max(0, Math.round(header?.getBoundingClientRect().bottom ?? 0))}px`);
         indicator.classList.remove('birakti', 'yukleniyor');
       }
