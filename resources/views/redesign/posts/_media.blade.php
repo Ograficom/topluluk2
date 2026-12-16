@@ -57,9 +57,9 @@
         <style>
             /* Telefonda akış galerisi: kare yazının kenarıyla hizalı ve neredeyse tam genişlik, sağda sonraki kareden ince bir parça; oklar gizli (parmakla kaydırılır) */
             @media (max-width:700px){
-                body .yazi .r6-gallery-shell .medya-k.galeri{scroll-snap-type:x mandatory;scroll-padding-inline:16px;--r6-feed-gallery-height:82cqw}
-                body .yazi .r6-gallery-shell .medya-k.galeri:has(> .medya > img.r6-feed-portrait){--r6-feed-gallery-height:112cqw}
-                body .yazi .r6-gallery-shell .medya-k.galeri > .medya{flex:0 0 calc(100% - 24px);scroll-snap-align:start}
+                body .yazi .r6-gallery-shell .medya-k.galeri{scroll-snap-type:x mandatory;scroll-padding-inline:16px;--r6-feed-gallery-height:90cqw}
+                body .yazi .r6-gallery-shell .medya-k.galeri:has(> .medya > img.r6-feed-portrait){--r6-feed-gallery-height:120cqw}
+                body .yazi .r6-gallery-shell .medya-k.galeri > .medya{flex:0 0 calc(100% - 14px);scroll-snap-align:start}
             }
             @media (max-width:700px) and (pointer:coarse){
                 body .yazi .r6-gallery-shell .r6-gallery-arrow{display:none}
