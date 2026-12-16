@@ -12,11 +12,7 @@
     @php
         \App\Support\ViewerState::prime($posts->pluck('id'));
         $joinedAt = $user->created_at->copy()->timezone('Europe/Istanbul')->startOfDay();
-        $today = now('Europe/Istanbul')->startOfDay();
-        $membershipDays = max(0, (int) $joinedAt->diffInDays($today, false));
-        $r6Since = $today->gte($joinedAt->copy()->addMonthNoOverflow())
-            ? $joinedAt->locale('tr')->translatedFormat('F Y').'’den beri'
-            : ($membershipDays === 0 ? 'bugün katıldı' : $membershipDays.' gün önce katıldı');
+        $r6Since = $joinedAt->locale('tr')->translatedFormat('F Y');
         $r6ShowScore = ! (\App\Models\ReputationSetting::current()->exclude_company_accounts && $user->is_company);
         $r6Me = auth()->check() && auth()->id() === $user->id;
         $r6Tab = in_array(request('sekme'), ['yazilar', 'yorumlar', 'hakkinda'], true) ? request('sekme') : (request()->has('comments_page') ? 'yorumlar' : 'yazilar');
@@ -849,7 +845,7 @@
                     @endif
                 @if ($r6ShowScore)<b>+{{ number_format($reputationScore, 0, ',', '.') }}</b>@endif
                 @if ($publicUsername = $user->publicUsername())<span>{{ '@'.$publicUsername }}</span>@endif
-                <span>{{ $r6Since }}</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="18" x="2" y="4" rx="4" /><path d="M8 2v4m8-4v4M2 10h20" /></g></svg>{{ $r6Since }}</span>
                 @if ($topPosition)<a href="{{ route('members.index') }}" class="cip-d mavi-c"><x-redesign.icon name="trophy" />Top {{ $topPosition }}</a>@endif
             </div>
             @if ($user->signature)
