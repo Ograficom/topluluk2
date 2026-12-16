@@ -10,7 +10,7 @@
         .ny-mini .ny-noel-dugme:active{transform:scale(.9)}
         .ny-mini .ny-noel-dugme.bos img{visibility:hidden}
         @keyframes ny-el{0%,70%,100%{transform:translateX(-50%) rotate(0)}78%{transform:translateX(-50%) rotate(-7deg)}86%{transform:translateX(-50%) rotate(5deg)}94%{transform:translateX(-50%) rotate(-3deg)}}
-        .ny-sahne-ort{position:fixed;inset:0;z-index:70;background:rgba(10,14,22,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s;cursor:pointer}
+        .ny-sahne-ort{position:fixed;inset:0;z-index:70;background:transparent;cursor:pointer} /* sayfa kararmaz/bulanıklaşmaz; yalnız dokununca gösteriyi bitirmek için */
         .ny-sahne-ort.acik{opacity:1}
         .ny-noel-buyuk{position:fixed;z-index:72;pointer-events:none;transform-origin:50% 100%;will-change:transform}
         .ny-balon{position:fixed;z-index:73;max-width:min(300px,calc(100vw - 32px));padding:12px 16px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#111);font:500 15px/21px var(--font);box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;transform-origin:50% 100%}
