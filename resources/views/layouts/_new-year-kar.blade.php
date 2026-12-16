@@ -68,7 +68,7 @@
 
     // ---- kar küreme aracı ----
     const aracBaslat = () => {
-        const yon = -1;                                      // hep sağdan sola küreler
+        const yon = 1;                                       // hep soldan sağa küreler
         arac = { yon, x: yon > 0 ? -90 : G + 90, yuk: 0, hiz: telefon() ? 55 : 75 };
     };
     const aracIlerle = (dt) => {
@@ -78,17 +78,20 @@
         const a = Math.min(bicak(onceki), bicak(arac.x)), b = Math.max(bicak(onceki), bicak(arac.x));
         for (let i = sutun(a); i <= sutun(b); i++) {
             if (i * SUTUN < a - SUTUN || i * SUTUN > b + SUTUN) continue;
-            if (i < KENAR) continue;                         // sol köşedeki yığına dokunmaz, karı oraya iter
+            if (i >= yigin.length - KENAR) continue;         // sağ köşedeki yığına dokunmaz, karı oraya iter
             const kalan = Math.min(yigin[i], 1.5);
-            arac.yuk += yigin[i] - kalan;
+            const alinan = yigin[i] - kalan;
+            arac.yuk += alinan;
+            if (alinan > .4) savur(alinan);                   // karı küreğin önünden havaya savurur
             yigin[i] = kalan;
         }
         if ((arac.yon > 0 && arac.x > G + 140) || (arac.yon < 0 && arac.x < -140)) {
-            // küreyip getirdiği karı sol köşeye boşaltır: köşede yamaca benzer bir yığın
+            // küreyip getirdiği karı sağ köşeye boşaltır: köşede yamaca benzer bir yığın
             let yuk = arac.yuk;
             for (let tur = 0; tur < 40 && yuk > 1; tur++) {
-                for (let i = 0; i < KENAR + 6 && yuk > 0; i++) {
-                    const hedef = kenarTavan() * Math.max(.15, 1 - i / (KENAR + 6));
+                for (let k = 0; k < KENAR + 6 && yuk > 0; k++) {
+                    const i = yigin.length - 1 - k;            // sağ köşeden içeri doğru
+                    const hedef = kenarTavan() * Math.max(.15, 1 - k / (KENAR + 6));
                     const ek = Math.min(yuk, Math.max(0, hedef - yigin[i]) * .25);
                     yigin[i] += ek; yuk -= ek;
                 }
@@ -97,6 +100,37 @@
         }
     };
     const olcek = () => telefon() ? .72 : 1;
+    // Savrulan kar: küreğin önünden ileri ve yukarı fışkıran taneler, yerçekimiyle düşüp söner
+    let savrulan = [];
+    const savur = (miktar) => {
+        if (!arac || savrulan.length > 260) return;
+        const s = olcek(), i = sutun(arac.x), taban = zemin[i] ?? Y;
+        const bx = arac.x + arac.yon * 40 * s, bi = sutun(bx);
+        const by = Math.min(taban - 22 * s, (zemin[bi] ?? Y) - (yigin[bi] || 0)) - 2;   // karın yüzeyinden fışkırır
+        const adet = Math.min(8, 2 + Math.round(miktar * 1.5));
+        for (let k = 0; k < adet; k++) {
+            savrulan.push({
+                x: bx + (Math.random() - .5) * 8, y: by - Math.random() * 6 * s,
+                vx: arac.yon * (150 + Math.random() * 190) * s, vy: -(110 + Math.random() * 180) * s,
+                r: (1.2 + Math.random() * 2.6) * s, omur: 0, sure: .7 + Math.random() * .6,
+            });
+        }
+    };
+    const savrulanCiz = (dt) => {
+        if (!savrulan.length) return;
+        c.fillStyle = koyu() ? 'rgba(235,242,250,.95)' : '#fff';
+        c.shadowColor = koyu() ? 'transparent' : 'rgba(90,130,180,.7)'; c.shadowBlur = 3;
+        savrulan = savrulan.filter(p => {
+            p.omur += dt; p.vy += 520 * dt; p.vx *= (1 - .5 * dt);
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            const zz = (zemin[sutun(p.x)] ?? Y) - (yigin[sutun(p.x)] || 0);
+            if (p.omur > p.sure || (p.vy > 0 && p.y > zz)) return false;
+            c.globalAlpha = 1 - p.omur / p.sure;
+            c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+            return true;
+        });
+        c.globalAlpha = 1; c.shadowBlur = 0;
+    };
     const yuvarlak = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
     const aracCiz = (zaman) => {
         const s = olcek(), i = sutun(arac.x), taban = zemin[i] ?? Y;
@@ -140,6 +174,43 @@
         c.restore();
     };
 
+    // Karın üstünde duran süsler: solda atkılı kardan adam, sağda yıldızlı süslü çam (karın yüksekliğiyle iner çıkar)
+    const susCiz = () => {
+        const s = olcek(), n = yigin.length;
+        if (n < 20) return;
+        const ayakta = (i) => (zemin[i] ?? Y) - Math.max(0, yigin[i] - 2);
+        // kardan adam
+        let i = Math.round(n * .14), x = i * SUTUN, y = ayakta(i);
+        c.save(); c.translate(x, y); c.scale(s, s);
+        c.shadowColor = 'rgba(90,130,180,.5)'; c.shadowBlur = 4;
+        c.fillStyle = '#fff';
+        c.beginPath(); c.arc(0, -12, 12, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(0, -31, 8.5, 0, Math.PI * 2); c.fill();
+        c.shadowBlur = 0;
+        c.fillStyle = '#2b2b2b'; c.fillRect(-9, -41, 18, 3); c.fillRect(-6, -50, 12, 10);
+        c.fillStyle = '#e5484d'; c.fillRect(-6, -42.5, 12, 2);
+        c.fillStyle = '#2b2b2b';
+        [[-3, -33], [3, -33], [0, -15], [0, -9]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 1.2, 0, Math.PI * 2); c.fill(); });
+        c.fillStyle = '#f39c35'; c.beginPath(); c.moveTo(0, -30.5); c.lineTo(8, -29.5); c.lineTo(0, -28.5); c.fill();
+        c.fillStyle = '#2e9d5b'; c.fillRect(-8, -24.5, 16, 3.5); c.fillRect(3, -22, 3.5, 7);
+        c.strokeStyle = '#7a4a2a'; c.lineWidth = 1.6; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-10, -18); c.lineTo(-20, -25); c.moveTo(10, -18); c.lineTo(19, -27); c.stroke();
+        c.restore();
+        // süslü çam
+        i = Math.round(n * .86); x = i * SUTUN; y = ayakta(i);
+        c.save(); c.translate(x, y); c.scale(s, s);
+        c.fillStyle = '#7a4a2a'; c.fillRect(-3, -6, 6, 6);
+        c.fillStyle = '#2e9d5b';
+        [[-20, -6, 20, -6, -24], [-16, -18, 16, -18, -36], [-11, -30, 11, -30, -47]].forEach(([x1, y1, x2, y2, ty]) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(0, ty); c.closePath(); c.fill(); });
+        c.fillStyle = '#fff'; c.globalAlpha = .9;
+        [[-20, -6, 20, -6], [-16, -18, 16, -18], [-11, -30, 11, -30]].forEach(([x1, y1, x2]) => { c.fillRect(x1 + 2, y1 - 2, x2 - x1 - 4, 2); });
+        c.globalAlpha = 1;
+        const renk = ['#e5484d', '#f2b632', '#4a90e2', '#e5484d', '#f2b632'];
+        [[-9, -11], [8, -14], [-5, -24], [6, -28], [-2, -38]].forEach(([a, b], k) => { c.fillStyle = renk[k]; c.beginPath(); c.arc(a, b, 1.9, 0, Math.PI * 2); c.fill(); });
+        c.fillStyle = '#f7c948';
+        c.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 2.4 : 5.5, a = -Math.PI / 2 + k * Math.PI / 5; c.lineTo(Math.cos(a) * r, -50 + Math.sin(a) * r); } c.closePath(); c.fill();
+        c.restore();
+    };
     const ciz = (zaman) => {
         kare = requestAnimationFrame(ciz);
         const dt = Math.min(.05, sonZaman ? (zaman - sonZaman) / 1000 : 0); sonZaman = zaman;
@@ -180,6 +251,8 @@
         const dolu = orta.length && orta.reduce((a, b) => a + b, 0) / orta.length > tavan() * .6;
         if (!arac && (zaman >= sonrakiArac || dolu)) { aracBaslat(); sonrakiArac = zaman + 60000; }
         if (arac) { aracIlerle(dt); if (arac) aracCiz(zaman); }
+        savrulanCiz(dt);
+        susCiz();
         if (zaman - sonKayit > 2000) { sonKayit = zaman; kaydet(); }
     };
     const baslat = () => { if (!kare && !document.hidden) { sonZaman = 0; kare = requestAnimationFrame(ciz); } };
