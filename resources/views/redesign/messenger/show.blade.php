@@ -374,6 +374,21 @@
     </div>
 @endsection
 
+@push('head')
+<style>
+@media (max-width:640px){
+    form.yazici-f .yazici{gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+    form.yazici-f .yazici .yuv,form.yazici-f .yazici .gonder{width:40px;height:40px}
+    form.yazici-f .yazici .yuv svg{width:20px;height:20px}
+    form.yazici-f .yazici .girdi{min-height:40px;padding:0 2px 0 14px}
+    form.yazici-f .yazici .girdi > textarea{height:40px;min-height:40px;max-height:120px;padding:9px 0}
+    form.yazici-f .yazici .girdi > .idug{width:34px;height:34px;margin-bottom:3px}
+    form.yazici-f .yazici .ek-k > .menu-k{bottom:48px}
+    form.yazici-f .yazici .girdi > .yazici-sec{max-width:calc(100vw - 20px);right:-46px}
+}
+</style>
+@endpush
+
 @push('scripts')
     <script>
         (() => {
