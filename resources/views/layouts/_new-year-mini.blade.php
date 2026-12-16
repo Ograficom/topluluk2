@@ -5,12 +5,13 @@
     <style>
         .ny-mini{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 20px}
         .ny-mini .ny-ikon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--unread,#e8f0fe);color:var(--accent)}
-        .ny-mini .ny-noel-dugme{position:relative;overflow:visible;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease-out}
-        .ny-mini .ny-noel-dugme img{position:absolute;left:50%;bottom:2px;width:40px;height:auto;transform:translateX(-50%);transform-origin:50% 100%;animation:ny-el 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+        /* kutu her zaman 44x44: sitenin genel buton/görsel kuralları onu uzatamasın */
+        .ny-mini .ny-noel-dugme{width:44px!important;height:44px!important;min-width:44px;min-height:0!important;max-height:44px;padding:0!important;margin:0;border:0;flex:0 0 44px!important;align-self:center!important;box-sizing:border-box;position:relative;overflow:visible;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease-out}
+        .ny-mini .ny-noel-dugme img{position:absolute!important;left:50%;bottom:2px;width:40px!important;height:auto!important;max-width:none!important;margin:0!important;transform:translateX(-50%);transform-origin:50% 100%;animation:ny-el 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
         .ny-mini .ny-noel-dugme:active{transform:scale(.9)}
         .ny-mini .ny-noel-dugme.bos img{visibility:hidden}
         @keyframes ny-el{0%,70%,100%{transform:translateX(-50%) rotate(0)}78%{transform:translateX(-50%) rotate(-7deg)}86%{transform:translateX(-50%) rotate(5deg)}94%{transform:translateX(-50%) rotate(-3deg)}}
-        .ny-sahne-ort{position:fixed;inset:0;z-index:70;background:transparent;cursor:pointer} /* sayfa kararmaz/bulanıklaşmaz; yalnız dokununca gösteriyi bitirmek için */
+        .ny-sahne-ort{position:fixed;inset:0;z-index:70;background:rgba(10,14,22,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s;cursor:pointer}
         .ny-sahne-ort.acik{opacity:1}
         .ny-noel-buyuk{position:fixed;z-index:72;pointer-events:none;transform-origin:50% 100%;will-change:transform}
         .ny-balon{position:fixed;z-index:73;max-width:min(300px,calc(100vw - 32px));padding:12px 16px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#111);font:500 15px/21px var(--font);box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;transform-origin:50% 100%}
