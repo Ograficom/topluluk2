@@ -408,6 +408,9 @@
         @endif
     @endguest
     @stack('scripts')
+    @if ($newYearActive && $newYearSettings['snow'])
+        @include('layouts._new-year-kar')
+    @endif
     @if (false && $newYearActive)
         @include('layouts._new-year-effects')
         @if ($newYearSettings['corner_scene'] ?? false)
