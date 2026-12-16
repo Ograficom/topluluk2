@@ -20,7 +20,11 @@
     @forelse ($posts as $post)
         @include('posts._card', ['post' => $post])
     @empty
-        @include('redesign.r6.bos', ['ikon' => 'folder', 'baslik' => 'Bu klasörde henüz yazı yok'])
+        {{-- Boş durum: Favoriler sayfasıyla aynı boyutta (64px) görsel. --}}
+        <section class="kart bos">
+            <img src="{{ asset('assets/redesign/empty-folder-posts.webp') }}?v=1" alt="" width="64" height="64" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:64px;height:64px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
+            <b>Bu klasörde henüz yazı yok</b>
+        </section>
     @endforelse
     @include('layouts._pagination', ['paginator' => $posts])
 @endsection
