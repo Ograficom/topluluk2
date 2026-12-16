@@ -212,7 +212,7 @@ class SocialAuthController extends Controller
         }
 
         try {
-            $identity = $this->fetchIdentity($provider, $settings, (string) $request->query('code'));
+            $identity = $this->fetchIdentityOnce($provider, $settings, (string) $request->query('code'));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -347,6 +347,27 @@ class SocialAuthController extends Controller
                     ? 'https://avatars.yandex.net/get-yapic/'.$profile['default_avatar_id'].'/islands-200'
                     : null,
             ];
+    }
+
+    /**
+     * Aynı yetki kodu ile callback ikinci kez çağrılırsa (uygulama içi tarayıcı + Chrome, yenileme vb.)
+     * sağlayıcı "kod kullanıldı" der. İlk sonucu kısa süre saklayıp tekrar eden çağrıda onu kullan.
+     */
+    private function fetchIdentityOnce(string $provider, SiteSetting $settings, string $code): array
+    {
+        $key = 'oauth_identity:'.$provider.':'.hash('sha256', $code);
+
+        return \Illuminate\Support\Facades\Cache::lock($key.':lock', 20)->block(15, function () use ($key, $provider, $settings, $code): array {
+            $cached = \Illuminate\Support\Facades\Cache::get($key);
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            $identity = $this->fetchIdentity($provider, $settings, $code);
+            \Illuminate\Support\Facades\Cache::put($key, $identity, now()->addMinutes(5));
+
+            return $identity;
+        });
     }
 
     /** Sağlayıcının döndürdüğü kısa hata açıklaması (ör. Facebook Graph error.message). Gizli bilgi içermez. */
