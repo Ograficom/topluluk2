@@ -4,7 +4,7 @@
 @section('title', 'Etiket bulutu')
 
 @section('content')
-    @include('r6.sayfa-basi', ['ikon' => 'tags', 'baslik' => 'Etiket bulutu', 'aciklama' => 'Yayımlanmış yazılardaki konulara göre keşfet.'])
+    @include('r6.sayfa-basi', ['baslik' => 'Etiket bulutu', 'aciklama' => 'Yayımlanmış yazılardaki konulara göre keşfet.'])
     <section class="kart liste" style="padding:20px">
         @if ($tags->isNotEmpty())
             <div class="cipler bulut">
