@@ -376,14 +376,28 @@
 
 @push('head')
 <style>
-@media (max-width:640px){
+/* Sohbet sayfası: telefonda tam ekran, sayfa kaymaz, yalnız mesaj alanı kayar */
+@media (max-width:700px){
+    html:has(body.is-messenger-conversation),body.is-messenger-conversation{height:100%;overflow:hidden;overscroll-behavior:none}
+    body.is-messenger-conversation .akis{padding:0}
+    body.is-messenger-conversation .sohbet-d{display:block}
+    body.is-messenger-conversation .kart.sohbet-k{margin:0;border-radius:0;height:100vh;height:100dvh;min-height:0}
+    body.is-messenger-conversation .sohbet-k .s-ust{height:auto;min-height:60px;gap:10px;padding:env(safe-area-inset-top,0px) 8px 0 4px}
+    body.is-messenger-conversation .sohbet-k .s-ust .geri-s{width:40px;height:40px}
+    body.is-messenger-conversation .sohbet-k .s-ust .kim-l{gap:10px}
+    body.is-messenger-conversation .sohbet-k .s-ust .avk .yav{width:36px;height:36px}
+    body.is-messenger-conversation .sohbet-k .s-ust .eyl{gap:0}
+    body.is-messenger-conversation .sohbet-k .s-ust .eyl .idug{width:40px;height:40px}
+    body.is-messenger-conversation .sohbet-k .s-ust .eyl .acilir > .menu-k{width:min(280px,calc(100vw - 16px))}
+    body.is-messenger-conversation .sohbet-k .mesajlar-a{padding:12px;-webkit-overflow-scrolling:touch}
+    body.is-messenger-conversation .sohbet-k .sohbet-bos{padding-left:24px;padding-right:24px;text-align:center}
     form.yazici-f .yazici{gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
     form.yazici-f .yazici .yuv,form.yazici-f .yazici .gonder{width:40px;height:40px}
     form.yazici-f .yazici .yuv svg{width:20px;height:20px}
     form.yazici-f .yazici .girdi{min-height:40px;padding:0 2px 0 14px}
     form.yazici-f .yazici .girdi > textarea{height:40px;min-height:40px;max-height:120px;padding:9px 0}
     form.yazici-f .yazici .girdi > .idug{width:34px;height:34px;margin-bottom:3px}
-    form.yazici-f .yazici .ek-k > .menu-k{bottom:48px}
+    form.yazici-f .yazici .ek-k > .menu-k{bottom:48px;width:min(240px,calc(100vw - 20px))}
     form.yazici-f .yazici .girdi > .yazici-sec{max-width:calc(100vw - 20px);right:-46px}
 }
 </style>
