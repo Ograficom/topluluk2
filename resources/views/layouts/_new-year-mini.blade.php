@@ -1,7 +1,7 @@
 {{-- Sade yeni yıl modu (Ografi kart stili): akışın üstünde tek satırlık kart, canlı geri sayım.
      Gece yarısı "Mutlu yıllar" olur ve kartın içinde bir kez hafif konfeti patlar. Hareketi azaltan okurda animasyon yok. --}}
 @php($r6NyHedef = \App\Support\NewYearMode::target($newYearSettings))
-<section class="kart ny-mini" aria-label="Yeni yıl geri sayımı" data-ny-mini data-hedef="{{ $r6NyHedef->getTimestamp() * 1000 }}" data-yil="{{ $r6NyHedef->year }}" data-kizak="{{ asset('assets/redesign/yilbasi-kizak.webp') }}?v=1">
+<section class="kart ny-mini" aria-label="Yeni yıl geri sayımı" data-ny-mini data-hedef="{{ $r6NyHedef->getTimestamp() * 1000 }}" data-yil="{{ $r6NyHedef->year }}" data-kizak="{{ asset('assets/redesign/yilbasi-kizak.webp') }}?v=1" @if (is_file(public_path('assets/redesign/hohoho.mp3'))) data-hoho="{{ asset('assets/redesign/hohoho.mp3') }}?v={{ filemtime(public_path('assets/redesign/hohoho.mp3')) }}" @endif>
     <style>
         .ny-mini{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 20px}
         .ny-mini .ny-ikon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--unread,#e8f0fe);color:var(--accent)}
@@ -180,6 +180,8 @@
                 kizak(Math.max(64, kr.top + kr.height / 2 - kh / 2 - 6), sure);
             }
             ses(sure);
+            // Gerçek "ho ho ho" kaydı: public/assets/redesign/hohoho.mp3 konulursa çalınır (dosya yoksa sessizce atlanır)
+            if (kart.dataset.hoho) { const h = new Audio(kart.dataset.hoho); h.volume = .9; setTimeout(() => h.play().catch(() => {}), 250); }
             setTimeout(() => { surprizde = false; }, sure);
         });
     })();
