@@ -7,7 +7,7 @@
 @section('content')
     @php(\App\Support\ViewerState::prime($posts->pluck('id')))
     {{-- Klasörler: Tümü, kullanıcının klasörleri, yeni klasör; seçili klasörün ayarları (ad, paylaşım, silme). --}}
-    <section class="kart r6-klasorler" aria-label="Favori klasörleri">
+    <section class="kart r6-klasorler" aria-label="Favori klasörleri" data-r6-folder-skeleton>
         <nav class="r6-klasor-cipler" aria-label="Klasörler">
             <a href="{{ route('favorites.index') }}" @class(['r6-klasor-cip', 'aktif' => ! $activeFolder]) @if (! $activeFolder) aria-current="page" @endif><x-redesign.icon name="bookmark" />Tümü<span>{{ number_format($totalBookmarks ?? 0, 0, ',', '.') }}</span></a>
             @foreach ($folders as $folder)

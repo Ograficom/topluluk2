@@ -202,7 +202,7 @@
     @auth
         @vite('resources/js/app.js')
     @endauth
-    @if ((request()->routeIs('posts.index') && ! request()->filled('q')) || request()->routeIs('profiles.show', 'profiles.legacy', 'channels.show', 'channels.index'))
+    @if ((request()->routeIs('posts.index') && ! request()->filled('q')) || request()->routeIs('profiles.show', 'profiles.legacy', 'channels.show', 'channels.index', 'favorites.index', 'favorites.folders.public'))
         @include('redesign.r6.skeleton')
     @endif
     @include('layouts._ga4')

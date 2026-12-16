@@ -239,6 +239,30 @@
     @media(prefers-reduced-motion:reduce) {
         [data-r6-directory-skeleton], [data-r6-directory-skeleton] *::after { animation:none !important; }
     }
+
+    /* Klasör sayfaları: klasör çipleri (hap) ve klasör başlığı (ad, sahibi/yazı sayısı, Paylaş). */
+    .r6-skeleton-loading [data-r6-folder-skeleton] :is(.r6-klasor-cip, .r6-klasor-bilgi > b, .r6-klasor-bilgi > span, .r6-klasor-dugmeler .gri, .r6-klasor-duzenle > summary, .bk-ic > h1, .bk-ic > p, .bas-k > .gri) {
+        position: relative; color: transparent !important; pointer-events: none !important;
+    }
+    .r6-skeleton-loading [data-r6-folder-skeleton] :is(.r6-klasor-cip, .r6-klasor-dugmeler .gri, .r6-klasor-duzenle > summary, .bas-k > .gri) {
+        border-color: transparent !important; box-shadow: none !important;
+    }
+    .r6-skeleton-loading [data-r6-folder-skeleton] :is(.r6-klasor-cip, .r6-klasor-bilgi, .r6-klasor-dugmeler, .bk-ic, .bas-k > .gri) * { visibility: hidden !important; }
+    .r6-skeleton-loading [data-r6-folder-skeleton] :is(.r6-klasor-cip, .r6-klasor-bilgi > b, .r6-klasor-bilgi > span, .r6-klasor-dugmeler .gri, .r6-klasor-duzenle > summary, .bk-ic > h1, .bk-ic > p, .bas-k > .gri)::after {
+        content: ""; position: absolute; inset: 0; z-index: 2; visibility: visible !important; pointer-events: none;
+        border-radius: 999px;
+        background-color: var(--r6-sk-base);
+        background-image: linear-gradient(90deg, transparent 30%, var(--r6-sk-shine) 50%, transparent 70%);
+        background-size: 220% 100%;
+        animation: r6-skeleton-shimmer 1.7s linear infinite;
+    }
+    .r6-skeleton-loading [data-r6-folder-skeleton] .bk-ic > h1::after { top: 50%; bottom: auto; height: 16px; width: 160px; max-width: 70%; transform: translateY(-50%); }
+    .r6-skeleton-loading [data-r6-folder-skeleton] :is(.bk-ic > p, .r6-klasor-bilgi > span)::after { top: 50%; bottom: auto; height: 10px; width: 210px; max-width: 85%; transform: translateY(-50%); }
+    .r6-skeleton-loading [data-r6-folder-skeleton] .r6-klasor-bilgi > b::after { top: 50%; bottom: auto; height: 13px; width: 120px; max-width: 70%; transform: translateY(-50%); }
+    .r6-skeleton-ready [data-r6-folder-skeleton] { animation: r6-skeleton-reveal .18s ease-out both; }
+    @media (prefers-reduced-motion: reduce) {
+        .r6-skeleton-loading [data-r6-folder-skeleton] *::after, .r6-skeleton-ready [data-r6-folder-skeleton] { animation: none !important; }
+    }
 </style>
 @if (request()->routeIs('posts.index') && ! request()->filled('q'))
     @include('redesign.r6.home-skeleton')
