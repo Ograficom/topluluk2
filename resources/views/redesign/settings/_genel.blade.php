@@ -67,8 +67,9 @@
                 @php
                     $r6Bagli = $socialAccounts->get($r6Saglayici);
                 @endphp
-                <div class="kisa-b ust-yok sosyal">
-                    <span @class(['mk', $r6Saglayici])>{{ ['google' => 'G', 'facebook' => 'f'][$r6Saglayici] ?? 'Я' }}</span>
+                {{-- "sosyal" sınıfı giriş sayfasındaki buton listesine ait (grid + tam genişlik buton); burada kullanılmaz. --}}
+                <div class="kisa-b ust-yok">
+                    <x-repost-icon :name="$r6Saglayici" size="24" />
                     <div class="g"><b>{{ $r6SaglayiciAd }}</b><span>{{ $r6Bagli ? (($r6Bagli->provider_email ?: 'Hesap').' ile bağlı') : 'Bağlı değil' }}</span></div>
                     @if ($r6Bagli)
                         <form method="POST" action="{{ route('oauth.unlink', $r6Saglayici) }}">
