@@ -6,8 +6,6 @@
 @section('robots', 'noindex,nofollow')
 
 @section('content')
-    @include('redesign.r6.sayfa-basi', ['ikon' => null, 'baslik' => 'Taslaklarım', 'aciklama' => 'Yayınlanmamış taslakların ve zamanlanmış yazıların. Yalnız sen görebilirsin.', 'sagMetin' => 'Yeni yazı', 'sagUrl' => route('posts.create')])
-
     @if ($posts->isEmpty())
         @include('redesign.r6.bos', ['ikon' => 'notebook-pen', 'baslik' => 'Taslağın yok', 'aciklama' => 'Yazı penceresinde "Yayın ayarları" bölümünden "Taslak" ya da "Zamanla" seçtiğin yazılar burada durur.', 'dugme' => 'Yazı yaz', 'url' => route('posts.create')])
     @else
