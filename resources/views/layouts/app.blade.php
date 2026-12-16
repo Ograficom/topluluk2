@@ -10,7 +10,7 @@
     @php
         $pwaSettings = \App\Models\SiteSetting::current();
         $newYearSettings = \App\Support\NewYearMode::settings($pwaSettings);
-        $newYearActive = \App\Support\NewYearMode::active($newYearSettings) && ! request()->routeIs('messenger.show');
+        $newYearActive = false; // eski yılbaşı süsleri kapalı (yeni tasarımda sade kart kullanılıyor)
     @endphp
     <meta name="theme-color" content="{{ $pwaSettings?->pwa_theme_color ?? '#f7f9fd' }}">
     <meta name="mobile-web-app-capable" content="yes">

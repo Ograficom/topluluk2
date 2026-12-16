@@ -227,7 +227,7 @@
             ]],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
-    @if ($newYearActive)
+    @if (false && $newYearActive) {{-- eski ağır yılbaşı süsleri kapalı; yerine sade kart (_new-year-mini) --}}
         @include('layouts._new-year-styles')
     @endif
     @include('layouts._toast-assets')
@@ -250,7 +250,7 @@
                 <div class="durum-m" role="status" data-ografi-toast-flash="success"><x-redesign.icon name="circle-check" />{{ session('status') }}</div>
             @endif
             @if (request()->routeIs('posts.index', 'posts.latest', 'legacy.last-posts') && $newYearActive && $newYearSettings['countdown'])
-                @include('layouts._new-year-countdown')
+                @include('layouts._new-year-mini')
             @endif
             @yield('content')
         </main>
@@ -408,7 +408,7 @@
         @endif
     @endguest
     @stack('scripts')
-    @if ($newYearActive)
+    @if (false && $newYearActive)
         @include('layouts._new-year-effects')
         @if ($newYearSettings['corner_scene'] ?? false)
             @include('layouts._new-year-corner')
