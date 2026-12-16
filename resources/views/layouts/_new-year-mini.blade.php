@@ -5,13 +5,23 @@
     <style>
         .ny-mini{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 20px}
         .ny-mini .ny-ikon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--unread,#e8f0fe);color:var(--accent)}
-        .ny-mini .ny-ikon svg{width:22px;height:22px;animation:ny-parla 2.4s ease-in-out infinite}
+        .ny-mini .ny-noel-dugme{position:relative;overflow:visible;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease-out}
+        .ny-mini .ny-noel-dugme img{position:absolute;left:50%;bottom:2px;width:40px;height:auto;transform:translateX(-50%);transform-origin:50% 100%;animation:ny-el 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+        .ny-mini .ny-noel-dugme:active{transform:scale(.9)}
+        .ny-mini .ny-noel-dugme.bos img{visibility:hidden}
+        @keyframes ny-el{0%,70%,100%{transform:translateX(-50%) rotate(0)}78%{transform:translateX(-50%) rotate(-7deg)}86%{transform:translateX(-50%) rotate(5deg)}94%{transform:translateX(-50%) rotate(-3deg)}}
+        .ny-sahne-ort{position:fixed;inset:0;z-index:70;background:rgba(10,14,22,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s;cursor:pointer}
+        .ny-sahne-ort.acik{opacity:1}
+        .ny-noel-buyuk{position:fixed;z-index:72;pointer-events:none;transform-origin:50% 100%;will-change:transform}
+        .ny-balon{position:fixed;z-index:73;max-width:min(300px,calc(100vw - 32px));padding:12px 16px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#111);font:500 15px/21px var(--font);box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;transform-origin:50% 100%}
+        .ny-balon::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:3px}
+        .ny-balon small{display:block;margin-top:6px;font:400 12px/16px var(--font);color:var(--muted,#777)}
         .ny-mini .ny-g{flex:1;min-width:0}
         .ny-mini .ny-g b{display:block;font:500 16px/22px var(--font);color:var(--ink)}
         .ny-mini .ny-g span{display:block;font:400 13px/18px var(--font);color:var(--muted);font-variant-numeric:tabular-nums}
         .ny-mini .ny-yil{flex:none;padding:6px 8px;margin:-6px -8px;border-radius:12px;font:700 30px/1 var(--font);letter-spacing:-.02em;color:var(--accent);opacity:.9;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease-out,background-color .08s ease-out}
         .ny-mini .ny-yil:active{transform:scale(.92);background:var(--unread,#e8f0fe)}
-        .ny-patla{position:fixed;z-index:60;width:8px;height:11px;border-radius:2px;pointer-events:none}
+        .ny-patla{position:fixed;z-index:71;width:8px;height:11px;border-radius:2px;pointer-events:none}
         .ny-kizak{position:fixed;left:0;z-index:60;pointer-events:none;}
         /* Kızak parçaları aynı resmin kırpılmış kopyaları: geyikler dörtnala zıplar (birbirinden yarım adım geride), kızak hafifçe sallanır, altın toz parıldar */
         .ny-kizak .ny-sahne{position:relative;width:320px;aspect-ratio:640/156}
@@ -25,15 +35,15 @@
         @keyframes ny-salla{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1.5deg)}}
         @keyframes ny-parilti{from{opacity:.35}to{opacity:1}}
         @media (max-width:700px){.ny-kizak .ny-sahne{width:240px}}
-        .ny-dusen{position:fixed;top:-60px;z-index:58;pointer-events:none;will-change:transform}
+        .ny-dusen{position:fixed;top:-60px;z-index:71;pointer-events:none;will-change:transform}
         .ny-dusen svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
         .ny-mini .ny-k{position:absolute;top:-8px;width:6px;height:10px;border-radius:2px;pointer-events:none;animation:ny-dus 1.6s cubic-bezier(.2,.6,.4,1) forwards}
         @keyframes ny-parla{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(8deg)}}
         @keyframes ny-dus{to{transform:translate(var(--dx),120px) rotate(540deg);opacity:0}}
         @media (max-width:700px){.ny-mini{padding:14px 16px}.ny-mini .ny-yil{font-size:26px}}
-        @media (prefers-reduced-motion:reduce){.ny-mini .ny-ikon svg,.ny-mini .ny-k{animation:none}.ny-mini .ny-k{display:none}}
+        @media (prefers-reduced-motion:reduce){.ny-mini .ny-noel-dugme img,.ny-mini .ny-k{animation:none}.ny-mini .ny-k{display:none}}
     </style>
-    <span class="ny-ikon" aria-hidden="true"><x-redesign.icon name="sparkles" /></span>
+    <button type="button" class="ny-ikon ny-noel-dugme" data-ny-noel aria-label="Noel Baba: yılbaşı gösterisi"><img src="{{ asset('assets/redesign/yilbasi-noel.webp') }}?v=1" alt="" width="293" height="360" decoding="async"></button>
     <div class="ny-g">
         <b data-ny-baslik>Yeni yıla {{ max(0, (int) now()->diffInDays($r6NyHedef, false)) }} gün kaldı</b>
         <span data-ny-saat>&nbsp;</span>
@@ -198,6 +208,112 @@
                     .finished.then(() => { d.remove(); yagan--; }, () => { d.remove(); yagan--; });
             }
         };
+
+        // ---- Noel Baba'ya dokununca gösteri: kutudan fırlar, ekranın ortasında dans eder, "ho ho ho" der,
+        //      çuvalından süs ve konfeti saçar, Ografi/2027 ile ilgili komik bir söz söyler, sonra kutusuna geri zıplar.
+        //      Üst üste çok dokunulursa başı döner. Ekrana dokunmak gösteriyi bitirir. ----
+        const noelDugme = kart.querySelector('[data-ny-noel]');
+        const SOZLER = [
+            ['Ho ho ho! 2027\'nin ilk yazısını kim yazacak?', 'Listeme baktım, bence sen ✍️'],
+            ['Listemi kontrol ettim…', 'Yorumlarına bakılırsa biraz yaramazsın 😄'],
+            ['Hediyen hazır! 🎁', '2027 boyunca bol okunma, bol tepki.'],
+            ['Ren geyiklerim de Ografi\'ye üye oldu.', 'Abone olmayı unutma 🦌'],
+            ['2027 kararım: kurabiye yok.', '…Tamam, biraz kurabiye 🍪'],
+            ['Bacadan giremedim,', 'sağ sütundan girdim 🙃'],
+            ['2026\'yı arşivledim.', '2027 sayfası bomboş, sen doldur 📖'],
+            ['Kızağa GPS taktırdım,', 'yine de Ografi\'de kayboldum. Çok güzel yazılar var 🗺️'],
+        ];
+        let sozSira = Math.floor(Math.random() * SOZLER.length), sonDokunuslar = [], gosteride = false, bitir = null;
+        const pop = (yukari) => {
+            const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+            const ac = new AC(), t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(yukari ? 300 : 900, t); o.frequency.exponentialRampToValueAtTime(yukari ? 900 : 250, t + .18);
+            g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+            o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .25); setTimeout(() => ac.close(), 500);
+        };
+        noelDugme?.addEventListener('click', () => {
+            const simdi = Date.now();
+            sonDokunuslar = sonDokunuslar.filter(t => simdi - t < 8000); sonDokunuslar.push(simdi);
+            if (gosteride) { bitir?.(); return; }
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if (kart.dataset.hoho) new Audio(kart.dataset.hoho).play().catch(() => {}); return; }
+            gosteride = true;
+            const basDondu = sonDokunuslar.length >= 4;
+            const kaynak = noelDugme.querySelector('img'), r0 = kaynak.getBoundingClientRect();
+            const tel = innerWidth < 700, gen = tel ? 150 : 190, yuk = gen * 360 / 293;
+            const hx = innerWidth / 2 - gen / 2, hy = innerHeight / 2 - yuk / 2 + (tel ? 50 : 40);
+            const ort = document.createElement('div'); ort.className = 'ny-sahne-ort'; document.body.append(ort);
+            requestAnimationFrame(() => ort.classList.add('acik'));
+            const n = document.createElement('img'); n.className = 'ny-noel-buyuk'; n.src = kaynak.src; n.alt = '';
+            n.style.cssText = `left:${hx}px;top:${hy}px;width:${gen}px`;
+            document.body.append(n); noelDugme.classList.add('bos');
+            const olcek = r0.width / gen, dx = r0.left - hx, dy = r0.top - hy - (yuk - r0.height / olcek * olcek) * 0;
+            const zamanlar = [], animler = [];
+            const sonra = (ms, f) => zamanlar.push(setTimeout(f, ms));
+            pop(true);
+            // 1) kutudan fırlayış: kavisli uçuş, havada takla, yere inince jöle gibi esneme
+            animler.push(n.animate([
+                { transform: `translate(${dx}px, ${dy}px) scale(${olcek})` },
+                { transform: `translate(${dx * .5}px, ${Math.min(dy, 0) - 160}px) scale(${olcek + (1 - olcek) * .6}) rotate(${dx > 0 ? -200 : 200}deg)`, offset: .55 },
+                { transform: 'translate(0,0) scale(1.08,.86) rotate(-360deg)', offset: .85 },
+                { transform: 'translate(0,0) scale(.95,1.06) rotate(-360deg)', offset: .93 },
+                { transform: 'translate(0,0) scale(1) rotate(-360deg)' },
+            ], { duration: 750, easing: 'cubic-bezier(.3,.6,.35,1)', fill: 'forwards' }));
+            let balon = null;
+            sonra(760, () => {
+                n.style.transform = 'none';
+                animler.forEach(a => a.cancel());
+                if (kart.dataset.hoho) { const h = new Audio(kart.dataset.hoho); h.volume = .95; h.play().catch(() => {}); }
+                // 2) dans (ya da baş dönmesi)
+                animler.push(basDondu
+                    ? n.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(1080deg) scale(.9)' }, { transform: 'rotate(1080deg) translateX(-8px) rotate(-12deg)', offset: .8 }, { transform: 'rotate(1080deg) translateX(8px) rotate(10deg)' }], { duration: 1600, easing: 'ease-in-out', fill: 'forwards' })
+                    : n.animate([
+                        { transform: 'translateY(0) rotate(0) scale(1)' },
+                        { transform: 'translateY(-26px) rotate(-10deg) scale(1.02,.98)', offset: .2 },
+                        { transform: 'translateY(0) rotate(0) scale(1.06,.94)', offset: .35 },
+                        { transform: 'translateY(-26px) rotate(10deg) scale(1.02,.98)', offset: .55 },
+                        { transform: 'translateY(0) rotate(0) scale(1.06,.94)', offset: .7 },
+                        { transform: 'translateY(-8px) rotate(-4deg) scaleX(-1)', offset: .82 },
+                        { transform: 'translateY(0) rotate(0) scale(1)' },
+                    ], { duration: 1500, easing: 'ease-in-out', iterations: 2 }));
+                // 3) konuşma balonu
+                const [s1, s2] = basDondu ? ['Yeter! Başım döndü 😵‍💫', 'Bu kadar dokunmak yaramazlar listesine yazdırır.'] : SOZLER[sozSira++ % SOZLER.length];
+                balon = document.createElement('div'); balon.className = 'ny-balon'; balon.setAttribute('role', 'status');
+                balon.innerHTML = '<b></b><small></small>'; balon.querySelector('b').textContent = s1; balon.querySelector('small').textContent = s2;
+                document.body.append(balon);
+                const bg = balon.offsetWidth;
+                balon.style.left = Math.max(16, Math.min(innerWidth - bg - 16, innerWidth / 2 - bg / 2)) + 'px';
+                balon.style.top = (hy - balon.offsetHeight - 14) + 'px';
+                balon.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, easing: 'ease-out' });
+            });
+            // 4) çuvaldan saçılan süsler ve konfeti, arkada çanlar ve Jingle Bells
+            sonra(1300, () => {
+                const b = n.getBoundingClientRect();
+                patlat(b.left + b.width * .78, b.top + b.height * .38);
+                susYagdir();
+                ses(3200);
+            });
+            const kapat = () => {
+                if (!gosteride) return;
+                zamanlar.forEach(clearTimeout); zamanlar.length = 0;
+                animler.forEach(a => a.cancel());
+                pop(false);
+                ort.classList.remove('acik');
+                balon?.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.8)' }], { duration: 180, fill: 'forwards' });
+                // 5) kutusuna geri zıplar
+                n.animate([
+                    { transform: 'translate(0,0) scale(1)' },
+                    { transform: `translate(${dx * .5}px, -120px) scale(${(1 + olcek) / 2}) rotate(15deg)`, offset: .45 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(${olcek})` },
+                ], { duration: 520, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' }).finished.finally(() => {
+                    n.remove(); balon?.remove(); ort.remove(); noelDugme.classList.remove('bos');
+                    gosteride = false; bitir = null;
+                    noelDugme.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 300 });
+                });
+            };
+            bitir = kapat;
+            ort.addEventListener('click', kapat, { once: true });
+            sonra(basDondu ? 3800 : 5200, kapat);
+        });
         dugme?.addEventListener('click', () => {
             susYagdir(); // her dokunuşta, gösteri sürerken de
             if (surprizde) return;
