@@ -216,7 +216,9 @@ class SocialAuthController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return redirect()->route('login')->withErrors(['social' => 'Kimlik sağlayıcısından kullanıcı bilgileri alınamadı. Daha sonra tekrar deneyin.']);
+            $detail = $this->providerErrorDetail($exception);
+
+            return redirect()->route('login')->withErrors(['social' => 'Kimlik sağlayıcısından kullanıcı bilgileri alınamadı. Daha sonra tekrar deneyin.'.($detail !== '' ? ' ('.$detail.')' : '')]);
         }
 
         if (! filled($identity['id']) || ! filled($identity['email']) || ! filter_var($identity['email'], FILTER_VALIDATE_EMAIL)) {
@@ -345,6 +347,19 @@ class SocialAuthController extends Controller
                     ? 'https://avatars.yandex.net/get-yapic/'.$profile['default_avatar_id'].'/islands-200'
                     : null,
             ];
+    }
+
+    /** Sağlayıcının döndürdüğü kısa hata açıklaması (ör. Facebook Graph error.message). Gizli bilgi içermez. */
+    private function providerErrorDetail(Throwable $exception): string
+    {
+        if (! $exception instanceof \Illuminate\Http\Client\RequestException) {
+            return '';
+        }
+
+        $json = $exception->response->json();
+        $message = data_get($json, 'error.message') ?? data_get($json, 'error_description') ?? (is_string(data_get($json, 'error')) ? data_get($json, 'error') : null);
+
+        return is_string($message) ? Str::limit(strip_tags($message), 160) : 'HTTP '.$exception->response->status();
     }
 
     private function clientId(string $provider, SiteSetting $settings): ?string
