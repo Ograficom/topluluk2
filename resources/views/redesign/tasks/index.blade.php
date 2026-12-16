@@ -71,10 +71,10 @@
             </section>
 
             @if (session('task_status'))
-                <div class="durum-m" role="status"><x-redesign.icon name="circle-check" />{{ session('task_status') }}</div>
+                <div class="durum-m" role="status" data-ografi-toast-flash="success"><x-redesign.icon name="circle-check" />{{ session('task_status') }}</div>
             @endif
             @if ($errors->has('external_username'))
-                <div class="durum-m hata" role="alert"><x-redesign.icon name="circle-alert" />{{ $errors->first('external_username') }}</div>
+                <div class="durum-m hata" role="alert" data-ografi-toast-flash="error"><x-redesign.icon name="circle-alert" />{{ $errors->first('external_username') }}</div>
             @endif
 
             @if ($tasks->isEmpty())

@@ -105,7 +105,8 @@
     document.querySelectorAll('[data-ografi-toast-flash]').forEach(el => {
       const message = el.textContent.trim();
       if (!message) return;
-      show(message, { type: el.dataset.ografiToastFlash });
+      // Uzun mesajlar okunabilsin: ~15 karakter/sn, en az 5 sn (üst sınır show() içinde 30 sn).
+      show(message, { type: el.dataset.ografiToastFlash, duration: Math.max(5000, message.length * 65) });
       el.hidden = true;
       el.style.display = 'none';
     });

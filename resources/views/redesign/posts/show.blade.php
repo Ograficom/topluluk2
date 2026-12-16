@@ -406,7 +406,7 @@
     <section class="kart yorumlar" id="comments">
         <h3>Yorumlar <span class="say-y">{{ number_format($post->comments_count, 0, ',', '.') }}</span></h3>
         @if ($errors->any())
-            <div class="durum-m hata" role="alert"><x-redesign.icon name="circle-alert" /><div>@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div></div>
+            @foreach ($errors->all() as $error)<div class="durum-m hata" role="alert" data-ografi-toast-flash="error"><x-redesign.icon name="circle-alert" />{{ $error }}</div>@endforeach
         @endif
         @php
             $r6YorumIzni = \App\Support\CommentPolicy::allows(auth()->user(), $post);

@@ -15,7 +15,7 @@
 
 @section('content')
     @if ($errors->any())
-        <div class="durum-m hata r6f-hatalar" role="alert"><x-redesign.icon name="circle-alert" /><div>@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div></div>
+        @foreach ($errors->all() as $error)<div class="durum-m hata r6f-hatalar" role="alert" data-ografi-toast-flash="error"><x-redesign.icon name="circle-alert" />{{ $error }}</div>@endforeach
     @endif
 
     <section class="kart bolum-k r6f-form">
