@@ -108,6 +108,25 @@
 </section>
 
 <section class="kart bolum-k ayar-b">
+    <h2>İçerik</h2>
+    <p class="acik">Kısıtlanmış (18+) yazıların akışta görünüp görünmeyeceğini seç.</p>
+    <form method="POST" action="{{ route('settings.preferences.update') }}">
+        @csrf
+        @method('PATCH')
+        <input type="hidden" name="timezone" value="{{ $user->timezone ?: config('app.timezone') }}">
+        <div class="alan">
+            <input type="hidden" name="show_adult_content" value="0">
+            <label class="anah">
+                <div class="g"><b>18+ içeriği göster</b><span>Kısıtlanmış yazılar akışta da görünür</span></div>
+                <input type="checkbox" name="show_adult_content" value="1" @checked(old('show_adult_content', $user->show_adult_content))>
+                <i class="anahtar"></i>
+            </label>
+        </div>
+        <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
+    </form>
+</section>
+
+<section class="kart bolum-k ayar-b">
     <h2>Öğreticiler</h2>
     <div class="alan">
         <label class="anah"><div class="g"><b>Öğreticileri göster</b><span>Açıkken her ziyarette, kapalıyken yalnızca ilk ziyarette gösterilir.</span></div><input type="checkbox" id="r6-tutorials-toggle" checked role="switch"><i class="anahtar"></i></label>

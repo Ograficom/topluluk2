@@ -1,5 +1,5 @@
-{{-- Ayarlar > Akış: ana sayfanın varsayılan akışı, gizlenen kelimeler ve kanallar, 18+ içerik
-     (AccountSettingsController@updateFeed); engellenenlerin listesine bağlantı. --}}
+{{-- Ayarlar > Akış: ana sayfanın varsayılan akışı, gizlenen kelimeler ve kanallar
+     (AccountSettingsController@updateFeed; 18+ içerik ayarı Genel sayfasında); engellenenlerin listesine bağlantı. --}}
 @php
     $r6Politika = old('comment_policy', $user->comment_policy ?? 'everyone');
     $r6Varsayilan = old('feed_default', $user->feed_default ?? 'latest');
@@ -47,15 +47,6 @@
                 <p class="ipucu">Seçtiğin kanalların yazıları ana sayfada görünmez; kanalın sayfasına gidersen görürsün.</p>
             </div>
         @endif
-
-        <div class="alan">
-            <input type="hidden" name="show_adult_content" value="0">
-            <label class="anah">
-                <div class="g"><b>18+ içeriği göster</b><span>Kısıtlanmış yazılar akışta da görünür</span></div>
-                <input type="checkbox" name="show_adult_content" value="1" @checked(old('show_adult_content', $user->show_adult_content))>
-                <i class="anahtar"></i>
-            </label>
-        </div>
 
         <div class="dug-sira"><button class="mavi b" type="submit">Kaydet</button></div>
     </form>
