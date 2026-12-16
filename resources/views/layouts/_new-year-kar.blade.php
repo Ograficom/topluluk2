@@ -55,7 +55,8 @@
     const kaydet = () => { try { sessionStorage.setItem(ANAHTAR, JSON.stringify(yigin.map(h => Math.round(h * 10) / 10))); } catch (_) {} };
     const sutun = x => Math.max(0, Math.min(yigin.length - 1, Math.round(x / SUTUN)));
     const biriktir = (x, r) => {
-        const i = sutun(x), ek = r * 0.8;
+        // her tane birikintiyi belirgin büyütür: küreme sonrası kar yaklaşık yarım dakikada yeniden dolar
+        const i = sutun(x), ek = r * 5.5 * Math.sqrt(Math.max(1, G / 390));
         for (let d = -3; d <= 3; d++) {
             const j = i + d;
             if (j < 0 || j >= yigin.length) continue;
@@ -171,11 +172,11 @@
         }
         c.shadowBlur = 0;
         // dolmaya yakınsa küreme aracı gelir
-        // Küreme aracı düzenli gelir: sayfa açıldıktan ~8 sn sonra ilk kez, sonra ~35 sn'de bir;
-        // kar yarıya kadar dolmuşsa beklemeden gelir. Böylece birikinti hiç taşmaz, araç hep görülür.
+        // Döngü: kar dolar, %60'a gelince küreme aracı gelip temizler, kar yeniden dolar, araç yine gelir.
+        // İlk araç sayfa açıldıktan ~8 sn sonra; kar dolmasa da en geç dakikada bir geçer.
         const orta = yigin.slice(KENAR, -KENAR);
-        const dolu = orta.length && orta.reduce((a, b) => a + b, 0) / orta.length > tavan() * .5;
-        if (!arac && (zaman >= sonrakiArac || dolu)) { aracBaslat(); sonrakiArac = zaman + 35000; }
+        const dolu = orta.length && orta.reduce((a, b) => a + b, 0) / orta.length > tavan() * .6;
+        if (!arac && (zaman >= sonrakiArac || dolu)) { aracBaslat(); sonrakiArac = zaman + 60000; }
         if (arac) { aracIlerle(dt); if (arac) aracCiz(zaman); }
         if (zaman - sonKayit > 2000) { sonKayit = zaman; kaydet(); }
     };
