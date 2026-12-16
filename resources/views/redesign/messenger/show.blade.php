@@ -401,7 +401,18 @@
     form.yazici-f .yazici .ek-k > .menu-k{bottom:48px;width:min(240px,calc(100vw - 20px))}
     form.yazici-f .yazici .girdi > .yazici-sec{max-width:calc(100vw - 20px);right:-46px}
 }
+/* Dokunma efekti: sohbetteki butonlar ve balonlar basınca hemen tepki verir (kısa geçiş, tıklama gecikmesi yok) */
+body.is-messenger-conversation .sohbet-k :is(.geri-s,.idug,.yuv,.gonder,.kim-l,.menu-k a,.menu-k button,.balon){touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease-out,background-color .08s ease-out,opacity .08s ease-out}
+body.is-messenger-conversation .sohbet-k :is(.geri-s,.idug){border-radius:50%}
+body.is-messenger-conversation .sohbet-k :is(.geri-s,.idug):active{background:var(--chip);transform:scale(.9)}
+body.is-messenger-conversation .sohbet-k .yuv:active{transform:scale(.9);filter:brightness(.94)}
+body.is-messenger-conversation .sohbet-k .gonder:not(:disabled):active{transform:scale(.88);filter:brightness(.9)}
+body.is-messenger-conversation .sohbet-k .kim-l:active{opacity:.6}
+body.is-messenger-conversation .sohbet-k .menu-k :is(a,button):active{background:var(--chip)}
+body.is-messenger-conversation .sohbet-k .balon:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){body.is-messenger-conversation .sohbet-k :is(.geri-s,.idug,.yuv,.gonder,.balon):active{transform:none}}
 </style>
+<script>document.addEventListener('touchstart',function(){},{passive:true});</script>
 @endpush
 
 @push('scripts')
