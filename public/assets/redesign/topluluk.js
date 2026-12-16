@@ -884,6 +884,8 @@
           slide.style.setProperty('--g-o', (1 - a * 0.45).toFixed(4));
           slide.style.setProperty('--g-r', (d * -4).toFixed(3) + 'deg');
           slide.style.setProperty('--g-p', (d * -22).toFixed(2) + 'px');
+          // Yandaki kare ortaya bakan kenarından küçülür: aradaki boşluk küçülmeyle açılmaz, hep aynı kalır.
+          slide.style.transformOrigin = d > 0.001 ? 'left center' : (d < -0.001 ? 'right center' : 'center');
         });
       };
       const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
