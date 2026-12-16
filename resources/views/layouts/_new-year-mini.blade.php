@@ -77,7 +77,7 @@
         zaman = setInterval(guncelle, 1000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) guncelle(); });
 
-        // ---- 2027'ye dokununca: konfeti patlar, Noel Baba kızağıyla geçer, "ho ho ho" ve kızak çanları ----
+        // ---- 2027'ye dokununca: konfeti patlar, Noel Baba kızağıyla geçer, kızak çanları ve Jingle Bells ----
         const dugme = kart.querySelector('[data-ny-surpriz]');
         dugme?.addEventListener('pointerenter', () => { new Image().src = kart.dataset.kizak; }, { once: true });
         dugme?.addEventListener('touchstart', () => { new Image().src = kart.dataset.kizak; }, { once: true, passive: true });
@@ -154,33 +154,9 @@
             if (!AC) return;
             const ac2 = new AC(), t0 = ac2.currentTime + .1;
             const ana = ac2.createGain(); ana.gain.value = .9; ana.connect(ac2.destination);
-            // "Ho ho ho!": tarayıcıda üretilen kalın ses (h nefesi + "o" ünlüsünün formantları), metin okuma motoru yok
-            const ho = (an, uzun) => {
-                const sure2 = uzun ? .55 : .26;
-                const nefes = ac2.createBufferSource(), nb = ac2.createBuffer(1, ac2.sampleRate * .09, ac2.sampleRate), nd = nb.getChannelData(0);
-                for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-                nefes.buffer = nb;
-                const nf = ac2.createBiquadFilter(), ng = ac2.createGain();
-                nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 1.2;
-                ng.gain.setValueAtTime(0, an); ng.gain.linearRampToValueAtTime(.25, an + .02); ng.gain.linearRampToValueAtTime(0, an + .09);
-                nefes.connect(nf).connect(ng).connect(ana); nefes.start(an);
-                const o = ac2.createOscillator(), og = ac2.createGain();
-                o.type = 'sawtooth';
-                o.frequency.setValueAtTime(150, an + .05); o.frequency.exponentialRampToValueAtTime(uzun ? 95 : 118, an + .05 + sure2);
-                if (uzun) { const v = ac2.createOscillator(), vg = ac2.createGain(); v.frequency.value = 5.5; vg.gain.value = 4; v.connect(vg).connect(o.frequency); v.start(an); v.stop(an + .7); }
-                og.gain.setValueAtTime(0, an + .04); og.gain.linearRampToValueAtTime(.5, an + .09); og.gain.setValueAtTime(.5, an + sure2 - .05); og.gain.exponentialRampToValueAtTime(.001, an + .05 + sure2);
-                o.connect(og);
-                [[480, 7, 1], [820, 9, .55], [2600, 12, .08]].forEach(([f, q, g]) => {
-                    const bp = ac2.createBiquadFilter(), bg = ac2.createGain();
-                    bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; bg.gain.value = g * 3;
-                    og.connect(bp).connect(bg).connect(ana);
-                });
-                o.start(an + .04); o.stop(an + .12 + sure2);
-            };
-            ho(t0 + .3); ho(t0 + .68); ho(t0 + 1.06, true);
             // Jingle Bells'in ilk cümlesi, çan tınısıyla (kızak çanlarının üstünde)
             const notalar = [[659,.25],[659,.25],[659,.5],[659,.25],[659,.25],[659,.5],[659,.25],[784,.25],[523,.35],[587,.15],[659,.8]];
-            let z = t0 + 1.8;
+            let z = t0 + .6;
             notalar.forEach(([f, d]) => {
                 [1, 2.76, 5.4].forEach((k, n) => {
                     const o = ac2.createOscillator(), g = ac2.createGain();
