@@ -750,6 +750,9 @@
                             .profil .profile-sub-bell[aria-pressed="true"] .profile-bell-off,
                             .profil .profile-sub-bell[aria-pressed="false"] .profile-bell-on{display:none}
                             .profil:not(:has(.profile-subscription form[data-r6-durum="1"])) .profile-unsubscribe{display:none}
+                            /* Mesaj butonu: abone değilken 3 nokta menüsünde, abone olunca yeniden yanda */
+                            .profil:not(:has(.profile-subscription form[data-r6-durum="1"])) .profile-message-form{display:none}
+                            .profil:has(.profile-subscription form[data-r6-durum="1"]) .profile-message-item{display:none}
                         </style>
                         <div class="profile-subscription" data-card-subscription>
                         <form id="profile-follow-form" action="{{ route('users.follow', $user) }}" method="POST" data-r6-gecis data-r6-alan="following" data-r6-durum="{{ $isFollowing ? '1' : '0' }}" data-r6-acik="Abonesin" data-r6-kapali="Abone ol">
@@ -820,7 +823,7 @@
                             });
                         })();
                         </script>
-                        <form action="{{ route('messenger.start', $user) }}" method="POST">
+                        <form id="profile-message-form" class="profile-message-form" action="{{ route('messenger.start', $user) }}" method="POST">
                             @csrf
                             <button class="yuv" type="submit" aria-label="{{ $user->displayName() }} kullanıcısına mesaj gönder" title="Mesaj gönder"><x-redesign.icon name="message-circle" /></button>
                         </form>
@@ -835,6 +838,7 @@
                                 <a href="{{ route('members.index') }}"><x-redesign.icon name="trophy" />Üye sıralaması</a>
                             @else
                                 @unless ($isBlocked)
+                                    <button type="submit" form="profile-message-form" class="profile-message-item" role="menuitem"><x-redesign.icon name="message-circle" /><span>Mesaj gönder</span></button>
                                     <button type="submit" form="profile-follow-form" class="profile-unsubscribe"><x-redesign.icon name="user-minus" /><span>Abonelikten çık</span></button>
                                 @endunless
                                 <button type="button" data-profile-report-open><x-redesign.icon name="flag" /><span>Bildir</span></button>
