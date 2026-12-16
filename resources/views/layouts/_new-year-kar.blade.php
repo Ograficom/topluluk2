@@ -1,6 +1,6 @@
 {{-- Seyrek kar: tek tuval, birkaç tane yavaşça düşer ve ekranın altında birikir. Birikinti dolmaya yakınken
      turuncu bir kar küreme aracı geçer: önündeki küreğe karı toplar, arkasında ince bir tabaka bırakır, ekrandan çıkar.
-     Telefonda kar alt menünün (yüzen sekme çubuğu) üstünde birikir, araç da onun üstünden geçer.
+     Telefonda alt menünün (yüzen sekme çubuğu) sağı, solu ve altı karla dolu durur; kar menünün üstünde birikir, araç da onun üstünden geçer.
      Birikinti sekme açık kaldıkça sayfalar arasında korunur (sessionStorage). Tıklamaları engellemez,
      sekme arka plandayken durur, "hareketi azalt" açık okurda hiç çalışmaz. --}}
 <canvas id="ografiKar" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:29"></canvas>
@@ -13,10 +13,11 @@
     let G = 0, Y = 0, oran = 1, taneler = [], yigin = [], zemin = [], kare = 0, sonKayit = 0, sayac = 0, sonZaman = 0;
     let arac = null; // kar küreme aracı: { x, yon, yuk, hiz }
     let sonrakiArac = performance.now() + 8000;
+    let dolguUst = null;
     const telefon = () => matchMedia('(max-width: 700px)').matches;
     const tavan = () => telefon() ? 26 : 40;                 // birikintinin en çok yüksekliği (px)
     const KENAR = 9;                                         // ekranın iki ucundaki sütunlar (köşe yığınları)
-    const kenarTavan = () => telefon() ? 64 : 80;            // köşelerde kar daha yükseğe yığılır
+    const kenarTavan = () => telefon() ? 40 : 80;            // köşelerde kar daha yükseğe yığılır
     const tavanAt = i => (i < KENAR || i >= yigin.length - KENAR) ? kenarTavan() : tavan();
     const koyu = () => document.documentElement.dataset.theme === 'dark';
 
@@ -25,10 +26,10 @@
         const menu = document.querySelector('.alt-menu');
         const r = menu && getComputedStyle(menu).display !== 'none' ? menu.getBoundingClientRect() : null;
         const ust = r && r.height > 0 && r.top < Y ? r.top : null;
-        zemin = yigin.map((_, i) => {
-            const x = i * SUTUN;
-            return ust !== null && x >= r.left + 6 && x <= r.right - 6 ? ust : Y;
-        });
+        // Menü görünürken zemin her yerde menünün üst kenarıdır; menünün sağı, solu ve altı karla doludur
+        // (tuval menünün altında kaldığı için menünün kendisi görünür, çevresi karla sarılı durur)
+        dolguUst = ust;
+        zemin = yigin.map(() => ust !== null ? ust : Y);
     };
     const yeniTane = (ust) => ({
         x: Math.random() * G,
@@ -158,6 +159,7 @@
         // birikinti (zemin değişen yerlerde ayrı parçalar halinde), tam opak beyaz
         c.fillStyle = koyu() ? '#e9eff6' : '#fff';
         c.shadowBlur = 6;
+        if (dolguUst !== null) { c.shadowBlur = 0; c.fillRect(0, dolguUst, G, Y - dolguUst); c.shadowBlur = 6; }
         let i = 0;
         while (i < yigin.length) {
             const z = zemin[i] ?? Y;
