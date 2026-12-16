@@ -1,7 +1,7 @@
 {{-- Üst çubuk: 60 px, logo · (tanıtım ya da geri) · ara, Yaz, bildirimler, hesap. Telefonda ortada logo, sağda "Aç". --}}
 @php
     $r6Home = request()->routeIs('posts.index', 'legacy.home') && ! request()->filled('q');
-    $r6ReviewOn = \Illuminate\Support\Facades\Route::has('year-review.2026') && (\App\Support\NewYearMode::settings(\App\Models\SiteSetting::current())['review_enabled'] ?? false);
+    $r6ReviewOn = \Illuminate\Support\Facades\Route::has('year-review.2026') && (\App\Support\NewYearMode::settings(\App\Models\SiteSetting::current())['review_enabled'] ?? false) && \App\Support\NewYearMode::active(\App\Support\NewYearMode::settings(\App\Models\SiteSetting::current()));
     $r6Logo = $brandLogoUrl ?? asset('assets/img/meta/logo.svg');
 @endphp
 <header class="ust">

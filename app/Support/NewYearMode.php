@@ -63,6 +63,10 @@ final class NewYearMode
 
     public static function active(array $settings): bool
     {
+        // Yeni yıl modu kapatıldı (kar, ışıklar, logo şapkası, geri sayım, köşe sahnesi, yıl özeti bağlantısı).
+        // Yeniden açmak için bu satırı silmek yeterli; ayarlar admin panelinde duruyor.
+        return false;
+
         if (! $settings['enabled']) {
             return false;
         }
