@@ -60,8 +60,9 @@
 @endphp
 
 @section('content')
+    @include('pro._skeleton')
     {{-- 1. Sayfa başlığı --}}
-    <section class="kart bas-k">
+    <section class="kart bas-k" data-pro-sk>
         <div class="bk-ic">
             <h1>Ografi PRO</h1>
             <p>Ografi’nin en iyi hâli: reklamsız, sınırsız ve tamamen sana göre.</p>
@@ -70,7 +71,7 @@
     </section>
 
     {{-- 2. Tanıtım --}}
-    <section class="kart bolum-k">
+    <section class="kart bolum-k" data-pro-sk>
         <h2>Okumayı, yazmayı ve paylaşmayı bir üst seviyeye taşı.</h2>
         <p class="acik">Reklamsız oku, yapay zekâyla özetle, sınırsız yazış; profilini ve temanı kendine göre kur. Üstelik Ografi’nin büyümesine destek ol.</p>
         @if ($r6ProAktif)
@@ -89,7 +90,7 @@
     </section>
 
     {{-- 3. Ayrıcalıklar --}}
-    <section class="kart bolum-k" id="ozellikler" aria-labelledby="pro-ozellik-baslik">
+    <section class="kart bolum-k" id="ozellikler" data-pro-sk aria-labelledby="pro-ozellik-baslik">
         <h2 id="pro-ozellik-baslik">PRO ayrıcalıkları</h2>
         <p class="acik">Üyeliğinle açılan tüm özellikler, tek pakette.</p>
         <ul class="pro-fayda">
@@ -101,7 +102,7 @@
 
     {{-- 5. Karşılaştırma: iki sütunlu, ikonlu tablo --}}
     @php($r6Hucre = 'display:inline-flex;justify-content:center;width:84px;flex:none')
-    <section class="kart bolum-k" aria-labelledby="pro-fark-baslik">
+    <section class="kart bolum-k" aria-labelledby="pro-fark-baslik" data-pro-sk>
         <h2 id="pro-fark-baslik">Ücretsiz ve PRO</h2>
         <p class="acik">Ücretsiz üyelik her zaman var; PRO, üstüne gelenler.</p>
         <div class="alan" role="table" aria-label="Ücretsiz ve PRO karşılaştırması">
@@ -144,7 +145,7 @@
     </section>
 
     {{-- 6. Sık sorulanlar --}}
-    <section class="kart bolum-k" aria-labelledby="pro-sss-baslik">
+    <section class="kart bolum-k" aria-labelledby="pro-sss-baslik" data-pro-sk>
         <h2 id="pro-sss-baslik">Merak edilenler</h2>
         @foreach ($faq as [$q, $a])
             <div class="kisa-b"><x-redesign.icon name="circle-help" /><div class="g"><b>{{ $q }}</b><span>{{ $a }}</span></div></div>
@@ -198,7 +199,7 @@
 
 {{-- Sağ sütun: sayfaya özel kutular --}}
 @section('r6-sag')
-    <section class="kutu">
+    <section class="kutu" data-pro-sk>
         <h3>PRO üyelik<a href="{{ route('settings.section', 'pro') }}">Yönet</a></h3>
         @if ($r6ProAktif)
             <div class="kisa-b pro-durum"><x-redesign.icon name="badge-check" /><div class="g"><b>Üyeliğin aktif</b>@if ($r6ProBitis)<span>{{ $r6ProBitis->locale('tr')->translatedFormat('j F Y') }}’e kadar</span>@endif</div></div>
@@ -208,7 +209,7 @@
         <a class="mavi tam" href="#pro-planlar" data-modal-btn="pro-plan">{{ $r6ProAktif ? 'Üyeliğini uzat' : "PRO'ya geç" }}</a>
     </section>
 
-    <section class="kutu">
+    <section class="kutu" data-pro-sk>
         <h3>Öne çıkanlar</h3>
         <div class="cipler">
             @foreach (array_slice($features, 0, 8) as [$icon, $title])
@@ -217,7 +218,7 @@
         </div>
     </section>
 
-    <section class="kutu">
+    <section class="kutu" data-pro-sk>
         <h3>Yardım</h3>
         <div class="bilgi-s"><span>Abonelik ve ödemeler</span><b><a href="{{ route('settings.section', 'pro') }}">Ayarlar</a></b></div>
         <div class="bilgi-s"><span>Soruların mı var?</span><b><a href="{{ route('contacts') }}">İletişim</a></b></div>
