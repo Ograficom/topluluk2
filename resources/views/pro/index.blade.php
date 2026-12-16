@@ -62,7 +62,6 @@
 @section('content')
     {{-- 1. Sayfa başlığı --}}
     <section class="kart bas-k">
-        <span class="ikon-k"><img src="{{ asset('assets/pro/ografi-pro-mark.svg') }}" width="28" height="28" alt="" decoding="async"></span>
         <div class="bk-ic">
             <h1>Ografi PRO</h1>
             <p>Ografi’nin en iyi hâli: reklamsız, sınırsız ve tamamen sana göre.</p>
