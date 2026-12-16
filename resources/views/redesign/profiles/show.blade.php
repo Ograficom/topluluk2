@@ -663,6 +663,21 @@
             })();
         </script>
     @endif
+    <style>
+        /* Profil: dokunma efekti, basınca hemen (80 ms) tepki, tarayıcının tıklama gecikmesi yok */
+        .profil :is(.yuv,.mavi,.gri,.hap,.r6-cover-edit,.r6-avatar-edit,.profile-thought-edit,.r6-badge-trigger,.tut a,.menu-k a,.menu-k button,.buyuk-k > .yav,.buyuk-k > img),
+        .psekme-k .psekme a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease-out,filter .08s ease-out,background-color .08s ease-out,opacity .08s ease-out}
+        .profil :is(.yuv,.r6-avatar-edit):active{transform:scale(.9);filter:brightness(.92)}
+        .profil :is(.mavi,.gri):active{transform:scale(.96);filter:brightness(.9)}
+        .profil :is(.r6-cover-edit,.hap,.tut a):active{transform:scale(.95);filter:brightness(.92)}
+        .profil .profile-thought-edit:active{transform:scale(.95);opacity:.8}
+        .profil .r6-badge-trigger:active{transform:scale(.88)}
+        .profil .buyuk-k > :is(.yav,img):active{transform:scale(.97)}
+        .profil .menu-k :is(a,button):active{background:var(--chip)}
+        .psekme-k .psekme a:active{background:var(--chip)}
+        @media (prefers-reduced-motion:reduce){.profil *:active{transform:none!important}}
+    </style>
+    <script>document.addEventListener('touchstart',function(){},{passive:true});</script>
     <section class="kart profil">
         {{-- Kapak fotoğrafı: Ayarlar > Hesap ayarları (users.cover_path); yoksa düz bant --}}
         <div @class(['kapak', 'resimli' => $user->coverUrl()]) @if ($user->coverUrl()) style="background-image:url('{{ $user->coverUrl() }}')" @endif>
