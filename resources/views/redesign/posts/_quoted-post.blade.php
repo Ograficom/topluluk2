@@ -8,7 +8,7 @@
                 @if (filled($source->excerpt))<p>{!! \App\Support\SpamWordMask::render($source->excerpt) !!}</p>@endif
             </div>
             @if ($sourceImage = $source->socialPreviewImageUrl())
-                <img src="{{ $sourceImage }}" alt="" loading="lazy">
+                <img src="{{ \App\Support\ListeGorseli::url($sourceImage) }}" alt="" loading="lazy">
             @endif
         </a>
     @else
