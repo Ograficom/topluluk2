@@ -13,8 +13,18 @@
         .ny-mini .ny-yil:active{transform:scale(.92);background:var(--unread,#e8f0fe)}
         .ny-patla{position:fixed;z-index:60;width:8px;height:11px;border-radius:2px;pointer-events:none}
         .ny-kizak{position:fixed;left:0;z-index:60;pointer-events:none;}
-        .ny-kizak img{display:block;width:320px;height:auto}
-        @media (max-width:700px){.ny-kizak img{width:240px}}
+        /* Kızak parçaları aynı resmin kırpılmış kopyaları: geyikler dörtnala zıplar (birbirinden yarım adım geride), kızak hafifçe sallanır, altın toz parıldar */
+        .ny-kizak .ny-sahne{position:relative;width:320px;aspect-ratio:640/156}
+        .ny-kizak .ny-sahne img{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+        .ny-kizak .ny-g1{clip-path:inset(0 75.5% 0 0);transform-origin:12% 60%;animation:ny-dortnala .44s ease-in-out infinite}
+        .ny-kizak .ny-g2{clip-path:inset(0 52% 0 24.5%);transform-origin:36% 60%;animation:ny-dortnala .44s ease-in-out -.22s infinite}
+        .ny-kizak .ny-kz{clip-path:inset(0 15% 0 48%);transform-origin:66% 80%;animation:ny-salla .88s ease-in-out infinite}
+        .ny-kizak .ny-tz{clip-path:inset(0 0 0 85%);animation:ny-parilti .5s ease-in-out infinite alternate}
+        .ny-kivilcim{position:fixed;z-index:59;width:5px;height:5px;border-radius:50%;background:#f5c04a;box-shadow:0 0 6px #ffd36e;pointer-events:none}
+        @keyframes ny-dortnala{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-5px) rotate(-4deg)}60%{transform:translateY(-1px) rotate(2deg)}}
+        @keyframes ny-salla{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1.5deg)}}
+        @keyframes ny-parilti{from{opacity:.35}to{opacity:1}}
+        @media (max-width:700px){.ny-kizak .ny-sahne{width:240px}}
         .ny-mini .ny-k{position:absolute;top:-8px;width:6px;height:10px;border-radius:2px;pointer-events:none;animation:ny-dus 1.6s cubic-bezier(.2,.6,.4,1) forwards}
         @keyframes ny-parla{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(8deg)}}
         @keyframes ny-dus{to{transform:translate(var(--dx),120px) rotate(540deg);opacity:0}}
@@ -93,7 +103,8 @@
             k.className = 'ny-kizak';
             k.setAttribute('aria-hidden', 'true');
             // Hamur (kil) görünümlü çizim: iki geyik, kızakta Noel Baba ve hediye çuvalı, arkada altın tozu (saydam WebP)
-            k.innerHTML = `<img src="${kart.dataset.kizak}" alt="" width="640" height="156" decoding="async">`;
+            const r = kart.dataset.kizak;
+            k.innerHTML = `<div class="ny-sahne"><img class="ny-tz" src="${r}" alt=""><img class="ny-kz" src="${r}" alt=""><img class="ny-g2" src="${r}" alt=""><img class="ny-g1" src="${r}" alt=""></div>`;
             k.style.top = y + 'px';
             document.body.append(k);
             const g = k.offsetWidth, ekran = innerWidth;
@@ -102,7 +113,19 @@
                 const t = i / 10;
                 kareler.push({ transform: `translate(${ekran + 20 - t * (ekran + g + 40)}px, ${Math.sin(t * Math.PI * 3) * 10 - t * 40}px)`, offset: t });
             }
-            k.animate(kareler, { duration: sure, easing: 'linear' }).finished.then(() => k.remove(), () => k.remove());
+            const ucus = k.animate(kareler, { duration: sure, easing: 'linear' });
+            // kızağın arkasından altın kıvılcımlar dökülür
+            const iz = setInterval(() => {
+                const b = k.getBoundingClientRect();
+                const n = document.createElement('i');
+                n.className = 'ny-kivilcim';
+                n.style.left = (b.left + b.width * (0.84 + Math.random() * 0.06)) + 'px';
+                n.style.top = (b.top + b.height * (0.35 + Math.random() * 0.35)) + 'px';
+                document.body.append(n);
+                n.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${10 + Math.random() * 30}px, ${20 + Math.random() * 30}px) scale(.2)`, opacity: 0 }],
+                    { duration: 700 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => n.remove(), () => n.remove());
+            }, 70);
+            ucus.finished.then(() => { clearInterval(iz); k.remove(); }, () => { clearInterval(iz); k.remove(); });
         };
         const ses = (sure) => {
             const AC = window.AudioContext || window.webkitAudioContext;
