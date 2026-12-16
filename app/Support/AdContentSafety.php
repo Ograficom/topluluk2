@@ -207,11 +207,32 @@ final class AdContentSafety
         }
     }
 
+    /**
+     * RSS ile başka sitelerden otomatik alınan yazılar Google'ın "kopyalanmış içerik" kuralına
+     * (Google Publisher Policies: replicated content) takılır: bu yazıların sayfasında ve akışta
+     * yanlarında reklam istenmez. İstek başına bir kez sorgulanır.
+     */
+    public static function rssImported(Post $post): bool
+    {
+        static $ids = null;
+        if ($ids === null) {
+            try {
+                $ids = array_flip(\App\Models\RssItem::query()->whereNotNull('published_post_id')->pluck('published_post_id')->map(fn ($id) => (int) $id)->all());
+            } catch (\Throwable $exception) {
+                report($exception);
+                $ids = [];
+            }
+        }
+
+        return isset($ids[(int) $post->id]);
+    }
+
     public static function postBlocked(Post $post, array $words, array $commentWords, int $depth = 0): bool
     {
         if ($post->is_adult || $post->is_spam || $post->ads_blocked
             || ! $post->is_published || $post->audience !== 'public'
-            || $post->adultImageUrls() !== []) {
+            || $post->adultImageUrls() !== []
+            || self::rssImported($post)) {
             return true;
         }
 

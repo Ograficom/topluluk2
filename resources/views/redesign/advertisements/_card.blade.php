@@ -20,7 +20,7 @@
         @endif
         <div class="ad">
             <b>{{ $ad->user?->displayName() ?? 'OgraFi reklamvereni' }}</b>
-            <span>Tanıtım</span>
+            <span>{{ preg_match('~adsbygoogle|googlesyndication\.com|googleadservices\.com|doubleclick\.net~i', (string) $ad->html_code) === 1 ? 'Reklam' : 'Tanıtım' }}</span>
         </div>
         @unless ($preview)
             @if ($isOwner)
@@ -44,7 +44,7 @@
                     <button type="button" onclick="this.closest('.menu-k').hidden=true;this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false');this.closest('article').querySelector('dialog').showModal()">Reklamveren hakkında</button>
                 </span>
             </span>
-            <button type="button" class="r6-promotion-icon" aria-label="Tanıtımı kapat" data-ad-pro-open><x-redesign.icon name="x" /></button>
+            <button type="button" class="r6-promotion-icon" aria-label="Tanıtımı kapat" onclick="this.closest('article').style.display = 'none'"><x-redesign.icon name="x" /></button>
         @endunless
     </div>
     @if (filled($ad->title))

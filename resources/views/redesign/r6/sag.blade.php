@@ -20,7 +20,7 @@
             <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
                 <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font);text-transform:uppercase">
                     <span style="color:var(--muted)">Reklam</span>
-                    <span style="color:var(--accent)">Kampanya</span>
+                    @if (preg_match('~adsbygoogle|googlesyndication\.com|googleadservices\.com|doubleclick\.net~i', (string) (($sidebarPlacement ?? $sidebarAdvertisement)?->html_code ?? '')) !== 1)<span style="color:var(--accent)">Kampanya</span>@endif
                 </div>
                 <div style="display:flex;align-items:center;gap:8px">
                     <span class="acilir sag-ac" style="display:inline-flex">
@@ -30,7 +30,7 @@
                             <button type="button" onclick="this.closest('.menu-k').hidden = true; this.closest('.acilir').querySelector('button[data-r6-ac]').setAttribute('aria-expanded','false'); document.getElementById('r6AdvertiserDialog').showModal()">Reklamveren hakkında</button>
                         </span>
                     </span>
-                    <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
+                    <button type="button" aria-label="Reklamı kapat" onclick="this.closest('section').style.display = 'none'" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
                 </div>
             </div>
             @if ($sidebarAdvertisement)

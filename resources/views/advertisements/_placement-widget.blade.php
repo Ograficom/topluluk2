@@ -7,7 +7,7 @@
         <div class="r6-ad-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;min-height:24px">
             <div style="display:flex;align-items:center;gap:8px;font:500 11px/16px var(--font,system-ui);text-transform:uppercase">
                 <span style="color:var(--muted,#777)">Reklam</span>
-                <span style="color:var(--accent,var(--color-primary,#1769ff))">Kampanya</span>
+                @if (preg_match('~adsbygoogle|googlesyndication\.com|googleadservices\.com|doubleclick\.net~i', (string) ($widgetAd?->html_code ?? '')) !== 1)<span style="color:var(--accent,var(--color-primary,#1769ff))">Kampanya</span>@endif
             </div>
             <div style="display:flex;align-items:center;gap:8px">
                 <span class="acilir sag-ac" style="position:relative;display:inline-flex">
@@ -17,7 +17,7 @@
                         <button type="button" data-recommendations-advertiser>Reklamveren hakkında</button>
                     </span>
                 </span>
-                <button type="button" aria-label="Kapat" data-ad-pro-open style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip,#eee);color:var(--ink,#222);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
+                <button type="button" aria-label="Reklamı kapat" onclick="this.closest('section').style.display = 'none'" style="display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:var(--chip,#eee);color:var(--ink,#222);cursor:pointer"><x-redesign.icon name="x" style="width:16px;height:16px" /></button>
             </div>
         </div>
         <div style="min-height:110px;min-width:0;overflow-wrap:anywhere">

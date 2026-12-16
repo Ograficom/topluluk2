@@ -9,7 +9,7 @@
         <section id="r6HeaderAd" aria-label="Reklam" @if ($headerCanDeliver && ! \App\Support\AdContentSafety::isGoogle($headerAd)) data-ad-url="{{ route('advertisements.impression', $headerAd) }}" @endif data-ad-id="{{ $headerAd->id }}">
             <div class="r6-header-ad-inner">
                 <span class="r6-header-ad-label">Reklam</span>
-                <button type="button" class="r6-header-ad-close" data-ad-pro-open aria-label="Reklamı kapat"><x-redesign.icon name="x" /></button>
+                <button type="button" class="r6-header-ad-close" onclick="this.closest('#r6HeaderAd').style.display = 'none'" aria-label="Reklamı kapat"><x-redesign.icon name="x" /></button>
                 <div class="r6-header-ad-content">
                     @if (! $headerCanDeliver)
                         {{-- Reserved placement: no creative or impression when delivery is unavailable. --}}

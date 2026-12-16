@@ -7,7 +7,7 @@
 
 @section('canonical', route('posts.show', $post))
 @section('og_type', 'article')
-@if ($post->audience !== 'public' || $post->is_adult || $post->advertisement_id || ($isPreview ?? false))
+@if ($post->audience !== 'public' || $post->is_adult || $post->advertisement_id || ($isPreview ?? false) || ($rssItem ?? null))
     @section('robots', 'noindex,follow')
 @endif
 @php
