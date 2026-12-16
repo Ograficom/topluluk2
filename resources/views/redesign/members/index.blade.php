@@ -9,7 +9,6 @@
         $r6Offset = ($members->currentPage() - 1) * $members->perPage();
     @endphp
     <section class="kart bas-k">
-        <span class="ikon-k"><x-redesign.icon name="trophy" /></span>
         <div class="bk-ic"><h1>Yazar sıralaması</h1><p>Topluluğun en aktif yazarları</p></div>
         <a class="gri" href="{{ route('tasks.index') }}"><x-redesign.icon name="list-checks" />Görevler</a>
     </section>
