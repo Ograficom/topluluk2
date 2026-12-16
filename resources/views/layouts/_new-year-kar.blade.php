@@ -12,6 +12,7 @@
     const ANAHTAR = 'ografi-kar-birikinti', SUTUN = 6;
     let G = 0, Y = 0, oran = 1, taneler = [], yigin = [], zemin = [], kare = 0, sonKayit = 0, sayac = 0, sonZaman = 0;
     let arac = null; // kar küreme aracı: { x, yon, yuk, hiz }
+    let sonrakiArac = performance.now() + 8000;
     const telefon = () => matchMedia('(max-width: 700px)').matches;
     const tavan = () => telefon() ? 26 : 40;                 // birikintinin en çok yüksekliği (px)
     const KENAR = 9;                                         // ekranın iki ucundaki sütunlar (köşe yığınları)
@@ -170,8 +171,11 @@
         }
         c.shadowBlur = 0;
         // dolmaya yakınsa küreme aracı gelir
+        // Küreme aracı düzenli gelir: sayfa açıldıktan ~8 sn sonra ilk kez, sonra ~35 sn'de bir;
+        // kar yarıya kadar dolmuşsa beklemeden gelir. Böylece birikinti hiç taşmaz, araç hep görülür.
         const orta = yigin.slice(KENAR, -KENAR);
-        if (!arac && orta.length && orta.reduce((a, b) => a + b, 0) / orta.length > tavan() * .7) aracBaslat();
+        const dolu = orta.length && orta.reduce((a, b) => a + b, 0) / orta.length > tavan() * .5;
+        if (!arac && (zaman >= sonrakiArac || dolu)) { aracBaslat(); sonrakiArac = zaman + 35000; }
         if (arac) { aracIlerle(dt); if (arac) aracCiz(zaman); }
         if (zaman - sonKayit > 2000) { sonKayit = zaman; kaydet(); }
     };
