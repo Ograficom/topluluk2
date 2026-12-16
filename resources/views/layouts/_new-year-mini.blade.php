@@ -138,7 +138,10 @@
                 n.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${10 + Math.random() * 30}px, ${20 + Math.random() * 30}px) scale(.2)`, opacity: 0 }],
                     { duration: 700 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => n.remove(), () => n.remove());
             }, 70);
-            ucus.finished.then(() => { clearInterval(iz); k.remove(); }, () => { clearInterval(iz); k.remove(); });
+            aktifKizak = k;
+            kizaktanDusur(k, innerWidth < 700 ? 12 : 18, sure * .8);   // hediyeler kızaktan düşer
+            const bitti = () => { clearInterval(iz); k.remove(); if (aktifKizak === k) aktifKizak = null; };
+            ucus.finished.then(bitti, bitti);
         };
         const ses = (sure) => {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -189,6 +192,31 @@
             '<svg viewBox="0 0 48 48"><circle cx="24" cy="34" r="11" fill="#fff" stroke="#d7e3ef" stroke-width="1.5"/><circle cx="24" cy="17" r="8" fill="#fff" stroke="#d7e3ef" stroke-width="1.5"/><rect x="16" y="6" width="16" height="3" rx="1.5" fill="#2b2b2b"/><rect x="19" y=".5" width="10" height="7" rx="1.5" fill="#2b2b2b"/><circle cx="21" cy="15.5" r="1.2" fill="#2b2b2b"/><circle cx="27" cy="15.5" r="1.2" fill="#2b2b2b"/><path d="M24 18 L30 19.5 L24 20.5Z" fill="#f39c35"/><path d="M15 24 Q24 28 33 24 L33 26.5 Q24 30.5 15 26.5Z" fill="#e5484d"/><path d="M29 26 L31 32 L28 32Z" fill="#e5484d"/><circle cx="24" cy="31" r="1.2" fill="#2b2b2b"/><circle cx="24" cy="36" r="1.2" fill="#2b2b2b"/></svg>',
         ];
         let yagan = 0;
+        // Kızaktan düşen hediyeler: uçuş boyunca Noel Baba'nın çuvalının olduğu yerden birer birer düşer, dönerek yere iner
+        let aktifKizak = null;
+        const kizaktanDusur = (k, adet, yayilim) => {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            for (let i = 0; i < adet; i++) {
+                setTimeout(() => {
+                    if (!k.isConnected || yagan > 60) return;
+                    const b = k.getBoundingClientRect(), boy = 24 + Math.random() * 18;
+                    const x = b.left + b.width * (.62 + Math.random() * .14) - boy / 2, y = b.top + b.height * .45 - boy / 2;
+                    const d = document.createElement('div');
+                    d.className = 'ny-dusen';
+                    d.innerHTML = SUSLER[Math.floor(Math.random() * SUSLER.length)];
+                    d.style.cssText = `top:${y}px;left:${x}px;width:${boy}px;height:${boy}px`;
+                    document.body.append(d);
+                    yagan++;
+                    const yol = innerHeight - y + 60, kay = -20 - Math.random() * 60, don = (Math.random() - .5) * 540;
+                    d.animate([
+                        { transform: 'translate(0,0) rotate(0) scale(.4)' },
+                        { transform: `translate(${kay * .4}px, ${yol * .25}px) rotate(${don * .3}deg) scale(1)`, offset: .3 },
+                        { transform: `translate(${kay}px, ${yol}px) rotate(${don}deg) scale(1)` },
+                    ], { duration: 1600 + Math.random() * 900, easing: 'cubic-bezier(.45,0,.8,.6)' })
+                        .finished.then(() => { d.remove(); yagan--; }, () => { d.remove(); yagan--; });
+                }, (i / adet) * yayilim + Math.random() * 120);
+            }
+        };
         const susYagdir = () => {
             if (matchMedia('(prefers-reduced-motion: reduce)').matches || yagan > 60) return;
             const adet = innerWidth < 700 ? 12 : 18;
@@ -316,7 +344,7 @@
             sonra(basDondu ? 3800 : 5200, kapat);
         });
         dugme?.addEventListener('click', () => {
-            susYagdir(); // her dokunuşta, gösteri sürerken de
+            if (aktifKizak) kizaktanDusur(aktifKizak, 6, 600); // kızak geçerken tekrar dokununca kızaktan birkaç hediye daha düşer
             if (surprizde) return;
             surprizde = true;
             const r = dugme.getBoundingClientRect(), sure = 3800;
