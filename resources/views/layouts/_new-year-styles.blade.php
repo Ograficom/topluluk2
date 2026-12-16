@@ -20,6 +20,8 @@
     .ografi-ny-card [hidden]{display:none!important}
     .ografi-ny-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:35}
     .ografi-ny-flake{position:absolute;top:-20px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 5px #8db7df;opacity:.85;animation:ografi-ny-fall var(--duration) linear var(--delay) infinite}
+    /* Kar derinliği: sayfa kaydırılınca kar taneleri boşlukta duruyormuş gibi kayar; büyük (yakın) taneler daha çok, küçük (uzak) taneler az. translate, düşme animasyonunun transform'uyla birleşir. */
+    .ografi-ny-flake{translate:0 calc(var(--kay,0px) * var(--d,1));opacity:var(--o,.85)}
     @keyframes ografi-ny-fall{to{transform:translate3d(var(--drift),calc(100vh + 30px),0)}}
     .ografi-ny-confetti{position:absolute;top:-20px;left:var(--x);width:7px;height:12px;border-radius:2px;background:var(--color);animation:ografi-ny-celebrate var(--duration) ease-in var(--delay) both}
     @keyframes ografi-ny-celebrate{to{transform:translate3d(var(--drift),calc(100vh + 30px),0) rotate(700deg);opacity:.4}}

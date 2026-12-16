@@ -56,11 +56,28 @@
         for (let i=0; i<count; i++) {
             const flake = document.createElement('i');
             flake.className = 'ografi-ny-flake';
-            flake.style.cssText = '--x:'+Math.random()*100+'%;--size:'+(2+Math.random()*3)+'px;--duration:'+(8+Math.random()*8)+'s;--delay:-'+Math.random()*15+'s;--drift:'+(Math.random()*100-50)+'px';
+            const size = 2+Math.random()*3, depth = (size-2)/3; // 0 uzak .. 1 yakın
+            flake.style.cssText = '--x:'+Math.random()*100+'%;--size:'+size+'px;--duration:'+(16-depth*7+Math.random()*3)+'s;--delay:-'+Math.random()*15+'s;--drift:'+(Math.random()*100-50)+'px;--d:'+(0.25+depth*1.25).toFixed(2)+';--o:'+(0.55+depth*0.4).toFixed(2);
             snowLayer.append(flake);
         }
         document.body.append(snowLayer);
     }
+    // Kar derinliği: kaydırma hızı kadar kar ters yöne kayar, sonra yaylanarak yerine döner.
+    let kay = 0, sonY = window.scrollY, kare = 0;
+    function kayAnim() {
+        kare = 0;
+        kay *= 0.88;
+        if (Math.abs(kay) < 0.3) kay = 0;
+        snowLayer?.style.setProperty('--kay', kay.toFixed(1)+'px');
+        if (kay) kare = requestAnimationFrame(kayAnim);
+    }
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY, fark = y - sonY;
+        sonY = y;
+        if (!snowLayer) return;
+        kay = Math.max(-90, Math.min(90, kay - fark * 0.4));
+        if (!kare) kare = requestAnimationFrame(kayAnim);
+    }, {passive:true});
     let timer = null;
     function sync() {
         syncSnow();
