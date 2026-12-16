@@ -118,6 +118,8 @@ class SitemapService
             Post::query()->published()->where('posts.audience', 'public')
                 ->whereNull('advertisement_id')
                 ->where('is_adult', false)
+                // RSS ile alınan yazılar noindex (posts/show): site haritasında da yer almaz.
+                ->whereNotIn('posts.id', \App\Models\RssItem::query()->whereNotNull('published_post_id')->select('published_post_id'))
                 ->whereNotNull('slug')
                 ->orderByDesc('updated_at')
                 ->limit(50000)
