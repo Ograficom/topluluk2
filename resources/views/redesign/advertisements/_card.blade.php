@@ -67,7 +67,7 @@
         @endif
         <dialog class="r6-advertiser-dialog" aria-label="Reklamveren hakkında" onclick="if(event.target===this)this.close()">
             <div class="r6-advertiser-header"><h2>Reklamveren hakkında</h2><button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><x-redesign.icon name="x" /></button></div>
-            <p>{{ $ad->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.' }}</p>
+            @include('advertisements._advertiser-info', ['ad' => $ad])
         </dialog>
     @endunless
 </article>

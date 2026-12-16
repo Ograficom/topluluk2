@@ -41,7 +41,7 @@
                 <h2 id="{{ $widgetId }}-advertiser-title">Reklamveren hakkında</h2>
                 <button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><x-redesign.icon name="x" /></button>
             </div>
-            <p>{{ $widgetAd->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.' }}</p>
+            @include('advertisements._advertiser-info', ['ad' => $widgetAd])
         </dialog>
     </section>
     <script>

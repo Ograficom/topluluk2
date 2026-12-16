@@ -136,7 +136,7 @@
             <h2 id="r6AdvertiserTitle">Reklamveren hakkında</h2>
             <button type="button" aria-label="Kapat" onclick="this.closest('dialog').close()"><x-redesign.icon name="x" /></button>
         </div>
-        <p>{{ ($sidebarPlacement ?? $sidebarAdvertisement)?->advertiser_company_name ?: 'Resmi şirket adı henüz belirtilmemiş.' }}</p>
+        @include('advertisements._advertiser-info', ['ad' => $sidebarPlacement ?? $sidebarAdvertisement])
     </dialog>
 @endunless
 
