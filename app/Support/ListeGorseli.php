@@ -25,16 +25,12 @@ class ListeGorseli
         $host = parse_url($url, PHP_URL_HOST);
         if (! is_string($path)) return $url;
         if ($host !== null && $host !== parse_url(url('/'), PHP_URL_HOST)) return $url;
-        if (str_starts_with($path, self::PREFIX)) return $url;
         if (! str_starts_with($path, '/storage/')) return $url;
 
-        // .htaccess'e (sunucu türüne) bağlı kalmadan: kopya Laravel rotasından, ayrı bir adresle verilir.
-        // Böylece Google Görseller bu görseli kartın bulunduğu sayfaya (ör. "Ografi Shop") bağlayamaz;
-        // görsel yalnızca yazının kendi sayfasındaki /storage adresiyle indekslenir.
-        $query = parse_url($url, PHP_URL_QUERY);
-        $query = is_string($query) ? preg_replace('/(^|&)k=liste(?=&|$)/', '', $query) : '';
-        $query = trim((string) $query, '&');
+        // Görsel doğrudan /storage'dan gelir (sunucunun statik dosya kuralı .jpg/.webp isteklerini
+        // Laravel'e iletmediği için /liste-gorsel/ yolu resimleri kırıyordu). Kopya yalnızca ?k=liste ile işaretlenir.
+        if (preg_match('/[?&]k=liste(&|$)/', $url)) return $url;
 
-        return url(self::PREFIX.substr($path, strlen('/storage/'))).($query !== '' ? '?'.$query : '');
+        return $url.(str_contains($url, '?') ? '&' : '?').'k=liste';
     }
 }

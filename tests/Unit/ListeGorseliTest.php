@@ -7,15 +7,13 @@ use Tests\TestCase;
 
 class ListeGorseliTest extends TestCase
 {
-    public function test_kendi_storage_gorseli_ayri_liste_adresine_tasinir(): void
+    public function test_kendi_storage_gorseline_liste_eki_eklenir(): void
     {
         $url = url('/storage/posts/a.webp');
-        $liste = url('/liste-gorsel/posts/a.webp');
 
-        $this->assertSame($liste, ListeGorseli::url($url));
-        $this->assertSame($liste.'?v=2', ListeGorseli::url($url.'?v=2'));
-        $this->assertSame($liste, ListeGorseli::url($url.'?k=liste'));
-        $this->assertSame($liste, ListeGorseli::url($liste));
+        $this->assertSame($url.'?k=liste', ListeGorseli::url($url));
+        $this->assertSame($url.'?v=2&k=liste', ListeGorseli::url($url.'?v=2'));
+        $this->assertSame($url.'?k=liste', ListeGorseli::url($url.'?k=liste'));
     }
 
     public function test_liste_adresi_dizine_kapali_doner(): void
