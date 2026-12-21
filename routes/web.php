@@ -197,9 +197,21 @@ Route::get('/feed/latest.xml', [RssController::class, 'latest'])->name('rss.late
 Route::get('/feed/authors/{username}.xml', [RssController::class, 'author'])->name('rss.author');
 Route::get('/feed/channels/{slug}.xml', [RssController::class, 'channel'])->name('rss.channel');
 Route::get('/feed/tags/{slug}.xml', [RssController::class, 'tag'])->name('rss.tag');
+// Kart/liste görsel kopyaları (App\Support\ListeGorseli): dizine kapalı, uzun önbellekli.
+Route::get('/liste-gorsel/{path}', function (string $path) {
+    abort_unless(preg_match('#^[A-Za-z0-9_\-/.]+\.(?:jpe?g|png|webp|gif|avif)$#i', $path) && ! str_contains($path, '..'), 404);
+    $root = realpath(storage_path('app/public'));
+    $file = realpath(storage_path('app/public/'.$path));
+    abort_unless($root && $file && str_starts_with($file, $root.DIRECTORY_SEPARATOR) && is_file($file), 404);
+
+    return response()->file($file, [
+        'X-Robots-Tag' => 'noindex, noimageindex',
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
+})->where('path', '.*')->name('liste-gorsel');
 Route::get('/robots.txt', function () {
     // public/robots.txt sunucuda doğrudan verilir; bu rota yalnız o dosya yoksa devreye girer ve aynı kuralları üretir.
-    $disallow = ['/admin', '/signin', '/signup', '/forgot-password', '/reset-password/', '/messenger', '/favorites', '/settings', '/taslaklar', '/yazar-araclari/', '/istatistiklerim', '/bulten/'];
+    $disallow = ['/admin', '/signin', '/signup', '/forgot-password', '/reset-password/', '/messenger', '/favorites', '/settings', '/taslaklar', '/yazar-araclari/', '/istatistiklerim', '/bulten/', '/liste-gorsel/'];
     $content = "User-agent: *\nAllow: /\n".collect($disallow)->map(fn ($path) => "Disallow: {$path}\n")->implode('')
         ."\nSitemap: ".\App\Support\CanonicalUrl::normalize(url('/sitemap.xml'))."\n";
 

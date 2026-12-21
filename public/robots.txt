@@ -12,5 +12,6 @@ Disallow: /taslaklar
 Disallow: /yazar-araclari/
 Disallow: /istatistiklerim
 Disallow: /bulten/
+Disallow: /liste-gorsel/
 
 Sitemap: https://ografi.com/sitemap.xml

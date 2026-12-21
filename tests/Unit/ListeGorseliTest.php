@@ -7,13 +7,29 @@ use Tests\TestCase;
 
 class ListeGorseliTest extends TestCase
 {
-    public function test_kendi_storage_gorseline_liste_eki_eklenir(): void
+    public function test_kendi_storage_gorseli_ayri_liste_adresine_tasinir(): void
     {
         $url = url('/storage/posts/a.webp');
+        $liste = url('/liste-gorsel/posts/a.webp');
 
-        $this->assertSame($url.'?k=liste', ListeGorseli::url($url));
-        $this->assertSame($url.'?v=2&k=liste', ListeGorseli::url($url.'?v=2'));
-        $this->assertSame($url.'?k=liste', ListeGorseli::url($url.'?k=liste'));
+        $this->assertSame($liste, ListeGorseli::url($url));
+        $this->assertSame($liste.'?v=2', ListeGorseli::url($url.'?v=2'));
+        $this->assertSame($liste, ListeGorseli::url($url.'?k=liste'));
+        $this->assertSame($liste, ListeGorseli::url($liste));
+    }
+
+    public function test_liste_adresi_dizine_kapali_doner(): void
+    {
+        $dir = storage_path('app/public/posts');
+        @mkdir($dir, 0777, true);
+        file_put_contents($dir.'/liste-test.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+
+        $this->get('/liste-gorsel/posts/liste-test.png')
+            ->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, noimageindex');
+        $this->assertStringContainsString('Disallow: /liste-gorsel/', file_get_contents(public_path('robots.txt')));
+
+        @unlink($dir.'/liste-test.png');
     }
 
     public function test_dis_ve_bos_adreslere_dokunulmaz(): void
