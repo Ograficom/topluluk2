@@ -125,8 +125,16 @@ class PageSpeedReport extends Page
             }
         }
 
-        $history = collect(is_array($history) ? $history : [])->filter(fn ($row) => is_array($row))->reverse()->values();
+        $all = collect(is_array($history) ? $history : [])->filter(fn ($row) => is_array($row) && isset($row['strategy'], $row['at']))->values();
+        $history = $all->reverse()->values();
+        $latest = $history->unique('strategy')->keyBy('strategy');
+        // Bir önceki ölçüm (puan değişimini göstermek için).
+        $previous = collect(['mobile', 'desktop'])->mapWithKeys(fn ($s) => [$s => $history->where('strategy', $s)->values()->get(1)]);
+
         return [
+            'trend' => $this->trend($all),
+            'previous' => $previous,
+            'thresholds' => self::THRESHOLDS,
             'configured' => filled(config('services.pagespeed.key')),
             'status' => Cache::get('seo.pagespeed.status', []),
             'requested' => $this->measurementRequested(),
@@ -134,8 +142,86 @@ class PageSpeedReport extends Page
             'running' => $this->measurementRunning(),
             'historyError' => $historyError,
             'fieldData' => $fieldData,
-            'latest' => $history->unique('strategy')->keyBy('strategy'),
+            'latest' => $latest,
             'history' => $history->take(30),
         ];
+    }
+
+    /** Lighthouse laboratuvar eşikleri: [iyi üst sınır, kötü alt sınır]. Puanda yüksek olan iyidir. */
+    public const THRESHOLDS = [
+        'score' => [90, 50],
+        'lcp' => [2500, 4000],
+        'fcp' => [1800, 3000],
+        'tbt' => [200, 600],
+        'cls' => [0.1, 0.25],
+    ];
+
+    /** Son 30 günün trend grafiği verisi (SVG koordinatları sunucuda hesaplanır; wire:poll ile sorunsuz yenilenir). */
+    private function trend(\Illuminate\Support\Collection $rows): array
+    {
+        $tz = 'Europe/Istanbul';
+        $byDay = [];
+        foreach ($rows as $row) {
+            try {
+                $day = \Illuminate\Support\Carbon::parse($row['at'])->timezone($tz)->format('Y-m-d');
+            } catch (\Throwable) {
+                continue;
+            }
+            $byDay[$day][$row['strategy']] = $row; // günün son ölçümü
+        }
+        ksort($byDay);
+        $days = array_slice(array_keys($byDay), -30);
+
+        $w = 860; $h = 250; $l = 44; $r = 14; $t = 14; $b = 30;
+        $iw = $w - $l - $r; $ih = $h - $t - $b;
+        $n = count($days);
+        $x = fn (int $i) => round($l + ($n > 1 ? $i * $iw / ($n - 1) : $iw / 2), 1);
+
+        $charts = [];
+        foreach (['score', 'lcp', 'tbt', 'cls', 'fcp'] as $metric) {
+            [$good, $poor] = self::THRESHOLDS[$metric];
+            $values = [];
+            foreach ($days as $d) {
+                foreach (['mobile', 'desktop'] as $s) {
+                    $v = $byDay[$d][$s][$metric] ?? null;
+                    if (is_numeric($v)) $values[] = (float) $v;
+                }
+            }
+            $max = $metric === 'score' ? 100 : max($poor * 1.25, ($values ? max($values) : 0) * 1.1);
+            $y = fn (float $v) => round($t + $ih - min($v, $max) / $max * $ih, 1);
+
+            $lines = [];
+            foreach (['mobile', 'desktop'] as $s) {
+                $pts = [];
+                foreach ($days as $i => $d) {
+                    $v = $byDay[$d][$s][$metric] ?? null;
+                    if (is_numeric($v)) {
+                        $pts[] = ['x' => $x($i), 'y' => $y((float) $v), 'v' => (float) $v, 'day' => $d];
+                    }
+                }
+                $lines[$s] = $pts;
+            }
+
+            $gy = $y((float) $good); $py = $y((float) $poor);
+            $bands = $metric === 'score'
+                ? [['y' => $t, 'h' => $gy - $t, 'c' => 'good'], ['y' => $gy, 'h' => $py - $gy, 'c' => 'avg'], ['y' => $py, 'h' => $t + $ih - $py, 'c' => 'poor']]
+                : [['y' => $t, 'h' => max(0, $py - $t), 'c' => 'poor'], ['y' => $py, 'h' => $gy - $py, 'c' => 'avg'], ['y' => $gy, 'h' => $t + $ih - $gy, 'c' => 'good']];
+
+            $ticks = [];
+            foreach ([0, .25, .5, .75, 1] as $f) {
+                $ticks[] = ['y' => $y($max * $f), 'v' => $max * $f];
+            }
+
+            $charts[$metric] = compact('lines', 'bands', 'ticks', 'max');
+        }
+
+        $xLabels = [];
+        if ($n) {
+            foreach (array_unique([0, intdiv($n - 1, 2), $n - 1]) as $i) {
+                $xLabels[] = ['x' => $x($i), 'label' => \Illuminate\Support\Carbon::parse($days[$i])->locale('tr')->translatedFormat('j M')];
+            }
+        }
+
+        return ['w' => $w, 'h' => $h, 'l' => $l, 'r' => $r, 't' => $t, 'b' => $b, 'days' => $n, 'xLabels' => $xLabels, 'charts' => $charts];
     }
 }

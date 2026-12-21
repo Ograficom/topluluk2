@@ -78,6 +78,7 @@ class PageSpeedCheck extends Command
                         ->sortByDesc(fn ($audit) => $audit['details']['overallSavingsMs'])->take(8)->map(fn ($audit) => [
                             'title' => $audit['title'] ?? '',
                             'display' => $audit['displayValue'] ?? '',
+                            'savings_ms' => (int) round((float) ($audit['details']['overallSavingsMs'] ?? 0)),
                         ])->values()->all();
                     $row = [
                         'at' => now()->toIso8601String(),
