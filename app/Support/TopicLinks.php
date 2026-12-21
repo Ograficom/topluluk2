@@ -75,6 +75,11 @@ final class TopicLinks
     /** Etiket sayfasının dizine alınacak kadar içeriği var mı? */
     public static function tagIsIndexable(Tag $tag): bool
     {
+        if (in_array(Str::lower(trim((string) $tag->name)), RssTextCleaner::NOISY_TAGS, true)
+            || in_array(Str::lower(trim((string) $tag->slug)), RssTextCleaner::NOISY_TAGS, true)) {
+            return false;
+        }
+
         return self::publicPosts($tag->posts()->getQuery())->count() >= (int) config('seo.tag_min_posts', 2);
     }
 }

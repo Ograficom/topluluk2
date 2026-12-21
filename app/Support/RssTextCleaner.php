@@ -6,6 +6,9 @@ use Illuminate\Support\Str;
 
 final class RssTextCleaner
 {
+    /** Anlamsız/deneme etiketleri: akışlarda gösterilmez, etiket sayfaları indekslenmez. */
+    public const NOISY_TAGS = ['test', 'deneme', 'merhaba', 'tasarla', 'def'];
+
     public static function toPlainText(?string $value): string
     {
         if ($value === null || $value === '') return '';
@@ -30,6 +33,7 @@ final class RssTextCleaner
         preg_match_all('/[.!?…]+(?:["\x27”’»)\]]+)?(?=\s|$)/u', $prefix, $matches, PREG_OFFSET_CAPTURE);
         $sentence = '';
         foreach ($matches[0] ?? [] as [$punctuation, $offset]) {
+            if (! self::isSentenceEnd($plain, $offset, $punctuation)) continue;
             $candidate = substr($prefix, 0, $offset + strlen($punctuation));
             if (mb_strlen($candidate) <= $limit && strlen($candidate) < strlen($plain)) {
                 $sentence = $candidate;
@@ -50,6 +54,31 @@ final class RssTextCleaner
         return $slice.'…';
     }
 
+    /**
+     * "M.Ö.", "MÖ 5-3. yüzyıl", "vb." gibi kısaltma ve sıra sayısı noktaları
+     * cümle sonu sayılmaz; aksi halde özet yarım ifadeyle biter.
+     */
+    private static function isSentenceEnd(string $plain, int $offset, string $punctuation): bool
+    {
+        if ($punctuation !== '.') return true;
+        if (! preg_match('/(\S+)$/u', substr($plain, 0, $offset), $word)) return true;
+        $token = Str::lower(trim($word[1], '("\'“‘«['));
+        $abbreviations = ['m.ö', 'mö', 'm.s', 'ms', 'i.ö', 'i.s', 'vb', 'vs', 'yy', 'bkz', 'örn', 'dr', 'prof', 'doç', 'yrd', 'st', 'sf', 'çev', 'haz', 'akt'];
+        if (in_array($token, $abbreviations, true)) return false;
+
+        $after = ltrim(substr($plain, $offset + strlen($punctuation)));
+        if ($after === '') return true;
+        $ordinal = preg_match('/^(?:\d{1,2}(?:[-–]\d{1,2})?|[ivxlcdm]+)$/u', $token) === 1;
+        $initial = mb_strlen($token) === 1 && preg_match('/^\p{L}$/u', $token) === 1;
+        $number = preg_match('/^\d+(?:[-–]\d+)?$/u', $token) === 1;
+        // "5-3. yüzyıl", "1453. yılda": ardından küçük harf/rakam geliyorsa cümle sürüyor.
+        if (($ordinal || $initial || $number) && preg_match('/^[\p{Ll}\d]/u', $after)) return false;
+        // "II. Mehmet", "5. Murad", baş harf "A. Yesevi": sıra sayısı/baş harf + büyük harf.
+        if ($ordinal || $initial) return false;
+
+        return true;
+    }
+
     /** RSS descriptions are HTML-capable: escape markup, not quotation marks. */
     public static function descriptionHtml(string $plain): string
     {
@@ -59,7 +88,7 @@ final class RssTextCleaner
     /** Keep actual channel names; remove only the explicitly listed noisy tags. */
     public static function categories(?string $channel, array $tags): array
     {
-        $blocked = ['test', 'deneme', 'merhaba', 'tasarla', 'def'];
+        $blocked = self::NOISY_TAGS;
         $clean = [];
         foreach ([$channel, ...$tags] as $index => $item) {
             if (! is_string($item)) continue;
