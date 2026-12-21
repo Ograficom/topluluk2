@@ -72,7 +72,8 @@ final class EditorInlineHtml
                     $html .= $content;
                     continue;
                 }
-                $attributes = ' href="'.self::escape($href).'" rel="nofollow ugc noopener noreferrer"';
+                // Site içi bağlantılar SEO değeri taşımalı; nofollow yalnız dış bağlantılara.
+                $attributes = ' href="'.self::escape($href).'"'.(self::internalHref($href) ? '' : ' rel="nofollow ugc noopener noreferrer"');
             } elseif ($tag === 'mark') {
                 $attributes = ' class="cdx-marker"';
             } elseif ($tag === 'code') {
@@ -95,6 +96,16 @@ final class EditorInlineHtml
         return is_array($parts)
             && in_array(strtolower($parts['scheme'] ?? ''), ['https', 'http'], true)
             && ! empty($parts['host']);
+    }
+
+    private static function internalHref(string $href): bool
+    {
+        if (str_starts_with($href, '#') || (str_starts_with($href, '/') && ! str_starts_with($href, '//'))) return true;
+        $host = strtolower((string) parse_url($href, PHP_URL_HOST));
+        $own = strtolower((string) parse_url((string) (function_exists('app') && app()->bound('config') ? config('app.url') : ''), PHP_URL_HOST));
+        $strip = static fn (string $h): string => preg_replace('/^www\./', '', $h) ?? $h;
+
+        return $host !== '' && ($strip($host) === $strip($own) || $strip($host) === 'ografi.com');
     }
 
     private static function escape(string $value): string

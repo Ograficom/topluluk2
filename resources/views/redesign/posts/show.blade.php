@@ -192,6 +192,10 @@
                     }
                     $editorBlocks = $r6Gorunen;
                 }
+                // Aynı konu kümesindeki kardeş yazılara otomatik bağlamsal iç bağlantı (en fazla 3).
+                if (! ($isPreview ?? false) && $post->audience === 'public') {
+                    $editorBlocks = \App\Support\ContextualLinks::apply($post, $editorBlocks);
+                }
                 $imageMap = array_filter($post->galleryImageMap(), fn ($url) => $url !== $post->coverImageUrl());
                 $positionedPaths = collect($editorBlocks ?? [])->filter(fn ($block) => ($block['type'] ?? '') === 'postImage')
                     ->map(fn ($block) => data_get($block, 'data.path'))->filter(fn ($path) => is_string($path))->all();
