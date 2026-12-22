@@ -60,6 +60,7 @@ class AuthController extends Controller
         app(\App\Services\GoogleAnalyticsMeasurement::class)->record($request, 'sign_up');
         event(new Registered($user));
         event(new \Illuminate\Auth\Events\Verified($user));
+        \App\Mail\WelcomeMail::sendAfterResponse($user);
         Auth::login($user);
         $request->session()->regenerate();
 

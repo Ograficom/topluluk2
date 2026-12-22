@@ -1,54 +1,54 @@
 {{--
     Site bildirimi e-postası (App\Notifications\SiteActivityNotification). Her bildirim türü kendi
-    başlığı, simgesi, açıklaması, düğmesi ve alt notuyla OgraFi şablonunda gösterilir.
+    başlığı, çizimi, açıklaması, düğmesi ve alt notuyla kapaklı OgraFi şablonunda gösterilir.
 --}}
 @php
     $kinds = [
         'replies' => [
-            'eyebrow' => 'Yanıtlar', 'icon' => '💬', 'tone' => 'accent',
+            'eyebrow' => 'Yanıtlar', 'image' => 'replies.png',
             'lead' => 'Yazına yorum ya da yorumuna yanıt geldi. Sohbete katılmak için bir göz atabilirsin.',
             'action' => 'Yanıtı görüntüle', 'row' => 'Yanıt',
             'why' => 'yanıt bildirimlerini',
         ],
         'mentions' => [
-            'eyebrow' => 'Bahsedilmeler', 'icon' => '@', 'tone' => 'accent',
+            'eyebrow' => 'Bahsedilmeler', 'image' => 'mentions.png',
             'lead' => 'Biri bir yazıda ya da yorumda senden bahsetti.',
             'action' => 'Bahsedilen yeri aç', 'row' => 'Bahsedilme',
             'why' => 'bahsedilme bildirimlerini',
         ],
         'likes' => [
-            'eyebrow' => 'Tepkiler', 'icon' => '❤️', 'tone' => 'red',
+            'eyebrow' => 'Tepkiler', 'image' => 'likes.png',
             'lead' => 'Paylaşımın topluluktan ilgi görüyor.',
             'action' => 'Tepkileri gör', 'row' => 'Tepki',
             'why' => 'tepki bildirimlerini',
         ],
         'followers' => [
-            'eyebrow' => 'Yeni takipçi', 'icon' => '👋', 'tone' => 'green',
+            'eyebrow' => 'Yeni takipçi', 'image' => 'followers.png',
             'lead' => 'Seni takip eden biri var. Yeni yazıların artık onun akışında da görünecek.',
             'action' => 'Profili görüntüle', 'row' => 'Takip',
             'why' => 'yeni takipçi bildirimlerini',
         ],
         'posts' => [
-            'eyebrow' => 'Yeni yazı', 'icon' => '📝', 'tone' => 'accent',
+            'eyebrow' => 'Yeni yazı', 'image' => 'posts.png',
             'lead' => 'Takip ettiğin bir yazar ya da kanalda yeni bir yazı yayımlandı.',
             'action' => 'Yazıyı oku', 'row' => 'Yazı',
             'why' => 'yeni yazı bildirimlerini',
         ],
         'messages' => [
-            'eyebrow' => 'Mesajlar', 'icon' => '✉️', 'tone' => 'accent',
+            'eyebrow' => 'Mesajlar', 'image' => 'messages.png',
             'lead' => 'Sana yeni bir özel mesaj geldi.',
             'action' => 'Mesajı aç', 'row' => 'Mesaj',
             'why' => 'mesaj bildirimlerini',
             'notice' => ['info', 'Gizliliğin için', 'Özel mesajlarının içeriği e-postada paylaşılmaz. Mesajı okumak için OgraFi’ye giriş yapman gerekir.'],
         ],
         'announcements' => [
-            'eyebrow' => 'Duyuru', 'icon' => '📣', 'tone' => 'accent',
+            'eyebrow' => 'Duyuru', 'image' => 'announcements.png',
             'lead' => 'OgraFi ekibinden topluluğu ilgilendiren bir duyuru var.',
             'action' => 'Duyuruyu oku', 'row' => 'Duyuru',
             'why' => 'duyuru bildirimlerini',
         ],
         'security' => [
-            'eyebrow' => 'Güvenlik', 'icon' => '🔒', 'tone' => 'red',
+            'eyebrow' => 'Güvenlik', 'image' => 'security.png',
             'lead' => 'Hesabında güvenlikle ilgili bir değişiklik oldu.',
             'action' => 'Hesap güvenliğini kontrol et', 'row' => 'İşlem',
             'why' => 'güvenlik bildirimlerini',
@@ -56,16 +56,11 @@
         ],
     ];
     $kind = $kinds[$category ?? ''] ?? [
-        'eyebrow' => 'Yeni bildirim', 'icon' => '🔔', 'tone' => 'accent',
+        'eyebrow' => 'Yeni bildirim', 'image' => 'genel.png',
         'lead' => 'OgraFi hesabında yeni bir hareket var.',
         'action' => 'OgraFi’de görüntüle', 'row' => 'Etkinlik',
         'why' => 'bildirim tercihlerin',
     ];
-    $chip = match ($kind['tone']) {
-        'red' => ['#FDECEC', '#D93A3A'],
-        'green' => ['#E6F4E8', '#30B03D'],
-        default => ['#EAF3FF', '#0B5DD7'],
-    };
     $isSecurity = ($category ?? null) === 'security';
     $headline = filled($notificationTitle ?? null) ? $notificationTitle : $kind['eyebrow'];
     $post = $post ?? null;
@@ -73,20 +68,22 @@
         $headline = filled($post['author']) ? $post['author'].' yeni bir yazı yayınladı' : 'Yeni yazı yayınlandı';
         $summary = $post['title'];
     }
+    // Kapaklı yazı kartında yazının kendi görseli öne çıksın; çizim yalnız kapak yoksa gösterilir.
+    $heroImage = $post && filled($post['cover']) ? null : $kind['image'];
+    $sender = filled($senderName ?? null) && $senderName !== 'OgraFi' ? $senderName : null;
 @endphp
-@extends('emails.layouts.ografi')
+@extends('emails.layouts.ografi-kapak')
 
 @section('title', $headline.' — '.$siteName)
 @section('preheader', $summary)
 @section('eyebrow', $kind['eyebrow'])
 @section('footer_note', 'Bu e-postayı Ayarlar › Bildirimler’de '.$kind['why'].' açtığın için aldın.')
+@section('hero_title', $headline)
+@section('hero_text', $post ? 'Merhaba '.$recipientName.', takip ettiklerinden yeni bir yazı var.' : \Illuminate\Support\Str::limit($summary, 220))
 
 @section('content')
 @if ($post)
     {{-- Yeni yazı: kapak, kanal, başlık, özet ve yazarla yazı kartı --}}
-    <x-mail.heading>{{ $headline }}</x-mail.heading>
-    <x-mail.text :muted="true">Merhaba {{ $recipientName }}, takip ettiklerinden yeni bir yazı var.</x-mail.text>
-
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="og-chip" style="margin:8px 0 24px;border:1px solid #E5E5E5;border-radius:20px;border-collapse:separate;overflow:hidden;">
         @if (filled($post['cover']))
             <tr>
@@ -122,13 +119,6 @@
     <x-mail.divider />
     <x-mail.link-fallback :url="$target" />
 @else
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;">
-        <tr>
-            <td width="48" height="48" align="center" valign="middle" style="width:48px;height:48px;border-radius:24px;background:{{ $chip[0] }};color:{{ $chip[1] }};font-size:22px;line-height:48px;font-weight:700;">{{ $kind['icon'] }}</td>
-        </tr>
-    </table>
-
-    <x-mail.heading>{{ $headline }}</x-mail.heading>
     <x-mail.text>Merhaba {{ $recipientName }},</x-mail.text>
     <x-mail.text :muted="true">{{ $kind['lead'] }}</x-mail.text>
 
@@ -137,10 +127,12 @@
     @endif
 
     <x-mail.panel>
-        @if (! $isSecurity && ($category ?? null) !== 'announcements')
-            <x-mail.panel-row label="Kimden">{{ $senderName }}</x-mail.panel-row>
+        @if ($sender)
+            <x-mail.panel-row label="Kimden">{{ $sender }}</x-mail.panel-row>
         @endif
-        <x-mail.panel-row :label="$kind['row']">{{ $summary }}</x-mail.panel-row>
+        @if (mb_strlen($summary) > 220)
+            <x-mail.panel-row :label="$kind['row']">{{ $summary }}</x-mail.panel-row>
+        @endif
         <x-mail.panel-row label="Tarih ve saat" :last="true">{{ $sentAt }}</x-mail.panel-row>
     </x-mail.panel>
 
