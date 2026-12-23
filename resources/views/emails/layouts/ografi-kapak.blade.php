@@ -35,6 +35,7 @@
             .og-shell { padding: 16px 10px 28px !important; }
             .og-pad { padding-left: 22px !important; padding-right: 22px !important; }
             .og-card { border-radius: 22px !important; }
+            .og-band-top { border-radius: 21px 21px 0 0 !important; }
             .og-h1 { font-size: 23px !important; line-height: 30px !important; }
             .og-hero { padding-top: 26px !important; }
             .og-hero-h1 { font-size: 28px !important; line-height: 33px !important; letter-spacing: -.8px !important; }
@@ -76,7 +77,7 @@
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                 {{-- Sitenin açık mavi üst bandı ve logo --}}
                                 <tr>
-                                    <td class="og-band og-pad" style="background:#D9F0FF;padding:24px 36px 20px;border-radius:28px 28px 0 0;">
+                                    <td class="og-band og-pad og-band-top" style="background:#D9F0FF;padding:24px 36px 20px;border-radius:27px 27px 0 0;">
                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
                                                 <td valign="middle">
