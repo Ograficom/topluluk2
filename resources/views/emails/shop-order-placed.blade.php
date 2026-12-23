@@ -1,9 +1,20 @@
 @php $tl = fn ($x) => \App\Support\ShopOrders::money((float) $x); @endphp
 <!DOCTYPE html>
 <html lang="tr">
-<head><meta charset="utf-8"><title>Siparişin alındı</title></head>
-<body style="margin:0;padding:24px;background:#f2f2f2;font-family:Roboto,Arial,sans-serif;color:#111">
-<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;padding:24px">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Siparişin alındı</title>
+    <style>
+        @media screen and (max-width: 600px) {
+            .og-shell { padding: 0 0 24px !important; }
+            .og-card { padding: 20px 16px !important; }
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;background:#f2f2f2;font-family:Roboto,Arial,sans-serif;color:#111">
+<div class="og-shell" style="padding:24px;background:#f2f2f2">
+<div class="og-card" style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;padding:24px">
     <h1 style="margin:0 0 6px;font-size:20px">Siparişin alındı</h1>
     <p style="margin:0 0 16px;color:#595959">Sipariş kodu <b style="color:#111">{{ $order->reference }}</b> · {{ $order->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</p>
 
@@ -40,6 +51,7 @@
     <div style="font-size:12px;line-height:18px;color:#333;white-space:normal">{!! nl2br(e($order->pre_information)) !!}</div>
     <hr style="border:0;border-top:1px solid #e5e5e5;margin:16px 0">
     <div style="font-size:12px;line-height:18px;color:#333">{!! nl2br(e($order->contract)) !!}</div>
+</div>
 </div>
 </body>
 </html>
