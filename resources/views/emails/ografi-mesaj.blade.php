@@ -3,7 +3,8 @@
     $heading, $eyebrow, $greeting, $introLines[], $panelTitle, $panelRows[etiket => değer], $actionText, $actionUrl,
     $actionVariant, $outroLines[], $footerNote, $preheader, $subjectLine
 --}}
-@extends('emails.layouts.ografi')
+@php $heroImage = 'genel.png'; @endphp
+@extends('emails.layouts.ografi-kapak')
 
 @section('title', $subjectLine ?? ($heading ?? 'OgraFi'))
 @section('preheader', $preheader ?? ($introLines[0] ?? ''))
@@ -13,12 +14,9 @@
 @if (! empty($footerNote))
     @section('footer_note', $footerNote)
 @endif
+@section('hero_title', $heading ?? ($subjectLine ?? 'OgraFi'))
 
 @section('content')
-    @if (! empty($heading))
-        <x-mail.heading>{{ $heading }}</x-mail.heading>
-    @endif
-
     @if (! empty($greeting))
         <x-mail.text>{{ $greeting }}</x-mail.text>
     @endif

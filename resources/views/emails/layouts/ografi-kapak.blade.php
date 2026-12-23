@@ -1,6 +1,6 @@
 {{--
     OgraFi e-posta şablonu, kapaklı düzen: açık mavi kapakta büyük başlık, kısa açıklama ve çizim.
-    Hoş geldin e-postası ile bildirim e-postaları kullanır; renkler emails.layouts.ografi ile aynıdır.
+    Bütün OgraFi e-postaları kullanır; renkler emails.layouts.ografi ile aynıdır.
     Bölümler: title, preheader, eyebrow, hero_title, hero_text, content, footer_note, footer_links
     Değişkenler: $heroImage (public/assets/img/mail içindeki dosya adı, isteğe bağlı), $heroLarge (hoş geldin boyu)
 --}}

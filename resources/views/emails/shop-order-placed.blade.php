@@ -1,57 +1,57 @@
-@php $tl = fn ($x) => \App\Support\ShopOrders::money((float) $x); @endphp
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Siparişin alındı</title>
-    <style>
-        @media screen and (max-width: 600px) {
-            .og-shell { padding: 0 0 24px !important; }
-            .og-card { padding: 20px 16px !important; }
-        }
-    </style>
-</head>
-<body style="margin:0;padding:0;background:#f2f2f2;font-family:Roboto,Arial,sans-serif;color:#111">
-<div class="og-shell" style="padding:24px;background:#f2f2f2">
-<div class="og-card" style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;padding:24px">
-    <h1 style="margin:0 0 6px;font-size:20px">Siparişin alındı</h1>
-    <p style="margin:0 0 16px;color:#595959">Sipariş kodu <b style="color:#111">{{ $order->reference }}</b> · {{ $order->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</p>
+{{-- Mağaza siparişi alındı (App\Mail\ShopOrderPlaced). Sözleşme metinlerinin kalıcı kopyasını da taşır. --}}
+@php
+    $heroImage = 'siparis.png';
+    $tl = fn ($x) => \App\Support\ShopOrders::money((float) $x);
+    $cell = 'padding:12px 0;border-bottom:1px solid #E5E5E5;font-size:15px;line-height:22px;';
+@endphp
+@extends('emails.layouts.ografi-kapak')
 
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px">
+@section('title', 'Siparişin alındı')
+@section('preheader', 'Sipariş kodu '.$order->reference.' · Toplam '.$tl($order->total))
+@section('eyebrow', 'Mağaza')
+@section('hero_title', 'Siparişin alındı')
+@section('hero_text', 'Sipariş kodu '.$order->reference.' · '.$order->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i'))
+@section('footer_note', 'Bu e-postayı mağazadan sipariş verdiğin için alıyorsun.')
+
+@section('content')
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
         @foreach ($order->items as $item)
             <tr>
-                <td style="padding:8px 0;border-bottom:1px solid #e5e5e5">{{ $item->name }} × {{ $item->quantity }}</td>
-                <td style="padding:8px 0;border-bottom:1px solid #e5e5e5;text-align:right;white-space:nowrap">{{ $tl($item->line_total) }}</td>
+                <td class="og-step og-ink" valign="top" style="{{ $cell }}color:#000000;">{{ $item->name }} × {{ $item->quantity }}</td>
+                <td class="og-step og-ink" valign="top" align="right" style="{{ $cell }}padding-left:12px;white-space:nowrap;color:#000000;">{{ $tl($item->line_total) }}</td>
             </tr>
         @endforeach
         @if ((float) $order->discount > 0)
-            <tr><td style="padding:8px 0;color:#595959">İndirim</td><td style="padding:8px 0;text-align:right;color:#30B03D">−{{ $tl($order->discount) }}</td></tr>
+            <tr>
+                <td class="og-step og-muted" style="{{ $cell }}color:#595959;">İndirim</td>
+                <td class="og-step" align="right" style="{{ $cell }}padding-left:12px;white-space:nowrap;color:#30B03D;">−{{ $tl($order->discount) }}</td>
+            </tr>
         @endif
-        <tr><td style="padding:10px 0;font-weight:600">Toplam (KDV dahil)</td><td style="padding:10px 0;text-align:right;font-weight:600">{{ $tl($order->total) }}</td></tr>
+        <tr>
+            <td class="og-ink" style="padding:14px 0;font-size:17px;line-height:24px;font-weight:700;color:#000000;">Toplam (KDV dahil)</td>
+            <td class="og-ink" align="right" style="padding:14px 0 14px 12px;font-size:17px;line-height:24px;font-weight:700;white-space:nowrap;color:#000000;">{{ $tl($order->total) }}</td>
+        </tr>
     </table>
 
-    <div style="margin:16px 0;padding:14px 16px;border-radius:14px;background:#FFF2D2;font-size:14px;line-height:21px">
-        <b>Ödeme: havale ya da EFT</b><br>
-        Açıklamaya ödeme kodunu yaz: <b>{{ $order->reference }}</b><br>
+    <x-mail.notice tone="warning" title="Ödeme: havale ya da EFT">
+        Açıklamaya ödeme kodunu yaz: <b style="white-space:nowrap;">{{ $order->reference }}</b><br>
         @if ($bank['ready'])
             Alıcı: {{ $bank['name'] }}@if (filled($bank['bank'])) · {{ $bank['bank'] }}@endif<br>
             IBAN: <b>{{ $bank['iban'] }}</b><br>
         @endif
         Ödemen görülünce siparişin hazırlanır, sitede bildirim gelir.
-    </div>
+    </x-mail.notice>
 
-    <p style="margin:0 0 4px;font-size:14px"><b>Teslimat</b></p>
-    <p style="margin:0 0 16px;font-size:14px;color:#595959">{{ $order->customer_name }} · {{ $order->customer_phone }}<br>{{ $order->fullAddress() }}</p>
+    <x-mail.panel title="Teslimat">
+        <x-mail.panel-row label="Alıcı">{{ $order->customer_name }} · {{ $order->customer_phone }}</x-mail.panel-row>
+        <x-mail.panel-row label="Adres" :last="true">{{ $order->fullAddress() }}</x-mail.panel-row>
+    </x-mail.panel>
 
-    <p style="margin:0 0 16px"><a href="{{ route('shop.orders.show', $order->reference) }}" style="display:inline-block;padding:10px 18px;border-radius:40px;background:#0B5DD7;color:#fff;text-decoration:none;font-weight:500">Siparişi gör</a></p>
+    <x-mail.button :url="route('shop.orders.show', $order->reference)">Siparişi gör</x-mail.button>
 
-    <hr style="border:0;border-top:1px solid #e5e5e5;margin:20px 0">
-    <p style="margin:0 0 8px;font-size:13px;color:#595959">Siparişi verirken onayladığın metinlerin kopyası:</p>
-    <div style="font-size:12px;line-height:18px;color:#333;white-space:normal">{!! nl2br(e($order->pre_information)) !!}</div>
-    <hr style="border:0;border-top:1px solid #e5e5e5;margin:16px 0">
-    <div style="font-size:12px;line-height:18px;color:#333">{!! nl2br(e($order->contract)) !!}</div>
-</div>
-</div>
-</body>
-</html>
+    <x-mail.divider />
+    <p class="og-muted" style="margin:0 0 8px;font-size:13px;line-height:20px;color:#595959;">Siparişi verirken onayladığın metinlerin kopyası:</p>
+    <div class="og-ink" style="font-size:12px;line-height:18px;color:#333333;word-break:break-word;">{!! nl2br(e($order->pre_information)) !!}</div>
+    <x-mail.divider />
+    <div class="og-ink" style="font-size:12px;line-height:18px;color:#333333;word-break:break-word;">{!! nl2br(e($order->contract)) !!}</div>
+@endsection

@@ -1,26 +1,22 @@
 {{-- Haftalık özet (App\Mail\WeeklyDigest). --}}
-@extends('emails.layouts.ografi')
+@php $heroImage = 'ozet.png'; @endphp
+@extends('emails.layouts.ografi-kapak')
 
 @section('title', $siteName.' haftalık özet')
 @section('preheader', $personal ? 'Takip ettiklerinden bu haftanın en çok okunan yazıları' : 'Bu hafta OgraFi’de en çok ilgi gören yazılar')
-@section('eyebrow', 'Haftalık özet · '.$weekLabel)
+@section('eyebrow', $weekLabel)
 @section('footer_note', 'Bu e-postayı Ayarlar › Bildirimler’de haftalık özeti açtığın için alıyorsun.')
 @section('footer_links')
     <a href="{{ $unsubscribeUrl }}" class="og-link" style="color:#0B5DD7;text-decoration:none;font-weight:500;">Haftalık özetten ayrıl</a>
     <span style="color:#ADADAD;">&nbsp;·&nbsp;</span>
     <a href="{{ $settingsUrl }}" class="og-link" style="color:#0B5DD7;text-decoration:none;font-weight:500;">Bildirim ayarları</a>
 @endsection
+@section('hero_title', $personal ? 'Bu hafta senin için seçtiklerimiz' : 'Haftanın öne çıkanları')
+@section('hero_text', 'Merhaba '.$recipientName.'! '.($personal
+    ? 'Takip ettiğin yazarlar, abone olduğun kanallar ve etiketlerden bu haftanın en çok ilgi gören yazıları.'
+    : 'Bu hafta OgraFi’de en çok ilgi gören yazılar. Yazarları, kanalları ve etiketleri takip ettikçe bu liste sana göre şekillenir.'))
 
 @section('content')
-    <x-mail.heading :eyebrow="$personal ? 'Senin için seçtiklerimiz' : 'Haftanın öne çıkanları'">Merhaba {{ $recipientName }}!</x-mail.heading>
-    <x-mail.text :muted="true">
-        @if ($personal)
-            Takip ettiğin yazarlar, abone olduğun kanallar ve etiketlerden bu haftanın en çok ilgi gören yazıları:
-        @else
-            Bu hafta OgraFi’de en çok ilgi gören yazılar. Yazarları, kanalları ve etiketleri takip ettikçe bu liste sana göre şekillenir.
-        @endif
-    </x-mail.text>
-
     @foreach ($posts as $post)
         @php
             $cover = $post->socialPreviewImageUrl();
