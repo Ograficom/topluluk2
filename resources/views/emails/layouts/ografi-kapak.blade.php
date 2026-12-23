@@ -32,8 +32,8 @@
         a { color: #0B5DD7; }
         .og-btn:hover { background: #0A4FB8 !important; }
         @media screen and (max-width: 600px) {
-            .og-shell { padding: 16px 10px 28px !important; }
-            .og-pad { padding-left: 22px !important; padding-right: 22px !important; }
+            .og-shell { padding: 0 0 24px !important; }
+            .og-pad { padding-left: 16px !important; padding-right: 16px !important; }
             .og-card { border-radius: 22px !important; }
             .og-band-top { border-radius: 21px 21px 0 0 !important; }
             .og-h1 { font-size: 23px !important; line-height: 30px !important; }
