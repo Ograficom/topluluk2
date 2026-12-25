@@ -3,7 +3,8 @@
 {{--
     İletişim (yeni tasarım, tasarım 6'nın iletisim.html'i). Form eskisi gibi: contacts.send'e POST (dosya ekleriyle), aynı alan
     adları, gizli tuzak alanı (company_website), e-posta doğrulama kodu (contacts.code, adlı istek sınırı "contact-code"),
-    Cloudflare Turnstile (yapılandırılmışsa) ve hata mesajları. Kod alanı, e-posta adresi girilince görünür; kod istenmeden kapalıdır.
+    Cloudflare Turnstile (yapılandırılmışsa) ve hata mesajları. Kod alanı, e-posta adresi girilince görünür, doğrulanınca
+    kalkar ve "Doğrulandı" yazısı e-posta kutusunda çıkar; kod istenmeden kapalıdır.
     Kod düğmesinin, gönder düğmesinin ve bekleme süresinin kuralları eski sayfanın betiğindeki gibi.
 --}}
 
@@ -176,7 +177,7 @@
                 </div>
                 <div class="alan">
                     <label class="et" for="contact-email">E-posta adresin</label>
-                    <span @class(['girdi', 'hata' => $errors->has('email')])><input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required></span>
+                    <span @class(['girdi', 'hata' => $errors->has('email')])><input id="contact-email" name="email" type="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" placeholder="E-posta adresin" required>@if ($contactRequiresCode)<span id="contact-verified-mark" style="color:#16a34a;font-size:13px;font-weight:600;white-space:nowrap" hidden>✓ Doğrulandı</span>@endif</span>
                     @error('email')<p data-ografi-toast-flash="error" class="hata-m"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
                 </div>
             </div>
@@ -188,7 +189,7 @@
             <span @class(['girdi', 'kod-a', 'hata' => $errors->has('verification_code')]) id="contact-code-field">
                 <input id="contact-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" aria-describedby="contact-code-status" @if (! $contactCodePending) disabled @endif>
                 <button id="contact-send-code" class="sag-y" type="button" data-url="{{ route('contacts.code') }}" aria-label="E-postayı doğrula" title="E-postayı doğrula">{{ $contactCodePending ? 'Tekrar gönder' : 'Kodu gönder' }}</button>
-                <button id="contact-verify-code" type="button" class="sag-y" data-url="{{ route('contacts.code.verify') }}" style="color:var(--color-primary,#0866ff);font-weight:600;white-space:nowrap" hidden>Doğrula</button><span id="contact-verified-mark" style="color:#16a34a;font-size:13px;font-weight:600;white-space:nowrap" hidden>✓ Doğrulandı</span>
+                <button id="contact-verify-code" type="button" class="sag-y" data-url="{{ route('contacts.code.verify') }}" style="color:var(--color-primary,#0866ff);font-weight:600;white-space:nowrap" hidden>Doğrula</button>@if ($r6Ben)<span id="contact-verified-mark" style="color:#16a34a;font-size:13px;font-weight:600;white-space:nowrap" hidden>✓ Doğrulandı</span>@endif
             </span>
             <p id="contact-code-status" class="ipucu" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
             @error('verification_code')<p data-ografi-toast-flash="error" class="hata-m" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
@@ -315,7 +316,7 @@
             const codeBox = document.getElementById('contact-code-box');
             const sync = () => {
                 // Giriş yapmış üyede e-posta alanı yoktur; kutu hep açık kalır.
-                if (codeBox && email) codeBox.hidden = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+                if (codeBox && email) codeBox.hidden = verified || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
                 const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
                 const canVerify = !verified && codeRequested && /^[0-9]{6}$/.test(code.value);
                 send.hidden = verified || canVerify;
