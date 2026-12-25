@@ -18,7 +18,7 @@ class WatchVideoTaskTest extends TestCase
     private function task(array $extra = []): array
     {
         return [
-            'key' => 'video-test', 'title' => 'Tanıtım videosu', 'activity' => 'watch_video', 'action_url' => self::VIDEO,
+            'key' => 'video-test', 'title' => 'Tanıtım videosu', 'description' => 'Kısa tanıtım açıklaması', 'activity' => 'watch_video', 'action_url' => self::VIDEO,
             'watch_seconds' => 90, 'target_count' => 1, 'reward_points' => 25, 'active' => true,
             'starts_at' => now()->subHour()->toDateTimeString(), ...$extra,
         ];
@@ -32,10 +32,11 @@ class WatchVideoTaskTest extends TestCase
         $submit = route('tasks.submit', ['taskKey' => 'video-test']);
 
         $this->get($video)->assertRedirect(route('login'));
-        $this->get(route('tasks.index'))->assertOk()->assertSee('Ödül kazanmak için önce giriş yap');
+        $this->get(route('tasks.index'))->assertOk()->assertSee('Tanıtım videosu')->assertSee('ve görev ilerlemeni takip et')
+            ->assertDontSee('Kısa tanıtım açıklaması')->assertDontSee('class="eylem"', false)->assertDontSee(self::VIDEO, false);
 
         $this->actingAs($user)->get(route('tasks.index'))->assertOk()
-            ->assertSee('Videoyu izle')->assertSee($video, false)->assertSee('en az 1 dakika 30 saniye');
+            ->assertSee('Kısa tanıtım açıklaması')->assertSee('Videoyu izle')->assertSee($video, false)->assertSee('en az 1 dakika 30 saniye');
         $this->post($submit)->assertSessionHasErrors('external_username');
         $this->get($video)->assertRedirect(self::VIDEO);
         $this->travel(60)->seconds();

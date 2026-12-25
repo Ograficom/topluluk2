@@ -100,6 +100,8 @@
                                 </span>
                                 <div class="g">
                                     <div class="s1"><h3>{{ $task['title'] }}</h3><span class="puan">+{{ number_format((int) ($task['reward_points'] ?? 0), 0, ',', '.') }} puan</span></div>
+                                    {{-- Açıklama, süre, ilerleme ve düğmeler yalnızca giriş yapmış üyeye görünür. --}}
+                                    @auth
                                     @if (filled($task['description'] ?? null))
                                         <p>{{ $task['description'] }}</p>
                                     @else
@@ -144,8 +146,6 @@
                                         <div @class(['durum-y', 'tamam-m' => $r6Durum === 'approved', 'hata-m' => $r6Durum === 'rejected']) role="status">
                                             <x-redesign.icon :name="$r6DurumIkon" />{{ $r6DurumMetin }}
                                         </div>
-                                    @elseif (! $item['completed'] && $manualTask && auth()->guest())
-                                        <p class="not-y">{{ $r6Video ? 'Ödül kazanmak için önce giriş yap, sonra videoyu izle.' : 'Görevi tamamladıktan sonra giriş yaparak başvuru gönder.' }}</p>
                                     @endif
 
                                     @php
@@ -173,6 +173,7 @@
                                             @endif
                                         </div>
                                     @endif
+                                    @endauth
                                 </div>
                             </div>
                         @endforeach
