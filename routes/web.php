@@ -287,7 +287,7 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'update'])->middleware('throttle:30,1,shop-customer-profile-update')->name('shop.customer.update');
     Route::delete('/shop/customer/profile', [\App\Http\Controllers\ShopCustomerProfileController::class, 'destroy'])->middleware('throttle:30,1,shop-customer-profile-destroy')->name('shop.customer.destroy');
 });
-// Shop siparişleri (havale/EFT, Pro gibi ödeme kodu). PRO'nun ödeme sayfası pages.shop-checkout'u kullanmaya devam eder.
+// Shop siparişleri (havale/EFT, Pro gibi ödeme kodu).
 Route::get('/shop/sepet/odeme', [\App\Http\Controllers\ShopOrderController::class, 'checkout'])->name('shop.checkout');
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/shop/siparis/onizleme', [\App\Http\Controllers\ShopOrderController::class, 'preview'])->middleware('throttle:60,1,shop-order-preview')->name('shop.orders.preview');

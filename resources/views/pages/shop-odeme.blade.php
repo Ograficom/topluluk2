@@ -1,8 +1,7 @@
 @extends('layouts.app')
 
 {{-- Shop ödeme sayfası: sepet (tarayıcıdan), teslimat adresi (Shop profilim), havale/EFT, ön bilgilendirme formu ve mesafeli
-     satış sözleşmesi onayı, sipariş. Fiyat, stok ve metinler sunucudan gelir (shop.orders.preview); sipariş shop.orders.store.
-     PRO'nun ödeme sayfası pages.shop-checkout'tur, buna dokunulmadı. --}}
+     satış sözleşmesi onayı, sipariş. Fiyat, stok ve metinler sunucudan gelir (shop.orders.preview); sipariş shop.orders.store. --}}
 @section('r6', '1')
 @section('r6-fab-yok', '1')
 @section('r6-shop-alt-menu', '1')

@@ -186,7 +186,6 @@
             </div>
             <div class="kisa-b"><x-redesign.icon name="shield-check" /><div class="g"><b>Havale / EFT ile güvenli ödeme</b><span>Üyeliğin ödeme onayından sonra başlar; aboneliğini ayarlardan yönetirsin.</span></div></div>
             <div class="dug-sira">
-                <button class="gri b ilk" type="submit" formaction="{{ route('pro.checkout.test') }}">Google Pay ile dene (Test)</button>
                 <button class="mavi b" type="submit">{{ $r6ProAktif ? 'Üyeliğini uzat' : 'PRO ile devam et' }}<x-redesign.icon name="arrow-right" /></button>
             </div>
         </form>
