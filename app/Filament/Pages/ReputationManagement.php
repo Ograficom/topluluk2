@@ -9,9 +9,9 @@ use App\Models\TaskCompletion;
 use App\Services\CommunityTaskService;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithPagination;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -19,6 +19,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -70,7 +71,7 @@ class ReputationManagement extends Page
                                 TextInput::make('target_count')->label('Gerekli adet')->numeric()->minValue(1)->required()->default(3)->helperText('Takipte farklı üye sayısı, girişte ardışık gün sayısıdır. Profil, güvenlik ve onay görevlerinde hedef 1 olur.'),
                                 TextInput::make('reward_points')->label('Görev puanı')->numeric()->minValue(0)->required()->default(10),
                                 Select::make('reward_badge')->label('Görev tamamlanınca verilecek rozet')
-                                    ->options(fn (): array => collect($this->data['reward_badges'] ?? [])
+                                    ->options(fn (): array => collect(ReputationSetting::current()->reward_badges ?? [])
                                         ->filter(fn (array $badge): bool => filled($badge['name'] ?? null))
                                         ->mapWithKeys(fn (array $badge): array => [$badge['name'] => $badge['name']])
                                         ->all())
@@ -81,14 +82,10 @@ class ReputationManagement extends Page
                         ]),
                     ]),
                     Tab::make('Rozetler')->icon(Heroicon::OutlinedTrophy)->schema([
-                        Section::make('Özel ödül rozetleri')->description('Puan eşiğine ulaşan kullanıcılara otomatik tanımlanacak rozetleri ekleyin. En yüksek puan eşiği karşılanan rozet profilde gösterilir.')->schema([
-                            Repeater::make('reward_badges')->label('Ödül rozetleri')->schema([
-                                TextInput::make('name')->label('Rozet adı')->required()->maxLength(80),
-                                TextInput::make('required_points')->label('Gerekli puan (isteğe bağlı)')->numeric()->minValue(0)->nullable()->helperText('Boş bırakılırsa rozet puanla otomatik verilmez; yalnızca görevle veya onayladığın üyelere verilir. 0 yazılırsa herkese verilir.'),
-                                FileUpload::make('image')->label('Rozet görseli')->image()->disk('public')->directory('reputation-badges')->visibility('public')->imageEditor()->maxSize(2048)->helperText('Rozet için PNG, JPG, WEBP veya SVG olmayan bir görsel yükleyin. En fazla 2 MB.'),
-                                TextInput::make('icon')->label('İkon adı (Lucide)')->placeholder('trophy')->maxLength(60),
-                                Textarea::make('description')->label('Açıklama')->rows(2)->maxLength(250)->columnSpanFull(),
-                            ])->columns(2)->defaultItems(0)->addActionLabel('Yeni ödül rozeti ekle')->reorderable()->live()->columnSpanFull(),
+                        Section::make('Özel ödül rozetleri')->description('Rozetler kendi sayfasında eklenir, düzenlenir ve üyelere verilir.')->schema([
+                            Actions::make([
+                                Action::make('openRewardBadges')->label('Ödül rozetlerini yönet')->icon(Heroicon::OutlinedGift)->url(fn (): string => RewardBadges::getUrl()),
+                            ]),
                         ]),
                     ]),
                     Tab::make('Sistem ayarı')->icon(Heroicon::OutlinedCog6Tooth)->schema([
@@ -183,7 +180,6 @@ class ReputationManagement extends Page
             'comment_points' => (int) $data['comment_points'],
             'post_like_points' => (int) $data['post_like_points'],
             'comment_like_points' => (int) $data['comment_like_points'],
-            'reward_badges' => array_values($data['reward_badges'] ?? []),
             'tasks' => collect($data['tasks'] ?? [])->map(function (array $task): array {
                 $task['key'] = filled($task['key'] ?? null) ? $task['key'] : (string) Str::uuid();
                 $task['starts_at'] = filled($task['starts_at'] ?? null) ? $task['starts_at'] : now()->toDateTimeString();

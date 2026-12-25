@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TaskCompletion extends Model
 {
+    /** Yönetim panelinden elle verilen rozetlerin task_key başlangıcı; bunlar tamamlanan görev sayılmaz. */
+    public const MANUAL_BADGE_PREFIX = 'elle-rozet:';
+
     protected $fillable = ['user_id', 'task_key', 'task_name', 'reward_points', 'badge', 'completed_at'];
 
     protected function casts(): array

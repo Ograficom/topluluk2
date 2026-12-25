@@ -58,6 +58,7 @@
                 ->sum('points');
         }
         $r6Gorunen = 5;
+        $r6Gecmis = $myCompletions->reject(fn ($kayit) => str_starts_with($kayit->task_key, \App\Models\TaskCompletion::MANUAL_BADGE_PREFIX));
     @endphp
 
     <div class="gorev-duzen">
@@ -203,11 +204,11 @@
                 </section>
             @endif
 
-            @if ($r6Ben && $myCompletions->isNotEmpty())
+            @if ($r6Ben && $r6Gecmis->isNotEmpty())
                 <section class="kart bolum-k gorev-gecmis">
                     <h2>Tamamladığım görevler</h2>
                     <div class="gg-liste">
-                        @foreach ($myCompletions as $completion)
+                        @foreach ($r6Gecmis as $completion)
                             <div class="bilgi-s">
                                 <span class="gg-ad"><x-redesign.icon name="circle-check" /><span>{{ $completion->task_name }}@if ($completion->completed_at)<small>{{ $completion->completed_at->locale('tr')->isoFormat('D MMMM YYYY, HH:mm') }}</small>@endif</span></span>
                                 <b>+{{ number_format((int) $completion->reward_points, 0, ',', '.') }} puan</b>
