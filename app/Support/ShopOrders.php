@@ -215,6 +215,7 @@ final class ShopOrders
 
         return [
             'name' => $bank['name'] ?? null,
+            'type' => $bank['type'] ?? null,
             'bank' => $bank['bank'] ?? null,
             'iban' => $bank['iban'] ?? null,
             'ready' => filled($bank['iban'] ?? null) && filled($bank['name'] ?? null),

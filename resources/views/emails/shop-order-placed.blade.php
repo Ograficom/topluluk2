@@ -36,7 +36,7 @@
     <x-mail.notice tone="warning" title="Ödeme: havale ya da EFT">
         Açıklamaya ödeme kodunu yaz: <b style="white-space:nowrap;">{{ $order->reference }}</b><br>
         @if ($bank['ready'])
-            Alıcı: {{ $bank['name'] }}@if (filled($bank['bank'])) · {{ $bank['bank'] }}@endif<br>
+            Alıcı: {{ $bank['name'] }}@if (filled($bank['type'])) ({{ $bank['type'] }})@endif@if (filled($bank['bank'])) · {{ $bank['bank'] }}@endif<br>
             IBAN: <b>{{ $bank['iban'] }}</b><br>
         @endif
         Ödemen görülünce siparişin hazırlanır, sitede bildirim gelir.

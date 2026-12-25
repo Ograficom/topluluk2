@@ -62,6 +62,8 @@ return [
         ],
         'bank' => [
             'name' => env('OGRAFI_PRO_HESAP_SAHIBI'),
+            // Alıcı adının yanında gösterilir. Hesap bilgileri depoya yazılmaz, sunucudaki .env dosyasında durur.
+            'type' => env('OGRAFI_PRO_HESAP_TURU', 'Ticari hesap'),
             'bank' => env('OGRAFI_PRO_BANKA'),
             'iban' => env('OGRAFI_PRO_IBAN'),
         ],

@@ -55,6 +55,7 @@
             <div class="bilgi-s"><span>Ödeme kodu</span><b><code data-kopya-deger>{{ $order->reference }}</code><button class="idug kucuk" type="button" data-kopyala aria-label="Ödeme kodunu kopyala"><x-redesign.icon name="copy" /></button></b></div>
             @if ($bank['ready'])
                 <div class="bilgi-s"><span>Alıcı</span><b>{{ $bank['name'] }}</b></div>
+                @if (filled($bank['type']))<div class="bilgi-s"><span>Hesap türü</span><b>{{ $bank['type'] }}</b></div>@endif
                 @if (filled($bank['bank']))<div class="bilgi-s"><span>Banka</span><b>{{ $bank['bank'] }}</b></div>@endif
                 <div class="bilgi-s"><span>IBAN</span><b><code data-kopya-deger>{{ $bank['iban'] }}</code><button class="idug kucuk" type="button" data-kopyala aria-label="IBAN'ı kopyala"><x-redesign.icon name="copy" /></button></b></div>
             @else

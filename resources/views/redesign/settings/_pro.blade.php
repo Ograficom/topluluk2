@@ -47,6 +47,7 @@
             <div class="bilgi-s"><span>Ödeme kodu</span><b><code data-r6-kopya-deger>{{ $r6Bekleyen->reference }}</code><button class="idug kucuk" type="button" data-r6-kopyala aria-label="Ödeme kodunu kopyala"><x-redesign.icon name="copy" /></button></b></div>
             @if ($r6BankaHazir)
                 <div class="bilgi-s"><span>Alıcı</span><b>{{ $r6Banka['name'] }}</b></div>
+                @if (filled($r6Banka['type'] ?? null))<div class="bilgi-s"><span>Hesap türü</span><b>{{ $r6Banka['type'] }}</b></div>@endif
                 @if (filled($r6Banka['bank'] ?? null))<div class="bilgi-s"><span>Banka</span><b>{{ $r6Banka['bank'] }}</b></div>@endif
                 <div class="bilgi-s"><span>IBAN</span><b><code data-r6-kopya-deger>{{ $r6Banka['iban'] }}</code><button class="idug kucuk" type="button" data-r6-kopyala aria-label="IBAN'ı kopyala"><x-redesign.icon name="copy" /></button></b></div>
             @else
@@ -83,6 +84,12 @@
             <div class="secenekler">
                 <label class="secenek"><input type="radio" name="method" value="havale" checked><i class="nokta-r"></i><span class="g"><b>Havale / EFT</b><span>Ödeme kodunu açıklamaya yazarsın, onaydan sonra başlar</span></span></label>
             </div>
+            {{-- Bekleyen talep varken aynı bilgiler üstteki Ödeme kartında durur. --}}
+            @if ($r6BankaHazir && ! $r6Bekleyen)
+                <div class="bilgi-s"><span>Alıcı</span><b>{{ $r6Banka['name'] }}</b></div>
+                @if (filled($r6Banka['type'] ?? null))<div class="bilgi-s"><span>Hesap türü</span><b>{{ $r6Banka['type'] }}</b></div>@endif
+                <div class="bilgi-s"><span>IBAN</span><b><code data-r6-kopya-deger>{{ $r6Banka['iban'] }}</code><button class="idug kucuk" type="button" data-r6-kopyala aria-label="IBAN'ı kopyala"><x-redesign.icon name="copy" /></button></b></div>
+            @endif
         </div>
         <div class="alan">
             <label class="et" for="pro-gonderen">Gönderen adı<small>isteğe bağlı, ödemeni bulmamızı kolaylaştırır</small></label>
