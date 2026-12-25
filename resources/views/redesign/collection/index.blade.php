@@ -57,8 +57,6 @@
     <section class="kart bas-k kol-bas-k">
         @if ($owner && ! $isMine)
             <a href="{{ route('profiles.show', $owner) }}" class="kol-kim" tabindex="-1"><x-redesign.avatar :user="$owner" :size="48" /></a>
-        @else
-            <span class="ikon-k"><x-redesign.icon name="award" /></span>
         @endif
         <div class="bk-ic">
             @if ($owner && ! $isMine)
