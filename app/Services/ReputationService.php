@@ -63,7 +63,7 @@ class ReputationService
     public function badgeFor(int $score): array
     {
         $customBadge = collect(ReputationSetting::current()->reward_badges ?? [])
-            ->filter(fn (array $badge): bool => filled($badge['name'] ?? null) && (int) ($badge['required_points'] ?? 0) <= $score)
+            ->filter(fn (array $badge): bool => filled($badge['name'] ?? null) && ReputationSetting::badgeEarnedByScore($badge, $score))
             ->sortByDesc(fn (array $badge): int => (int) ($badge['required_points'] ?? 0))
             ->first();
 

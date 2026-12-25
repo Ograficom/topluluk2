@@ -25,4 +25,10 @@ class ReputationSetting extends Model
     {
         return static::query()->firstOrCreate(['id' => 1]);
     }
+
+    /** Puan eşiği boş bırakılan rozetler puanla kazanılmaz; yalnızca görevle veya elle verilir. */
+    public static function badgeEarnedByScore(array $badge, int $score): bool
+    {
+        return filled($badge['required_points'] ?? null) && (int) $badge['required_points'] <= $score;
+    }
 }

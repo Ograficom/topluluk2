@@ -22,7 +22,7 @@
             ->values();
         // Kazanılan rozetler, profildeki gibi: puan eşiğine ulaşılanlar ve görev tamamlanınca verilenler.
         $r6Kazanilan = $r6Rozetler
-            ->filter(fn ($rozet) => (int) ($rozet['required_points'] ?? 0) <= (int) $myScore)
+            ->filter(fn ($rozet) => \App\Models\ReputationSetting::badgeEarnedByScore($rozet, (int) $myScore))
             ->pluck('name')
             ->merge($myCompletions->pluck('badge')->filter(fn ($rozet) => is_array($rozet) && filled($rozet['name'] ?? null))->pluck('name'))
             ->unique()

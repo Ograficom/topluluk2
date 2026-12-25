@@ -45,7 +45,9 @@
             'name' => $reward['badge']['name'],
             'description' => trim((filled($reward['badge']['description'] ?? null)
                 ? $reward['badge']['description']
-                : 'Bu rozeti kazanmak için '.number_format((int) ($reward['badge']['required_points'] ?? 0), 0, ',', '.').' puana ulaşmak gerekir.')
+                : (filled($reward['badge']['required_points'] ?? null)
+                    ? 'Bu rozeti kazanmak için '.number_format((int) $reward['badge']['required_points'], 0, ',', '.').' puana ulaşmak gerekir.'
+                    : 'Bu rozet puanla kazanılmaz, özel olarak verilir.'))
                 .($owner && $reward['owned'] ? ' '.ucfirst($r6Kazan).'.' : '')),
             'required_points' => $reward['badge']['required_points'] ?? null,
             'image' => $reward['badge']['image'] ?? null,
@@ -111,7 +113,7 @@
                             @endif
                         </span>
                         <b>{{ $reward['badge']['name'] }}</b>
-                        <small>{{ $owner && $reward['owned'] ? 'Kazanıldı' : number_format((int) ($reward['badge']['required_points'] ?? 0), 0, ',', '.').' puan' }}</small>
+                        <small>{{ $owner && $reward['owned'] ? 'Kazanıldı' : (filled($reward['badge']['required_points'] ?? null) ? number_format((int) $reward['badge']['required_points'], 0, ',', '.').' puan' : 'Özel rozet') }}</small>
                     </button>
                 @endforeach
             </div>

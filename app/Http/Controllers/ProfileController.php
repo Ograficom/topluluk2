@@ -113,7 +113,7 @@ class ProfileController extends Controller
 
         $earnedRewardBadges = collect(ReputationSetting::current()->reward_badges ?? [])
             ->filter(fn (array $badge): bool => filled($badge['name'] ?? null)
-                && (int) ($badge['required_points'] ?? 0) <= $reputationScore)
+                && ReputationSetting::badgeEarnedByScore($badge, $reputationScore))
             ->sortByDesc(fn (array $badge): int => (int) ($badge['required_points'] ?? 0))
             ->values();
 

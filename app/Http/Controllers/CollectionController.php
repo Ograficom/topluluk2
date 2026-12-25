@@ -77,7 +77,7 @@ class CollectionController extends Controller
         $earned = collect();
         if ($owner) {
             $score = app(ReputationService::class)->score($owner);
-            $earned = $badges->filter(fn (array $badge) => (int) ($badge['required_points'] ?? 0) <= $score)->pluck('name');
+            $earned = $badges->filter(fn (array $badge) => ReputationSetting::badgeEarnedByScore($badge, $score))->pluck('name');
             if (Schema::hasTable('task_completions')) {
                 $earned = $earned->merge($owner->taskCompletions()->whereNotNull('badge')->get()
                     ->pluck('badge')->filter(fn ($badge) => is_array($badge) && filled($badge['name'] ?? null))->pluck('name'));
