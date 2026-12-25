@@ -11,33 +11,8 @@
     $r6YillikIndirim = ($r6Fiyat['monthly'] ?? 0) > 0 ? (int) round(12 - ($r6Fiyat['yearly'] ?? 0) / $r6Fiyat['monthly']) : 0;
     $r6RequestedPlan = request()->query('plan');
     $r6Plan = old('plan', in_array($r6RequestedPlan, ['monthly', 'yearly'], true) ? $r6RequestedPlan : ($r6Bekleyen?->plan ?? 'yearly'));
-    $r6Faydalar = [
-        ['badge-check', 'Pro rozeti', 'Profilinde ve yazılarının yanında'],
-        ['eye-off', 'Reklamsız okuma', 'Akışta ve yan sütunda reklam görmezsin'],
-        ['palette', 'Özel temalar', 'Sitenin vurgu rengini kendin seçersin'],
-        ['sparkles', 'Kısaca', 'Uzun gönderileri yapay zekâ ile özetle'],
-        ['sparkles', 'Özel tepkiler', 'Yazı ve yorumlarda PRO üyelerine özel emoji ve GIF tepkilerini kullan'],
-        ['at-sign', 'Özel kullanıcı adı', 'Kullanılabilir bir takma ad seç ve profil adresini kişiselleştir'],
-        ['circle-user', 'Özel profil çerçevesi', 'Profil fotoğrafına degrade çerçeve ekle'],
-        ['folder-plus', 'Sınırsız favori klasörü', 'Favorilerini istediğin kadar klasörde topla'],
-        ['sparkles', 'Ografi\'ye destek', 'Topluluğun sunucularına ve geliştirilmesine katkı'],
-    ];
 @endphp
 @include('settings._durum')
-<section class="kart bolum-k ayar-b">
-    @include('settings._bas', ['baslik' => 'Pro abonelik', 'aciklama' => 'Ografi Pro ile reklamsız oku, profilini öne çıkar, siteyi kendi renginle kullan.'])
-
-    @if ($r6Pro)
-        <div class="kisa-b pro-durum"><x-redesign.icon name="badge-check" /><div class="g"><b>Pro üyesin</b><span>{{ $user->pro_until->locale('tr')->translatedFormat('j F Y') }} tarihine kadar</span></div></div>
-    @endif
-
-    <ul class="pro-fayda">
-        @foreach ($r6Faydalar as [$r6Ikon, $r6Ad, $r6Aciklama])
-            <li><x-redesign.icon :name="$r6Ikon" /><span class="g"><b>{{ $r6Ad }}</b><span>{{ $r6Aciklama }}</span></span></li>
-        @endforeach
-    </ul>
-</section>
-
 @if ($r6Bekleyen)
     <section class="kart bolum-k ayar-b odeme-k" id="odeme">
         <h2>Ödeme</h2>
@@ -66,6 +41,9 @@
 
 <section class="kart bolum-k ayar-b">
     <h2>{{ $r6Pro ? 'Süreyi uzat' : ($r6Bekleyen ? 'Planı değiştir' : 'Plan seç') }}</h2>
+    @if ($r6Pro)
+        <div class="kisa-b pro-durum"><x-redesign.icon name="badge-check" /><div class="g"><b>Pro üyesin</b><span>{{ $user->pro_until->locale('tr')->translatedFormat('j F Y') }} tarihine kadar</span></div></div>
+    @endif
     <form method="POST" action="{{ route('settings.pro.subscribe') }}">
         @csrf
         <div class="plan-sec">

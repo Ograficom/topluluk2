@@ -32,7 +32,7 @@ class AccountSettingsTest extends TestCase
             ->assertSee('Blog ayarları')->assertSee('Pro abonelik')->assertSee(route('settings.section', 'akis'), false);
 
         foreach (['blog' => 'Takma ad', 'akis' => 'Gizlenen kelimeler', 'engellenenler' => 'Engellediğin kimse yok', 'genel' => 'Giriş yöntemleri',
-            'tasarim' => 'Özel temalar', 'bildirimler' => 'Yeni takipçiler', 'pro' => 'Reklamsız okuma'] as $section => $text) {
+            'tasarim' => 'Özel temalar', 'bildirimler' => 'Yeni takipçiler', 'pro' => 'Ödeme yöntemi'] as $section => $text) {
             $this->actingAs($user)->get(route('settings.section', $section))->assertOk()->assertSee($text);
         }
 
