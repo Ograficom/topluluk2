@@ -64,9 +64,6 @@
         <div class="gorev-ana">
             <section class="kart bas-k">
                 <div class="bk-ic"><h1>Görevler</h1><p>Tamamladığın görevlerin ödülleri otomatik hesabına eklenir.</p></div>
-                @if ($r6Ben)
-                    <span class="cip-d yesil puan-c" title="Toplam puanın">{{ number_format((int) $myScore, 0, ',', '.') }} puan</span>
-                @endif
             </section>
 
             @if (session('task_status'))
