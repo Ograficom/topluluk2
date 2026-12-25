@@ -130,10 +130,10 @@ class ShopManagementTest extends TestCase
 
     public function test_bank_account_and_type_are_shown_on_pro_payment(): void
     {
-        config(['redesign.pro.bank' => ['name' => 'Deneme Alıcı', 'type' => 'Ticari hesap', 'bank' => null, 'iban' => 'TR00 0000 0000 0000 0000 0000 00']]);
+        config(['redesign.pro.bank' => ['name' => 'Deneme Alıcı', 'type' => 'Ticari hesap', 'bank' => 'Deneme Bankası', 'iban' => 'TR00 0000 0000 0000 0000 0000 00']]);
         $this->actingAs(\App\Models\User::factory()->create());
         foreach (['yeni', 'bekleyen'] as $durum) {
-            $html = $this->get(route('settings.section', 'pro'))->assertOk()->assertSee('Deneme Alıcı')->assertSee('Ticari hesap')->getContent();
+            $html = $this->get(route('settings.section', 'pro'))->assertOk()->assertSee('Deneme Alıcı')->assertSee('Ticari hesap')->assertSee('Deneme Bankası')->getContent();
             $this->assertSame(1, substr_count($html, 'TR00 0000 0000 0000 0000 0000 00'), $durum);
             $this->post(route('settings.pro.subscribe'), ['plan' => 'monthly', 'method' => 'havale'])->assertRedirect();
         }

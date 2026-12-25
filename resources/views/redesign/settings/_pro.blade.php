@@ -88,6 +88,7 @@
             @if ($r6BankaHazir && ! $r6Bekleyen)
                 <div class="bilgi-s"><span>Alıcı</span><b>{{ $r6Banka['name'] }}</b></div>
                 @if (filled($r6Banka['type'] ?? null))<div class="bilgi-s"><span>Hesap türü</span><b>{{ $r6Banka['type'] }}</b></div>@endif
+                @if (filled($r6Banka['bank'] ?? null))<div class="bilgi-s"><span>Banka</span><b>{{ $r6Banka['bank'] }}</b></div>@endif
                 <div class="bilgi-s"><span>IBAN</span><b><code data-r6-kopya-deger>{{ $r6Banka['iban'] }}</code><button class="idug kucuk" type="button" data-r6-kopyala aria-label="IBAN'ı kopyala"><x-redesign.icon name="copy" /></button></b></div>
             @endif
         </div>
