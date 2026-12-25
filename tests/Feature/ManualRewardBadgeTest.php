@@ -26,7 +26,7 @@ class ManualRewardBadgeTest extends TestCase
         $this->assertNotSame('Video Gürmesi', app(ReputationService::class)->badgeFor(5000)['name']);
         $this->actingAs($user)->get(route('profiles.show', $user))->assertOk()
             ->assertViewHas('earnedRewardBadges', fn ($badges) => ! $badges->contains('name', 'Video Gürmesi'));
-        $this->get(route('tasks.index'))->assertOk()->assertSee('Video Gürmesi · henüz kazanılmadı');
+        $this->get(route('tasks.index'))->assertOk()->assertDontSee('Rozetlerin');
 
         TaskCompletion::query()->create([
             'user_id' => $user->id, 'task_key' => 'video', 'task_name' => 'Video görevi',
@@ -76,6 +76,23 @@ class ManualRewardBadgeTest extends TestCase
         $this->get(ReputationManagement::getUrl())->assertOk()->assertSee('Ödül rozetlerini yönet');
         Livewire::test(ReputationManagement::class)->call('save')->assertHasNoErrors();
         $this->assertCount(2, ReputationSetting::query()->find(1)->reward_badges);
+    }
+
+    public function test_completed_task_card_hides_link_and_reward_texts(): void
+    {
+        ReputationSetting::current()->update([
+            'enabled' => true,
+            'reward_badges' => [['name' => 'Seviye 1', 'required_points' => 100]],
+            'tasks' => [['key' => 'ig', 'title' => 'Bizi takip et', 'activity' => 'social_follow', 'action_url' => 'https://www.instagram.com/ograficom/',
+                'target_count' => 1, 'reward_points' => 10, 'reward_badge' => 'Seviye 1', 'active' => true, 'starts_at' => now()->subDay()->toDateTimeString()]],
+        ]);
+        $user = User::factory()->create();
+        $this->actingAs($user)->get(route('tasks.index'))->assertOk()
+            ->assertSee('Göreve başla')->assertSee('Görevi tamamladım')->assertDontSee('Kazanılacak rozet');
+
+        $user->taskCompletions()->create(['task_key' => 'ig', 'task_name' => 'Bizi takip et', 'reward_points' => 10, 'completed_at' => now()]);
+        $this->get(route('tasks.index'))->assertOk()->assertSee('Bizi takip et')
+            ->assertDontSee('class="eylem"', false)->assertDontSee('instagram.com/ograficom')->assertDontSee('Görevin onaylandı')->assertDontSee('Kazanılacak rozet');
     }
 
     public function test_members_cannot_open_the_badge_page(): void

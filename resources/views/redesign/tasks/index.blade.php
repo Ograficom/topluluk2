@@ -4,7 +4,7 @@
     Görevler (yeni tasarım, tasarım 6'nın gorevler.html'i). Veriler TaskController@index'ten: tasks (task, participation,
     progress, target, completed, percent), period, leaderboard, myCompletions, myScore. Başvuru formu (tasks.submit), dönem
     sekmeleri ve "Göreve başla" betiği eski görünümdeki gibi.
-    Düzen 'genis': sağdaki liderlik tablosu ve rozetler sitenin ortak sağ sütunu değil, bu sayfanın kendi sütunu (640 + 320);
+    Düzen 'genis': sağdaki liderlik tablosu sitenin ortak sağ sütunu değil, bu sayfanın kendi sütunu (640 + 320);
     dar ekranda ve telefonda görevlerin altına iner.
 --}}
 
@@ -20,20 +20,6 @@
         $r6Rozetler = collect(\App\Models\ReputationSetting::current()->reward_badges ?? [])
             ->filter(fn ($rozet) => is_array($rozet) && filled($rozet['name'] ?? null))
             ->values();
-        // Kazanılan rozetler, profildeki gibi: puan eşiğine ulaşılanlar ve görev tamamlanınca verilenler.
-        $r6Kazanilan = $r6Rozetler
-            ->filter(fn ($rozet) => \App\Models\ReputationSetting::badgeEarnedByScore($rozet, (int) $myScore))
-            ->pluck('name')
-            ->merge($myCompletions->pluck('badge')->filter(fn ($rozet) => is_array($rozet) && filled($rozet['name'] ?? null))->pluck('name'))
-            ->unique()
-            ->values()
-            ->all();
-        $r6GorevRozetleri = $myCompletions->pluck('badge')
-            ->filter(fn ($rozet) => is_array($rozet) && filled($rozet['name'] ?? null))
-            ->reject(fn ($rozet) => $r6Rozetler->contains('name', $rozet['name']))
-            ->unique('name')
-            ->values();
-        $r6TumRozetler = $r6Rozetler->concat($r6GorevRozetleri);
         $r6Tarih = function ($deger): string {
             $tarih = \Illuminate\Support\Carbon::parse($deger)->locale('tr');
             $bicim = $tarih->year === now()->year ? 'D MMMM' : 'D MMMM YYYY';
@@ -131,21 +117,11 @@
                                     @endunless
 
                                     @php
-                                        $r6Meta = filled($badge) || ($manualTask && filled($task['ends_at'] ?? null)) || ! $r6Basladi
+                                        $r6Meta = ($manualTask && filled($task['ends_at'] ?? null)) || ! $r6Basladi
                                             || ($manualTask && ! $item['completed'] && ! $item['participation'] && ! $r6Acik && auth()->check());
                                     @endphp
                                     @if ($r6Meta)
                                         <div class="meta">
-                                            @if ($badge)
-                                                <span>
-                                                    @if (filled($badge['image'] ?? null))
-                                                        <img class="rozet-k" src="{{ $r6Disk->url($badge['image']) }}" alt="" width="16" height="16" loading="lazy">
-                                                    @else
-                                                        <x-redesign.icon name="award" />
-                                                    @endif
-                                                    Kazanılacak rozet: {{ $badge['name'] }}
-                                                </span>
-                                            @endif
                                             @if ($manualTask && ! $item['completed'] && ! $item['participation'] && ! $r6Acik && auth()->check())
                                                 <span><x-redesign.icon name="ban" />Bu görev şu anda başvuru almıyor.</span>
                                             @endif
@@ -157,9 +133,7 @@
                                         </div>
                                     @endif
 
-                                    @if ($item['completed'])
-                                        <div class="tamam-m"><x-redesign.icon name="circle-check" />Görevin onaylandı ve ödülün hesabına eklendi.</div>
-                                    @elseif ($manualTask && auth()->check() && $item['participation'])
+                                    @if (! $item['completed'] && $manualTask && auth()->check() && $item['participation'])
                                         @php
                                             $r6Durum = $item['participation']->status;
                                             $r6DurumIkon = ['approved' => 'circle-check', 'rejected' => 'circle-x'][$r6Durum] ?? 'hourglass';
@@ -168,17 +142,17 @@
                                         <div @class(['durum-y', 'tamam-m' => $r6Durum === 'approved', 'hata-m' => $r6Durum === 'rejected']) role="status">
                                             <x-redesign.icon :name="$r6DurumIkon" />{{ $r6DurumMetin }}
                                         </div>
-                                    @elseif ($manualTask && auth()->guest())
+                                    @elseif (! $item['completed'] && $manualTask && auth()->guest())
                                         <p class="not-y">Görevi tamamladıktan sonra giriş yaparak başvuru gönder.</p>
                                     @endif
 
                                     @php
                                         $r6Form = $manualTask && auth()->check() && ! $item['completed'] && ! $item['participation'] && filled($task['key'] ?? null) && $r6Acik;
                                     @endphp
-                                    @if ($hasActionUrl || $r6Form)
+                                    @if (! $item['completed'] && ($hasActionUrl || $r6Form))
                                         <div class="eylem">
                                             @if ($hasActionUrl)
-                                                <a class="gri" href="{{ $task['action_url'] }}" target="_blank" rel="noopener noreferrer" @if ($startRequired) data-task-start @endif><x-redesign.icon name="external-link" /><span data-task-start-label>{{ $item['completed'] || $item['participation'] ? 'Görev bağlantısını aç' : 'Göreve başla' }}</span></a>
+                                                <a class="gri" href="{{ $task['action_url'] }}" target="_blank" rel="noopener noreferrer" @if ($startRequired) data-task-start @endif><x-redesign.icon name="external-link" /><span data-task-start-label>{{ $item['participation'] ? 'Görev bağlantısını aç' : 'Göreve başla' }}</span></a>
                                             @endif
                                             @if ($r6Form)
                                                 <div class="r6-form-ic" @if ($startRequired) data-task-completion hidden @endif>
@@ -219,7 +193,7 @@
             @endif
         </div>
 
-        <aside class="gorev-sag" aria-label="Liderlik tablosu ve rozetler">
+        <aside class="gorev-sag" aria-label="Liderlik tablosu">
             <section class="kutu lider-k">
                 <h3>Liderlik tablosu<a href="{{ route('members.index') }}">Tümü</a></h3>
                 <nav class="seg" aria-label="Sıralama dönemi">
@@ -257,31 +231,6 @@
                     @endif
                 @endif
             </section>
-
-            @if ($r6Ben && $r6TumRozetler->isNotEmpty())
-                <section class="kutu rozet-k">
-                    <h3>Rozetlerin</h3>
-                    <div class="rozet-s">
-                        @foreach ($r6TumRozetler as $rozet)
-                            @php
-                                $r6Var = in_array($rozet['name'], $r6Kazanilan, true);
-                                $r6RozetIkon = filled($rozet['icon'] ?? null) && isset(\App\Support\RedesignIcons::PATHS[$rozet['icon']]) ? $rozet['icon'] : 'award';
-                                $r6RozetBaslik = $rozet['name'].(isset($rozet['required_points']) ? ' · '.number_format((int) $rozet['required_points'], 0, ',', '.').' puan' : '').(filled($rozet['description'] ?? null) ? ' · '.$rozet['description'] : '').($r6Var ? '' : ' · henüz kazanılmadı');
-                            @endphp
-                            <div @class(['kilit' => ! $r6Var]) title="{{ $r6RozetBaslik }}">
-                                <i>
-                                    @if (filled($rozet['image'] ?? null))
-                                        <img src="{{ $r6Disk->url($rozet['image']) }}" alt="" loading="lazy">
-                                    @else
-                                        <x-redesign.icon :name="$r6RozetIkon" />
-                                    @endif
-                                </i>
-                                {{ $rozet['name'] }}
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
         </aside>
     </div>
 @endsection
