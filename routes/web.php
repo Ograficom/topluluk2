@@ -219,7 +219,7 @@ Route::get('/robots.txt', function () {
 })->name('robots');
 
 Route::get('/2026-yil-ozeti', function () {
-    $review = \App\Support\NewYearMode::settings(\App\Models\SiteSetting::current());
+    $review = \App\Support\YearReview::settings(\App\Models\SiteSetting::current());
     abort_unless($review['review_enabled'], 404);
 
     return view('pages.year-review-2026', compact('review'));

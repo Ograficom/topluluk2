@@ -26,8 +26,6 @@
     <meta name="format-detection" content="telephone=no">
     @php
         $pwaSettings = \App\Models\SiteSetting::current();
-        $newYearSettings = \App\Support\NewYearMode::settings($pwaSettings);
-        $newYearActive = \App\Support\NewYearMode::active($newYearSettings) && ! request()->routeIs('messenger.show');
         $r6Page = $__env->hasSection('r6');
         $r6Layout = trim($__env->yieldContent('r6-duzen'));
         $r6Single = str_starts_with($r6Layout, 'tek');
@@ -227,9 +225,6 @@
             ]],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
-    @if (false && $newYearActive) {{-- eski ağır yılbaşı süsleri kapalı; yerine sade kart (_new-year-mini) --}}
-        @include('layouts._new-year-styles')
-    @endif
     @include('layouts._toast-assets')
     @include('layouts._google-analytics')
 </head>
@@ -248,9 +243,6 @@
         <main @class(['akis', 'eski-icerik' => ! $r6Page]) id="icerik" tabindex="-1">
             @if (session('status'))
                 <div class="durum-m" role="status" data-ografi-toast-flash="success"><x-redesign.icon name="circle-check" />{{ session('status') }}</div>
-            @endif
-            @if (request()->routeIs('posts.index', 'posts.latest', 'legacy.last-posts') && $newYearActive && $newYearSettings['countdown'])
-                @include('layouts._new-year-mini')
             @endif
             @yield('content')
         </main>
@@ -408,15 +400,6 @@
         @endif
     @endguest
     @stack('scripts')
-    @if ($newYearActive && $newYearSettings['snow'])
-        @include('layouts._new-year-kar')
-    @endif
-    @if (false && $newYearActive)
-        @include('layouts._new-year-effects')
-        @if ($newYearSettings['corner_scene'] ?? false)
-            @include('layouts._new-year-corner')
-        @endif
-    @endif
     @include('redesign.r6._ad-pro-dialog')
 <script src="{{ asset('assets/js/spam-particles.js') }}?v={{ @filemtime(public_path('assets/js/spam-particles.js')) }}" defer></script>
 </body>

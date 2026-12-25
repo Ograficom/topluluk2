@@ -1,7 +1,6 @@
 {{-- Üst çubuk: 60 px, logo · (tanıtım ya da geri) · ara, Yaz, bildirimler, hesap. Telefonda ortada logo, sağda "Aç". --}}
 @php
     $r6Home = request()->routeIs('posts.index', 'legacy.home') && ! request()->filled('q');
-    $r6ReviewOn = false && \Illuminate\Support\Facades\Route::has('year-review.2026') && (\App\Support\NewYearMode::settings(\App\Models\SiteSetting::current())['review_enabled'] ?? false) && \App\Support\NewYearMode::active(\App\Support\NewYearMode::settings(\App\Models\SiteSetting::current()));
     $r6Logo = $brandLogoUrl ?? asset('assets/img/meta/logo.svg');
 @endphp
 <header class="ust">
@@ -16,9 +15,6 @@
                 <a class="geri-d r6-header-back" href="{{ url()->previous() !== url()->current() ? url()->previous() : route('posts.index') }}" aria-label="Geri" onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }">
                     <x-redesign.header-back-icon />
                 </a>
-            @endif
-            @if ($r6ReviewOn)
-                <a class="tanitim" href="{{ route('year-review.2026') }}"><span class="ti"><x-redesign.icon name="sparkles" /></span>2026’da neler yaptık?</a>
             @endif
         </div>
         <div class="sagu">

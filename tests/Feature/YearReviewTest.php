@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\SiteSetting;
-use App\Support\NewYearMode;
+use App\Support\YearReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,10 +19,9 @@ class YearReviewTest extends TestCase
         $site->save();
     }
 
-    public function test_review_uses_saved_content_even_when_seasonal_mode_is_disabled(): void
+    public function test_review_uses_saved_content(): void
     {
         $this->saveReview([
-            'enabled' => false,
             'review_enabled' => true,
             'review_title' => 'Yıllık değerlendirme testi',
             'review_intro' => 'Özel giriş yazısı',
@@ -50,9 +49,9 @@ class YearReviewTest extends TestCase
     public function test_old_settings_receive_review_defaults(): void
     {
         $this->saveReview(['snow' => false]);
-        $settings = NewYearMode::settings(SiteSetting::current());
+        $settings = YearReview::settings(SiteSetting::current());
 
-        $this->assertFalse($settings['snow']);
+        $this->assertArrayNotHasKey('snow', $settings);
         $this->assertTrue($settings['review_enabled']);
         $this->assertSame([], $settings['review_stats']);
     }
@@ -71,5 +70,18 @@ class YearReviewTest extends TestCase
             ->assertSee('42')
             ->assertSee('Yılın yazısı')
             ->assertSee('Yeni Ses');
+    }
+
+    public function test_admin_page_saves_review_and_drops_old_seasonal_settings(): void
+    {
+        $this->saveReview(['enabled' => true, 'snow' => true, 'review_title' => 'Eski başlık']);
+        $this->actingAs(\App\Models\User::factory()->create(['is_admin' => true]));
+        $this->get(\App\Filament\Pages\YearReviewManagement::getUrl())->assertOk()->assertDontSee('Kar yağışı');
+        \Livewire\Livewire::test(\App\Filament\Pages\YearReviewManagement::class)
+            ->assertSet('data.review_title', 'Eski başlık')
+            ->set('data.review_title', 'Yeni başlık')->call('save')->assertHasNoErrors();
+        $saved = json_decode(SiteSetting::query()->find(1)->getAttributes()['new_year_settings'], true);
+        $this->assertSame('Yeni başlık', $saved['review_title']);
+        $this->assertArrayNotHasKey('snow', $saved);
     }
 }
