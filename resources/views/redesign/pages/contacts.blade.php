@@ -3,7 +3,7 @@
 {{--
     İletişim (yeni tasarım, tasarım 6'nın iletisim.html'i). Form eskisi gibi: contacts.send'e POST (dosya ekleriyle), aynı alan
     adları, gizli tuzak alanı (company_website), e-posta doğrulama kodu (contacts.code, adlı istek sınırı "contact-code"),
-    Cloudflare Turnstile (yapılandırılmışsa) ve hata mesajları. Kod alanı tasarımdaki gibi hep görünür; kod istenmeden kapalıdır.
+    Cloudflare Turnstile (yapılandırılmışsa) ve hata mesajları. Kod alanı, e-posta adresi girilince görünür; kod istenmeden kapalıdır.
     Kod düğmesinin, gönder düğmesinin ve bekleme süresinin kuralları eski sayfanın betiğindeki gibi.
 --}}
 
@@ -183,7 +183,7 @@
         @endif
 
         @if ($contactRequiresCode)
-        <div class="alan">
+        <div class="alan" id="contact-code-box" @if (! $r6Ben && blank(old('email')) && ! $errors->has('verification_code')) hidden @endif>
             <label class="et" for="contact-code">E-posta doğrulama kodu</label>
             <span @class(['girdi', 'kod-a', 'hata' => $errors->has('verification_code')]) id="contact-code-field">
                 <input id="contact-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli doğrulama kodu" aria-describedby="contact-code-status" @if (! $contactCodePending) disabled @endif>
@@ -192,8 +192,8 @@
             </span>
             <p id="contact-code-status" class="ipucu" role="status" aria-live="polite">{{ $contactCodePending ? 'E-postana gelen doğrulama kodunu gir.' : 'Mesaj göndermeden önce e-posta adresini doğrula.' }}</p>
             @error('verification_code')<p data-ografi-toast-flash="error" class="hata-m" role="alert"><x-redesign.icon name="circle-alert" />{{ $message }}</p>@enderror
-            <noscript><p class="hata-m">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
         </div>
+        <noscript><p class="hata-m">E-posta doğrulaması için JavaScript etkin olmalıdır.</p></noscript>
         @endif
 
         <div class="alan">
@@ -259,7 +259,7 @@
 @push('scripts')
     <script>
         (() => {
-            // Eski sayfanın betiği; yeni tasarımda kod alanı hep görünür, kod istenmeden kapalı durur.
+            // Eski sayfanın betiği; yeni tasarımda kod alanı e-posta girilince görünür, kod istenmeden kapalı durur.
             const form = document.getElementById('contact-form');
             const email = document.getElementById('contact-email');
             const code = document.getElementById('contact-code');
@@ -312,7 +312,10 @@
                 const blocked = /@(?:[a-z0-9-]+\.)*ografi\.com\.?$/i.test(email.value.trim());
                 email.setCustomValidity(blocked ? 'Ografi alan adına ait e-posta adresleri bu formda kullanılamaz. Başka bir e-posta adresi kullan.' : '');
             };
+            const codeBox = document.getElementById('contact-code-box');
             const sync = () => {
+                // Giriş yapmış üyede e-posta alanı yoktur; kutu hep açık kalır.
+                if (codeBox && email) codeBox.hidden = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
                 const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
                 const canVerify = !verified && codeRequested && /^[0-9]{6}$/.test(code.value);
                 send.hidden = verified || canVerify;
