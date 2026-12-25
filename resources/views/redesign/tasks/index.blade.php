@@ -33,6 +33,7 @@
             'comments' => 'message-circle', 'posts' => 'pencil', 'follow_members' => 'user-plus', 'login_streak' => 'calendar-days',
             'registration' => 'user-check', 'profile_complete' => 'user-round', 'two_factor' => 'shield-check',
             'avatar_added' => 'image-plus', 'avatar_changed' => 'image', 'social_follow' => 'at-sign', 'event' => 'party-popper',
+            'watch_video' => 'play',
         ];
         $r6Siralama = $r6Ben ? $leaderboard->search(fn ($uye) => $uye->is($r6Ben)) : false;
         $r6BenimPuan = (int) $myScore;
@@ -73,7 +74,8 @@
                             @php
                                 $task = $item['task'];
                                 $r6Etkinlik = (string) ($task['activity'] ?? 'comments');
-                                $manualTask = in_array($r6Etkinlik, ['event', 'social_follow'], true);
+                                $r6Video = $r6Etkinlik === 'watch_video';
+                                $manualTask = $r6Video || in_array($r6Etkinlik, ['event', 'social_follow'], true);
                                 $hasActionUrl = filled($task['action_url'] ?? null) && in_array(parse_url($task['action_url'], PHP_URL_SCHEME), ['http', 'https'], true);
                                 $r6Basladi = ! filled($task['starts_at'] ?? null) || now()->gte($task['starts_at']);
                                 $r6Bitmedi = ! filled($task['ends_at'] ?? null) || now()->lte($task['ends_at']);
@@ -82,7 +84,7 @@
                                     && ! $item['completed'] && ! $item['participation'] && $r6Acik;
                                 $badge = filled($task['reward_badge'] ?? null) ? $r6Rozetler->firstWhere('name', $task['reward_badge']) : null;
                                 $r6Ikon = $r6EtkinlikIkon[$r6Etkinlik] ?? 'list-checks';
-                                if ($r6Etkinlik === 'social_follow' && $hasActionUrl) {
+                                if (($r6Video || $r6Etkinlik === 'social_follow') && $hasActionUrl) {
                                     $r6Host = (string) parse_url($task['action_url'], PHP_URL_HOST);
                                     $r6Ikon = str_contains($r6Host, 'instagram.') ? 'instagram' : (str_contains($r6Host, 'youtube.') || str_contains($r6Host, 'youtu.be') ? 'youtube' : $r6Ikon);
                                 }
@@ -143,7 +145,7 @@
                                             <x-redesign.icon :name="$r6DurumIkon" />{{ $r6DurumMetin }}
                                         </div>
                                     @elseif (! $item['completed'] && $manualTask && auth()->guest())
-                                        <p class="not-y">Görevi tamamladıktan sonra giriş yaparak başvuru gönder.</p>
+                                        <p class="not-y">{{ $r6Video ? 'Ödül kazanmak için önce giriş yap, sonra videoyu izle.' : 'Görevi tamamladıktan sonra giriş yaparak başvuru gönder.' }}</p>
                                     @endif
 
                                     @php
@@ -152,7 +154,7 @@
                                     @if (! $item['completed'] && ($hasActionUrl || $r6Form))
                                         <div class="eylem">
                                             @if ($hasActionUrl)
-                                                <a class="gri" href="{{ $task['action_url'] }}" target="_blank" rel="noopener noreferrer" @if ($startRequired) data-task-start @endif><x-redesign.icon name="external-link" /><span data-task-start-label>{{ $item['participation'] ? 'Görev bağlantısını aç' : 'Göreve başla' }}</span></a>
+                                                <a class="gri" href="{{ $r6Video && $startRequired ? route('tasks.video', ['taskKey' => $task['key']]) : $task['action_url'] }}" target="_blank" rel="noopener noreferrer" @if ($startRequired) data-task-start @endif><x-redesign.icon name="external-link" /><span data-task-start-label>{{ $item['participation'] ? 'Görev bağlantısını aç' : ($r6Video ? 'Videoyu izle' : 'Göreve başla') }}</span></a>
                                             @endif
                                             @if ($r6Form)
                                                 <div class="r6-form-ic" @if ($startRequired) data-task-completion hidden @endif>
@@ -166,7 +168,7 @@
                                                         @endif
                                                         <button type="submit" class="mavi">Görevi tamamladım</button>
                                                     </form>
-                                                    <span class="not-y">Yönetici kontrolünden sonra ödülün verilir.</span>
+                                                    <span class="not-y">{{ $r6Video ? 'Videoyu en az '.\App\Services\CommunityTaskService::durationText(\App\Services\CommunityTaskService::watchSeconds($task)).' izledikten sonra ödülün hemen verilir.' : 'Yönetici kontrolünden sonra ödülün verilir.' }}</span>
                                                 </div>
                                             @endif
                                         </div>

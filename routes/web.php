@@ -398,6 +398,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/notifications/push-subscriptions', [NotificationController::class, 'storePushSubscription'])->middleware('throttle:10,1,push-subscribe')->name('notifications.push-subscriptions.store');
     Route::delete('/notifications/push-subscriptions', [NotificationController::class, 'destroyPushSubscription'])->middleware('throttle:10,1,push-unsubscribe')->name('notifications.push-subscriptions.destroy');
+    Route::get('/gorevler/{taskKey}/video', [TaskController::class, 'video'])->where('taskKey', '[A-Za-z0-9_-]{1,120}')->name('tasks.video');
     Route::post('/gorevler/{taskKey}/katil', [TaskController::class, 'submit'])->middleware('throttle:10,1,tasks-submit')->where('taskKey', '[A-Za-z0-9_-]{1,120}')->name('tasks.submit');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1,notifications-feed')->name('notifications.feed');

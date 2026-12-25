@@ -15,13 +15,46 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+    /** Video görevinin bağlantısı: izlemeye başlama anını oturuma yazıp videoya yönlendirir. */
+    public function video(Request $request, string $taskKey, CommunityTaskService $taskService): RedirectResponse
+    {
+        $task = collect($taskService->tasks())->first(fn (array $item): bool => ($item['key'] ?? '') === $taskKey);
+        $url = (string) ($task['action_url'] ?? '');
+        abort_unless($task && ($task['activity'] ?? '') === 'watch_video' && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true), 404);
+        if (! $request->session()->has('task_video.'.$taskKey)) {
+            $request->session()->put('task_video.'.$taskKey, now()->timestamp);
+        }
+
+        return redirect()->away($url);
+    }
+
+    private function completeVideo(Request $request, array $task, CommunityTaskService $taskService): RedirectResponse
+    {
+        $startedAt = $request->session()->get('task_video.'.$task['key']);
+        if (! $startedAt) {
+            return back()->withErrors(['external_username' => 'Önce videoyu açıp izle.']);
+        }
+        $remaining = CommunityTaskService::watchSeconds($task) - (now()->timestamp - (int) $startedAt);
+        if ($remaining > 0) {
+            return back()->withErrors(['external_username' => 'Videoyu biraz daha izle. Kalan süre: '.CommunityTaskService::durationText($remaining).'.']);
+        }
+        TaskParticipation::query()->updateOrCreate(
+            ['user_id' => $request->user()->id, 'task_key' => $task['key']],
+            ['task_name' => $task['title'], 'status' => 'approved']
+        );
+        $taskService->completeAvailableTasks($request->user());
+        $request->session()->forget('task_video.'.$task['key']);
+
+        return back()->with('task_status', 'Görevi tamamladın, ödülün hesabına eklendi.');
+    }
+
     public function submit(Request $request, string $taskKey, CommunityTaskService $taskService): RedirectResponse
     {
         $settings = ReputationSetting::current();
         $user = $request->user();
         abort_unless($settings->enabled && ! ($settings->exclude_company_accounts && $user->is_company), 403);
         $task = collect($taskService->tasks())->first(fn (array $item): bool => ($item['key'] ?? '') === $taskKey);
-        abort_unless($task && in_array($task['activity'] ?? '', ['event', 'social_follow'], true), 404);
+        abort_unless($task && in_array($task['activity'] ?? '', ['event', 'social_follow', 'watch_video'], true), 404);
         abort_if(filled($task['starts_at'] ?? null) && now()->lt($task['starts_at']), 422);
         abort_if(filled($task['ends_at'] ?? null) && now()->gt($task['ends_at']), 422);
         $validated = $request->validate([
@@ -29,6 +62,9 @@ class TaskController extends Controller
         ]);
         if (TaskCompletion::query()->where('user_id', $user->id)->where('task_key', $taskKey)->exists()) {
             return back()->with('task_status', 'Bu görevi zaten tamamladın.');
+        }
+        if ($task['activity'] === 'watch_video') {
+            return $this->completeVideo($request, $task, $taskService);
         }
         $participation = TaskParticipation::query()->firstOrCreate(
             ['user_id' => $user->id, 'task_key' => $taskKey],

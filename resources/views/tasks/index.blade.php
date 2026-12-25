@@ -28,7 +28,8 @@
             @forelse ($tasks as $item)
                 @php
                     $task = $item['task'];
-                    $manualTask = in_array($task['activity'] ?? '', ['event', 'social_follow'], true);
+                    $videoTask = ($task['activity'] ?? '') === 'watch_video';
+                    $manualTask = $videoTask || in_array($task['activity'] ?? '', ['event', 'social_follow'], true);
                     $hasActionUrl = filled($task['action_url'] ?? null) && in_array(parse_url($task['action_url'], PHP_URL_SCHEME), ['http', 'https'], true);
                     $startRequired = auth()->check() && $manualTask && $hasActionUrl && filled($task['key'] ?? null)
                         && ! $item['completed'] && ! $item['participation']
@@ -82,7 +83,7 @@
                         @endif
                     </div>
                     @if ($hasActionUrl)
-                        <a class="btn btn-primary btn-sm" href="{{ $task['action_url'] }}" target="_blank" rel="noopener noreferrer" @if ($startRequired) data-task-start @endif>{{ $item['completed'] || $item['participation'] ? 'Görev bağlantısını aç' : 'Göreve başla' }}</a>
+                        <a class="btn btn-primary btn-sm" href="{{ $videoTask && $startRequired ? route('tasks.video', ['taskKey' => $task['key']]) : $task['action_url'] }}" target="_blank" rel="noopener noreferrer" @if ($startRequired) data-task-start @endif>{{ $item['completed'] || $item['participation'] ? 'Görev bağlantısını aç' : ($videoTask ? 'Videoyu izle' : 'Göreve başla') }}</a>
                     @endif
                     @if ($manualTask)
                         @auth
@@ -104,7 +105,7 @@
                                     @endif
                                     <button type="submit" class="btn btn-primary btn-sm">Görevi tamamladım</button>
                                 </form>
-                                <p class="small color-gray">Yönetici kontrolünden sonra ödülün verilir.</p>
+                                <p class="small color-gray">{{ $videoTask ? 'Videoyu en az '.\App\Services\CommunityTaskService::durationText(\App\Services\CommunityTaskService::watchSeconds($task)).' izledikten sonra ödülün hemen verilir.' : 'Yönetici kontrolünden sonra ödülün verilir.' }}</p>
                                 </div>
                             @else
                                 <p class="small color-gray">Bu görev şu anda başvuru almıyor.</p>

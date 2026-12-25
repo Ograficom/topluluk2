@@ -58,9 +58,15 @@ class ReputationManagement extends Page
                                 Hidden::make('key'),
                                 TextInput::make('title')->label('Görev adı')->required()->maxLength(120),
                                 Select::make('activity')->label('Yapılacak etkinlik')->options(\App\Services\CommunityTaskService::ACTIVITIES)->required()->default('comments')->live(),
-                                TextInput::make('action_url')->label('Sosyal medya hesabı / etkinlik bağlantısı')->url()->maxLength(2048)->nullable()
+                                TextInput::make('action_url')->label(fn (\Filament\Schemas\Components\Utilities\Get $get): string => $get('activity') === 'watch_video' ? 'Video bağlantısı' : 'Sosyal medya hesabı / etkinlik bağlantısı')
+                                    ->required(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => $get('activity') === 'watch_video')->url()->maxLength(2048)
                                     ->rules(['nullable', 'url:http,https'])
-                                    ->helperText('Sosyal takip harici platformda doğrulanır; onaylanan üyeleri aşağıdan seçin.'),
+                                    ->helperText(fn (\Filament\Schemas\Components\Utilities\Get $get): string => $get('activity') === 'watch_video'
+                                        ? 'YouTube veya başka bir sitedeki videonun bağlantısı.'
+                                        : 'Sosyal takip harici platformda doğrulanır; onaylanan üyeleri aşağıdan seçin.'),
+                                TextInput::make('watch_seconds')->label('En az izleme süresi (saniye)')->numeric()->integer()->minValue(1)->maxValue(7200)->default(60)->required()
+                                    ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => $get('activity') === 'watch_video')
+                                    ->helperText('Üye videoyu açtıktan sonra bu süre dolmadan görevi tamamlayamaz. Ödül onay beklemeden verilir.'),
                                 DateTimePicker::make('starts_at')->label('Başlangıç')->required()->default(now()),
                                 DateTimePicker::make('ends_at')->label('Bitiş (isteğe bağlı)')->after('starts_at')->nullable(),
                                 Select::make('approved_users')->label('Etkinliği / görevi tamamladığı onaylanan üyeler')->multiple()->searchable()
@@ -183,7 +189,7 @@ class ReputationManagement extends Page
             'tasks' => collect($data['tasks'] ?? [])->map(function (array $task): array {
                 $task['key'] = filled($task['key'] ?? null) ? $task['key'] : (string) Str::uuid();
                 $task['starts_at'] = filled($task['starts_at'] ?? null) ? $task['starts_at'] : now()->toDateTimeString();
-                $task['target_count'] = in_array($task['activity'] ?? '', ['event', 'social_follow', 'registration', 'profile_complete', 'two_factor', 'avatar_added', 'avatar_changed'], true) ? 1 : max(1, (int) ($task['target_count'] ?? 1));
+                $task['target_count'] = in_array($task['activity'] ?? '', ['event', 'social_follow', 'watch_video', 'registration', 'profile_complete', 'two_factor', 'avatar_added', 'avatar_changed'], true) ? 1 : max(1, (int) ($task['target_count'] ?? 1));
                 $task['reward_points'] = max(0, (int) ($task['reward_points'] ?? 0));
                 return $task;
             })->values()->all(),
