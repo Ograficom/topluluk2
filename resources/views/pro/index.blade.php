@@ -93,11 +93,15 @@
     <section class="kart bolum-k" id="ozellikler" data-pro-sk aria-labelledby="pro-ozellik-baslik">
         <h2 id="pro-ozellik-baslik">PRO ayrıcalıkları</h2>
         <p class="acik">Üyeliğinle açılan tüm özellikler, tek pakette.</p>
-        <ul class="pro-fayda">
+        {{-- İlk 4 özellik açık gelir; düğmeye her basışta 4 tane daha açılır. --}}
+        <ul class="pro-fayda" id="pro-fayda-liste">
             @foreach ($features as [$icon, $title, $desc])
-                <li><x-redesign.icon :name="$icon" /><span class="g"><b>{{ $title }}</b><span>{{ $desc }}</span></span></li>
+                <li @if ($loop->index >= 4) hidden @endif><x-redesign.icon :name="$icon" /><span class="g"><b>{{ $title }}</b><span>{{ $desc }}</span></span></li>
             @endforeach
         </ul>
+        @if (count($features) > 4)
+            <div class="dug-sira"><button type="button" class="gri tam" data-pro-daha aria-controls="pro-fayda-liste">Daha fazla göster<x-redesign.icon name="chevron-down" /></button></div>
+        @endif
     </section>
 
     {{-- 5. Karşılaştırma: iki sütunlu, ikonlu tablo --}}
@@ -189,6 +193,11 @@
     </div>
 </div>
 <script>
+    document.querySelector('[data-pro-daha]')?.addEventListener('click', event => {
+        const gizli = [...document.querySelectorAll('#pro-fayda-liste > li[hidden]')];
+        gizli.slice(0, 4).forEach(li => { li.hidden = false; });
+        if (gizli.length <= 4) event.currentTarget.parentElement.remove();
+    });
     (() => {
         if (location.hash !== '#pro-planlar') return;
         const open = () => document.querySelector('[data-modal-btn="pro-plan"]')?.click();
