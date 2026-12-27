@@ -42,12 +42,23 @@
         @unless ($this->ready())
         <section class="ra-kart">
             <header class="ra-bas">
-                <h3>Reels henüz kurulmadı</h3>
-                <p>Reels'in veritabanı tabloları sunucuda yok. Aşağıdaki düğme yalnız bu iki tabloyu oluşturur; mevcut verilere dokunmaz.</p>
+                <h3>Reels'in veritabanı güncellenmeli</h3>
+                <p>Aşağıdaki düğme yalnız Reels tablolarını oluşturur ya da günceller; mevcut verilere dokunmaz.</p>
             </header>
             <div class="ra-ic"><x-filament::button icon="heroicon-o-wrench-screwdriver" wire:click="installTables" wire:loading.attr="disabled">Şimdi kur</x-filament::button></div>
         </section>
         @else
+        <section class="ra-kart">
+            <header class="ra-bas">
+                <h3>Ografi profili</h3>
+                <p>Aşağıdan ekleyeceğiniz video ve kanallar sitede bu üyenin adı, fotoğrafı ve profil bağlantısıyla görünür.</p>
+            </header>
+            <div class="ra-ic ra-form">
+                <label><span>Kullanıcı adı</span><input type="text" wire:model="profile" maxlength="100" autocomplete="off" placeholder="@kullaniciadi"></label>
+                @error('profile')<p class="ra-hata">{{ $message }}</p>@enderror
+            </div>
+        </section>
+
         <section class="ra-kart">
             <header class="ra-bas">
                 <h3>Bağlantıyla reels ekle</h3>
@@ -120,6 +131,11 @@
                         <x-filament::button size="sm" color="gray" wire:click="toggleSource({{ $source->id }})">{{ $source->is_active ? 'Duraklat' : 'Etkinleştir' }}</x-filament::button>
                         <x-filament::button size="sm" color="danger" wire:click="deleteSource({{ $source->id }})" wire:confirm="Kanal ve ondan gelen {{ $source->reels_count }} reels kalıcı olarak silinecek. Emin misiniz?">Sil</x-filament::button>
                     </div>
+                    <form class="ra-anahtar" wire:submit="saveProfile({{ $source->id }})">
+                        <input type="text" wire:model="sourceProfiles.{{ $source->id }}" maxlength="100" autocomplete="off" placeholder="Ografi kullanıcı adı" aria-label="Bu kanalın Ografi profili">
+                        <x-filament::button size="sm" color="gray" type="submit">Profili kaydet</x-filament::button>
+                    </form>
+                    @error('sourceProfiles.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
                     @if ($source->platform === 'youtube' && $source->last_error && blank($source->external_id))
                         <form class="ra-anahtar" wire:submit="saveChannelId({{ $source->id }})">
                             <input type="text" wire:model="channelIds.{{ $source->id }}" maxlength="200" autocomplete="off" placeholder="Kanal kimliği (UC…)" aria-label="Kanal kimliği">

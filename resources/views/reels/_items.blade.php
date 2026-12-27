@@ -13,7 +13,7 @@
                 @endauth
                 <a href="{{ $item['url'] }}#comments" aria-label="{{ $item['comments'] }} yorum"><x-redesign.icon name="message-circle" /><small>{{ $item['comments'] ? number_format($item['comments'], 0, ',', '.') : '' }}</small></a>
             @endif
-            <button type="button" data-reel-paylas="{{ $item['user'] ? $item['url'] : route('reels.index', ['r' => $item['key']]) }}" aria-label="Paylaş"><x-redesign.icon name="reply" class="paylas-i" /></button>
+            <button type="button" data-reel-paylas="{{ $item['internal'] ? $item['url'] : route('reels.index', ['r' => $item['key']]) }}" aria-label="Paylaş"><x-redesign.icon name="reply" class="paylas-i" /></button>
         </div>
         <div class="reel-bilgi">
             <div class="reel-yazar">
@@ -39,7 +39,7 @@
                 @endif
             </div>
             @if ($item['title'])<p class="reel-baslik">{{ $item['title'] }}</p>@endif
-            <a class="reel-ac" href="{{ $item['url'] }}" @unless ($item['user']) target="_blank" rel="noopener nofollow" @endunless>{{ $item['user'] ? 'Yazıyı aç' : $r6Platform.' üzerinde aç' }}</a>
+            <a class="reel-ac" href="{{ $item['url'] }}" @unless ($item['internal']) target="_blank" rel="noopener nofollow" @endunless>{{ $item['internal'] ? 'Yazıyı aç' : $r6Platform.' üzerinde aç' }}</a>
         </div>
     </article>
 @endforeach

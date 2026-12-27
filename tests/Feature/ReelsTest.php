@@ -109,6 +109,26 @@ class ReelsTest extends TestCase
         $this->assertStringContainsString('Abonesin</span>', $html);
     }
 
+    public function test_imported_reels_show_the_chosen_ografi_profile(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true, 'username' => 'yonetici']);
+        $member = User::factory()->create(['username' => 'ografi', 'name' => 'Ografi Resmî']);
+        $source = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@kanal']);
+        Reel::query()->create(['reel_source_id' => $source->id, 'platform' => 'youtube', 'external_id' => 'aaaaaaaaaaa', 'url' => 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'title' => 'Kanal videosu', 'author_name' => 'kanal adı', 'published_at' => now()]);
+        $this->assertStringContainsString('kanal adı', $this->getJson('/reels')->json('html'));
+
+        $this->actingAs($admin);
+        Livewire::test(ReelManagement::class)->assertSet('profile', 'yonetici')
+            ->set('sourceProfiles.'.$source->id, 'yok-boyle-biri')->call('saveProfile', $source->id)->assertHasErrors('sourceProfiles.'.$source->id)
+            ->set('sourceProfiles.'.$source->id, '@ografi')->call('saveProfile', $source->id)->assertHasNoErrors();
+        $html = $this->getJson('/reels')->json('html');
+        foreach ([e($member->displayName()), '@ografi', route('profiles.show', $member), route('users.follow', $member), 'YouTube üzerinde aç'] as $text) $this->assertStringContainsString($text, $html);
+        $this->assertStringNotContainsString('kanal adı', $html);
+
+        $member->delete();
+        $this->assertStringContainsString('kanal adı', $this->getJson('/reels')->assertOk()->json('html'));
+    }
+
     public function test_pagination_has_no_gaps_and_a_shared_reel_opens_first(): void
     {
         foreach (range(1, 11) as $i) Reel::query()->create(['platform' => 'x', 'external_id' => (string) (100000 + $i), 'url' => 'https://x.com/i/status/'.(100000 + $i), 'title' => 'R'.$i, 'published_at' => now()->subMinutes($i)]);
@@ -157,7 +177,7 @@ class ReelsTest extends TestCase
         $this->assertSame(self::CHANNEL, $source->fresh()->external_id);
 
         $blocked = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@engelli']);
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']));
         Livewire::test(ReelManagement::class)->call('refreshSource', $blocked->id)->assertSee('Kanal kimliği (UC…)')
             ->set('channelIds.'.$blocked->id, 'yanlış')->call('saveChannelId', $blocked->id)->assertHasErrors('channelIds.'.$blocked->id)
             ->set('channelIds.'.$blocked->id, self::CHANNEL)->call('saveChannelId', $blocked->id)->assertHasNoErrors()->assertDontSee('Kanal kimliği (UC…)');
@@ -185,7 +205,7 @@ class ReelsTest extends TestCase
         }
 
         $failing = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@kanal', 'last_error' => 'x']);
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']));
         Livewire::test(ReelManagement::class)->assertSee('YouTube API anahtarı')
             ->set('newTokens.'.$failing->id, 'AIzaGizli')->call('saveToken', $failing->id)->assertHasNoErrors()->assertDontSee('AIzaGizli');
         $this->assertSame('API videosu', Reel::query()->where('external_id', 'bbbbbbbbbbb')->value('title'));
@@ -259,7 +279,7 @@ class ReelsTest extends TestCase
         Http::assertNothingSent();
 
         $this->actingAs(User::factory()->create())->get(route('reels.tiktok.connect', $source))->assertForbidden();
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']));
         $location = $this->get(route('reels.tiktok.connect', $source))->assertRedirect()->headers->get('Location');
         parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
         $this->withSession(['reels.tiktok' => ['state' => $query['state'], 'source' => $source->id]])->get('/reels/tiktok/donus?code=c&state=yanlis')->assertForbidden();
@@ -279,7 +299,7 @@ class ReelsTest extends TestCase
             'vm.tiktok.com/*' => Http::response('', 302, ['Location' => 'http://169.254.169.254/latest']),
             'www.youtube.com/feeds/videos.xml*' => Http::response($this->youtubeFeed('aaaaaaaaaaa')),
         ]);
-        $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin/reels')->assertOk()->assertSee('Kanaldan otomatik çek');
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']))->get('/admin/reels')->assertOk()->assertSee('Kanaldan otomatik çek');
 
         Livewire::test(ReelManagement::class)
             ->set('reelUrl', 'https://ornek.com/video')->call('addReel')->assertHasErrors('reelUrl')
@@ -296,13 +316,13 @@ class ReelsTest extends TestCase
     {
         Schema::dropIfExists('reels');
         Schema::dropIfExists('reel_sources');
-        DB::table('migrations')->where('migration', '2026_12_27_080000_create_reels_tables')->delete();
+        DB::table('migrations')->where('migration', 'like', '2026_12_27_0%')->delete();
         SchemaFeatures::flush();
 
         $this->get('/reels')->assertOk();
         $this->artisan('reels:fetch')->assertSuccessful();
-        $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin/reels')->assertOk()->assertSee('Reels henüz kurulmadı');
-        Livewire::test(ReelManagement::class)->call('installTables')->assertSee('Kanaldan otomatik çek')->assertDontSee('Reels henüz kurulmadı');
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']))->get('/admin/reels')->assertOk()->assertSee('veritabanı güncellenmeli');
+        Livewire::test(ReelManagement::class)->call('installTables')->assertSee('Kanaldan otomatik çek')->assertDontSee('veritabanı güncellenmeli');
         SchemaFeatures::flush();
     }
 

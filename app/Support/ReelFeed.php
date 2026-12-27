@@ -47,7 +47,7 @@ final class ReelFeed
         $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with(['user', 'channel'])->withCount(['comments', 'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE)])
             ->when($viewer, fn (Builder $query) => $query->withExists(['reactions as viewer_liked' => fn (Builder $q) => $q->where('user_id', $viewer->id)->where('type', PostReaction::LIKE)]))->whereKey($ids('post'))->get()->keyBy('id');
         $reels = $ids('reel')->isEmpty() || ! SchemaFeatures::has('reels', 'id') ? collect()
-            : Reel::query()->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
+            : Reel::query()->with(['user', 'source.user'])->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
 
         return $rows->map(function (array $row) use ($posts, $reels, $viewer): ?array {
             if ($row[0] === 'post') return ($post = $posts->get($row[1])) ? self::fromPost($post, $viewer) : null;
@@ -84,6 +84,7 @@ final class ReelFeed
             'user' => $post->user,
             'poster' => $poster ?? $player['thumbnail'] ?? null,
             'url' => route('posts.show', $post),
+            'internal' => true,
             'comments' => $post->comments_count,
             'likes' => (int) $post->likes_count,
             'liked' => (bool) ($post->viewer_liked ?? false),
@@ -122,22 +123,26 @@ final class ReelFeed
 
     private static function fromReel(Reel $reel): array
     {
+        $user = $reel->source ? $reel->source->user : $reel->user;
+        $platform = ReelLink::PLATFORMS[$reel->platform] ?? null;
+
         return [
             'key' => 'reel-'.$reel->id,
             'platform' => $reel->platform,
             'video' => $reel->video_url,
             'embed' => ReelLink::embedUrl($reel->platform, $reel->external_id, $reel->url),
             'title' => $reel->title,
-            'author' => $reel->author_name,
-            'author_url' => null,
-            'user' => null,
+            'author' => $user?->displayName() ?? $reel->author_name,
+            'author_url' => $user ? route('profiles.show', $user) : null,
+            'user' => $user,
+            'internal' => false,
             'poster' => $reel->thumbnail_url,
             'url' => $reel->url,
             'comments' => null,
             'likes' => null,
             'liked' => false,
             'like_url' => null,
-            'place' => ReelLink::PLATFORMS[$reel->platform] ?? null,
+            'place' => $user?->publicUsername() ? '@'.$user->publicUsername() : $platform,
             'landscape' => false,
         ];
     }

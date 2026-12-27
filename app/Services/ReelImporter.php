@@ -26,7 +26,7 @@ class ReelImporter
     // X her okunan gönderi için ücret alır; daha seyrek sorulur.
     private const X_INTERVAL_MINUTES = 55;
 
-    public function addFromUrl(string $url): Reel
+    public function addFromUrl(string $url, ?int $userId = null): Reel
     {
         $link = ReelLink::parse($this->expandShortLink(trim($url)));
         if ($link === null) {
@@ -37,6 +37,8 @@ class ReelImporter
         if (! $reel->exists) {
             $reel->fill(['url' => $link['url'], 'published_at' => now()] + $this->oembed($link));
         }
+        // Kanaldan gelen video kanalın profiliyle görünür; elle eklenen, seçilen profille.
+        if ($userId && ! $reel->reel_source_id) $reel->user_id = $userId;
         $reel->is_active = true;
         $reel->save();
 

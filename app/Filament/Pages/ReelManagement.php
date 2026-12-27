@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Reel;
 use App\Models\ReelSource;
+use App\Models\User;
 use App\Services\ReelImporter;
 use App\Support\ReelLink;
 use Filament\Notifications\Notification;
@@ -39,21 +40,59 @@ class ReelManagement extends Page
     /** @var array<int,string> Otomatik bulunamayan YouTube kanal kimlikleri. */
     public array $channelIds = [];
 
+    /** @var array<int,string> Kanal bazında seçilen Ografi profili (kullanıcı adı). */
+    public array $sourceProfiles = [];
+    public string $profile = '';
+
+    public function mount(): void
+    {
+        $this->profile = (string) (auth()->user()?->publicUsername() ?? '');
+        if (! $this->ready()) return;
+        $this->sourceProfiles = ReelSource::query()->with('user')->get()
+            ->mapWithKeys(fn (ReelSource $source) => [$source->id => (string) $source->user?->publicUsername()])->all();
+    }
+
+    private function profileId(string $username, string $field): ?int
+    {
+        $username = ltrim(trim($username), '@');
+        $id = $username === '' ? null : User::query()->where('username', $username)->value('id');
+        // Eski hesapların kullanıcı adı e-posta olabilir; sitede yalnız @ öncesi görünür.
+        if (! $id && preg_match('/\A[\w.+-]+\z/', $username)) {
+            $matches = User::query()->where('username', 'like', addcslashes($username, '%_\\').'@%')->limit(2)->pluck('id');
+            $id = $matches->count() === 1 ? $matches->first() : null;
+        }
+        if (! $id) $this->addError($field, 'Bu kullanıcı adında bir Ografi üyesi yok.');
+
+        return $id;
+    }
+
+    public function saveProfile(int $id): void
+    {
+        $this->resetErrorBag();
+        $userId = $this->profileId((string) ($this->sourceProfiles[$id] ?? ''), 'sourceProfiles.'.$id);
+        if (! $userId) return;
+        ReelSource::query()->findOrFail($id)->update(['user_id' => $userId]);
+        Notification::make()->title('Profil kaydedildi.')->body('Bu kanaldan gelen bütün reels artık bu profille görünüyor.')->success()->send();
+    }
+
     /** Sunucuda migration çalışmadıysa sayfa hata vermez; kurulum düğmesi gösterilir. */
     public function ready(): bool
     {
-        return Schema::hasTable('reel_sources') && Schema::hasTable('reels');
+        return Schema::hasColumn('reel_sources', 'user_id') && Schema::hasColumn('reels', 'user_id');
     }
 
     public function installTables(): void
     {
         try {
-            Artisan::call('migrate', ['--path' => 'database/migrations/2026_12_27_080000_create_reels_tables.php', '--force' => true]);
+            Artisan::call('migrate', ['--path' => [
+                'database/migrations/2026_12_27_080000_create_reels_tables.php',
+                'database/migrations/2026_12_27_090000_add_user_to_reels.php',
+            ], '--force' => true]);
         } catch (Throwable $exception) {
             report($exception);
         }
         $ready = $this->ready();
-        Notification::make()->title($ready ? 'Reels kuruldu.' : 'Tablolar kurulamadı')
+        Notification::make()->title($ready ? 'Reels hazır.' : 'Tablolar kurulamadı')
             ->body($ready ? null : 'Sunucuda "php artisan migrate --force" komutunu çalıştırın. Ayrıntı: storage/logs/laravel.log')
             ->status($ready ? 'success' : 'danger')->send();
     }
@@ -61,8 +100,9 @@ class ReelManagement extends Page
     public function addReel(ReelImporter $importer): void
     {
         $this->resetErrorBag();
+        if (! $userId = $this->profileId($this->profile, 'profile')) return;
         try {
-            $reel = $importer->addFromUrl(Str::limit($this->reelUrl, 2048, ''));
+            $reel = $importer->addFromUrl(Str::limit($this->reelUrl, 2048, ''), $userId);
         } catch (\RuntimeException $exception) {
             // Yalnız kendi iletilerimiz gösterilir (veritabanı hatası da RuntimeException'dan türer).
             $own = $exception::class === \RuntimeException::class;
@@ -96,7 +136,10 @@ class ReelManagement extends Page
             'clientSecret.required_if' => 'TikTok uygulamasının Client secret değerini girin.',
         ])->validate();
 
+        if (! $userId = $this->profileId($this->profile, 'profile')) return;
+
         $source = ReelSource::query()->create([
+            'user_id' => $userId,
             'platform' => $data['platform'],
             'handle' => $data['channel'],
             'access_token' => $this->platform === 'tiktok' ? null : ($data['accessToken'] ?: null),
@@ -104,6 +147,7 @@ class ReelManagement extends Page
             'client_secret' => $this->platform === 'tiktok' ? $data['clientSecret'] : null,
             'is_active' => true,
         ]);
+        $this->sourceProfiles[$source->id] = ltrim(trim($this->profile), '@');
         $this->reset('channel', 'accessToken', 'clientKey', 'clientSecret');
 
         if ($source->needsTikTokLogin()) {

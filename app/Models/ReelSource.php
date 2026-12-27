@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Reels'i otomatik çekilen kanal (YouTube, Instagram, Facebook, TikTok, X). */
 class ReelSource extends Model
 {
     protected $fillable = [
-        'platform', 'handle', 'external_id', 'access_token', 'refresh_token', 'client_key', 'client_secret',
+        'user_id', 'platform', 'handle', 'external_id', 'access_token', 'refresh_token', 'client_key', 'client_secret',
         'token_expires_at', 'cursor', 'is_active', 'last_fetched_at', 'last_error',
     ];
 
@@ -26,6 +27,12 @@ class ReelSource extends Model
             'token_expires_at' => 'datetime',
             'last_fetched_at' => 'datetime',
         ];
+    }
+
+    /** Reels'in altında adı ve fotoğrafı görünen Ografi üyesi. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function reels(): HasMany
