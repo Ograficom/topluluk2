@@ -401,7 +401,7 @@ function renderVideoFacade(el, onPlay) {
   button.className = "ografi-video-facade";
   button.setAttribute("aria-label", youtubeId ? "YouTube videosunu oynat" : "Videoyu oynat");
   if (poster) button.style.backgroundImage = `url("${poster.replace(/"/g, "%22")}")`;
-  button.innerHTML = '<span class="ografi-video-facade__btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg></span>';
+  button.innerHTML = '<span class="ografi-video-facade__btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5.96v12.08a1.2 1.2 0 0 0 1.83 1.02l9.73-6.04a1.2 1.2 0 0 0 0-2.04L7.83 4.94A1.2 1.2 0 0 0 6 5.96z"/></svg></span>';
   button.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
