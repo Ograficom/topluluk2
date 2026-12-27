@@ -9,9 +9,11 @@ use App\Models\ReelSource;
 use App\Models\User;
 use App\Services\ReelImporter;
 use App\Support\ReelLink;
+use App\Support\SchemaFeatures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -223,6 +225,20 @@ class ReelsTest extends TestCase
             ->assertSee('Elle eklenen')->assertSee('Kısa & öz aaaaaaaaaaa');
         $this->assertSame(2, Reel::query()->count());
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '169.254'));
+    }
+
+    public function test_pages_survive_missing_tables_and_an_admin_can_install_them(): void
+    {
+        Schema::dropIfExists('reels');
+        Schema::dropIfExists('reel_sources');
+        DB::table('migrations')->where('migration', '2026_12_27_080000_create_reels_tables')->delete();
+        SchemaFeatures::flush();
+
+        $this->get('/reels')->assertOk();
+        $this->artisan('reels:fetch')->assertSuccessful();
+        $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin/reels')->assertOk()->assertSee('Reels henüz kurulmadı');
+        Livewire::test(ReelManagement::class)->call('installTables')->assertSee('Kanaldan otomatik çek')->assertDontSee('Reels henüz kurulmadı');
+        SchemaFeatures::flush();
     }
 
     public function test_connection_errors_never_expose_the_token(): void

@@ -39,6 +39,15 @@
     </style>
 
     <div class="ra">
+        @unless ($this->ready())
+        <section class="ra-kart">
+            <header class="ra-bas">
+                <h3>Reels henüz kurulmadı</h3>
+                <p>Reels'in veritabanı tabloları sunucuda yok. Aşağıdaki düğme yalnız bu iki tabloyu oluşturur; mevcut verilere dokunmaz.</p>
+            </header>
+            <div class="ra-ic"><x-filament::button icon="heroicon-o-wrench-screwdriver" wire:click="installTables" wire:loading.attr="disabled">Şimdi kur</x-filament::button></div>
+        </section>
+        @else
         <section class="ra-kart">
             <header class="ra-bas">
                 <h3>Bağlantıyla reels ekle</h3>
@@ -145,5 +154,6 @@
             @endforelse
             @if ($list->hasPages())<div class="ra-ic">{{ $list->links() }}</div>@endif
         </section>
+        @endunless
     </div>
 </x-filament-panels::page>

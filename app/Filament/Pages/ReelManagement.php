@@ -9,6 +9,8 @@ use App\Support\ReelLink;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -35,13 +37,35 @@ class ReelManagement extends Page
     /** @var array<int,string> Kaynak bazında girilen yeni anahtarlar; kayıtlı anahtar tarayıcıya hiç gönderilmez. */
     public array $newTokens = [];
 
+    /** Sunucuda migration çalışmadıysa sayfa hata vermez; kurulum düğmesi gösterilir. */
+    public function ready(): bool
+    {
+        return Schema::hasTable('reel_sources') && Schema::hasTable('reels');
+    }
+
+    public function installTables(): void
+    {
+        try {
+            Artisan::call('migrate', ['--path' => 'database/migrations/2026_12_27_080000_create_reels_tables.php', '--force' => true]);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+        $ready = $this->ready();
+        Notification::make()->title($ready ? 'Reels kuruldu.' : 'Tablolar kurulamadı')
+            ->body($ready ? null : 'Sunucuda "php artisan migrate --force" komutunu çalıştırın. Ayrıntı: storage/logs/laravel.log')
+            ->status($ready ? 'success' : 'danger')->send();
+    }
+
     public function addReel(ReelImporter $importer): void
     {
         $this->resetErrorBag();
         try {
             $reel = $importer->addFromUrl(Str::limit($this->reelUrl, 2048, ''));
         } catch (\RuntimeException $exception) {
-            $this->addError('reelUrl', $exception->getMessage());
+            // Yalnız kendi iletilerimiz gösterilir (veritabanı hatası da RuntimeException'dan türer).
+            $own = $exception::class === \RuntimeException::class;
+            if (! $own) report($exception);
+            $this->addError('reelUrl', $own ? $exception->getMessage() : 'Reels kaydedilemedi. Biraz sonra yeniden deneyin.');
             return;
         }
         $this->reelUrl = '';
