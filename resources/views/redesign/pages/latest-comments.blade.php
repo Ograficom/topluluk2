@@ -12,15 +12,19 @@
                 ->mapWithKeys(fn ($r) => [$r->comment_id => \App\Support\Reactions::display($r->emoji)])->all()
             : [];
     @endphp
-    @include('r6.sayfa-basi', ['ikon' => 'messages-square', 'baslik' => 'Son yorumlar', 'aciklama' => 'Topluluktaki en yeni yorumlar.'])
-    @if (auth()->user()?->is_admin && $comments->isNotEmpty())
-        <form action="{{ route('comments.moderate') }}" method="POST" id="latest-comments-moderation-form" class="kart mod-b" style="border-radius:var(--r-card)">
-            @csrf
-            <label for="latest-comments-action">Seçili yorumlar:</label>
-            <span class="girdi"><select id="latest-comments-action" name="action" required><option value="">İşlem seç</option><option value="delete">Sil</option></select><x-redesign.icon name="chevron-down" class="ok" /></span>
-            <button class="mavi sag-d" type="submit">Uygula</button>
-        </form>
-    @endif
+    <section class="kart bas-k">
+        <div class="bk-ic"><h1>Son yorumlar</h1><p>Topluluktaki en yeni yorumlar.</p></div>
+        @if (auth()->user()?->is_admin && $comments->isNotEmpty())
+            <form action="{{ route('comments.moderate') }}" method="POST" id="latest-comments-moderation-form" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
+                @csrf
+                <label style="position:relative;display:flex;align-items:center;gap:10px">
+                    <span style="font:400 14px/20px var(--font);color:var(--muted);white-space:nowrap">Seçili yorumlar:</span>
+                    <span style="display:block;width:140px"><select id="latest-comments-action" name="action" required data-r6-secim><option value="">İşlem seç</option><option value="delete">Sil</option></select></span>
+                </label>
+                <button class="mavi" type="submit">Uygula</button>
+            </form>
+        @endif
+    </section>
     @if ($comments->isNotEmpty())
         <section class="kart yorumlar comments-tree-list">
             @foreach ($comments as $comment)

@@ -233,7 +233,7 @@ Route::get('/index.html', fn (\Illuminate\Http\Request $request) => redirect()->
 Route::get('/channels.html', fn (\Illuminate\Http\Request $request) => redirect()->route('channels.index', $request->query(), 301))->name('legacy.channels');
 Route::get('/channel/{channel:slug}', fn (\Illuminate\Http\Request $request, \App\Models\Channel $channel) => redirect()->route('channels.show', ['channel' => $channel->slug] + $request->query(), 301))->name('legacy.channel');
 Route::get('/last-posts.html', fn (\Illuminate\Http\Request $request) => redirect()->route('posts.latest', $request->query(), 301))->name('legacy.last-posts');
-Route::get('/last-comments.html', [CommunityController::class, 'latestComments'])->name('legacy.last-comments');
+Route::get('/last-comments.html', [CommunityController::class, 'latestComments'])->middleware('auth')->name('legacy.last-comments');
 Route::get('/rating-users.html', [MemberController::class, 'index'])->name('legacy.rating-users');
 Route::get('/favorites.html', fn () => redirect()->route('favorites.index'))->middleware('auth')->name('legacy.favorites');
 Route::get('/messenger.html', fn () => redirect()->route('messenger.index'))->middleware('auth')->name('legacy.messenger');
@@ -253,7 +253,7 @@ Route::get('/site-branding/logo', [SiteBrandingController::class, 'logo'])->name
 Route::get('/site-branding/favicon', [SiteBrandingController::class, 'favicon'])->name('site-branding.favicon');
 Route::get('/site-branding/share-image', [SiteBrandingController::class, 'shareImage'])->name('site-branding.share-image');
 Route::get('/last-posts', [CommunityController::class, 'latestPosts'])->name('posts.latest');
-Route::get('/last-comments', [CommunityController::class, 'latestComments'])->name('comments.latest');
+Route::get('/last-comments', [CommunityController::class, 'latestComments'])->middleware('auth')->name('comments.latest');
 Route::get('/tags', [CommunityController::class, 'tags'])->name('tags.index');
 Route::get('/tags/{tag}', [CommunityController::class, 'tag'])->where('tag', '.*')->name('tags.show');
 Route::get('/tags-catalog/{tag}', [CommunityController::class, 'tag'])->where('tag', '.*')->name('legacy.tag');

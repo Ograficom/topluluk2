@@ -1462,10 +1462,9 @@ class RepostFeedTest extends TestCase
             ->assertDontSee('Gizli bekleyen reklam')
             ->assertSee('Onaylı reklam görünür');
 
-        $this->get('/last-comments.html')
-            ->assertOk()
-            ->assertDontSee('Bekleyen reklamın gizli yorumu.')
-            ->assertSee('Onaylı reklamın yorumu.');
+        // Son yorumlar yalnızca üyelere açık; ziyaretçi girişe yönlenir.
+        $this->get('/last-comments.html')->assertRedirect(route('login'));
+        $this->get(route('comments.latest'))->assertRedirect(route('login'));
 
         $this->get(route('channels.show', $channel))
             ->assertOk()
@@ -1484,6 +1483,11 @@ class RepostFeedTest extends TestCase
             ->assertOk()
             ->assertDontSee('Gizli bekleyen reklam')
             ->assertDontSee('Bekleyen reklamın gizli yorumu.');
+
+        $this->actingAs($commenter)->get(route('comments.latest'))
+            ->assertOk()
+            ->assertDontSee('Bekleyen reklamın gizli yorumu.')
+            ->assertSee('Onaylı reklamın yorumu.');
 
         $this->get(route('posts.show', $pendingPost))->assertNotFound();
     }
