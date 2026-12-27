@@ -1,4 +1,4 @@
-{{-- Telefonun alt menüsü (dtf.ru gibi beş eşit hücre) ve yazma düğmesi. Form sayfaları, tasarımdaki gibi, yazma düğmesini
+{{-- Telefonun alt menüsü (dtf.ru gibi eşit hücreler) ve yazma düğmesi. Form sayfaları, tasarımdaki gibi, yazma düğmesini
      @section('r6-fab-yok', '1') ile kapatır. Oturum açıkken son hücrede kullanıcının fotoğrafı durur; dokununca dtf'deki gibi
      tam ekran hesap sayfası açılır (redesign.js, "hesap sayfası"; betik yoksa bağlantı profile gider). --}}
 @php($r6Me = auth()->user())
@@ -21,9 +21,10 @@
     @endif
 </nav>
 @else
-<nav class="alt-menu" aria-label="Ana gezinme">
+<nav class="alt-menu" aria-label="Ana gezinme" style="grid-template-columns:repeat(6,1fr)">
     <a href="{{ route('posts.index') }}" @class(['aktif' => request()->routeIs('posts.index', 'legacy.home')]) aria-label="Ana sayfa"><x-redesign.icon name="house" /></a>
     <a href="{{ route('channels.index') }}" @class(['aktif' => request()->routeIs('channels.*', 'tags.*', 'members.index')]) aria-label="Keşfet"><x-redesign.icon name="search" /></a>
+    <a href="{{ route('reels.index') }}" @class(['aktif' => request()->routeIs('reels.index')]) aria-label="Reels"><x-redesign.icon name="square-play" /></a>
     <a href="{{ $r6Me ? route('notifications.index') : route('login') }}" @class(['aktif' => request()->routeIs('notifications.*')]) aria-label="Bildirimler">
         <x-redesign.icon name="bell" />
         @if ($r6Me && ($unreadNotificationCount ?? 0) > 0)<i class="nokta" data-notification-dot></i>@endif
