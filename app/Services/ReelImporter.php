@@ -10,13 +10,14 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
 /**
  * Reels'i sosyal medya kanallarından çeker ve tek bağlantıyla ekler.
- * YouTube herkese açık akıştan okunur; ötekiler platformun resmî API'sini ve yöneticinin girdiği erişim anahtarını kullanır.
+ * YouTube anahtarla ya da herkese açık akıştan okunur; ötekiler platformun resmî API'sini ve yöneticinin girdiği erişim anahtarını kullanır.
  */
 class ReelImporter
 {
@@ -141,16 +142,25 @@ class ReelImporter
         return $isNew;
     }
 
-    /* ---------- YouTube: kanalın Shorts akışı (anahtar gerekmez) ---------- */
+    /* ---------- YouTube: kanalın Shorts akışı. Anahtar varsa resmî API, yoksa sık kesilen herkese açık akış ---------- */
     private function youtube(ReelSource $source): array
     {
         if (blank($source->external_id)) {
-            $source->external_id = $this->youtubeChannelId($source->handle);
+            $source->external_id = filled($source->access_token) && ! str_starts_with($source->handle, 'UC')
+                ? $this->youtubeApiChannelId($source) : $this->youtubeChannelId($source->handle);
         }
+        if (filled($source->access_token)) return $this->youtubeApi($source);
+
         // UC… kanalının Shorts listesi UUSH… kimliğiyle yayınlanır.
-        $response = $this->http()->get('https://www.youtube.com/feeds/videos.xml', ['playlist_id' => 'UUSH'.substr($source->external_id, 2)]);
-        if ($response->status() === 404) throw new RuntimeException('Kanalın Shorts akışı bulunamadı. Kanalda Shorts olmayabilir ya da YouTube akışı geçici olarak vermiyor.');
-        if (! $response->successful()) throw new RuntimeException('YouTube HTTP '.$response->status().' yanıtı döndürdü.');
+        for ($attempt = 1; ; $attempt++) {
+            $response = $this->http()->get('https://www.youtube.com/feeds/videos.xml', ['playlist_id' => 'UUSH'.substr($source->external_id, 2)]);
+            if ($response->successful()) break;
+            if ($attempt === 3) {
+                throw new RuntimeException('YouTube\'un anahtarsız akışı şu an yanıt vermiyor (HTTP '.$response->status().'). 15 dakikada bir yeniden denenecek. Kesintisiz çalışması için YouTube API anahtarı girin.'
+                    .($response->status() === 404 ? ' Kanalda hiç Shorts yoksa da bu hata görünür.' : ''));
+            }
+            Sleep::for($attempt)->seconds();
+        }
 
         $previous = libxml_use_internal_errors(true);
         try {
@@ -176,18 +186,65 @@ class ReelImporter
         return $items;
     }
 
+    private function youtubeApi(ReelSource $source): array
+    {
+        $data = $this->youtubeGet($source, 'playlistItems', ['part' => 'snippet,contentDetails', 'playlistId' => 'UUSH'.substr($source->external_id, 2), 'maxResults' => 15]);
+
+        return array_map(fn (array $item) => [
+            'url' => 'https://www.youtube.com/shorts/'.data_get($item, 'contentDetails.videoId', ''),
+            'title' => data_get($item, 'snippet.title'),
+            'author' => data_get($item, 'snippet.videoOwnerChannelTitle') ?? data_get($item, 'snippet.channelTitle'),
+            'thumbnail' => data_get($item, 'snippet.thumbnails.high.url'),
+            'published_at' => data_get($item, 'contentDetails.videoPublishedAt'),
+        ], $data['items'] ?? []);
+    }
+
+    private function youtubeApiChannelId(ReelSource $source): string
+    {
+        // Eski /c/ adresleri API'de aranamaz; onların kimliği kanal sayfasından okunur.
+        if (str_starts_with($source->handle, 'c/')) return $this->youtubeChannelId($source->handle);
+        $query = str_starts_with($source->handle, 'user/') ? ['forUsername' => substr($source->handle, 5)] : ['forHandle' => $source->handle];
+
+        return $this->youtubeGet($source, 'channels', ['part' => 'id'] + $query)['items'][0]['id']
+            ?? throw new RuntimeException('YouTube kanalı bulunamadı. Kanal adresini kontrol edin.');
+    }
+
+    private function youtubeGet(ReelSource $source, string $path, array $query): array
+    {
+        $response = $this->http()->withHeaders(['X-Goog-Api-Key' => $this->token($source)])->get('https://www.googleapis.com/youtube/v3/'.$path, $query);
+        if ($response->status() === 404) throw new RuntimeException('Bu kanalda Shorts bulunamadı.');
+        if (! $response->successful()) throw new RuntimeException('YouTube API: '.Str::limit($this->text(strip_tags((string) $response->json('error.message'))) ?: 'HTTP '.$response->status(), 300));
+
+        return $response->json() ?? [];
+    }
+
     private function youtubeChannelId(string $handle): string
     {
         if (preg_match('/\AUC[\w-]{22}\z/', $handle)) return $handle;
 
-        $path = implode('/', array_map('rawurlencode', explode('/', $handle)));
-        $response = $this->http()->withHeaders(['Accept-Language' => 'tr,en;q=0.8'])->get('https://www.youtube.com/'.str_replace('%40', '@', $path));
+        $url = 'https://www.youtube.com/'.str_replace('%40', '@', implode('/', array_map('rawurlencode', explode('/', $handle))));
+        for ($step = 0; $step < 4; $step++) {
+            // Avrupa'daki sunuculara YouTube önce çerez onayı sayfası açar. SOCS=CAI, isteğe bağlı çerezleri reddeden tercihtir.
+            $response = $this->http()->withHeaders(['Accept-Language' => 'tr,en;q=0.8', 'Cookie' => 'SOCS=CAI'])->get($url);
+            if (! $response->redirect()) break;
+            $location = (string) $response->header('Location');
+            if (str_starts_with($location, '/') && ! str_starts_with($location, '//')) $location = 'https://www.youtube.com'.$location;
+            if (! str_starts_with($location, 'https://www.youtube.com/')) break;
+            $url = $location;
+        }
         if ($response->status() === 404) throw new RuntimeException('YouTube kanalı bulunamadı. Kanal adresini kontrol edin.');
-        foreach (['~"externalId":"(UC[\w-]{22})"~', '~<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]{22})"~'] as $pattern) {
+        // Sayfada önerilen başka kanalların kimlikleri de geçer; yalnız kanalın kendisini anlatan alanlara bakılır.
+        foreach ([
+            '~"externalId":"(UC[\w-]{22})"~',
+            '~<link[^>]+rel="canonical"[^>]+/channel/(UC[\w-]{22})"~',
+            '~<meta[^>]+property="og:url"[^>]+/channel/(UC[\w-]{22})"~',
+            '~<meta[^>]+itemprop="(?:identifier|channelId)"[^>]+content="(UC[\w-]{22})"~',
+            '~feeds/videos\.xml\?channel_id=(UC[\w-]{22})~',
+        ] as $pattern) {
             if (preg_match($pattern, $response->body(), $match)) return $match[1];
         }
 
-        throw new RuntimeException('YouTube kanal kimliği okunamadı. Kanalı youtube.com/channel/UC… biçimindeki adresiyle ekleyin.');
+        throw new RuntimeException('YouTube, kanal kimliğini sunucuya vermedi (HTTP '.$response->status().'). YouTube API anahtarını ya da kanal kimliğini (UC…) aşağıya girin.');
     }
 
     /* ---------- Instagram: işletme/içerik üreticisi hesapları (Graph API) ---------- */

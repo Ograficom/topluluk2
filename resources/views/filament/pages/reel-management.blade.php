@@ -75,6 +75,8 @@
                     <label><span>Kanal adresi ya da kullanıcı adı</span><input type="text" wire:model="channel" maxlength="300" required placeholder="{{ $platform === 'youtube' ? 'https://www.youtube.com/@kanal' : '@kullaniciadi' }}"></label>
                     @if (in_array($platform, ['instagram', 'facebook', 'x'], true))
                         <label><span>{{ $platform === 'x' ? 'Bearer token' : 'Erişim anahtarı (access token)' }}</span><input type="password" wire:model="accessToken" maxlength="2000" autocomplete="off" required></label>
+                    @elseif ($platform === 'youtube')
+                        <label><span>API anahtarı (isteğe bağlı, önerilir)</span><input type="password" wire:model="accessToken" maxlength="2000" autocomplete="off"></label>
                     @elseif ($platform === 'tiktok')
                         <label><span>Client key</span><input type="text" wire:model="clientKey" maxlength="200" autocomplete="off" required></label>
                         <label><span>Client secret</span><input type="password" wire:model="clientSecret" maxlength="200" autocomplete="off" required></label>
@@ -85,7 +87,7 @@
                 <div class="ra-not">
                     @switch($platform)
                         @case('youtube')
-                            Anahtar gerekmez. Kanalın en yeni 15 Shorts videosu gelir.
+                            Kanalın en yeni 15 Shorts videosu gelir. Anahtarsız da çalışır, ama YouTube'un anahtarsız akışı sık kesilir. Kesintisiz çalışması için Google Cloud Console'da YouTube Data API v3'ü açıp ücretsiz bir API anahtarı oluşturun.
                             @break
                         @case('instagram')
                             Meta uygulamanızdan alınan anahtar gerekir. Instagram ile giriş anahtarı (IG…) yalnız kendi hesabınızı okur; Facebook ile giriş anahtarı, sayfanıza bağlı işletme hesabı üzerinden başka işletme/içerik üreticisi hesaplarını da okuyabilir.
@@ -118,9 +120,16 @@
                         <x-filament::button size="sm" color="gray" wire:click="toggleSource({{ $source->id }})">{{ $source->is_active ? 'Duraklat' : 'Etkinleştir' }}</x-filament::button>
                         <x-filament::button size="sm" color="danger" wire:click="deleteSource({{ $source->id }})" wire:confirm="Kanal ve ondan gelen {{ $source->reels_count }} reels kalıcı olarak silinecek. Emin misiniz?">Sil</x-filament::button>
                     </div>
-                    @if ($source->last_error && in_array($source->platform, ['instagram', 'facebook', 'x'], true))
+                    @if ($source->platform === 'youtube' && $source->last_error && blank($source->external_id))
+                        <form class="ra-anahtar" wire:submit="saveChannelId({{ $source->id }})">
+                            <input type="text" wire:model="channelIds.{{ $source->id }}" maxlength="200" autocomplete="off" placeholder="Kanal kimliği (UC…)" aria-label="Kanal kimliği">
+                            <x-filament::button size="sm" color="gray" type="submit">Kaydet</x-filament::button>
+                        </form>
+                        @error('channelIds.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
+                    @endif
+                    @if ($source->last_error && in_array($source->platform, ['youtube', 'instagram', 'facebook', 'x'], true))
                         <form class="ra-anahtar" wire:submit="saveToken({{ $source->id }})">
-                            <input type="password" wire:model="newTokens.{{ $source->id }}" maxlength="2000" autocomplete="off" placeholder="Yeni erişim anahtarı" aria-label="Yeni erişim anahtarı">
+                            <input type="password" wire:model="newTokens.{{ $source->id }}" maxlength="2000" autocomplete="off" placeholder="{{ $source->platform === 'youtube' ? 'YouTube API anahtarı' : 'Yeni erişim anahtarı' }}" aria-label="Erişim anahtarı">
                             <x-filament::button size="sm" color="gray" type="submit">Kaydet</x-filament::button>
                         </form>
                         @error('newTokens.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror

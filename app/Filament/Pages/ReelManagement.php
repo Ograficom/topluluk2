@@ -36,6 +36,8 @@ class ReelManagement extends Page
     public string $clientSecret = '';
     /** @var array<int,string> Kaynak bazında girilen yeni anahtarlar; kayıtlı anahtar tarayıcıya hiç gönderilmez. */
     public array $newTokens = [];
+    /** @var array<int,string> Otomatik bulunamayan YouTube kanal kimlikleri. */
+    public array $channelIds = [];
 
     /** Sunucuda migration çalışmadıysa sayfa hata vermez; kurulum düğmesi gösterilir. */
     public function ready(): bool
@@ -97,7 +99,7 @@ class ReelManagement extends Page
         $source = ReelSource::query()->create([
             'platform' => $data['platform'],
             'handle' => $data['channel'],
-            'access_token' => $needsToken ? $data['accessToken'] : null,
+            'access_token' => $this->platform === 'tiktok' ? null : ($data['accessToken'] ?: null),
             'client_key' => $this->platform === 'tiktok' ? $data['clientKey'] : null,
             'client_secret' => $this->platform === 'tiktok' ? $data['clientSecret'] : null,
             'is_active' => true,
@@ -128,6 +130,19 @@ class ReelManagement extends Page
         $source->forceFill(['access_token' => $token, 'token_expires_at' => null])->save();
         unset($this->newTokens[$id]);
         $this->fetch($source, $importer, 'Anahtar kaydedildi');
+    }
+
+    public function saveChannelId(int $id, ReelImporter $importer): void
+    {
+        $this->resetErrorBag();
+        if (! preg_match('~(?:\A|/channel/)(UC[\w-]{22})(?![\w-])~', trim((string) ($this->channelIds[$id] ?? '')), $match)) {
+            $this->addError('channelIds.'.$id, 'Kanal kimliği UC ile başlar ve 24 karakterdir.');
+            return;
+        }
+        $source = ReelSource::query()->where('platform', 'youtube')->findOrFail($id);
+        $source->update(['external_id' => $match[1]]);
+        unset($this->channelIds[$id]);
+        $this->fetch($source, $importer, 'Kanal kimliği kaydedildi');
     }
 
     public function toggleSource(int $id): void

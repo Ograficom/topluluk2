@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Sleep;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -27,6 +28,7 @@ class ReelsTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        Sleep::fake();
     }
 
     private function makePost(array $attributes = []): Post
@@ -125,6 +127,56 @@ class ReelsTest extends TestCase
         $this->artisan('reels:fetch')->assertSuccessful();
         $this->assertSame(3, Reel::query()->count());
         $this->assertFalse(Reel::query()->where('external_id', 'aaaaaaaaaaa')->first()->is_active);
+    }
+
+    public function test_youtube_consent_page_is_declined_and_the_channel_id_can_be_entered_by_hand(): void
+    {
+        Http::fake([
+            'www.youtube.com/@Kanal' => fn ($request) => $request->hasHeader('Cookie', 'SOCS=CAI')
+                ? Http::response('', 303, ['Location' => '/@kanal'])
+                : Http::response('', 302, ['Location' => 'https://consent.youtube.com/m?continue=x']),
+            'www.youtube.com/@kanal' => Http::response('<link rel="canonical" href="https://www.youtube.com/channel/'.self::CHANNEL.'">'),
+            'www.youtube.com/@engelli' => Http::response('', 302, ['Location' => 'https://consent.youtube.com/m?continue=x']),
+            'www.youtube.com/feeds/videos.xml*' => Http::response($this->youtubeFeed('aaaaaaaaaaa')),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@Kanal']);
+        app(ReelImporter::class)->fetchSource($source);
+        $this->assertSame(self::CHANNEL, $source->fresh()->external_id);
+
+        $blocked = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@engelli']);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Livewire::test(ReelManagement::class)->call('refreshSource', $blocked->id)->assertSee('Kanal kimliği (UC…)')
+            ->set('channelIds.'.$blocked->id, 'yanlış')->call('saveChannelId', $blocked->id)->assertHasErrors('channelIds.'.$blocked->id)
+            ->set('channelIds.'.$blocked->id, self::CHANNEL)->call('saveChannelId', $blocked->id)->assertHasNoErrors()->assertDontSee('Kanal kimliği (UC…)');
+        $this->assertNull($blocked->fresh()->last_error);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'consent.youtube.com'));
+    }
+
+    public function test_youtube_feed_is_retried_and_an_api_key_bypasses_outages(): void
+    {
+        Http::fake([
+            'www.youtube.com/feeds/videos.xml*' => Http::sequence()->push('', 503)->push($this->youtubeFeed('aaaaaaaaaaa'))->whenEmpty(Http::response('', 503)),
+            'www.googleapis.com/youtube/v3/channels*' => Http::response(['items' => [['id' => self::CHANNEL]]]),
+            'www.googleapis.com/youtube/v3/playlistItems*' => Http::response(['items' => [[
+                'snippet' => ['title' => 'API videosu', 'channelTitle' => 'Kanal', 'thumbnails' => ['high' => ['url' => 'https://i.ytimg.com/vi/bbbbbbbbbbb/hqdefault.jpg']]],
+                'contentDetails' => ['videoId' => 'bbbbbbbbbbb', 'videoPublishedAt' => '2026-12-20T10:00:00Z'],
+            ]]]),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'youtube', 'handle' => self::CHANNEL]);
+        $this->assertSame(1, app(ReelImporter::class)->fetchSource($source));
+        try {
+            app(ReelImporter::class)->fetchSource($source);
+            $this->fail('503 bekleniyordu.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('HTTP 503', $exception->getMessage());
+        }
+
+        $failing = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@kanal', 'last_error' => 'x']);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Livewire::test(ReelManagement::class)->assertSee('YouTube API anahtarı')
+            ->set('newTokens.'.$failing->id, 'AIzaGizli')->call('saveToken', $failing->id)->assertHasNoErrors()->assertDontSee('AIzaGizli');
+        $this->assertSame('API videosu', Reel::query()->where('external_id', 'bbbbbbbbbbb')->value('title'));
+        Http::assertSent(fn ($request) => ($request->data()['forHandle'] ?? null) === '@kanal' && $request->hasHeader('X-Goog-Api-Key', 'AIzaGizli') && ! str_contains($request->url(), 'AIza'));
     }
 
     public function test_instagram_reads_own_and_other_business_accounts(): void
