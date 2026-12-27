@@ -96,6 +96,19 @@ class ReelsTest extends TestCase
         $this->assertSame(4, substr_count($response->getContent(), 'data-reel="'));
     }
 
+    public function test_likes_and_follow_state_are_shown_to_the_viewer(): void
+    {
+        $post = $this->makePost(['video_path' => 'posts/videos/a.mp4']);
+        $viewer = User::factory()->create();
+        $this->getJson('/reels')->assertOk()->assertJsonPath('html', fn (string $html) => str_contains($html, 'Beğenmek için giriş yap') && ! str_contains($html, 'data-reel-begen'));
+        $this->actingAs($viewer)->postJson(route('posts.reactions.store', ['post' => $post, 'type' => 'like']))->assertOk()->assertJson(['reaction' => 'like', 'likes' => 1]);
+        $viewer->following()->attach($post->user_id);
+        $html = $this->getJson('/reels')->assertOk()->json('html');
+        $this->assertMatchesRegularExpression('/data-reel-begen="[^"]+" aria-pressed="true"/', $html);
+        $this->assertStringContainsString('<small data-sayi="1">1</small>', $html);
+        $this->assertStringContainsString('Abonesin</span>', $html);
+    }
+
     public function test_pagination_has_no_gaps_and_a_shared_reel_opens_first(): void
     {
         foreach (range(1, 11) as $i) Reel::query()->create(['platform' => 'x', 'external_id' => (string) (100000 + $i), 'url' => 'https://x.com/i/status/'.(100000 + $i), 'title' => 'R'.$i, 'published_at' => now()->subMinutes($i)]);

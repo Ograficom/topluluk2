@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Post;
+use App\Models\PostReaction;
 use App\Models\Reel;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,7 +44,8 @@ final class ReelFeed
     private static function load(?User $viewer, Collection $rows): Collection
     {
         $ids = fn (string $type) => $rows->filter(fn ($row) => $row[0] === $type)->pluck(1);
-        $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with('user')->withCount('comments')->whereKey($ids('post'))->get()->keyBy('id');
+        $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with(['user', 'channel'])->withCount(['comments', 'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE)])
+            ->when($viewer, fn (Builder $query) => $query->withExists(['reactions as viewer_liked' => fn (Builder $q) => $q->where('user_id', $viewer->id)->where('type', PostReaction::LIKE)]))->whereKey($ids('post'))->get()->keyBy('id');
         $reels = $ids('reel')->isEmpty() || ! SchemaFeatures::has('reels', 'id') ? collect()
             : Reel::query()->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
 
@@ -83,12 +85,16 @@ final class ReelFeed
             'poster' => $poster ?? $player['thumbnail'] ?? null,
             'url' => route('posts.show', $post),
             'comments' => $post->comments_count,
+            'likes' => (int) $post->likes_count,
+            'liked' => (bool) ($post->viewer_liked ?? false),
+            'like_url' => route('posts.reactions.store', ['post' => $post, 'type' => 'like']),
+            'place' => $post->channel?->name,
         ];
     }
 
     private static function postPlayer(Post $post): ?array
     {
-        if (filled($post->video_path)) return ['platform' => null, 'video' => asset('storage/'.$post->video_path), 'embed' => null];
+        if (filled($post->video_path)) return ['platform' => null, 'video' => asset('storage/'.$post->video_path), 'embed' => null, 'landscape' => false];
 
         $links = array_filter([$post->video_url]);
         if ($links === []) {
@@ -100,12 +106,14 @@ final class ReelFeed
         foreach ($links as $url) {
             if ($link = ReelLink::parse($url)) {
                 return [
+                    // Yazılardaki YouTube videoları, Shorts bağlantısı değilse yataydır; dosyaların oranını oynatıcı kendisi okur.
+                    'landscape' => $link['platform'] === 'youtube' && ! str_contains($url, '/shorts/'),
                     'platform' => $link['platform'], 'video' => null, 'embed' => ReelLink::embedUrl($link['platform'], $link['id'], $link['url']),
                     'thumbnail' => $link['platform'] === 'youtube' ? 'https://i.ytimg.com/vi/'.$link['id'].'/hqdefault.jpg' : null,
                 ];
             }
             if (str_starts_with($url, 'https://') && preg_match('/\.(?:mp4|webm|mov|m4v|ogv)\z/i', (string) parse_url($url, PHP_URL_PATH))) {
-                return ['platform' => null, 'video' => $url, 'embed' => null];
+                return ['platform' => null, 'video' => $url, 'embed' => null, 'landscape' => false];
             }
         }
 
@@ -126,6 +134,11 @@ final class ReelFeed
             'poster' => $reel->thumbnail_url,
             'url' => $reel->url,
             'comments' => null,
+            'likes' => null,
+            'liked' => false,
+            'like_url' => null,
+            'place' => ReelLink::PLATFORMS[$reel->platform] ?? null,
+            'landscape' => false,
         ];
     }
 }

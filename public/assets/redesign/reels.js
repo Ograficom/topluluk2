@@ -63,8 +63,15 @@
     video.addEventListener('error', () => {
       delete reel.dataset.video;
       video.remove();
-      if (reel === active) mountFrame(reel);
+      if (reel === active) { mountFrame(reel); syncSound(); }
     }, { once: true });
+    // Kutu videonun gerçek oranına uyar; düğmeler videonun hemen yanında durur.
+    video.addEventListener('loadedmetadata', () => {
+      if (!video.videoWidth) return;
+      const ratio = video.videoWidth / video.videoHeight;
+      reel.style.setProperty('--oran', ratio.toFixed(4));
+      reel.classList.toggle('yatay', ratio > 1);
+    });
     video.addEventListener('click', () => {
       if (video.paused) play(reel, video);
       else { video.pause(); pauseMark(reel, true); }
@@ -76,10 +83,10 @@
   const syncSound = () => {
     const video = active && player(active);
     const on = video?.tagName === 'VIDEO' ? !video.muted : sound;
-    list.querySelectorAll('[data-reel-ses]').forEach(button => {
-      button.setAttribute('aria-pressed', String(on));
-      button.setAttribute('aria-label', on ? 'Sesi kapat' : 'Sesi aç');
-    });
+    const button = root.querySelector('[data-reel-ses]');
+    button.hidden = !video || (video.tagName === 'IFRAME' && !['youtube', 'tiktok', 'facebook'].includes(active.dataset.tur));
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', on ? 'Sesi kapat' : 'Sesi aç');
   };
 
   const stop = reel => {
@@ -156,7 +163,48 @@
     syncSound();
   };
 
+  const like = async button => {
+    if (button.disabled) return;
+    const count = button.querySelector('small');
+    const apply = (on, total) => {
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', on ? 'Beğeniyi geri al' : 'Beğen');
+      count.dataset.sayi = total;
+      count.textContent = total > 0 ? new Intl.NumberFormat('tr-TR').format(total) : '';
+    };
+    const was = button.getAttribute('aria-pressed') === 'true';
+    const total = Number(count.dataset.sayi) || 0;
+    apply(!was, Math.max(0, total + (was ? -1 : 1)));
+    button.disabled = true;
+    try {
+      const response = await fetch(button.dataset.reelBegen, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+      });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      apply(data.reaction === 'like', Number(data.likes) || 0);
+    } catch (_) {
+      apply(was, total);
+      toast('error', 'Beğeni kaydedilemedi.');
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  // Geldiği Ografi sayfasına döner; dışarıdan gelindiyse bağlantı ana sayfaya gider.
+  const close = event => {
+    if (!document.referrer.startsWith(location.origin + '/') || history.length < 2) return false;
+    event.preventDefault();
+    history.back();
+    return true;
+  };
+
   root.addEventListener('click', async event => {
+    const heart = event.target.closest('button[data-reel-begen]');
+    if (heart) return like(heart);
+    const exit = event.target.closest('[data-reels-kapat]');
+    if (exit) return close(event);
     const step = event.target.closest('[data-reels-git]');
     if (step) return go(Number(step.dataset.reelsGit));
     if (event.target.closest('[data-reel-ses]')) return toggleSound();
@@ -176,6 +224,7 @@
     if (event.target.closest?.('input,textarea,select,[contenteditable],[role=dialog],[role=menu]')) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); go(event.key === 'ArrowDown' ? 1 : -1); }
     else if (event.key === 'm') toggleSound();
+    else if (event.key === 'Escape' && !close(event)) location.href = root.querySelector('[data-reels-kapat]').href;
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -185,5 +234,7 @@
     else if (!stage(active).querySelector('.reel-dur')) play(active, video);
   });
 
+  // Akış tam ekrandır: arkada kalan menüler klavyeyle gezilmesin.
+  document.querySelectorAll('.ust,.sol,.sag,.alt-menu').forEach(part => { part.inert = true; });
   reels().forEach(reel => observer.observe(reel));
 })();
