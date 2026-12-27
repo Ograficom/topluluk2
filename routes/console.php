@@ -28,6 +28,14 @@ Schedule::command('rss:fetch')
     ->appendOutputTo(storage_path('logs/rss-schedule.log'))
     ->onFailure(fn () => logger()->warning('RSS scheduled refresh failed; see rss-schedule.log.'));
 
+// Reels: bağlı sosyal medya kanallarındaki yeni videolar (Yönetim > Reels).
+Schedule::command('reels:fetch')
+    ->everyFifteenMinutes()
+    ->name('reels-fetch')
+    ->withoutOverlapping(30)
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/reels-schedule.log'));
+
 // Koleksiyon: biten ayın yazar ve yorumcu rozetleri (bir kez), yıl rozetleri ve seriler.
 Schedule::command('koleksiyon:dagit')
     ->dailyAt('00:20')

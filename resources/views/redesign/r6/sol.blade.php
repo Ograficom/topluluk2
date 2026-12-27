@@ -19,6 +19,7 @@
         <a href="{{ route('posts.index', ['sort' => 'popular']) }}" @class(['aktif' => $r6Feed && $r6Sort === 'popular']) @if ($r6Feed && $r6Sort === 'popular') aria-current="page" @endif><x-redesign.icon name="flame" /><span>Popüler</span></a>
         <a href="{{ route('posts.index', array_filter(['sort' => $r6YeniSort])) }}" @class(['aktif' => $r6Feed && ! in_array($r6Sort, ['popular', 'views'], true)]) @if ($r6Feed && ! in_array($r6Sort, ['popular', 'views'], true)) aria-current="page" @endif><x-redesign.icon name="clock" /><span>Yeni</span></a>
         <a href="{{ route('channels.index') }}" @class(['aktif' => request()->routeIs('channels.index', 'legacy.channels')])><x-redesign.icon name="compass" /><span>Keşfet</span></a>
+        <a href="{{ route('reels.index') }}" @class(['aktif' => request()->routeIs('reels.index')]) @if (request()->routeIs('reels.index')) aria-current="page" @endif><x-redesign.icon name="square-play" /><span>Reels</span></a>
         @auth
         <a href="{{ route('community.following') }}" @class(['aktif' => request()->routeIs('community.following')])><x-redesign.icon name="users" /><span>Abonelikler</span></a>
         @endauth

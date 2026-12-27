@@ -67,6 +67,7 @@
     <div class="tel-sekme" role="navigation" aria-label="Akış">
         <a href="{{ route('posts.index', ['sort' => 'popular']) }}" @class(['aktif' => $sort === 'popular'])>Popüler</a>
         <a href="{{ route('posts.index', array_filter(['sort' => $r6YeniSort])) }}" @class(['aktif' => $sort === 'latest']) data-r6-latest-tab>Yeni<span class="r6-latest-dot" hidden aria-label="Yeni paylaşım var"></span></a>
+        <a href="{{ route('reels.index') }}">Reels</a>
         @auth
             <a href="{{ route('community.following') }}">Abonelikler</a>
         @endauth

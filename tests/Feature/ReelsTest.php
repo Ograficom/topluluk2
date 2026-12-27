@@ -1,0 +1,235 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\ReelManagement;
+use App\Models\Post;
+use App\Models\Reel;
+use App\Models\ReelSource;
+use App\Models\User;
+use App\Services\ReelImporter;
+use App\Support\ReelLink;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class ReelsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const CHANNEL = 'UCabcdefghijklmnopqrstuv';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+    }
+
+    private function makePost(array $attributes = []): Post
+    {
+        static $n = 0;
+        $n++;
+
+        return Post::query()->create($attributes + [
+            'user_id' => User::factory()->create()->id, 'title' => 'Videolu yazı '.$n, 'slug' => 'videolu-yazi-'.$n, 'excerpt' => 'özet', 'body' => '{"blocks":[]}',
+            'is_published' => true, 'published_at' => now()->subHour(),
+        ]);
+    }
+
+    private function youtubeFeed(string ...$ids): string
+    {
+        $entries = implode('', array_map(fn ($id) => '<entry><yt:videoId>'.$id.'</yt:videoId><title>Kısa &amp; öz '.$id.'</title><author><name>Örnek Kanal</name></author><published>2026-12-20T10:00:00+00:00</published></entry>', $ids));
+
+        return '<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">'.$entries.'</feed>';
+    }
+
+    public function test_links_are_recognised_and_other_hosts_are_rejected(): void
+    {
+        foreach ([
+            'https://www.youtube.com/shorts/abcdefghijk?feature=share' => ['youtube', 'abcdefghijk'],
+            'https://youtu.be/abcdefghijk' => ['youtube', 'abcdefghijk'],
+            'https://m.youtube.com/watch?v=abcdefghijk' => ['youtube', 'abcdefghijk'],
+            'https://www.instagram.com/biri/reel/DAbc_12-x/' => ['instagram', 'DAbc_12-x'],
+            'https://www.tiktok.com/@biri.1/video/7080213458555737986?x=1' => ['tiktok', '7080213458555737986'],
+            'https://twitter.com/biri/status/1790000000000000000' => ['x', '1790000000000000000'],
+            'https://www.facebook.com/reel/123456789012' => ['facebook', '123456789012'],
+            'https://www.facebook.com/watch/?v=123456789012' => ['facebook', '123456789012'],
+        ] as $url => [$platform, $id]) {
+            $link = ReelLink::parse($url);
+            $this->assertSame([$platform, $id], [$link['platform'] ?? null, $link['id'] ?? null], $url);
+        }
+        foreach (['https://youtube.com.kotu.site/shorts/abcdefghijk', 'http://127.0.0.1/shorts/abcdefghijk', 'javascript:alert(1)', 'https://www.instagram.com/biri/', ''] as $url) {
+            $this->assertNull(ReelLink::parse($url), $url);
+        }
+        $this->assertSame(self::CHANNEL, ReelImporter::normalizeHandle('youtube', 'https://www.youtube.com/channel/'.self::CHANNEL));
+        $this->assertSame('@kanal', ReelImporter::normalizeHandle('youtube', 'https://www.youtube.com/@kanal/shorts'));
+        $this->assertSame('biri', ReelImporter::normalizeHandle('instagram', '@biri'));
+        $this->assertNull(ReelImporter::normalizeHandle('instagram', 'https://www.youtube.com/@kanal'));
+        $this->assertNull(ReelImporter::normalizeHandle('instagram', 'biri){id}'));
+    }
+
+    public function test_feed_mixes_site_videos_with_imported_reels_and_hides_restricted_posts(): void
+    {
+        $this->makePost(['title' => 'Yüklenen video', 'video_path' => 'posts/videos/a.mp4']);
+        $this->makePost(['title' => 'YouTube yazısı', 'video_url' => 'https://youtu.be/abcdefghijk']);
+        $this->makePost(['title' => 'Gömülü video', 'body' => json_encode(['blocks' => [['type' => 'embed', 'data' => ['source' => 'https://www.tiktok.com/@a/video/7080213458555737986']]]], JSON_UNESCAPED_SLASHES)]);
+        $this->makePost(['title' => 'Videosuz yazı']);
+        $this->makePost(['title' => 'Yetişkin video', 'video_path' => 'posts/videos/b.mp4', 'is_adult' => true]);
+        $this->makePost(['title' => 'Taslak video', 'video_path' => 'posts/videos/c.mp4', 'is_published' => false]);
+        $this->makePost(['title' => 'Arkadaşlara video', 'video_path' => 'posts/videos/d.mp4'])->forceFill(['audience' => 'friends'])->save();
+        $this->makePost(['title' => 'Pro video', 'video_path' => 'posts/videos/e.mp4'])->forceFill(['is_pro_only' => true])->save();
+        Reel::query()->create(['platform' => 'instagram', 'external_id' => 'DAbc123', 'url' => 'https://www.instagram.com/reel/DAbc123/', 'title' => 'Dışarıdan reels', 'published_at' => now()]);
+        Reel::query()->create(['platform' => 'instagram', 'external_id' => 'DGizli', 'url' => 'https://www.instagram.com/reel/DGizli/', 'title' => 'Gizli reels', 'published_at' => now(), 'is_active' => false]);
+
+        $response = $this->get('/reels')->assertOk()
+            ->assertSeeInOrder(['Dışarıdan reels'])->assertSee('Yüklenen video')->assertSee('YouTube yazısı')->assertSee('Gömülü video')
+            ->assertSee('youtube-nocookie.com/embed/abcdefghijk', false)->assertSee('tiktok.com/player/v1/7080213458555737986', false);
+        // Kenar kutuları yazı başlıklarını ayrıca listeler; yalnız akışın kendisine bakılır.
+        $html = $this->getJson('/reels')->assertOk()->json('html');
+        foreach (['Videosuz yazı', 'Yetişkin video', 'Taslak video', 'Arkadaşlara video', 'Pro video', 'Gizli reels'] as $hidden) $this->assertStringNotContainsString($hidden, $html);
+        $this->assertSame(4, substr_count($response->getContent(), 'data-reel="'));
+    }
+
+    public function test_pagination_has_no_gaps_and_a_shared_reel_opens_first(): void
+    {
+        foreach (range(1, 11) as $i) Reel::query()->create(['platform' => 'x', 'external_id' => (string) (100000 + $i), 'url' => 'https://x.com/i/status/'.(100000 + $i), 'title' => 'R'.$i, 'published_at' => now()->subMinutes($i)]);
+
+        $first = $this->get('/reels')->assertOk()->getContent();
+        $second = $this->getJson('/reels?sayfa=2')->assertOk()->assertJson(['more' => false])->json('html');
+        preg_match_all('/data-reel="(reel-\d+)"/', $first.$second, $keys);
+        $this->assertCount(11, array_unique($keys[1]));
+
+        $last = Reel::query()->where('title', 'R11')->value('id');
+        preg_match('/data-reel="(reel-\d+)"/', $this->get('/reels?r=reel-'.$last)->assertOk()->getContent(), $opened);
+        $this->assertSame('reel-'.$last, $opened[1]);
+        $this->get('/reels?r=bozuk')->assertOk();
+    }
+
+    public function test_youtube_channel_is_imported_once_and_hidden_reels_stay_hidden(): void
+    {
+        Http::fake([
+            'www.youtube.com/@kanal' => Http::response('<script>{"x":"/channel/UCzzzzzzzzzzzzzzzzzzzzzz","externalId":"'.self::CHANNEL.'"}</script>'),
+            'www.youtube.com/feeds/videos.xml*' => Http::sequence()->push($this->youtubeFeed('aaaaaaaaaaa', 'bbbbbbbbbbb'))->push($this->youtubeFeed('ccccccccccc', 'aaaaaaaaaaa')),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@kanal']);
+        $importer = app(ReelImporter::class);
+
+        $this->assertSame(2, $importer->fetchSource($source));
+        Http::assertSent(fn ($request) => ($request->data()['playlist_id'] ?? null) === 'UUSH'.substr(self::CHANNEL, 2));
+        $this->assertSame('Kısa & öz aaaaaaaaaaa', Reel::query()->where('external_id', 'aaaaaaaaaaa')->value('title'));
+        Reel::query()->where('external_id', 'aaaaaaaaaaa')->update(['is_active' => false]);
+        $this->artisan('reels:fetch')->assertSuccessful();
+        $this->assertSame(3, Reel::query()->count());
+        $this->assertFalse(Reel::query()->where('external_id', 'aaaaaaaaaaa')->first()->is_active);
+    }
+
+    public function test_instagram_reads_own_and_other_business_accounts(): void
+    {
+        $media = [
+            ['id' => '1', 'media_type' => 'VIDEO', 'permalink' => 'https://www.instagram.com/reel/DAbc123/', 'media_url' => 'https://cdn.example/v.mp4', 'caption' => 'Selam', 'timestamp' => '2026-12-20T10:00:00+0000'],
+            ['id' => '2', 'media_type' => 'IMAGE', 'permalink' => 'https://www.instagram.com/p/DFoto12/'],
+            ['id' => '3', 'media_type' => 'VIDEO', 'permalink' => 'https://www.instagram.com/reel/DMuzik1/'],
+        ];
+        Http::fake([
+            'graph.facebook.com/v25.0/me/accounts*' => Http::response(['data' => [['instagram_business_account' => ['id' => '99', 'username' => 'bizim']]]]),
+            'graph.facebook.com/v25.0/99?*' => Http::response(['business_discovery' => ['media' => ['data' => $media]]]),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'instagram', 'handle' => 'baskasi', 'access_token' => 'EAAgizli']);
+        $this->assertSame(2, app(ReelImporter::class)->fetchSource($source));
+        $this->assertSame('https://cdn.example/v.mp4', Reel::query()->where('external_id', 'DAbc123')->value('video_url'));
+        $this->assertNull(Reel::query()->where('external_id', 'DMuzik1')->value('video_url'));
+        Http::assertSent(fn ($request) => ! str_contains($request->url(), 'EAAgizli'));
+        $this->assertStringNotContainsString('EAAgizli', (string) DB::table('reel_sources')->value('access_token'));
+    }
+
+    public function test_facebook_page_reels_use_the_page_token(): void
+    {
+        Http::fake([
+            'graph.facebook.com/v25.0/me/accounts*' => Http::response(['data' => [['id' => '55', 'username' => 'ografi', 'name' => 'OgraFi', 'access_token' => 'SAYFA']]]),
+            'graph.facebook.com/v25.0/55/video_reels*' => Http::response(['data' => [['id' => '123456789012', 'description' => 'Sayfa reels', 'source' => 'https://video.example/a.mp4', 'created_time' => '2026-12-20T10:00:00+0000']]]),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'facebook', 'handle' => 'ografi', 'access_token' => 'KULLANICI']);
+        $this->assertSame(1, app(ReelImporter::class)->fetchSource($source));
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'video_reels') && $request->hasHeader('Authorization', 'Bearer SAYFA'));
+    }
+
+    public function test_x_reads_only_new_videos_and_not_more_than_hourly(): void
+    {
+        Http::fake([
+            'api.x.com/2/users/by/username/biri' => Http::response(['data' => ['id' => '42']]),
+            'api.x.com/2/users/42/tweets*' => Http::response([
+                'data' => [
+                    ['id' => '1790000000000000002', 'text' => 'Video https://t.co/abc', 'created_at' => '2026-12-20T10:00:00.000Z', 'attachments' => ['media_keys' => ['7_1']]],
+                    ['id' => '1790000000000000001', 'text' => 'Yalnız metin'],
+                ],
+                'includes' => ['media' => [['media_key' => '7_1', 'type' => 'video', 'variants' => [
+                    ['content_type' => 'application/x-mpegURL', 'url' => 'https://video.twimg.com/a.m3u8'],
+                    ['content_type' => 'video/mp4', 'bit_rate' => 832000, 'url' => 'https://video.twimg.com/orta.mp4'],
+                    ['content_type' => 'video/mp4', 'bit_rate' => 9000000, 'url' => 'https://video.twimg.com/buyuk.mp4'],
+                ]]]],
+                'meta' => ['newest_id' => '1790000000000000002'],
+            ]),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'x', 'handle' => 'biri', 'access_token' => 'T', 'is_active' => true]);
+        $this->artisan('reels:fetch')->assertSuccessful();
+        $reel = Reel::query()->sole();
+        $this->assertSame(['Video', 'https://video.twimg.com/orta.mp4'], [$reel->title, $reel->video_url]);
+        $this->assertSame('1790000000000000002', $source->fresh()->cursor);
+        $this->artisan('reels:fetch')->assertSuccessful();
+        Http::assertSentCount(2);
+    }
+
+    public function test_tiktok_account_is_connected_by_an_admin_and_refreshes_its_token(): void
+    {
+        Http::fake([
+            'open.tiktokapis.com/v2/oauth/token/' => Http::response(['access_token' => 'act', 'refresh_token' => 'rft', 'expires_in' => 86400]),
+            'open.tiktokapis.com/v2/video/list/*' => Http::response(['data' => ['videos' => [['id' => '7080213458555737986', 'title' => 'Tik', 'create_time' => 1766200000]]]]),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'tiktok', 'handle' => 'biri', 'client_key' => 'anahtar', 'client_secret' => 'sir', 'is_active' => true]);
+        $this->artisan('reels:fetch')->assertSuccessful();
+        Http::assertNothingSent();
+
+        $this->actingAs(User::factory()->create())->get(route('reels.tiktok.connect', $source))->assertForbidden();
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $location = $this->get(route('reels.tiktok.connect', $source))->assertRedirect()->headers->get('Location');
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $this->withSession(['reels.tiktok' => ['state' => $query['state'], 'source' => $source->id]])->get('/reels/tiktok/donus?code=c&state=yanlis')->assertForbidden();
+        $this->withSession(['reels.tiktok' => ['state' => $query['state'], 'source' => $source->id]])->get('/reels/tiktok/donus?code=c&state='.$query['state'])->assertRedirect(ReelManagement::getUrl(panel: 'admin'));
+        $this->assertSame('Tik', Reel::query()->sole()->title);
+
+        $source->fresh()->update(['token_expires_at' => now()->subMinute()]);
+        $this->artisan('reels:fetch')->assertSuccessful();
+        Http::assertSent(fn ($request) => ($request->data()['grant_type'] ?? null) === 'refresh_token');
+    }
+
+    public function test_admin_adds_a_link_and_a_channel(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => false]))->get('/admin/reels')->assertForbidden();
+        Http::fake([
+            'www.youtube.com/oembed*' => Http::response(['title' => 'Elle eklenen', 'author_name' => 'Kanal']),
+            'vm.tiktok.com/*' => Http::response('', 302, ['Location' => 'http://169.254.169.254/latest']),
+            'www.youtube.com/feeds/videos.xml*' => Http::response($this->youtubeFeed('aaaaaaaaaaa')),
+        ]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin/reels')->assertOk()->assertSee('Kanaldan otomatik çek');
+
+        Livewire::test(ReelManagement::class)
+            ->set('reelUrl', 'https://ornek.com/video')->call('addReel')->assertHasErrors('reelUrl')
+            ->set('reelUrl', 'https://vm.tiktok.com/ZMabc/')->call('addReel')->assertHasErrors('reelUrl')
+            ->set('reelUrl', 'https://www.youtube.com/shorts/abcdefghijk')->call('addReel')->assertHasNoErrors()
+            ->set('platform', 'instagram')->set('channel', 'biri')->call('addSource')->assertHasErrors('accessToken')
+            ->set('platform', 'youtube')->set('channel', self::CHANNEL)->call('addSource')->assertHasNoErrors()
+            ->assertSee('Elle eklenen')->assertSee('Kısa & öz aaaaaaaaaaa');
+        $this->assertSame(2, Reel::query()->count());
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '169.254'));
+    }
+
+    public function test_connection_errors_never_expose_the_token(): void
+    {
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error for https://graph.instagram.com/?access_token=IGgizli'));
+        $source = ReelSource::query()->create(['platform' => 'instagram', 'handle' => 'biri', 'access_token' => 'IGgizli', 'is_active' => true]);
+        $this->artisan('reels:fetch')->assertFailed();
+        $this->assertStringNotContainsString('IGgizli', $source->fresh()->last_error);
+    }
+}

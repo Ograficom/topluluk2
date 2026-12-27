@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Post;
+use App\Models\Reel;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/** Reels akışı: sitede paylaşılan videolu yazılar ile sosyal medyadan gelen reels, yeniden eskiye. */
+final class ReelFeed
+{
+    public const PER_PAGE = 8;
+
+    /** @return array{items:Collection,more:bool} */
+    public static function page(?User $viewer, int $page): array
+    {
+        // İki kaynaktan da sayfa sonuna kadar alınıp birleştirilir; sıralama sayfalar arasında bozulmaz.
+        $limit = $page * self::PER_PAGE + 1;
+        $rows = self::posts($viewer)->latest('published_at')->latest('id')->limit($limit)->get(['id', 'published_at'])
+            ->map(fn (Post $post) => ['post', $post->id, $post->published_at->getTimestamp()])->toBase();
+        if (SchemaFeatures::has('reels', 'id')) {
+            $rows = $rows->concat(Reel::query()->where('is_active', true)->latest('published_at')->latest('id')->limit($limit)->get(['id', 'published_at'])
+                ->map(fn (Reel $reel) => ['reel', $reel->id, $reel->published_at?->getTimestamp() ?? 0])->toBase());
+        }
+        $rows = $rows->sortByDesc(fn (array $row) => $row[2])->values();
+
+        return [
+            'items' => self::load($viewer, $rows->slice(($page - 1) * self::PER_PAGE, self::PER_PAGE)),
+            'more' => $rows->count() > $page * self::PER_PAGE,
+        ];
+    }
+
+    /** Paylaşılan tek reels ("post-12", "reel-7"). */
+    public static function find(?User $viewer, string $key): ?array
+    {
+        if (! preg_match('/\A(post|reel)-(\d{1,18})\z/', $key, $match)) return null;
+
+        return self::load($viewer, collect([[$match[1], (int) $match[2]]]))->first();
+    }
+
+    private static function load(?User $viewer, Collection $rows): Collection
+    {
+        $ids = fn (string $type) => $rows->filter(fn ($row) => $row[0] === $type)->pluck(1);
+        $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with('user')->withCount('comments')->whereKey($ids('post'))->get()->keyBy('id');
+        $reels = $ids('reel')->isEmpty() || ! SchemaFeatures::has('reels', 'id') ? collect()
+            : Reel::query()->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
+
+        return $rows->map(function (array $row) use ($posts, $reels, $viewer): ?array {
+            if ($row[0] === 'post') return ($post = $posts->get($row[1])) ? self::fromPost($post, $viewer) : null;
+
+            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) : null;
+        })->filter()->values();
+    }
+
+    private static function posts(?User $viewer): Builder
+    {
+        return Post::query()->published()->whereNotNull('posts.published_at')->whereNull('posts.advertisement_id')
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $q) => $q->whereNotNull('posts.video_path')->where('posts.video_path', '<>', ''))
+                ->orWhere(fn (Builder $q) => $q->whereNotNull('posts.video_url')->where('posts.video_url', '<>', ''))
+                ->orWhere('posts.body', 'like', '%"type":"embed"%'))
+            ->when(! $viewer?->show_adult_content, fn (Builder $query) => $query->where('posts.is_adult', false))
+            ->when($viewer, fn (Builder $query) => $query->whereNotIn('posts.user_id', $viewer->blockedUsers()->select('users.id'))
+                ->whereNotIn('posts.user_id', $viewer->blockedByUsers()->select('users.id')));
+    }
+
+    private static function fromPost(Post $post, ?User $viewer): ?array
+    {
+        if ($post->proLockedFor($viewer)) return null;
+        $player = self::postPlayer($post);
+        if ($player === null) return null;
+        $poster = $post->coverImageUrl();
+        if ($poster && ! $viewer?->show_adult_content && in_array($poster, $post->adultImageUrls(), true)) $poster = null;
+
+        return $player + [
+            'key' => 'post-'.$post->id,
+            'title' => $post->title,
+            'author' => $post->user?->displayName(),
+            'author_url' => $post->user ? route('profiles.show', $post->user) : null,
+            'user' => $post->user,
+            'poster' => $poster ?? $player['thumbnail'] ?? null,
+            'url' => route('posts.show', $post),
+            'comments' => $post->comments_count,
+        ];
+    }
+
+    private static function postPlayer(Post $post): ?array
+    {
+        if (filled($post->video_path)) return ['platform' => null, 'video' => asset('storage/'.$post->video_path), 'embed' => null];
+
+        $links = array_filter([$post->video_url]);
+        if ($links === []) {
+            $blocks = json_decode((string) $post->body, true)['blocks'] ?? [];
+            foreach (is_array($blocks) ? $blocks : [] as $block) {
+                if (($block['type'] ?? null) === 'embed' && is_string($block['data']['source'] ?? null)) $links[] = $block['data']['source'];
+            }
+        }
+        foreach ($links as $url) {
+            if ($link = ReelLink::parse($url)) {
+                return [
+                    'platform' => $link['platform'], 'video' => null, 'embed' => ReelLink::embedUrl($link['platform'], $link['id'], $link['url']),
+                    'thumbnail' => $link['platform'] === 'youtube' ? 'https://i.ytimg.com/vi/'.$link['id'].'/hqdefault.jpg' : null,
+                ];
+            }
+            if (str_starts_with($url, 'https://') && preg_match('/\.(?:mp4|webm|mov|m4v|ogv)\z/i', (string) parse_url($url, PHP_URL_PATH))) {
+                return ['platform' => null, 'video' => $url, 'embed' => null];
+            }
+        }
+
+        return null;
+    }
+
+    private static function fromReel(Reel $reel): array
+    {
+        return [
+            'key' => 'reel-'.$reel->id,
+            'platform' => $reel->platform,
+            'video' => $reel->video_url,
+            'embed' => ReelLink::embedUrl($reel->platform, $reel->external_id, $reel->url),
+            'title' => $reel->title,
+            'author' => $reel->author_name,
+            'author_url' => null,
+            'user' => null,
+            'poster' => $reel->thumbnail_url,
+            'url' => $reel->url,
+            'comments' => null,
+        ];
+    }
+}

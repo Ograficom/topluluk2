@@ -252,6 +252,9 @@ Route::get('/koleksiyon', [CollectionController::class, 'index'])->name('collect
 Route::get('/site-branding/logo', [SiteBrandingController::class, 'logo'])->name('site-branding.logo');
 Route::get('/site-branding/favicon', [SiteBrandingController::class, 'favicon'])->name('site-branding.favicon');
 Route::get('/site-branding/share-image', [SiteBrandingController::class, 'shareImage'])->name('site-branding.share-image');
+Route::get('/reels', [\App\Http\Controllers\ReelController::class, 'index'])->middleware('throttle:90,1,reels')->name('reels.index');
+Route::get('/reels/tiktok/baglan/{source}', [\App\Http\Controllers\ReelController::class, 'tiktokConnect'])->middleware('auth')->name('reels.tiktok.connect');
+Route::get('/reels/tiktok/donus', [\App\Http\Controllers\ReelController::class, 'tiktokCallback'])->middleware('auth')->name('reels.tiktok.callback');
 Route::get('/last-posts', [CommunityController::class, 'latestPosts'])->name('posts.latest');
 Route::get('/last-comments', [CommunityController::class, 'latestComments'])->middleware('auth')->name('comments.latest');
 Route::get('/tags', [CommunityController::class, 'tags'])->name('tags.index');

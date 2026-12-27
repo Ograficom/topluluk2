@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Reel;
+use App\Models\ReelSource;
+use App\Services\ReelImporter;
+use App\Support\ReelLink;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Livewire\WithPagination;
+use Throwable;
+
+class ReelManagement extends Page
+{
+    use WithPagination;
+
+    protected static ?string $navigationLabel = 'Reels';
+    protected static ?string $title = 'Reels';
+    protected static ?string $slug = 'reels';
+    protected static ?int $navigationSort = 2;
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedFilm;
+    protected string $view = 'filament.pages.reel-management';
+
+    public string $reelUrl = '';
+    public string $platform = 'youtube';
+    public string $channel = '';
+    public string $accessToken = '';
+    public string $clientKey = '';
+    public string $clientSecret = '';
+    /** @var array<int,string> Kaynak bazında girilen yeni anahtarlar; kayıtlı anahtar tarayıcıya hiç gönderilmez. */
+    public array $newTokens = [];
+
+    public function addReel(ReelImporter $importer): void
+    {
+        $this->resetErrorBag();
+        try {
+            $reel = $importer->addFromUrl(Str::limit($this->reelUrl, 2048, ''));
+        } catch (\RuntimeException $exception) {
+            $this->addError('reelUrl', $exception->getMessage());
+            return;
+        }
+        $this->reelUrl = '';
+        Notification::make()->title('Reels yayında')->body($reel->title ?: ReelLink::PLATFORMS[$reel->platform].' videosu akışa eklendi.')->success()->send();
+    }
+
+    public function addSource(ReelImporter $importer): void
+    {
+        $this->resetErrorBag();
+        $handle = ReelImporter::normalizeHandle($this->platform, $this->channel);
+        $needsToken = in_array($this->platform, ['instagram', 'facebook', 'x'], true);
+        $data = Validator::make([
+            'platform' => $this->platform, 'channel' => $handle, 'accessToken' => trim($this->accessToken),
+            'clientKey' => trim($this->clientKey), 'clientSecret' => trim($this->clientSecret),
+        ], [
+            'platform' => ['required', Rule::in(array_keys(ReelLink::PLATFORMS))],
+            'channel' => ['required', 'string', 'max:150', Rule::unique('reel_sources', 'handle')->where('platform', $this->platform)],
+            'accessToken' => [Rule::requiredIf($needsToken), 'nullable', 'string', 'max:2000'],
+            'clientKey' => ['required_if:platform,tiktok', 'nullable', 'string', 'max:200'],
+            'clientSecret' => ['required_if:platform,tiktok', 'nullable', 'string', 'max:200'],
+        ], [
+            'channel.required' => 'Geçerli bir kanal adresi ya da kullanıcı adı girin.',
+            'channel.unique' => 'Bu kanal zaten eklenmiş.',
+            'accessToken.required' => 'Bu platform için erişim anahtarı gerekli.',
+            'clientKey.required_if' => 'TikTok uygulamasının Client key değerini girin.',
+            'clientSecret.required_if' => 'TikTok uygulamasının Client secret değerini girin.',
+        ])->validate();
+
+        $source = ReelSource::query()->create([
+            'platform' => $data['platform'],
+            'handle' => $data['channel'],
+            'access_token' => $needsToken ? $data['accessToken'] : null,
+            'client_key' => $this->platform === 'tiktok' ? $data['clientKey'] : null,
+            'client_secret' => $this->platform === 'tiktok' ? $data['clientSecret'] : null,
+            'is_active' => true,
+        ]);
+        $this->reset('channel', 'accessToken', 'clientKey', 'clientSecret');
+
+        if ($source->needsTikTokLogin()) {
+            Notification::make()->title('Kanal kaydedildi')->body('Şimdi listeden "TikTok hesabını bağla" düğmesine basın.')->warning()->persistent()->send();
+            return;
+        }
+        $this->fetch($source, $importer, 'Kanal eklendi');
+    }
+
+    public function refreshSource(int $id, ReelImporter $importer): void
+    {
+        $this->fetch(ReelSource::query()->findOrFail($id), $importer, 'Kanal güncellendi');
+    }
+
+    public function saveToken(int $id, ReelImporter $importer): void
+    {
+        $this->resetErrorBag();
+        $token = trim((string) ($this->newTokens[$id] ?? ''));
+        if ($token === '' || strlen($token) > 2000) {
+            $this->addError('newTokens.'.$id, 'Geçerli bir erişim anahtarı girin.');
+            return;
+        }
+        $source = ReelSource::query()->findOrFail($id);
+        $source->forceFill(['access_token' => $token, 'token_expires_at' => null])->save();
+        unset($this->newTokens[$id]);
+        $this->fetch($source, $importer, 'Anahtar kaydedildi');
+    }
+
+    public function toggleSource(int $id): void
+    {
+        $source = ReelSource::query()->findOrFail($id);
+        $source->update(['is_active' => ! $source->is_active]);
+        Notification::make()->title($source->is_active ? 'Otomatik çekme açıldı.' : 'Otomatik çekme duraklatıldı.')->success()->send();
+    }
+
+    public function deleteSource(int $id): void
+    {
+        ReelSource::query()->findOrFail($id)->delete();
+        Notification::make()->title('Kanal ve ondan gelen reels silindi.')->success()->send();
+    }
+
+    public function toggleReel(int $id): void
+    {
+        $reel = Reel::query()->findOrFail($id);
+        $reel->update(['is_active' => ! $reel->is_active]);
+        Notification::make()->title($reel->is_active ? 'Reels akışta görünüyor.' : 'Reels akıştan gizlendi.')->success()->send();
+    }
+
+    /** Yalnız elle eklenen silinir; kanaldan gelen silinse yeniden çekilirdi, o gizlenir. */
+    public function deleteReel(int $id): void
+    {
+        Reel::query()->whereNull('reel_source_id')->findOrFail($id)->delete();
+        Notification::make()->title('Reels silindi.')->success()->send();
+    }
+
+    public function sources()
+    {
+        return ReelSource::query()->withCount('reels')->orderBy('platform')->orderBy('handle')->get();
+    }
+
+    public function reels()
+    {
+        return Reel::query()->with('source')->latest('published_at')->latest('id')->paginate(15);
+    }
+
+    private function fetch(ReelSource $source, ReelImporter $importer, string $title): void
+    {
+        try {
+            $count = $importer->fetchSource($source);
+            Notification::make()->title($title)->body($count.' yeni reels yayınlandı.')->success()->send();
+        } catch (Throwable $exception) {
+            Notification::make()->title('Kanal okunamadı')->body(Str::limit($exception->getMessage(), 220))->danger()->persistent()->send();
+        }
+    }
+}
