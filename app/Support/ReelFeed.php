@@ -8,11 +8,14 @@ use App\Models\Reel;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /** Reels akışı: sitede paylaşılan videolu yazılar ile sosyal medyadan gelen reels, yeniden eskiye. */
 final class ReelFeed
 {
     public const PER_PAGE = 8;
+    /** Profili ayrıca seçilmemiş kanallardan gelen reels'i sitede paylaşan resmî hesap. */
+    public const DEFAULT_USERNAME = 'ografi';
 
     /** @return array{items:Collection,more:bool} */
     public static function page(?User $viewer, int $page): array
@@ -123,7 +126,7 @@ final class ReelFeed
 
     private static function fromReel(Reel $reel): array
     {
-        $user = $reel->source ? $reel->source->user : $reel->user;
+        $user = ($reel->source ? $reel->source->user : $reel->user) ?? self::defaultUser();
         $platform = ReelLink::PLATFORMS[$reel->platform] ?? null;
 
         return [
@@ -142,8 +145,26 @@ final class ReelFeed
             'likes' => null,
             'liked' => false,
             'like_url' => null,
-            'place' => $user?->publicUsername() ? '@'.$user->publicUsername() : $platform,
+            'place' => self::channelFromTags((string) $reel->title) ?? ($user?->publicUsername() ? '@'.$user->publicUsername() : $platform),
             'landscape' => false,
         ];
+    }
+
+    public static function defaultUser(): ?User
+    {
+        return once(fn () => User::query()->where('username', self::DEFAULT_USERNAME)->first());
+    }
+
+    /** Başlıktaki ilk uygun etiketten sitedeki kanalı bulur: "#Tarih" → Tarih, "#TürkTarihi" → Türk Tarihi. */
+    private static function channelFromTags(string $title): ?string
+    {
+        if (! preg_match_all('/#([\p{L}\p{N}_]+)/u', $title, $matches)) return null;
+        $key = fn (string $value) => str_replace(['-', '_'], '', Str::slug($value));
+        $channels = RedesignData::navigationChannels()->mapWithKeys(fn ($channel) => [$key($channel->name) => $channel->name]);
+        foreach ($matches[1] as $tag) {
+            if ($channels->has($key($tag))) return $channels->get($key($tag));
+        }
+
+        return null;
     }
 }

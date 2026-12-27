@@ -112,7 +112,7 @@ class ReelsTest extends TestCase
     public function test_imported_reels_show_the_chosen_ografi_profile(): void
     {
         $admin = User::factory()->create(['is_admin' => true, 'username' => 'yonetici']);
-        $member = User::factory()->create(['username' => 'ografi', 'name' => 'Ografi Resmî']);
+        $member = User::factory()->create(['username' => 'secilen', 'name' => 'Seçilen Üye']);
         $source = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@kanal']);
         Reel::query()->create(['reel_source_id' => $source->id, 'platform' => 'youtube', 'external_id' => 'aaaaaaaaaaa', 'url' => 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'title' => 'Kanal videosu', 'author_name' => 'kanal adı', 'published_at' => now()]);
         $this->assertStringContainsString('kanal adı', $this->getJson('/reels')->json('html'));
@@ -120,13 +120,27 @@ class ReelsTest extends TestCase
         $this->actingAs($admin);
         Livewire::test(ReelManagement::class)->assertSet('profile', 'yonetici')
             ->set('sourceProfiles.'.$source->id, 'yok-boyle-biri')->call('saveProfile', $source->id)->assertHasErrors('sourceProfiles.'.$source->id)
-            ->set('sourceProfiles.'.$source->id, '@ografi')->call('saveProfile', $source->id)->assertHasNoErrors();
+            ->set('sourceProfiles.'.$source->id, '@secilen')->call('saveProfile', $source->id)->assertHasNoErrors();
         $html = $this->getJson('/reels')->json('html');
-        foreach ([e($member->displayName()), '@ografi', route('profiles.show', $member), route('users.follow', $member), 'YouTube üzerinde aç'] as $text) $this->assertStringContainsString($text, $html);
+        foreach ([e($member->displayName()), '@secilen', route('profiles.show', $member), route('users.follow', $member), 'YouTube üzerinde aç'] as $text) $this->assertStringContainsString($text, $html);
         $this->assertStringNotContainsString('kanal adı', $html);
 
         $member->delete();
         $this->assertStringContainsString('kanal adı', $this->getJson('/reels')->assertOk()->json('html'));
+    }
+
+    public function test_imported_reels_default_to_the_official_profile_and_find_their_channel(): void
+    {
+        foreach ([['Tarih', 'tarih'], ['Türk Tarihi', 'turk-tarihi']] as [$name, $slug]) \App\Models\Channel::query()->create(['name' => $name, 'slug' => $slug, 'is_active' => true]);
+        User::factory()->create(['username' => 'ografi']);
+        $source = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@ograficom']);
+        foreach (['Hançer #Göktaşı #TARİH' => 'Tarih', 'Boylar #TürkTarihi #Tarih' => 'Türk Tarihi', 'Etiketsiz' => '@ografi'] as $title => $place) {
+            Reel::query()->delete();
+            Reel::query()->create(['reel_source_id' => $source->id, 'platform' => 'youtube', 'external_id' => 'aaaaaaaaaaa', 'url' => 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'title' => $title, 'author_name' => 'kanal adı', 'published_at' => now()]);
+            $html = $this->getJson('/reels')->json('html');
+            $this->assertStringContainsString('<span>'.$place.'</span>', $html);
+            $this->assertStringContainsString('/@ografi"', $html);
+        }
     }
 
     public function test_pagination_has_no_gaps_and_a_shared_reel_opens_first(): void

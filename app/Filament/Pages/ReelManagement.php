@@ -6,6 +6,7 @@ use App\Models\Reel;
 use App\Models\ReelSource;
 use App\Models\User;
 use App\Services\ReelImporter;
+use App\Support\ReelFeed;
 use App\Support\ReelLink;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -46,10 +47,10 @@ class ReelManagement extends Page
 
     public function mount(): void
     {
-        $this->profile = (string) (auth()->user()?->publicUsername() ?? '');
+        $this->profile = (string) ((ReelFeed::defaultUser() ?? auth()->user())?->publicUsername() ?? '');
         if (! $this->ready()) return;
         $this->sourceProfiles = ReelSource::query()->with('user')->get()
-            ->mapWithKeys(fn (ReelSource $source) => [$source->id => (string) $source->user?->publicUsername()])->all();
+            ->mapWithKeys(fn (ReelSource $source) => [$source->id => (string) ($source->user ?? ReelFeed::defaultUser())?->publicUsername()])->all();
     }
 
     private function profileId(string $username, string $field): ?int
