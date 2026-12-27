@@ -192,9 +192,9 @@ class ReelsTest extends TestCase
 
         $blocked = ReelSource::query()->create(['platform' => 'youtube', 'handle' => '@engelli']);
         $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']));
-        Livewire::test(ReelManagement::class)->call('refreshSource', $blocked->id)->assertSee('Kanal kimliği (UC…)')
+        Livewire::test(ReelManagement::class)->call('refreshSource', $blocked->id)->assertSee('Kanal kimliği</span>', false)
             ->set('channelIds.'.$blocked->id, 'yanlış')->call('saveChannelId', $blocked->id)->assertHasErrors('channelIds.'.$blocked->id)
-            ->set('channelIds.'.$blocked->id, self::CHANNEL)->call('saveChannelId', $blocked->id)->assertHasNoErrors()->assertDontSee('Kanal kimliği (UC…)');
+            ->set('channelIds.'.$blocked->id, self::CHANNEL)->call('saveChannelId', $blocked->id)->assertHasNoErrors()->assertDontSee('Kanal kimliği</span>', false);
         $this->assertNull($blocked->fresh()->last_error);
         Http::assertNotSent(fn ($request) => str_contains($request->url(), 'consent.youtube.com'));
     }
@@ -338,6 +338,14 @@ class ReelsTest extends TestCase
         $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']))->get('/admin/reels')->assertOk()->assertSee('veritabanı güncellenmeli');
         Livewire::test(ReelManagement::class)->call('installTables')->assertSee('Kanaldan otomatik çek')->assertDontSee('veritabanı güncellenmeli');
         SchemaFeatures::flush();
+    }
+
+    public function test_admin_list_uses_the_panel_pagination(): void
+    {
+        foreach (range(1, 18) as $i) Reel::query()->create(['platform' => 'x', 'external_id' => (string) (100000 + $i), 'url' => 'https://x.com/i/status/'.(100000 + $i), 'title' => 'Kayıt '.$i.'.', 'published_at' => now()->subMinutes($i)]);
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'username' => 'yonetici']));
+        Livewire::test(ReelManagement::class)->assertSee('fi-pagination', false)->assertSee('Kayıt 15.')->assertDontSee('Kayıt 16.')
+            ->call('gotoPage', 2)->assertSee('Kayıt 18.')->assertDontSee('Kayıt 15.');
     }
 
     public function test_connection_errors_never_expose_the_token(): void

@@ -9,7 +9,7 @@
         .ra-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px}
         .ra-form > label{flex:1 1 220px;min-width:0}
         .ra-form > label.kisa{flex:0 1 150px}
-        .ra-form span{display:block;margin-bottom:6px;font-size:12px;font-weight:650;color:#344054}
+        .ra-form label > span,.ra-anahtar label > span{display:block;margin-bottom:6px;font-size:12px;font-weight:650;color:#344054}
         .ra input,.ra select{width:100%;min-height:42px;padding:8px 12px;border:1px solid #dfe5ee;border-radius:9px;background:#fff;color:#273449;font-size:13px}
         .ra input:focus,.ra select:focus{border-color:#8bb2ff;outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
         .ra-not{margin-top:14px;padding:11px 13px;border-radius:10px;background:#f1f6ff;font-size:12px;line-height:1.65;color:#3b4a63}
@@ -24,18 +24,32 @@
         .ra-rozet{padding:4px 9px;border-radius:99px;background:#f0fbf5;color:#16804d;font-size:10px;font-weight:700}
         .ra-rozet.kapali{background:#f3f4f6;color:#6b7280}
         .ra-eylem{display:flex;flex-wrap:wrap;gap:6px}
-        .ra-anahtar{display:flex;flex-basis:100%;gap:8px}
-        .ra-anahtar input{max-width:360px}
+        .ra-anahtar{display:flex;flex-basis:100%;align-items:flex-end;gap:8px}
+        .ra-anahtar label{flex:0 1 360px;min-width:0}
+        .ra :is(.ra-form,.ra-anahtar) > button{flex:none;min-height:42px;white-space:nowrap}
+        .ra-ic + .ra-satir{border-top:1px solid #f0f2f6}
+        .ra-rozet{flex:none;white-space:nowrap}
+        .ra-sayfa{padding:16px 22px}
         .ra-yok{padding:26px;text-align:center;font-size:13px;color:#6b7280}
         .dark .ra-kart{border-color:#3f3f46;background:#18181b}
         .dark .ra-bas,.dark .ra-satir{border-color:#3f3f46}
         .dark .ra-bas h3,.dark .ra-bilgi strong{color:#fafafa}
-        .dark .ra-form span{color:#d4d4d8}
+        .dark .ra-form label > span,.dark .ra-anahtar label > span{color:#d4d4d8}
         .dark .ra input,.dark .ra select{border-color:#3f3f46;background:#18181b;color:#f4f4f5}
+        .dark .ra-ic + .ra-satir{border-color:#3f3f46}
+        .dark .ra-bas p,.dark .ra-bilgi small,.dark .ra-yok{color:#a1a1aa}
+        .dark .ra-hata{color:#fca5a5}
+        .dark .ra-satir img,.dark .ra-bosluk{background:#27272a}
         .dark .ra-not{background:#172033;color:#cbd5e1}
         .dark .ra-rozet{background:#12301f;color:#86efac}
         .dark .ra-rozet.kapali{background:#27272a;color:#a1a1aa}
-        @media(max-width:640px){.ra-ic,.ra-bas,.ra-satir{padding-left:15px;padding-right:15px}.ra-form > label.kisa{flex-basis:100%}}
+        @media(max-width:640px){
+            .ra-ic,.ra-bas,.ra-satir,.ra-sayfa{padding-left:15px;padding-right:15px}
+            .ra-form > label,.ra-form > label.kisa,.ra-form > button{flex:1 1 100%!important}
+            .ra-anahtar label{flex:1 1 0}
+            .ra-satir > :is(img,.ra-bosluk) + .ra-bilgi{flex-basis:calc(100% - 56px)}
+            .ra-satir > .ra-eylem{margin-left:auto;justify-content:flex-end}
+        }
     </style>
 
     <div class="ra">
@@ -132,20 +146,20 @@
                         <x-filament::button size="sm" color="danger" wire:click="deleteSource({{ $source->id }})" wire:confirm="Kanal ve ondan gelen {{ $source->reels_count }} reels kalıcı olarak silinecek. Emin misiniz?">Sil</x-filament::button>
                     </div>
                     <form class="ra-anahtar" wire:submit="saveProfile({{ $source->id }})">
-                        <input type="text" wire:model="sourceProfiles.{{ $source->id }}" maxlength="100" autocomplete="off" placeholder="Ografi kullanıcı adı" aria-label="Bu kanalın Ografi profili">
+                        <label><span>Ografi profili</span><input type="text" wire:model="sourceProfiles.{{ $source->id }}" maxlength="100" autocomplete="off" placeholder="@kullaniciadi"></label>
                         <x-filament::button size="sm" color="gray" type="submit">Profili kaydet</x-filament::button>
                     </form>
                     @error('sourceProfiles.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
                     @if ($source->platform === 'youtube' && $source->last_error && blank($source->external_id))
                         <form class="ra-anahtar" wire:submit="saveChannelId({{ $source->id }})">
-                            <input type="text" wire:model="channelIds.{{ $source->id }}" maxlength="200" autocomplete="off" placeholder="Kanal kimliği (UC…)" aria-label="Kanal kimliği">
+                            <label><span>Kanal kimliği</span><input type="text" wire:model="channelIds.{{ $source->id }}" maxlength="200" autocomplete="off" placeholder="UC…"></label>
                             <x-filament::button size="sm" color="gray" type="submit">Kaydet</x-filament::button>
                         </form>
                         @error('channelIds.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
                     @endif
                     @if ($source->last_error && in_array($source->platform, ['youtube', 'instagram', 'facebook', 'x'], true))
                         <form class="ra-anahtar" wire:submit="saveToken({{ $source->id }})">
-                            <input type="password" wire:model="newTokens.{{ $source->id }}" maxlength="2000" autocomplete="off" placeholder="{{ $source->platform === 'youtube' ? 'YouTube API anahtarı' : 'Yeni erişim anahtarı' }}" aria-label="Erişim anahtarı">
+                            <label><span>{{ $source->platform === 'youtube' ? 'YouTube API anahtarı' : 'Yeni erişim anahtarı' }}</span><input type="password" wire:model="newTokens.{{ $source->id }}" maxlength="2000" autocomplete="off"></label>
                             <x-filament::button size="sm" color="gray" type="submit">Kaydet</x-filament::button>
                         </form>
                         @error('newTokens.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
@@ -177,7 +191,7 @@
             @empty
                 <p class="ra-yok">Henüz reels eklenmedi.</p>
             @endforelse
-            @if ($list->hasPages())<div class="ra-ic">{{ $list->links() }}</div>@endif
+            @if ($list->hasPages())<div class="ra-sayfa"><x-filament::pagination :paginator="$list" /></div>@endif
         </section>
         @endunless
     </div>
