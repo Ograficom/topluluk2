@@ -10,6 +10,8 @@
   let more = root.dataset.devam === '1';
   let loading = false;
 
+  const phone = matchMedia('(max-width:900px)');
+
   const reels = () => [...list.querySelectorAll('[data-reel]')];
   const stage = reel => reel.querySelector('[data-reel-sahne]');
   const player = reel => stage(reel).querySelector('video,iframe');
@@ -40,6 +42,13 @@
     const type = reel.dataset.tur;
     if (sound && (type === 'youtube' || type === 'facebook')) url.searchParams.set('mute', '0');
     if (sound && type === 'tiktok') url.searchParams.delete('muted');
+    const full = phone.matches && (type === 'youtube' || type === 'tiktok');
+    if (full && type === 'youtube') {
+      url.searchParams.set('controls', '0');
+      url.searchParams.set('fs', '0');
+      url.searchParams.set('origin', location.origin);
+    }
+    if (full && type === 'tiktok') url.searchParams.set('controls', '0');
     if (type === 'x') url.searchParams.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
     const frame = document.createElement('iframe');
     frame.src = url;
@@ -48,7 +57,46 @@
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     stage(reel).append(frame);
+    if (full) coverFrame(reel, frame);
   };
+
+  // Telefonda oynatıcı ekranı kaplar; parmak hareketini içine almasın diye üstüne saydam bir katman konur:
+  // kaydırınca akış ilerler, dokununca video durur ya da sürer.
+  const command = (reel, frame, name) => {
+    if (reel.dataset.tur === 'youtube') frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: name + 'Video', args: [] }), 'https://www.youtube-nocookie.com');
+    else frame.contentWindow?.postMessage({ type: name, 'x-tiktok-player': true }, 'https://www.tiktok.com');
+  };
+  const coverFrame = (reel, frame) => {
+    const layer = document.createElement('div');
+    layer.className = 'reel-dokun';
+    layer.addEventListener('click', () => {
+      const playing = frame.dataset.oynuyor === '1';
+      command(reel, frame, playing ? 'pause' : 'play');
+      pauseMark(reel, playing);
+    });
+    stage(reel).append(layer);
+    // YouTube durumunu ancak dinlendiğini bilince bildirir; hazır olana dek birkaç kez haber verilir.
+    let tries = 0;
+    const hello = window.setInterval(() => {
+      if (!frame.isConnected || frame.dataset.oynuyor || ++tries > 16) return window.clearInterval(hello);
+      if (reel.dataset.tur === 'youtube') frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com');
+    }, 500);
+    // Kendiliğinden başlamadıysa (tarayıcı engeli, kapalı video) katman kalkar, oynatıcıya doğrudan dokunulabilir.
+    window.setTimeout(() => { if (frame.dataset.oynuyor !== '1') layer.remove(); }, 8000);
+  };
+  window.addEventListener('message', event => {
+    const frame = active && stage(active).querySelector('iframe');
+    if (!frame || event.source !== frame.contentWindow) return;
+    let state;
+    if (event.origin === 'https://www.youtube-nocookie.com' && typeof event.data === 'string') {
+      try {
+        const data = JSON.parse(event.data);
+        state = data.event === 'onStateChange' ? data.info : data.info?.playerState;
+      } catch (_) { return; }
+    } else if (event.origin === 'https://www.tiktok.com' && event.data?.type === 'onStateChange') state = event.data.value;
+    if (state === 1) { frame.dataset.oynuyor = '1'; if (stage(active).querySelector('.reel-dokun')) pauseMark(active, false); }
+    else if (state === 2) frame.dataset.oynuyor = '0';
+  });
 
   const mountVideo = reel => {
     const video = document.createElement('video');
@@ -93,6 +141,7 @@
     const current = player(reel);
     if (current?.tagName === 'VIDEO') { current.pause(); current.removeAttribute('src'); current.load(); }
     current?.remove();
+    stage(reel).querySelector('.reel-dokun')?.remove();
     pauseMark(reel, false);
   };
 
@@ -156,7 +205,7 @@
       if (active.dataset.tur === 'youtube') {
         current.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: sound ? 'unMute' : 'mute', args: [] }), 'https://www.youtube-nocookie.com');
       } else {
-        current.remove();
+        stop(active);
         mountFrame(active);
       }
     }
