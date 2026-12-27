@@ -10,14 +10,10 @@ class FeedbackManagement extends Page
 
     protected static ?string $navigationLabel = 'Geri Bildirim Yönetimi';
 
-    protected static ?string $title = 'Geri Bildirim Yönetimi';
+    protected static ?string $title = 'Destek ve şikayetler';
 
     protected static bool $shouldRegisterNavigation = false;
 
     protected string $view = 'filament.pages.feedback-management';
 
-    public function getHeading(): ?string
-    {
-        return null;
-    }
 }

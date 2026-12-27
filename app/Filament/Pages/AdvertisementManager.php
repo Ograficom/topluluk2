@@ -15,7 +15,7 @@ class AdvertisementManager extends Page
 
     protected static ?string $navigationLabel = 'Reklam yöneticisi';
 
-    protected static ?string $title = 'Reklam yöneticisi';
+    protected static ?string $title = 'Reklamlar';
 
     protected static string|\UnitEnum|null $navigationGroup = null;
 
@@ -105,9 +105,5 @@ class AdvertisementManager extends Page
         $maxDaily = max(1, (int) $daily->max(fn ($day) => max($day['impressions'], $day['clicks'])));
 
         return compact('ads', 'totals', 'daily', 'maxDaily');
-    }
-    public function getHeading(): ?string
-    {
-        return null;
     }
 }

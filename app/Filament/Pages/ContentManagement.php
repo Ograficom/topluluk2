@@ -11,7 +11,7 @@ class ContentManagement extends Page
 
     protected static ?string $navigationLabel = 'İçerik Yönetimi';
 
-    protected static ?string $title = 'İçerik Yönetimi';
+    protected static ?string $title = 'İçerik özeti';
 
     protected static ?int $navigationSort = 1;
 

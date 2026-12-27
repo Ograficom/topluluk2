@@ -1,48 +1,48 @@
 <x-filament-panels::page>
     <style>
-        .ra{display:grid;gap:20px;max-width:1080px}
-        .ra-kart{overflow:hidden;border:1px solid #e4e9f1;border-radius:16px;background:#fff}
-        .ra-bas{padding:18px 22px;border-bottom:1px solid #eef0f3}
-        .ra-bas h3{margin:0;font-size:15px;font-weight:700;color:#111827}
-        .ra-bas p{margin:5px 0 0;font-size:12px;line-height:1.6;color:#6b7280}
+        .ra{display:grid;gap:20px}
+        .ra-kart{overflow:hidden;border:0;border-radius:20px;background:var(--og-card)}
+        .ra-bas{padding:18px 22px;border-bottom:1px solid var(--og-line)}
+        .ra-bas h3{margin:0;font-size:15px;font-weight:500;color:var(--og-ink)}
+        .ra-bas p{margin:5px 0 0;font-size:13px;line-height:1.6;color:var(--og-muted)}
         .ra-ic{padding:20px 22px}
         .ra-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px}
         .ra-form > label{flex:1 1 220px;min-width:0}
         .ra-form > label.kisa{flex:0 1 150px}
-        .ra-form label > span,.ra-anahtar label > span{display:block;margin-bottom:6px;font-size:12px;font-weight:650;color:#344054}
-        .ra input,.ra select{width:100%;min-height:42px;padding:8px 12px;border:1px solid #dfe5ee;border-radius:9px;background:#fff;color:#273449;font-size:13px}
-        .ra input:focus,.ra select:focus{border-color:#8bb2ff;outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-        .ra-not{margin-top:14px;padding:11px 13px;border-radius:10px;background:#f1f6ff;font-size:12px;line-height:1.65;color:#3b4a63}
+        .ra-form label > span,.ra-anahtar label > span{display:block;margin-bottom:6px;font-size:13px;font-weight:500;color:var(--og-ink)}
+        .ra input,.ra select{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--og-line);border-radius:9px;background:var(--og-card);color:var(--og-ink);font-size:13px}
+        .ra input:focus,.ra select:focus{border-color:var(--og-line);outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+        .ra-not{margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--og-soft);font-size:13px;line-height:1.65;color:var(--og-ink)}
         .ra-not code{overflow-wrap:anywhere}
-        .ra-hata{flex-basis:100%;margin:6px 0 0;font-size:12px;line-height:1.5;color:#b91c1c}
-        .ra-satir{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #f0f2f6}
+        .ra-hata{flex-basis:100%;margin:6px 0 0;font-size:13px;line-height:1.5;color:#b91c1c}
+        .ra-satir{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--og-line)}
         .ra-satir:last-child{border-bottom:0}
-        .ra-satir img,.ra-bosluk{flex:none;width:44px;height:58px;border-radius:8px;object-fit:cover;background:#eef1f6}
+        .ra-satir img,.ra-bosluk{flex:none;width:44px;height:58px;border-radius:8px;object-fit:cover;background:var(--og-chip)}
         .ra-bilgi{flex:1 1 220px;min-width:0}
-        .ra-bilgi strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#111827}
-        .ra-bilgi small{display:block;margin-top:3px;font-size:11px;color:#718096}
-        .ra-rozet{padding:4px 9px;border-radius:99px;background:#f0fbf5;color:#16804d;font-size:10px;font-weight:700}
-        .ra-rozet.kapali{background:#f3f4f6;color:#6b7280}
+        .ra-bilgi strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--og-ink)}
+        .ra-bilgi small{display:block;margin-top:3px;font-size:12px;color:var(--og-muted)}
+        .ra-rozet{padding:4px 9px;border-radius:99px;background:var(--og-chip);color:#16804d;font-size:12px;font-weight:500}
+        .ra-rozet.kapali{background:var(--og-chip);color:var(--og-muted)}
         .ra-eylem{display:flex;flex-wrap:wrap;gap:6px}
         .ra-anahtar{display:flex;flex-basis:100%;align-items:flex-end;gap:8px}
         .ra-anahtar label{flex:0 1 360px;min-width:0}
         .ra :is(.ra-form,.ra-anahtar) > button{flex:none;min-height:42px;white-space:nowrap}
-        .ra-ic + .ra-satir{border-top:1px solid #f0f2f6}
+        .ra-ic + .ra-satir{border-top:1px solid var(--og-line)}
         .ra-rozet{flex:none;white-space:nowrap}
         .ra-sayfa{padding:16px 22px}
-        .ra-yok{padding:26px;text-align:center;font-size:13px;color:#6b7280}
-        .dark .ra-kart{border-color:#3f3f46;background:#18181b}
-        .dark .ra-bas,.dark .ra-satir{border-color:#3f3f46}
-        .dark .ra-bas h3,.dark .ra-bilgi strong{color:#fafafa}
-        .dark .ra-form label > span,.dark .ra-anahtar label > span{color:#d4d4d8}
-        .dark .ra input,.dark .ra select{border-color:#3f3f46;background:#18181b;color:#f4f4f5}
-        .dark .ra-ic + .ra-satir{border-color:#3f3f46}
-        .dark .ra-bas p,.dark .ra-bilgi small,.dark .ra-yok{color:#a1a1aa}
+        .ra-yok{padding:26px;text-align:center;font-size:13px;color:var(--og-muted)}
+        .dark .ra-kart{border-color:var(--og-line);background:var(--og-card)}
+        .dark .ra-bas,.dark .ra-satir{border-color:var(--og-line)}
+        .dark .ra-bas h3,.dark .ra-bilgi strong{color:var(--og-ink)}
+        .dark .ra-form label > span,.dark .ra-anahtar label > span{color:var(--og-ink)}
+        .dark .ra input,.dark .ra select{border-color:var(--og-line);background:var(--og-card);color:var(--og-ink)}
+        .dark .ra-ic + .ra-satir{border-color:var(--og-line)}
+        .dark .ra-bas p,.dark .ra-bilgi small,.dark .ra-yok{color:var(--og-muted)}
         .dark .ra-hata{color:#fca5a5}
-        .dark .ra-satir img,.dark .ra-bosluk{background:#27272a}
-        .dark .ra-not{background:#172033;color:#cbd5e1}
+        .dark .ra-satir img,.dark .ra-bosluk{background:var(--og-chip)}
+        .dark .ra-not{background:var(--og-card);color:var(--og-ink)}
         .dark .ra-rozet{background:#12301f;color:#86efac}
-        .dark .ra-rozet.kapali{background:#27272a;color:#a1a1aa}
+        .dark .ra-rozet.kapali{background:var(--og-chip);color:var(--og-muted)}
         @media(max-width:640px){
             .ra-ic,.ra-bas,.ra-satir,.ra-sayfa{padding-left:15px;padding-right:15px}
             .ra-form > label,.ra-form > label.kisa,.ra-form > button{flex:1 1 100%!important}

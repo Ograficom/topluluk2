@@ -6,7 +6,7 @@ use Filament\Pages\Dashboard as BaseDashboard;
 
 class Dashboard extends BaseDashboard
 {
-    protected static ?string $title = 'OgraFi Yönetim Merkezi';
+    protected static ?string $title = 'Panel';
 
     protected static ?string $navigationLabel = 'Panel';
 

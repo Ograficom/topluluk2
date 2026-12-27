@@ -3,7 +3,7 @@
         .branding-page {
             display: grid;
             gap: 1.5rem;
-            max-width: 68rem;
+            max-width: none;
             margin-inline: auto;
         }
 
@@ -15,7 +15,7 @@
             border: 1px solid rgb(226 232 240 / 75%);
             border-radius: 1rem;
             background: linear-gradient(115deg, rgb(239 246 255 / 90%), rgb(255 255 255 / 96%) 58%);
-            color: #475569;
+            color: var(--og-muted);
             font-size: .925rem;
             line-height: 1.65;
         }
@@ -26,12 +26,12 @@
             height: 2.5rem;
             flex: 0 0 auto;
             place-items: center;
-            border: 1px solid #dbeafe;
+            border: 1px solid var(--og-line);
             border-radius: .8rem;
-            background: #fff;
-            color: #2563eb;
+            background: var(--og-card);
+            color: var(--og-accent);
             font-size: 1.15rem;
-            font-weight: 700;
+            font-weight:500;
         }
 
         .branding-intro p,
@@ -56,7 +56,7 @@
         }
 
         .branding-save-note {
-            color: #64748b;
+            color: var(--og-muted);
             font-size: .85rem;
         }
 
@@ -73,8 +73,8 @@
             padding: 1.25rem;
             border: 1px solid rgb(226 232 240 / 80%);
             border-radius: 1rem;
-            background: #fff;
-            box-shadow: 0 8px 24px rgb(15 23 42 / 3%);
+            background: var(--og-card);
+            box-shadow:none;
         }
 
         .branding-asset-heading {
@@ -86,15 +86,15 @@
 
         .branding-asset-heading h2 {
             margin: 0;
-            color: #0f172a;
+            color: var(--og-ink);
             font-size: 1rem;
-            font-weight: 650;
+            font-weight:500;
             letter-spacing: -.01em;
         }
 
         .branding-asset-card p {
             margin-top: .3rem;
-            color: #64748b;
+            color: var(--og-muted);
             font-size: .82rem;
             line-height: 1.55;
         }
@@ -103,10 +103,10 @@
             flex: 0 0 auto;
             padding: .25rem .55rem;
             border-radius: 999px;
-            background: #f1f5f9;
-            color: #64748b;
+            background: var(--og-chip);
+            color: var(--og-muted);
             font-size: .7rem;
-            font-weight: 600;
+            font-weight:500;
         }
 
         .branding-preview {
@@ -115,9 +115,9 @@
             place-items: center;
             overflow: hidden;
             padding: 1rem;
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed var(--og-line);
             border-radius: .8rem;
-            background-color: #f8fafc;
+            background-color: var(--og-chip);
             background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
             background-size: 12px 12px;
         }
@@ -140,7 +140,7 @@
             height: 3.5rem;
             border-radius: .8rem;
             object-fit: contain;
-            box-shadow: 0 8px 18px rgb(15 23 42 / 12%);
+            box-shadow:none;
         }
 
         .branding-upload-form {
@@ -149,19 +149,19 @@
         }
 
         .branding-upload-label {
-            color: #334155;
+            color: var(--og-ink);
             font-size: .8rem;
-            font-weight: 600;
+            font-weight:500;
         }
 
         .branding-file-input {
             display: block;
             width: 100%;
             padding: .45rem;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--og-line);
             border-radius: .7rem;
-            background: #fff;
-            color: #475569;
+            background: var(--og-card);
+            color: var(--og-muted);
             font-size: .8rem;
         }
 
@@ -170,15 +170,15 @@
             padding: .5rem .75rem;
             border: 0;
             border-radius: .5rem;
-            background: #eff6ff;
-            color: #1d4ed8;
+            background: var(--og-soft);
+            color: var(--og-accent);
             font: inherit;
-            font-weight: 600;
+            font-weight:500;
             cursor: pointer;
         }
 
         .branding-upload-hint {
-            color: #94a3b8;
+            color: var(--og-muted);
             font-size: .75rem;
         }
 

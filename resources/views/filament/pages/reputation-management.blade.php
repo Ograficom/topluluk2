@@ -43,7 +43,7 @@
                         </tbody>
                     </table>
                 </div>
-                {{ $participants->links() }}
+                @if ($participants->hasPages())<x-filament::pagination :paginator="$participants" />@endif
             </div>
         </x-filament::section>
         <form wire:submit="save" class="grid gap-5">

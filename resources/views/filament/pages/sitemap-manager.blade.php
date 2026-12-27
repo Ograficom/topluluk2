@@ -1,41 +1,41 @@
 <x-filament-panels::page>
     <style>
-        .sitemap-manager { display:grid; gap:24px; width:100%; max-width:1120px; margin-inline:auto; color:#111827; }
+        .sitemap-manager { display:grid; gap:24px; width:100%; margin-inline:auto; color:var(--og-ink); }
         .sitemap-manager * { box-sizing:border-box; }
-        .sm-intro { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px; background:#fff; border:1px solid #e5e7eb; border-radius:16px; }
+        .sm-intro { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px; background:var(--og-card); border:0; border-radius:20px; }
         .sm-intro-main { display:flex; align-items:flex-start; gap:15px; min-width:0; }
-        .sm-icon { display:flex; align-items:center; justify-content:center; width:46px; height:46px; flex:0 0 46px; border-radius:12px; background:#eff6ff; color:#2563eb; }
+        .sm-icon { display:flex; align-items:center; justify-content:center; width:46px; height:46px; flex:0 0 46px; border-radius:12px; background:var(--og-soft); color:var(--og-accent); }
         .sm-icon svg { width:23px; height:23px; }
-        .sm-heading { margin:0; color:#111827; font-size:17px; font-weight:700; line-height:1.4; }
-        .sm-muted { margin:5px 0 0; color:#6b7280; font-size:13px; line-height:1.65; }
-        .sm-link { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid #e5e7eb; border-radius:9px; color:#374151; background:#fff; font-size:13px; font-weight:600; text-decoration:none; white-space:nowrap; }
-        .sm-link:hover { background:#f9fafb; }
+        .sm-heading { margin:0; color:var(--og-ink); font-size:17px; font-weight:500; line-height:1.4; }
+        .sm-muted { margin:5px 0 0; color:var(--og-muted); font-size:13px; line-height:1.65; }
+        .sm-link { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid var(--og-line); border-radius:9px; color:var(--og-ink); background:var(--og-card); font-size:13px; font-weight:500; text-decoration:none; white-space:nowrap; }
+        .sm-link:hover { background:var(--og-chip); }
         .sm-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-        .sm-stat { padding:21px 23px; border:1px solid #e5e7eb; border-radius:15px; background:#fff; }
-        .sm-stat-top { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#6b7280; font-size:13px; font-weight:600; }
-        .sm-stat-icon { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; }
+        .sm-stat { padding:21px 23px; border:0; border-radius:20px; background:var(--og-card); }
+        .sm-stat-top { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--og-muted); font-size:13px; font-weight:500; }
+        .sm-stat-icon { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; background:var(--og-soft); color:var(--og-accent); }
         .sm-stat-icon svg { width:19px; height:19px; }
-        .sm-stat-value { margin:12px 0 0; color:#111827; font-size:29px; font-weight:750; letter-spacing:-.8px; line-height:1.2; }
-        .sm-stat-help { margin:6px 0 0; color:#9ca3af; font-size:12px; }
-        .sm-panel { overflow:hidden; border:1px solid #e5e7eb; border-radius:16px; background:#fff; }
-        .sm-panel-head { padding:21px 25px; border-bottom:1px solid #f0f1f3; }
-        .sm-panel-head h3 { margin:0; color:#111827; font-size:16px; font-weight:700; }
-        .sm-panel-head p { margin:5px 0 0; color:#6b7280; font-size:13px; line-height:1.6; }
+        .sm-stat-value { margin:12px 0 0; color:var(--og-ink); font-size:29px; font-weight:500; letter-spacing:-.8px; line-height:1.2; }
+        .sm-stat-help { margin:6px 0 0; color:var(--og-muted); font-size:13px; }
+        .sm-panel { overflow:hidden; border:0; border-radius:20px; background:var(--og-card); }
+        .sm-panel-head { padding:21px 25px; border-bottom:1px solid var(--og-line); }
+        .sm-panel-head h3 { margin:0; color:var(--og-ink); font-size:16px; font-weight:500; }
+        .sm-panel-head p { margin:5px 0 0; color:var(--og-muted); font-size:13px; line-height:1.6; }
         .sm-form-body { padding:25px; }
         .sm-form-body .fi-section { border:0 !important; box-shadow:none !important; background:transparent !important; }
         .sm-form-body .fi-section-header { display:none; }
-        .sm-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:17px 25px; border-top:1px solid #f0f1f3; background:#fafafa; }
+        .sm-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:17px 25px; border-top:1px solid var(--og-line); background:var(--og-chip); }
         .sm-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
-        .sm-address { padding:22px 24px; border:1px solid #e5e7eb; border-radius:15px; background:#fff; }
+        .sm-address { padding:22px 24px; border:0; border-radius:20px; background:var(--og-card); }
         .sm-address-head { display:flex; align-items:flex-start; gap:13px; }
-        .sm-address-code { display:block; min-width:0; flex:1; padding:12px 13px; border:1px solid #e5e7eb; border-radius:9px; background:#f9fafb; color:#374151; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+        .sm-address-code { display:block; min-width:0; flex:1; padding:12px 13px; border:1px solid var(--og-line); border-radius:9px; background:var(--og-chip); color:var(--og-ink); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
         .sm-address-row { display:flex; align-items:center; gap:9px; margin-top:13px; }
-        .sm-copy { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:42px; padding:0 13px; border:1px solid #e5e7eb; border-radius:9px; background:#fff; color:#374151; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
-        .sm-copy:hover { background:#f9fafb; }
-        .sm-note { display:flex; align-items:flex-start; gap:11px; padding:15px 17px; border:1px solid #bfdbfe; border-radius:12px; background:#eff6ff; color:#1e40af; }
+        .sm-copy { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:42px; padding:0 13px; border:1px solid var(--og-line); border-radius:9px; background:var(--og-card); color:var(--og-ink); font-size:13px; font-weight:500; cursor:pointer; white-space:nowrap; }
+        .sm-copy:hover { background:var(--og-chip); }
+        .sm-note { display:flex; align-items:flex-start; gap:11px; padding:15px 17px; border:1px solid var(--og-line); border-radius:12px; background:var(--og-soft); color:var(--og-accent); }
         .sm-note svg { width:19px; height:19px; flex:0 0 19px; margin-top:2px; }
         .sm-note strong { display:block; margin-bottom:3px; font-size:13px; }
-        .sm-note p { margin:0; color:#1e40af; font-size:12px; line-height:1.7; }
+        .sm-note p { margin:0; color:var(--og-accent); font-size:13px; line-height:1.7; }
         @media(max-width:640px) {
             .sitemap-manager { gap:15px; }
             .sm-intro { align-items:stretch; flex-direction:column; padding:17px; gap:14px; }
@@ -53,17 +53,6 @@
             .sm-address { padding:17px; }
             .sm-address-row { align-items:stretch; flex-direction:column; }
             .sm-copy { width:100%; }
-        }
-        @media(prefers-color-scheme:dark) {
-            .sm-intro,.sm-stat,.sm-panel,.sm-address { background:#18181b; border-color:#3f3f46; }
-            .sm-heading,.sm-stat-value,.sm-panel-head h3 { color:#fafafa; }
-            .sm-muted,.sm-stat-top,.sm-stat-help,.sm-panel-head p { color:#a1a1aa; }
-            .sm-panel-head,.sm-form-actions { border-color:#3f3f46; }
-            .sm-form-actions { background:#202024; }
-            .sm-address-code { background:#27272a; border-color:#3f3f46; color:#e4e4e7; }
-            .sm-link,.sm-copy { background:#27272a; border-color:#3f3f46; color:#e4e4e7; }
-            .sm-note { background:#172554; border-color:#1d4ed8; }
-            .sm-note p { color:#bfdbfe; }
         }
     </style>
 

@@ -1,0 +1,3 @@
+/* Yönetim paneli de sitenin kendi Roboto dosyalarını kullanır. */
+@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto.woff2?v=2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(../fonts/Roboto/Roboto-Italic.woff2?v=2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}

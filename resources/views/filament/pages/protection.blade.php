@@ -12,17 +12,17 @@
     <style>
         .protection-intro {
             display:flex; align-items:flex-start; gap:14px; width:100%;
-            margin:0 0 22px; padding:18px 20px; border:1px solid #dbeafe;
-            border-radius:12px; background:#f8fbff;
+            margin:0 0 22px; padding:18px 20px; border:1px solid var(--og-line);
+            border-radius:12px; background:var(--og-card);
         }
         .protection-intro-icon {
             display:flex; align-items:center; justify-content:center; flex:0 0 42px;
-            width:42px; height:42px; border:1px solid #dbeafe; border-radius:10px;
-            background:#fff; color:#2563eb;
+            width:42px; height:42px; border:1px solid var(--og-line); border-radius:10px;
+            background:var(--og-card); color:var(--og-accent);
         }
         .protection-intro-icon svg { width:21px; height:21px; }
-        .protection-intro h2 { margin:0; color:#111827; font-size:15px; font-weight:650; }
-        .protection-intro p { margin:4px 0 0; color:#64748b; font-size:13px; line-height:1.6; }
+        .protection-intro h2 { margin:0; color:var(--og-ink); font-size:15px; font-weight:500; }
+        .protection-intro p { margin:4px 0 0; color:var(--og-muted); font-size:13px; line-height:1.6; }
         .protection-form { width:100%; }
         .protection-form .fi-tabs {
             width:100% !important; max-width:100%; margin:0 0 20px !important;
@@ -34,13 +34,13 @@
         }
         .protection-save {
             display:flex; justify-content:flex-end; width:100%;
-            margin-top:20px; padding-top:18px; border-top:1px solid #e5e7eb;
+            margin-top:20px; padding-top:18px; border-top:1px solid var(--og-line);
         }
-        .dark .protection-intro { border-color:#1e3a5f; background:#111c2e; }
-        .dark .protection-intro-icon { border-color:#1e3a5f; background:#172554; color:#93c5fd; }
-        .dark .protection-intro h2 { color:#f9fafb; }
-        .dark .protection-intro p { color:#9ca3af; }
-        .dark .protection-save { border-color:#374151; }
+        .dark .protection-intro { border-color:var(--og-line); background:var(--og-card); }
+        .dark .protection-intro-icon { border-color:var(--og-line); background:var(--og-soft); color:var(--og-accent); }
+        .dark .protection-intro h2 { color:var(--og-ink); }
+        .dark .protection-intro p { color:var(--og-muted); }
+        .dark .protection-save { border-color:var(--og-line); }
         @media(max-width:640px) {
             .protection-intro { padding:15px; gap:11px; }
             .protection-form .fi-tabs { overflow-x:auto; }

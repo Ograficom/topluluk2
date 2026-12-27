@@ -20,8 +20,9 @@ class SettingsManagement extends Page
     protected static ?int $navigationSort = 9999;
 
     protected string $view = 'filament.pages.settings-management';
-    public function getHeading(): ?string
+    /** Ayarlar artık kendi sekmelerinde; eski adres ilk ayar sayfasına gider. */
+    public function mount(): void
     {
-        return null;
+        $this->redirect(SiteBranding::getUrl());
     }
 }

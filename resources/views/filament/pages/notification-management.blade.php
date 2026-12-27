@@ -118,7 +118,7 @@
         .notification-center-page {
             display: grid;
             gap: 24px;
-            color: #172033;
+            color: var(--og-ink);
         }
 
         /* This view has its own layout rules so it does not depend on Tailwind
@@ -154,9 +154,9 @@
         .notification-center-page .notification-announcement-field > label {
             display: block;
             margin: 0;
-            color: #334155;
+            color: var(--og-ink);
             font-size: 13px;
-            font-weight: 650;
+            font-weight:500;
             line-height: 1.5;
         }
 
@@ -196,72 +196,72 @@
         .notification-center-page .notification-section {
             position: relative;
             overflow: hidden;
-            border: 1px solid #dce4ef !important;
-            border-radius: 16px !important;
-            background: #fff;
-            box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
+            border:0;
+            border-radius:20px;
+            background: var(--og-card);
+            box-shadow:none;
         }
 
         .notification-center-page .notification-panel:hover,
         .notification-center-page .notification-section:hover {
-            border-color: #b8c9e2 !important;
+            border-color: var(--og-line) !important;
             box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
         }
 
         .notification-center-page .notification-push-panel {
             padding: 25px 27px;
-            border-color: #cbdcf4 !important;
-            background: linear-gradient(120deg, #f1f6ff 0%, #ffffff 62%, #f6faff 100%);
+            border-color: var(--og-line) !important;
+            background:var(--og-card);
         }
 
         .notification-center-page .notification-push-panel::before {
             position: absolute;
             inset: 0 auto 0 0;
             width: 4px;
-            background: #3478ee;
+            background: var(--og-accent);
             content: "";
         }
 
         .notification-center-page .notification-push-panel h2,
         .notification-center-page .notification-section .fi-section-header-heading {
-            color: #14243d;
+            color: var(--og-ink);
             font-size: 15px;
-            font-weight: 750;
+            font-weight:500;
             letter-spacing: -.015em;
         }
 
         .notification-center-page .notification-push-panel p,
         .notification-center-page .notification-section .fi-section-header-description {
-            color: #64748b;
+            color: var(--og-muted);
             line-height: 1.65;
         }
 
         .notification-center-page .notification-info {
-            border: 1px solid #dce7f7;
+            border: 1px solid var(--og-line);
             border-radius: 11px;
-            background: #edf4ff;
+            background: var(--og-soft);
             line-height: 1.75;
             padding: 13px 16px;
         }
 
         .notification-center-page .notification-info code {
-            border: 1px solid #d5e3fa;
+            border: 1px solid var(--og-line);
             border-radius: 6px;
-            background: #fff;
+            background: var(--og-card);
             padding: 3px 7px;
-            color: #1d4ed8;
+            color: var(--og-accent);
             font-size: .86em;
         }
 
         .notification-center-page .notification-section {
-            border-radius: 16px !important;
+            border-radius:20px;
         }
 
         .notification-center-page .notification-section .fi-section-header {
             min-height: 76px;
             padding: 19px 23px;
-            border-bottom: 1px solid #e8edf4;
-            background: linear-gradient(110deg, #f8faff 0%, #fff 75%);
+            border-bottom: 1px solid var(--og-line);
+            background:var(--og-card);
         }
 
         .notification-center-page .notification-section .fi-section-header-icon {
@@ -269,10 +269,10 @@
             width: 38px;
             height: 38px;
             place-items: center;
-            border: 1px solid #d9e6fb;
+            border: 1px solid var(--og-line);
             border-radius: 11px;
-            background: #edf4ff;
-            color: #3478ee;
+            background: var(--og-soft);
+            color: var(--og-accent);
         }
 
         .notification-center-page .notification-section .fi-section-content {
@@ -281,22 +281,22 @@
 
         .notification-center-page .notification-section .fi-fo-field-wrp {
             min-height: 58px;
-            border: 1px solid #e5ebf3;
+            border: 1px solid var(--og-line);
             border-radius: 11px;
-            background: #fbfcfe;
+            background: var(--og-card);
             padding: 13px 15px;
             transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
         }
 
         .notification-center-page .notification-section .fi-fo-field-wrp:hover {
-            border-color: #c6d8f3;
-            background: #f7faff;
+            border-color: var(--og-line);
+            background: var(--og-soft);
         }
 
         .notification-center-page .notification-section .fi-fo-field-wrp-label {
-            color: #26364d;
+            color: var(--og-ink);
             font-size: 13px;
-            font-weight: 650;
+            font-weight:500;
         }
 
         .notification-center-page .notification-section .fi-toggle {
@@ -305,7 +305,7 @@
 
         .notification-center-page .notification-section--general .fi-fo-field-wrp {
             min-height: 68px;
-            background: #f5f8ff;
+            background: var(--og-soft);
         }
 
         .notification-center-page .notification-section--channels .fi-section-content,
@@ -316,11 +316,11 @@
 
         .notification-center-page .notification-input {
             min-height: 46px;
-            border: 1px solid #d5deeb;
+            border: 1px solid var(--og-line);
             border-radius: 10px;
-            background-color: #fff;
+            background-color: var(--og-card);
             padding: 11px 14px;
-            color: #111827;
+            color: var(--og-ink);
             font-size: 14px;
             outline: none;
             transition: border-color .15s ease, box-shadow .15s ease;
@@ -332,12 +332,12 @@
         }
 
         .notification-center-page .notification-input:focus {
-            border-color: #3478ee;
+            border-color: var(--og-accent);
             box-shadow: 0 0 0 4px rgb(52 120 238 / 12%);
         }
 
         .notification-center-page .notification-save-row {
-            border-color: #e3eaf3;
+            border-color: var(--og-line);
             padding-top: 18px;
         }
 
@@ -345,14 +345,14 @@
             min-height: 43px;
             border-radius: 10px;
             padding-inline: 19px;
-            font-weight: 650;
+            font-weight:500;
         }
 
         .notification-center-page .notification-table thead th {
-            background: #f5f8fd;
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 750;
+            background: var(--og-soft);
+            color: var(--og-muted);
+            font-size:12px;
+            font-weight:500;
             letter-spacing: .06em;
             text-transform: uppercase;
             white-space: nowrap;
@@ -363,11 +363,11 @@
         }
 
         .notification-center-page .notification-table tbody tr:hover {
-            background: #f2f7ff;
+            background: var(--og-soft);
         }
 
         .notification-center-page .notification-empty {
-            background: #f8faff;
+            background: var(--og-card);
         }
 
         .notification-center-page .notification-section--channels .fi-sc,
@@ -437,92 +437,92 @@
         }
 
         .dark .notification-center-page {
-            color: #f3f4f6;
+            color: var(--og-ink);
         }
 
         .dark .notification-center-page .notification-panel,
         .dark .notification-center-page .notification-section {
-            border-color: #37465d !important;
-            background: #111c2e;
+            border-color: var(--og-line) !important;
+            background: var(--og-card);
         }
 
         .dark .notification-center-page .notification-push-panel {
-            border-color: #30496d !important;
-            background: linear-gradient(120deg, #14243b 0%, #111c2e 75%);
+            border-color: var(--og-line) !important;
+            background:var(--og-card);
         }
 
         .dark .notification-center-page .notification-push-panel h2,
         .dark .notification-center-page .notification-section .fi-section-header-heading {
-            color: #f1f5f9;
+            color: var(--og-ink);
         }
 
         .dark .notification-center-page .notification-push-panel p,
         .dark .notification-center-page .notification-section .fi-section-header-description {
-            color: #a8b6ca;
+            color: var(--og-muted);
         }
 
         .dark .notification-center-page .notification-info {
-            border-color: #344a69;
-            background: #1b2d47;
-            color: #cbd5e1;
+            border-color: var(--og-line);
+            background: var(--og-chip);
+            color: var(--og-ink);
         }
 
         .dark .notification-center-page .notification-info code {
-            border-color: #405a7d;
+            border-color: var(--og-line);
             background: #13233a;
-            color: #93c5fd;
+            color: var(--og-accent);
         }
 
         .dark .notification-center-page .notification-section .fi-section-header {
-            border-color: #344258;
-            background: linear-gradient(110deg, #18263b 0%, #111c2e 80%);
+            border-color: var(--og-line);
+            background:var(--og-card);
         }
 
         .dark .notification-center-page .notification-section .fi-section-header-icon {
-            border-color: #344e72;
-            background: #1d3556;
-            color: #8bb8ff;
+            border-color: var(--og-line);
+            background: var(--og-chip);
+            color: var(--og-accent);
         }
 
         .dark .notification-center-page .notification-section .fi-fo-field-wrp {
-            border-color: #344258;
-            background: #172438;
+            border-color: var(--og-line);
+            background: var(--og-card);
         }
 
         .dark .notification-center-page .notification-section .fi-fo-field-wrp:hover {
-            border-color: #49668f;
-            background: #1b2c45;
+            border-color: var(--og-line);
+            background: var(--og-chip);
         }
 
         .dark .notification-center-page .notification-section .fi-fo-field-wrp-label {
-            color: #e2e8f0;
+            color: var(--og-ink);
         }
 
         .dark .notification-center-page .notification-section--general .fi-fo-field-wrp {
-            background: #1a2b45;
+            background: var(--og-chip);
         }
 
         .dark .notification-center-page .notification-input {
-            border-color: #43536b;
-            background: #111c2e;
-            color: #f9fafb;
+            border-color: var(--og-line);
+            background: var(--og-card);
+            color: var(--og-ink);
         }
 
         .dark .notification-center-page .notification-save-row {
-            border-color: #344258;
+            border-color: var(--og-line);
         }
 
         .dark .notification-center-page .notification-table thead th {
-            background: #18263b;
-            color: #a8b6ca;
+            background: var(--og-chip);
+            color: var(--og-muted);
         }
 
         .dark .notification-center-page .notification-table tbody tr:hover {
-            background: #1a2b45;
+            background: var(--og-chip);
         }
 
         .dark .notification-center-page .notification-empty {
-            background: #172438;
+            background: var(--og-card);
         }
     </style>
 </x-filament-panels::page>

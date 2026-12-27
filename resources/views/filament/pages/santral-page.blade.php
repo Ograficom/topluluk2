@@ -1,26 +1,37 @@
 <x-filament-panels::page>
     <style>
-        .santral-editor-toolbar {\n            display: flex;\n            justify-content: flex-end;\n            align-items: center;\n            width: 100%;\n            margin: 0 0 14px;\n        }\n        .santral-editor-toolbar .fi-btn {\n            width: auto !important;\n            flex: 0 0 auto;\n        }\n        .santral-editor-intro {
+        .santral-editor-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            width: 100%;
+            margin: 0 0 14px;
+        }
+        .santral-editor-toolbar .fi-btn {
+            width: auto !important;
+            flex: 0 0 auto;
+        }
+        .santral-editor-intro {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 20px;
             margin-bottom: 22px;
             padding: 20px 22px;
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            background: #fff;
+            border:0;
+            border-radius:20px;
+            background: var(--og-card);
         }
         .santral-editor-intro__title {
             margin: 0;
-            color: #111827;
+            color: var(--og-ink);
             font-size: 15px;
-            font-weight: 700;
+            font-weight:500;
             line-height: 1.5;
         }
         .santral-editor-intro__description {
             margin: 5px 0 0;
-            color: #6b7280;
+            color: var(--og-muted);
             font-size: 13px;
             line-height: 1.6;
         }
@@ -32,28 +43,31 @@
             justify-content: flex-end;
             margin-top: 24px;
             padding: 12px 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            background: rgba(255,255,255,.96);
-            box-shadow: 0 4px 18px rgba(15,23,42,.08);
+            border: 1px solid var(--og-line);
+            border-radius:20px;
+            background: var(--og-card);
+            box-shadow:none;
             backdrop-filter: blur(12px);
         }
         .dark .santral-editor-intro {
-            border-color: #374151;
-            background: #111827;
+            border-color: var(--og-line);
+            background: var(--og-card);
         }
         .dark .santral-editor-intro__title {
-            color: #f9fafb;
+            color: var(--og-ink);
         }
         .dark .santral-editor-intro__description {
-            color: #9ca3af;
+            color: var(--og-muted);
         }
         .dark .santral-editor-savebar {
-            border-color: #374151;
-            background: rgba(17,24,39,.96);
-            box-shadow: 0 4px 18px rgba(0,0,0,.24);
+            border-color: var(--og-line);
+            background: var(--og-card);
+            box-shadow:none;
         }
-        @media (max-width: 640px) {\n            .santral-editor-toolbar {\n                margin-bottom: 10px;\n            }
+        @media (max-width: 640px) {
+            .santral-editor-toolbar {
+                margin-bottom: 10px;
+            }
             .santral-editor-intro {
                 align-items: flex-start;
                 flex-direction: column;

@@ -26,7 +26,7 @@
                         <div style="text-align:center;padding:1.25rem 0 2rem">
                             <div style="font-size:1rem;font-weight:600">
                                 Önemli Web Verileri Değerlendirmesi:
-                                <span style="color:{{ ['passed' => '#16a34a', 'failed' => '#dc2626', 'insufficient' => '#64748b'][$assessment] ?? '#64748b' }}">
+                                <span style="color:{{ ['passed' => '#16a34a', 'failed' => '#dc2626', 'insufficient' => 'var(--og-muted)'][$assessment] ?? 'var(--og-muted)' }}">
                                     {{ ['passed' => 'Başarılı', 'failed' => 'Başarısız oldu', 'insufficient' => 'Yetersiz veri'][$assessment] ?? 'Yetersiz veri' }}
                                 </span>
                             </div>
@@ -58,7 +58,7 @@
                                             </div>
                                             @if (count($hist) === 3)
                                                 <div role="img" aria-label="İyi: %{{ round($hist[0], 1) }}, iyileştirme gerekli: %{{ round($hist[1], 1) }}, kötü: %{{ round($hist[2], 1) }}" style="position:relative;padding-top:.4rem">
-                                                    <span aria-hidden="true" style="position:absolute;left:75%;top:0;width:1px;height:.85rem;background:#64748b"></span>
+                                                    <span aria-hidden="true" style="position:absolute;left:75%;top:0;width:1px;height:.85rem;background:var(--og-muted)"></span>
                                                     <div style="display:flex;height:5px;border-radius:3px;overflow:hidden">
                                                         @foreach (array_values($colors) as $i => $color)
                                                             <span title="{{ array_values($labels)[$i] }}: %{{ round($hist[$i], 1) }}" style="width:{{ $hist[$i] }}%;background:{{ $color }}"></span>
