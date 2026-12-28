@@ -235,6 +235,7 @@ class ReelsTest extends TestCase
         ];
         Http::fake([
             'graph.facebook.com/v25.0/me/accounts*' => Http::response(['data' => [['instagram_business_account' => ['id' => '99', 'username' => 'bizim']]]]),
+            'graph.facebook.com/v25.0/me/assigned_instagram_accounts*' => Http::response(['error' => ['message' => 'Tried accessing nonexisting field']], 400),
             'graph.facebook.com/v25.0/99?*' => Http::response(['business_discovery' => ['media' => ['data' => $media]]]),
         ]);
         $source = ReelSource::query()->create(['platform' => 'instagram', 'handle' => 'baskasi', 'access_token' => 'EAAgizli']);
@@ -243,6 +244,18 @@ class ReelsTest extends TestCase
         $this->assertNull(Reel::query()->where('external_id', 'DMuzik1')->value('video_url'));
         Http::assertSent(fn ($request) => ! str_contains($request->url(), 'EAAgizli'));
         $this->assertStringNotContainsString('EAAgizli', (string) DB::table('reel_sources')->value('access_token'));
+    }
+
+    public function test_instagram_unified_login_token_reads_the_assigned_account(): void
+    {
+        Http::fake([
+            'graph.facebook.com/v25.0/me/assigned_instagram_accounts*' => Http::response(['data' => [['id' => '77', 'username' => 'Ograficom']]]),
+            'graph.facebook.com/v25.0/77/media*' => Http::response(['data' => [['id' => '1', 'media_type' => 'VIDEO', 'permalink' => 'https://www.instagram.com/reel/DBirlesik1/', 'media_url' => 'https://cdn.example/b.mp4', 'timestamp' => '2026-12-20T10:00:00+0000']]]),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'instagram', 'handle' => 'ograficom', 'access_token' => 'EAAbirlesik']);
+        $this->assertSame(1, app(ReelImporter::class)->fetchSource($source));
+        $this->assertSame('https://cdn.example/b.mp4', Reel::query()->where('external_id', 'DBirlesik1')->value('video_url'));
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'me/accounts'));
     }
 
     public function test_facebook_page_reels_use_the_page_token(): void

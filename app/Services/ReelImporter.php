@@ -264,8 +264,13 @@ class ReelImporter
             }
             $media = $this->graph(self::INSTAGRAM, 'me/media', $token, ['fields' => $fields.',thumbnail_url', 'limit' => 25])['data'] ?? [];
         } else {
-            $accounts = collect($this->graph(self::GRAPH, 'me/accounts', $token, ['fields' => 'instagram_business_account{id,username}', 'limit' => 100])['data'] ?? [])
-                ->pluck('instagram_business_account')->filter()->values();
+            // Meta'nın "Birleşik giriş" anahtarında hesaplar doğrudan anahtara bağlıdır; Facebook ile giriş anahtarında sayfaların altındadır.
+            $assigned = $this->http()->withToken($token)->get(self::GRAPH.'me/assigned_instagram_accounts', ['fields' => 'id,username', 'limit' => 100]);
+            $accounts = collect($assigned->successful() ? $assigned->json('data') : [])->filter(fn ($account) => filled($account['id'] ?? null))->values();
+            if ($accounts->isEmpty()) {
+                $accounts = collect($this->graph(self::GRAPH, 'me/accounts', $token, ['fields' => 'instagram_business_account{id,username}', 'limit' => 100])['data'] ?? [])
+                    ->pluck('instagram_business_account')->filter()->values();
+            }
             if ($accounts->isEmpty()) throw new RuntimeException('Bu anahtara bağlı bir Instagram işletme hesabı bulunamadı.');
             $own = $accounts->first(fn ($account) => strcasecmp((string) ($account['username'] ?? ''), $source->handle) === 0);
             $media = $own

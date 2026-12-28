@@ -112,7 +112,7 @@
                             Kanalın en yeni 15 Shorts videosu gelir. Anahtarsız da çalışır, ama YouTube'un anahtarsız akışı sık kesilir. Kesintisiz çalışması için Google Cloud Console'da YouTube Data API v3'ü açıp ücretsiz bir API anahtarı oluşturun.
                             @break
                         @case('instagram')
-                            Meta uygulamanızdan alınan anahtar gerekir. Instagram ile giriş anahtarı (IG…) yalnız kendi hesabınızı okur; Facebook ile giriş anahtarı, sayfanıza bağlı işletme hesabı üzerinden başka işletme/içerik üreticisi hesaplarını da okuyabilir.
+                            Meta uygulamanızdan alınan anahtar gerekir: developers.facebook.com > uygulamanız > Instagram API > Birleşik giriş ile API kurulumu > Erişim belirteçleri oluşturun. Instagram hesabınız işletme ya da içerik üreticisi hesabı olmalı.
                             @break
                         @case('facebook')
                             Yalnız yönettiğiniz sayfalar okunabilir. Sayfa anahtarı (page access token) ya da sayfaları yöneten hesabın kullanıcı anahtarını girin.
