@@ -45,11 +45,11 @@ class AdminMenuTest extends TestCase
         }
     }
 
-    public function test_sidebar_holds_the_account_links(): void
+    public function test_topbar_has_the_brand_and_sidebar_holds_the_account_links(): void
     {
         $admin = User::factory()->create(['is_admin' => true, 'username' => 'yonetici']);
         $this->actingAs($admin)->get('/admin')->assertOk()
-            ->assertDontSee('fi-topbar-ctn', false)
+            ->assertSee('fi-topbar-ctn', false)->assertSee('class="og-marka"', false)
             ->assertSee('href="'.route('profiles.show', $admin).'"', false)
             ->assertSee('Siteyi aç')->assertSee('href="'.AdminMenu::settingsUrl().'"', false)->assertSee('fi-theme-switcher', false)
             ->assertSee('action="'.Filament::getPanel('admin')->getLogoutUrl().'"', false);

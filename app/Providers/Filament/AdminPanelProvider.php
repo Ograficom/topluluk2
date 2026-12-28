@@ -32,17 +32,19 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName(fn (): string => (SiteSetting::current()?->brand_name ?? SiteSetting::DEFAULT_BRAND_NAME).' Yönetim')
-            ->brandLogo(fn (): ?string => SiteSetting::current()?->brandLogoUrl())
+            ->brandLogo(fn () => view('filament.components.brand', [
+                'logo' => SiteSetting::current()?->brandLogoUrl(),
+                'name' => SiteSetting::current()?->brand_name ?? SiteSetting::DEFAULT_BRAND_NAME,
+            ]))
             ->brandLogoHeight('36px')
             ->favicon(fn (): ?string => SiteSetting::current()?->faviconUrl() ?? asset('assets/img/meta/logo.svg'))
             ->login()
             ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => AdminMenu::navigation($builder))
             ->sidebarWidth('16.5rem')
             ->font('Roboto', url: asset('assets/admin/roboto.css'), provider: LocalFontProvider::class)
-            // Üst çubuk yok: site bağlantısı ve bildirimler menünün başında, ayarlar, tema, profil ve çıkış altındadır.
-            ->topbar(false)
+            // Üst çubukta logo, site adı, site bağlantısı ve bildirimler; kullanıcı kısmı (tema, profil, çıkış) sol menünün altındadır.
             ->userMenu(false)
-            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): string => view('filament.components.sidebar-tools')->render())
+            ->renderHook(PanelsRenderHook::TOPBAR_END, fn (): string => view('filament.components.topbar-tools')->render())
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => view('filament.components.sidebar-account')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => collect(['utilities', 'panel'])
                 ->map(fn (string $file) => '<link rel="stylesheet" href="'.e(asset('assets/admin/'.$file.'.css').'?v='.@filemtime(public_path('assets/admin/'.$file.'.css'))).'">')->implode(''))
