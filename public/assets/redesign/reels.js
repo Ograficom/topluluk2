@@ -359,24 +359,25 @@
     }
   };
 
-  // Reels içi reklam: ikinci videoda, sonra her beş videoda bir, video başladıktan 3 saniye sonra açılır. X kapatır; video değişince gider.
-  const ads = [...(root.querySelector('[data-reels-reklamlar]')?.content.children || [])];
-  let watched = 0;
+  // Reels içi reklam: her videoda, video açıldıktan 1 saniye sonra gelir; birden çok reklam varsa sırayla. X kapatır; video değişince gider.
+  const ads = [...(root.querySelector('[data-reels-kartlar]')?.content.children || [])];
+  const seenAds = new Set();
   let adIndex = 0;
   let adTimer = 0;
-  const closeAd = () => { window.clearTimeout(adTimer); list.querySelector('[data-reel-reklam]')?.remove(); };
+  const closeAd = () => { window.clearTimeout(adTimer); list.querySelector('[data-reel-kart]')?.remove(); };
   function nextAd() {
     closeAd();
-    watched += 1;
-    if (!ads.length || watched % 5 !== 2) return;
+    if (!ads.length) return;
     const reel = active;
     adTimer = window.setTimeout(() => {
       if (reel !== active || document.hidden) return;
       const ad = ads[adIndex % ads.length].cloneNode(true);
       adIndex += 1;
       reel.querySelector('.reel-bilgi').prepend(ad);
-      fetch(ad.dataset.reelReklam, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' } }).catch(() => {});
-    }, 3000);
+      if (seenAds.has(ad.dataset.no)) return;
+      seenAds.add(ad.dataset.no); // gösterim, ziyaretçi başına günde bir sayılır; her videoda yeniden bildirmeye gerek yok
+      fetch(ad.dataset.reelKart, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' } }).catch(() => {});
+    }, 1000);
   }
 
   // Yorumlar: açık videonun yorumları yandaki (telefonda alttaki) kutuda; video değişince kutu da değişir.
@@ -625,7 +626,7 @@
   };
 
   root.addEventListener('click', async event => {
-    if (event.target.closest('[data-reel-reklam-kapat]')) return closeAd();
+    if (event.target.closest('[data-reel-kart-kapat]')) return closeAd();
     const heart = event.target.closest('button[data-reel-begen]');
     if (heart) return like(heart);
     const talk = event.target.closest('[data-reel-yorum]');

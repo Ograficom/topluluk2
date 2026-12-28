@@ -12,7 +12,7 @@
     <p data-r6f-on-metin>{{ filled($r6OnAciklama) ? \Illuminate\Support\Str::limit($r6OnAciklama, 150) : 'Reklamda görünecek kısa açıklama' }}</p>
     <span class="mavi tam" data-r6f-on-dugme>{{ $r6OnDugme ?: 'Daha fazla bilgi al' }}</span>
 </section>
-<link rel="stylesheet" href="{{ asset('assets/redesign/reels-reklam.css') }}?v={{ @filemtime(public_path('assets/redesign/reels-reklam.css')) }}">
+<link rel="stylesheet" href="{{ asset('assets/redesign/reels-kart.css') }}?v={{ @filemtime(public_path('assets/redesign/reels-kart.css')) }}">
 <section class="kutu" data-r6f-on-reels hidden>
     <h3>Önizleme<span class="cip-d">Reels içinde</span></h3>
     <div style="display:grid;align-content:end;height:300px;padding:10px;border-radius:14px;background:linear-gradient(#3a3a3a,#111)">

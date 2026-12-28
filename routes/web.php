@@ -246,6 +246,10 @@ Route::get('/site-branding/logo', [SiteBrandingController::class, 'logo'])->name
 Route::get('/site-branding/favicon', [SiteBrandingController::class, 'favicon'])->name('site-branding.favicon');
 Route::get('/site-branding/share-image', [SiteBrandingController::class, 'shareImage'])->name('site-branding.share-image');
 Route::get('/reels', [\App\Http\Controllers\ReelController::class, 'index'])->middleware('throttle:90,1,reels')->name('reels.index');
+// Reels içi kutu (görsel, gösterim, tıklama): reklam engelleyicilerin kesmediği düz adresler
+Route::get('/reels/kart/{advertisement}/gorsel', [AdvertisementController::class, 'reelsImage'])->middleware('throttle:240,1,reels-card-image')->name('reels.card.image');
+Route::post('/reels/kart/{advertisement}', [AdvertisementController::class, 'trackImpression'])->middleware('throttle:120,1,reels-card-seen')->name('reels.card.seen');
+Route::get('/reels/kart/{advertisement}', [AdvertisementController::class, 'click'])->middleware('throttle:60,1,reels-card-open')->name('reels.card.open');
 Route::get('/reels/ses/{sound}', [\App\Http\Controllers\ReelSoundController::class, 'show'])->whereNumber('sound')->middleware('throttle:60,1,reel-sound')->name('reels.sound');
 Route::get('/reels/{reel}/yorumlar', [\App\Http\Controllers\ReelInteractionController::class, 'comments'])->whereNumber('reel')->middleware('throttle:60,1,reel-comments')->name('reels.comments');
 Route::get('/reels/tiktok/baglan/{source}', [\App\Http\Controllers\ReelController::class, 'tiktokConnect'])->middleware('auth')->name('reels.tiktok.connect');

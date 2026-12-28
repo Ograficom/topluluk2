@@ -75,6 +75,15 @@ class AdvertisementController extends Controller
         return response()->noContent();
     }
 
+    /** Reels kutusunun görseli; depodaki "advertisements" klasörünün adresi engelleyicilere takılır. */
+    public function reelsImage(Advertisement $advertisement): \Symfony\Component\HttpFoundation\Response
+    {
+        abort_unless($advertisement->show_in_reels && $advertisement->imageUrl()
+            && Advertisement::query()->whereKey($advertisement->id)->deliverable()->exists(), 404);
+
+        return Storage::disk('public')->response($advertisement->image_path, 'gorsel', ['Cache-Control' => 'public, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function create(): View
     {
         abort_unless(SiteSetting::advertisementCreationEnabled(), 404);

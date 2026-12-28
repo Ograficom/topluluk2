@@ -60,10 +60,13 @@ class ReelsAdvertisementTest extends TestCase
         $this->ad(['title' => 'Biten reklam', 'ends_at' => now()->subHour()]);
 
         $this->get(route('reels.index'))->assertOk()
-            ->assertSee('data-reel-reklam-kapat', false)->assertSee(route('advertisements.click', $ad))
+            ->assertSee('data-reel-kart-kapat', false)->assertSee(route('reels.card.open', $ad))
+            ->assertDontSee(route('advertisements.impression', $ad))->assertDontSee('storage/advertisements')
             ->assertSee('Reels reklamı')->assertSee('Satın al')
             ->assertDontSee('Akış reklamı')->assertDontSee('Görselsiz reklam')->assertDontSee('Bekleyen reklam')->assertDontSee('Biten reklam');
-        $this->postJson(route('advertisements.impression', $ad))->assertSuccessful();
+        $this->postJson(route('reels.card.seen', $ad))->assertSuccessful();
+        $this->get(route('reels.card.image', $ad))->assertOk();
+        $this->get(route('reels.card.open', $ad))->assertRedirect('https://example.com');
         $this->assertSame(1, (int) $ad->fresh()->impressions);
     }
 

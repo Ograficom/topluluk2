@@ -9,7 +9,7 @@
 
 @section('content')
     <link rel="stylesheet" href="{{ asset('assets/redesign/reels.css') }}?v={{ @filemtime(public_path('assets/redesign/reels.css')) }}">
-    @if ($ads->isNotEmpty())<link rel="stylesheet" href="{{ asset('assets/redesign/reels-reklam.css') }}?v={{ @filemtime(public_path('assets/redesign/reels-reklam.css')) }}">@endif
+    @if ($ads->isNotEmpty())<link rel="stylesheet" href="{{ asset('assets/redesign/reels-kart.css') }}?v={{ @filemtime(public_path('assets/redesign/reels-kart.css')) }}">@endif
     <h1 class="reels-baslik">Reels</h1>
     @if ($items->isEmpty())
         <section class="kart bos reels-bos">
@@ -36,7 +36,7 @@
                 <button type="button" data-reels-git="1" aria-label="Sonraki video"><x-redesign.icon name="arrow-up" /></button>
             </div>
             @if ($ads->isNotEmpty())
-                <template data-reels-reklamlar>@foreach ($ads as $ad)@include('reels._reklam', ['ad' => $ad])@endforeach</template>
+                <template data-reels-kartlar>@foreach ($ads as $ad)@include('reels._kart', ['ad' => $ad])@endforeach</template>
             @endif
             <button type="button" class="reels-perde" data-reels-yorum-kapat tabindex="-1" aria-label="Yorumları kapat" hidden></button>
             <section class="reels-yorum" data-reels-yorum @if (request()->boolean('yorum')) data-acilis @endif role="dialog" aria-label="Yorumlar" hidden>

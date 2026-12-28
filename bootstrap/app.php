@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Guests get no CSRF token on the page, so ad impressions and reads are counted without one.
         $middleware->validateCsrfTokens(except: [
             'advertisements/*/impression',
+            'reels/kart/*',
             'advertisements/*/read',
             // Okunma sayacı (yazar istatistikleri): misafir sayfasında CSRF jetonu yok.
             'posts/*/okundu',
