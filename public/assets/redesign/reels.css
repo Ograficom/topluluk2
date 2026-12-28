@@ -99,8 +99,8 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reels .reel-abone:hover{background:rgba(255,255,255,.14)}
 .reels .reel-abone.oldu{border-color:transparent;background:rgba(255,255,255,.18)}
 .reel-baslik{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;font:500 16px/23px var(--font);overflow-wrap:anywhere}
-.reels .reel-ac{justify-self:start;font:400 16px/22px var(--font);color:#4c8dff}
-.reel-ac:hover{text-decoration:underline}
+.reels .reel-ac{justify-self:start;height:32px;margin-top:2px;padding:0 16px;border-radius:16px;background:#0b5dd7;font:500 14px/32px var(--font);color:#fff;white-space:nowrap}
+.reels .reel-ac:hover{background:#0a51bd}
 
 /* yorumlar açıkken yer daralır: ad ve rozetler sığsın diye abone düğmesi gizlenir */
 @media (min-width:901px) and (max-width:1700px){.reels.yorumda .reel-yazar > :is(form,.reel-abone){display:none}}
