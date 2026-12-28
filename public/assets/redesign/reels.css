@@ -156,8 +156,19 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
   /* yazı videonun üstüne biner; okunması için altta hafif karartma */
   .reel::after{content:"";position:absolute;inset:auto 0 0;height:240px;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
   .reel-bilgi,.reel-eylem{z-index:1}
-  .reel-eylem{left:auto;right:4px;bottom:calc(14px + env(safe-area-inset-bottom,0px));gap:8px}
+  .reel-eylem{left:auto;right:4px;bottom:calc(122px + env(safe-area-inset-bottom,0px));gap:8px}
+  .reel-eylem svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+  .reel-eylem small{text-shadow:0 1px 3px rgba(0,0,0,.7)}
   .reel-eylem small{font-size:16px}
+  /* ses, beğeni-yorum-paylaş sütununun altında; dokununca sola doğru açılır */
+  .reels:not(.dis-oynatici) .reels-ust{display:contents}
+  .reels:not(.dis-oynatici) [data-reels-kapat]{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:11px;z-index:2}
+  .reels:not(.dis-oynatici) .reels-ses:not([hidden]){position:absolute;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:row-reverse;width:42px;height:42px;background:none;transition:width .2s ease}
+  .reels:not(.dis-oynatici) .reels-ses.acik{width:158px;background:#222}
+  .reels:not(.dis-oynatici) .reels-ses button{flex:none}
+  .reels:not(.dis-oynatici) .reels-ses svg{width:24px;height:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+  .reels:not(.dis-oynatici) .reels-ses-cubuk{flex:none;width:112px;height:42px}
+  .reels:not(.dis-oynatici) .reels-ses input{left:calc(50% + 4px);transform:translate(-50%,-50%)}
   .reel-bilgi,.reel.yatay .reel-bilgi{left:13px;right:72px;width:auto;max-width:none}
   .reel-baslik{-webkit-line-clamp:2}
   /* Facebook, Instagram ve X oynatıcısı dışarıdan yönetilemez: üstüne binilmez, bilgi videonun altında durur */

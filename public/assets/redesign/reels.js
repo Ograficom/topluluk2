@@ -159,6 +159,8 @@
     level.value = on ? Math.round(volume * 100) : 0;
     level.style.setProperty('--dolu', `${level.value}%`);
     if (!canLevel()) closeSound();
+    // Telefonda ses düğmesi simgelerin altındadır; dışarıdan yönetilemeyen oynatıcıda (Instagram, Facebook, X) üstte kalır.
+    root.classList.toggle('dis-oynatici', video?.tagName === 'IFRAME' && !['youtube', 'tiktok'].includes(active.dataset.tur));
     soundBox.hidden = !video || (video.tagName === 'IFRAME' && !['youtube', 'tiktok', 'facebook'].includes(active.dataset.tur));
     button.setAttribute('aria-pressed', String(on));
     button.setAttribute('aria-label', on ? 'Sesi kapat' : 'Sesi aç');
