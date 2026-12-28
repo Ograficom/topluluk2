@@ -10,11 +10,30 @@ OgraFi, kullanıcıların içerik yayımlayabildiği, farklı kanallarda toplulu
 ### Yazı ayrıntı sayfası
 ![OgraFi yazı ayrıntı sayfası](docs/images/screenshot-02-post-detail.jpg)
 
-### Kanallar
+### Keşfet ve kanallar
 ![OgraFi kanallar sayfası](docs/images/screenshot-03-channels.jpg)
 
 ### Kanal ayrıntı sayfası
 ![OgraFi kanal ayrıntı sayfası](docs/images/screenshot-04-channel-detail.jpg)
+
+## Yönetim paneli
+
+Görüntülerdeki üye, yorum ve sayılar örnek veridir.
+
+### Panel
+![Yönetim paneli ana sayfası](docs/images/screenshot-05-admin-dashboard.jpg)
+
+### Yazılar
+![Yönetim panelinde yazı listesi](docs/images/screenshot-06-admin-posts.jpg)
+
+### Yorumlar ve bildirim kutusu
+![Yönetim panelinde yorumlar ve bildirim kutusu](docs/images/screenshot-07-admin-notifications.jpg)
+
+### Ayarlar
+![Yönetim panelinde site markası ayarları](docs/images/screenshot-08-admin-settings.jpg)
+
+### Koyu tema
+![Yönetim panelinin koyu teması](docs/images/screenshot-09-admin-dark.jpg)
 
 ## Teknoloji altyapısı
 
