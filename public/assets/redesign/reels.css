@@ -49,7 +49,10 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reel-tepki .ye-tepki.secili{color:inherit}
 .reel-tepki .say{font:500 16px/22px var(--font)}
 .reel-tepki .say:empty{display:none}
-.reel-eylem .reel-tepki .ye-tepki .say{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+/* videoda sayı, yorum sayısı gibi emojinin altında */
+.reel-eylem .reel-tepki .ye-tepki{flex-direction:column;gap:6px;height:auto;min-height:24px}
+.reel-eylem .reel-tepki .ye-tepki .emo{width:26px;height:26px;font-size:23px;line-height:26px}
+.reel-eylem .reel-tepki .ye-tepki .say{font:500 16px/20px var(--font);text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .reel-tepki .ye-tepki .emo{display:grid;place-items:center;width:22px;height:22px;font-size:19px;line-height:22px}
 .reel-tepki .tepki-kalp,.reel-tepki .ye-tepki:has(.say:empty) .emo{display:none}
 .reel-tepki .ye-tepki:has(.say:empty){height:24px;padding:0;overflow:visible;background:none;color:inherit}
