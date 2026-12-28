@@ -92,13 +92,15 @@ class AdvertisementController extends Controller
             'html_code' => ['nullable', 'string', 'max:30000'],
             'title' => ['nullable', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'placement' => ['nullable', 'in:site,reels'],
+            'image' => ['required_if:placement,reels', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'video_url' => ['nullable', 'url', 'max:2048', 'starts_with:https://'],
             'target_url' => ['nullable', 'url', 'max:2048', 'starts_with:https://'],
             'button_text' => ['nullable', 'string', 'max:40'],
             'starts_at' => ['required', 'date', 'after_or_equal:today'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
         ], [
+            'image.required_if' => 'Reels içi reklam için bir görsel seçmelisin.',
             'starts_at.after_or_equal' => 'Yayın başlangıcı bugünden önce olamaz.',
             'ends_at.after' => 'Yayın bitişi, yayın başlangıcından sonra olmalıdır.',
         ]);
@@ -111,7 +113,7 @@ class AdvertisementController extends Controller
 
         $image = $request->file('image')?->store('advertisements', 'public');
 
-        $advertisement = $request->user()->advertisements()->create([
+        $advertisement = $request->user()->advertisements()->create(array_merge([
             'advertiser_company_name' => $data['advertiser_company_name'],
             'html_code' => $data['html_code'] ?? null,
             'title' => $data['title'] ?? '',
@@ -127,7 +129,7 @@ class AdvertisementController extends Controller
             'billing_type' => 'paid',
             'payment_status' => 'pending',
             'status' => 'pending',
-        ]);
+        ], $this->placement($data['placement'] ?? null)));
 
         AdminNotificationService::sendToAdmins(
             'Yeni reklam başvurusu',
@@ -156,6 +158,7 @@ class AdvertisementController extends Controller
             'html_code' => ['nullable', 'string', 'max:30000'],
             'title' => ['nullable', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'placement' => ['nullable', 'in:site,reels'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
             'video_url' => ['nullable', 'url', 'max:2048', 'starts_with:https://'],
@@ -164,6 +167,11 @@ class AdvertisementController extends Controller
             'starts_at' => ['required', 'date', 'after_or_equal:today'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
         ]);
+
+        $reels = ($data['placement'] ?? null) === 'reels';
+        if ($reels && ! $request->hasFile('image') && (! $advertisement->image_path || $request->boolean('remove_image'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['image' => 'Reels içi reklam için bir görsel seçmelisin.']);
+        }
 
         $image = $advertisement->image_path;
         if ($request->boolean('remove_image') && $image) {
@@ -180,7 +188,7 @@ class AdvertisementController extends Controller
         $days = max(1, (int) ceil($startsAt->diffInMinutes($endsAt) / 1440));
         $dailyPrice = (float) (SiteSetting::current()?->advertisement_daily_price ?? 200);
 
-        $advertisement->update([
+        $advertisement->update(array_merge([
             'advertiser_company_name' => $data['advertiser_company_name'],
             'html_code' => $data['html_code'] ?? null,
             'title' => $data['title'] ?? '',
@@ -197,7 +205,7 @@ class AdvertisementController extends Controller
             'approved_by' => null,
             'approved_at' => null,
             'rejection_reason' => null,
-        ]);
+        ], $this->placement($data['placement'] ?? null, $advertisement)));
 
         // An admin editing someone else's ad lands where it can be approved again.
         if (! $request->user()->is($advertisement->user)) {
@@ -265,6 +273,18 @@ class AdvertisementController extends Controller
 
         AdvertisementEvent::record($advertisement, $request, 'click');
         return redirect()->away($advertisement->target_url);
+    }
+
+    /** Reklamverenin seçtiği yer. Yer değişmediyse yöneticinin ayrıntılı yayın alanı seçimleri korunur. */
+    private function placement(?string $placement, ?Advertisement $current = null): array
+    {
+        if ($placement === null || ! \App\Support\SchemaFeatures::has('advertisements', 'show_in_reels')) return [];
+        $reels = $placement === 'reels';
+        if ($current && (bool) $current->show_in_reels === $reels) return [];
+        if (! $current && ! $reels) return [];
+
+        return ['show_in_reels' => $reels, 'show_in_feed' => ! $reels, 'show_in_sidebar_widget' => ! $reels]
+            + ($reels ? ['show_above_header' => false, 'show_above_recommendations' => false, 'html_code' => null, 'video_url' => null] : []);
     }
 
     private function canEdit(User $user, Advertisement $advertisement): bool

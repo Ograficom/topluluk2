@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Filament\Pages\ReelManagement;
 use App\Models\ReelSource;
 use App\Services\ReelImporter;
+use App\Support\AdContentSafety;
 use App\Support\ReelFeed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,9 @@ class ReelController extends Controller
         $shared = $request->filled('r') ? ReelFeed::find($request->user(), $request->string('r')->toString()) : null;
         if ($shared) $items = $items->reject(fn (array $item) => $item['key'] === $shared['key'])->prepend($shared)->values();
 
-        return view('reels.index', compact('items', 'more', 'page'));
+        $ads = AdContentSafety::reelsCampaigns();
+
+        return view('reels.index', compact('items', 'more', 'page', 'ads'));
     }
 
     /** Yönetici, TikTok hesabına video listesini okuma izni verir (Login Kit). */

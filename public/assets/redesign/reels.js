@@ -182,6 +182,7 @@
     else mountFrame(reel);
     syncSound();
     syncComments();
+    nextAd();
     const all = reels();
     const index = all.indexOf(reel);
     root.querySelector('[data-reels-git="-1"]').disabled = index === 0;
@@ -311,6 +312,26 @@
       button.disabled = false;
     }
   };
+
+  // Reels içi reklam: ikinci videoda, sonra her beş videoda bir, video başladıktan 3 saniye sonra açılır. X kapatır; video değişince gider.
+  const ads = [...(root.querySelector('[data-reels-reklamlar]')?.content.children || [])];
+  let watched = 0;
+  let adIndex = 0;
+  let adTimer = 0;
+  const closeAd = () => { window.clearTimeout(adTimer); list.querySelector('[data-reel-reklam]')?.remove(); };
+  function nextAd() {
+    closeAd();
+    watched += 1;
+    if (!ads.length || watched % 5 !== 2) return;
+    const reel = active;
+    adTimer = window.setTimeout(() => {
+      if (reel !== active || document.hidden) return;
+      const ad = ads[adIndex % ads.length].cloneNode(true);
+      adIndex += 1;
+      reel.querySelector('.reel-bilgi').prepend(ad);
+      fetch(ad.dataset.reelReklam, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' } }).catch(() => {});
+    }, 3000);
+  }
 
   // Yorumlar: açık videonun yorumları yandaki (telefonda alttaki) kutuda; video değişince kutu da değişir.
   const panel = root.querySelector('[data-reels-yorum]');
@@ -558,6 +579,7 @@
   };
 
   root.addEventListener('click', async event => {
+    if (event.target.closest('[data-reel-reklam-kapat]')) return closeAd();
     const heart = event.target.closest('button[data-reel-begen]');
     if (heart) return like(heart);
     const talk = event.target.closest('[data-reel-yorum]');

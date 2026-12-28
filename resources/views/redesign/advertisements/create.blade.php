@@ -27,12 +27,16 @@
     <section class="kart bolum-k r6f-form">
         <a class="geri-l" href="{{ route('advertisements.index') }}"><x-redesign.icon name="arrow-left" />Reklam yöneticisi</a>
         <h1>Reklam oluştur</h1>
-        <p class="acik">Reklamın yönetici onayından sonra seçtiğin tarihlerde sağ sütunda ve akışta görünür.</p>
+        <p class="acik">Reklamın yönetici onayından sonra seçtiğin tarihlerde ve seçtiğin yerde görünür.</p>
 
         <form action="{{ route('advertisements.store') }}" method="POST" enctype="multipart/form-data" data-r6f-reklam>
             @csrf
             <input id="ad-total-value" type="hidden" name="total_budget" value="">
             <input type="hidden" name="daily_budget" value="{{ number_format($dailyPrice, 2, '.', '') }}">
+
+            @if (\App\Support\SchemaFeatures::has('advertisements', 'show_in_reels'))
+                @include('advertisements._yer-sec', ['r6Yer' => old('placement', request('yer') === 'reels' ? 'reels' : 'site')])
+            @endif
 
             <div class="alan">
                 <label class="et" for="ad-company">Resmi şirket adı</label>
@@ -70,7 +74,7 @@
                     <span class="onizleme" id="ad-image-preview" data-r6f-onizleme><x-redesign.icon name="image-plus" /></span>
                     <div class="bilgi">
                         <b>Reklam görseli</b>
-                        <span>JPG, PNG, GIF veya WebP · 1200×675 önerilir · En fazla 5 MB</span>
+                        <span data-r6f-gorsel-not data-site="JPG, PNG, GIF veya WebP · 1200×675 önerilir · En fazla 5 MB">JPG, PNG, GIF veya WebP · 1200×675 önerilir · En fazla 5 MB</span>
                         <div class="secs">
                             <label class="gri"><x-redesign.icon name="upload" />Görsel seç<input id="ad-image" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" data-r6f-dosya @error('image') aria-invalid="true" aria-describedby="ad-image-hata" @enderror></label>
                             <span id="ad-image-filename" data-r6f-dosya-ad>Henüz dosya seçilmedi</span>

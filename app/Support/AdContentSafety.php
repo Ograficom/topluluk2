@@ -137,6 +137,27 @@ final class AdContentSafety
         }
     }
 
+    /**
+     * Reels içinde açılan kutunun reklamları. Kutu yalnız görsel ve düğme taşır (HTML/Google kodu çalışmaz), bu yüzden
+     * sayfa incelemesi aranmaz; yayın koşulları, yasaklı kelimeler ve PRO'nun reklamsızlığı burada da geçerlidir.
+     */
+    public static function reelsCampaigns(int $limit = 5): Collection
+    {
+        if (auth()->user()?->isPro() || ! SchemaFeatures::has('advertisements', 'show_in_reels')) return collect();
+        try {
+            $settings = SiteSetting::current();
+            $words = array_merge((array) $settings?->post_spam_words, (array) $settings?->comment_spam_words);
+
+            return Advertisement::query()->deliverable()->where('show_in_reels', true)->with(['user', 'post'])->inRandomOrder()->limit(30)->get()
+                ->filter(fn (Advertisement $ad) => $ad->imageUrl() !== null && $ad->post && ! self::postBlocked($ad->post, $words, $words)
+                    && ! self::matches(implode(' ', [$ad->title, $ad->description, $ad->button_text, $ad->advertiser_company_name]), $words))
+                ->take($limit)->values();
+        } catch (\Throwable $exception) {
+            report($exception);
+            return collect();
+        }
+    }
+
     // Only reviewed public feed and post-detail render paths may request ads.
     public static function prepare(iterable $posts, iterable $similarPosts = []): void
     {

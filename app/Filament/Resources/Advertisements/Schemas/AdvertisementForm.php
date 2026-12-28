@@ -64,6 +64,12 @@ class AdvertisementForm
                         ->helperText('Etkinleştirildiğinde reklam, sitenin sağ sütunundaki reklam kutusunda yayınlanır.')
                         ->default(true)
                         ->inline(false),
+                    Toggle::make('show_in_reels')
+                        ->label('Reels içinde göster')
+                        ->helperText('Reels izlenirken yazar adının üstünde görselli, düğmeli ve kapatılabilir kutu açılır. Reklam görseli gerekir; HTML kodu burada çalışmaz.')
+                        ->default(false)
+                        ->inline(false)
+                        ->visible(fn (): bool => \Illuminate\Support\Facades\Schema::hasColumn('advertisements', 'show_in_reels')),
                     Toggle::make('show_above_recommendations')
                         ->label('Öneriler kutusu üstü')
                         ->helperText('Gönderi detayında yorumların altında, Benzer yazılar başlığının hemen üstünde reklam kutusu gösterilir.')

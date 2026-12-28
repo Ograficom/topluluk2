@@ -42,6 +42,10 @@
             @csrf
             @method('PUT')
 
+            @if (\App\Support\SchemaFeatures::has('advertisements', 'show_in_reels'))
+                @include('advertisements._yer-sec', ['r6Yer' => old('placement', $advertisement->show_in_reels ? 'reels' : 'site')])
+            @endif
+
             <div class="alan">
                 <label class="et" for="ad-company">Resmi şirket adı</label>
                 <label @class(['girdi', 'hata' => $errors->has('advertiser_company_name')])>
@@ -84,7 +88,7 @@
                     </span>
                     <div class="bilgi">
                         <b>Yeni reklam görseli</b>
-                        <span>JPG, PNG, GIF veya WebP · 1200×675 önerilir · En fazla 5 MB</span>
+                        <span data-r6f-gorsel-not data-site="JPG, PNG, GIF veya WebP · 1200×675 önerilir · En fazla 5 MB">JPG, PNG, GIF veya WebP · 1200×675 önerilir · En fazla 5 MB</span>
                         <div class="secs">
                             <label class="gri"><x-redesign.icon name="upload" />Görsel seç<input id="ad-image" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" data-r6f-dosya @error('image') aria-invalid="true" aria-describedby="ad-image-hata" @enderror></label>
                             <span id="ad-image-filename" data-r6f-dosya-ad hidden>Henüz dosya seçilmedi</span>
