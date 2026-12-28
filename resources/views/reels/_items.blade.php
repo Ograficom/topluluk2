@@ -1,6 +1,6 @@
 @foreach ($items as $item)
     @php($r6Platform = \App\Support\ReelLink::PLATFORMS[$item['platform'] ?? ''] ?? null)
-    <article @class(['reel', 'yatay' => $item['landscape']]) data-reel="{{ $item['key'] }}" data-tur="{{ $item['platform'] ?? 'site' }}" @if ($item['landscape']) style="--oran:1.7778" @endif @if ($item['video']) data-video="{{ $item['video'] }}" @endif @if ($item['embed']) data-gomulu="{{ $item['embed'] }}" @endif aria-label="{{ $item['title'] ?: 'Video' }}">
+    <article @class(['reel', 'yatay' => $item['landscape']]) data-reel="{{ $item['key'] }}" data-tur="{{ $item['platform'] ?? 'site' }}" @if ($item['landscape']) style="--oran:1.7778" @endif @if ($item['video']) data-video="{{ $item['video'] }}" @endif @if ($item['sound']['replaced'] ?? false) data-ses="{{ $item['sound']['url'] }}" @endif @if ($item['embed']) data-gomulu="{{ $item['embed'] }}" @endif aria-label="{{ $item['title'] ?: 'Video' }}">
         <div class="reel-sahne" data-reel-sahne>
             @if ($item['poster'])<img class="reel-kapak" src="{{ $item['poster'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">@endif
         </div>
@@ -18,6 +18,14 @@
                 @endif
             @endif
             <button type="button" data-reel-paylas="{{ $item['internal'] ? $item['url'] : route('reels.index', ['r' => $item['key']]) }}" aria-label="Paylaş"><x-redesign.icon name="reply" class="paylas-i" /></button>
+            @php($r6Ses = $item['sound'] ?? null)
+            <div class="reel-ses" data-reel-ses-alan data-ad="{{ $r6Ses['name'] ?? 'Özgün ses · '.($item['author'] ?: $r6Platform) }}" @if ($r6Ses['page'] ?? null) data-sayfa="{{ $r6Ses['page'] }}" data-kullan="{{ $r6Ses['reusable'] ? 'Bu sesi kullan' : 'Bu sesin videoları' }}" @endif data-kaynak="{{ $r6Platform }}">
+                <button type="button" data-reel-ses aria-pressed="false" aria-label="Sesi aç">
+                    <span class="reel-plak">@if ($item['poster'])<img src="{{ $item['poster'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">@elseif ($item['user'])<x-redesign.avatar :user="$item['user']" :size="28" />@endif<x-redesign.icon name="music" class="plak-nota" /></span>
+                    <x-redesign.icon name="volume-x" class="ses-kapali" />
+                </button>
+                <span class="reel-notalar" aria-hidden="true"><x-redesign.icon name="music" /><x-redesign.icon name="music" /></span>
+            </div>
         </div>
         <div class="reel-bilgi">
             <div class="reel-yazar">

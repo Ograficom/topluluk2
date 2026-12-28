@@ -61,8 +61,10 @@ final class ReelFeed
                     ->when($viewer, fn (Builder $q) => $q->withExists(['likes as viewer_liked' => fn (Builder $like) => $like->where('user_id', $viewer->id)])))
                 ->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
 
-        return $rows->map(function (array $row) use ($posts, $reels, $viewer): ?array {
-            if ($row[0] === 'post') return ($post = $posts->get($row[1])) ? self::fromPost($post, $viewer) : null;
+        $sounds = ReelSound::forPosts($posts);
+
+        return $rows->map(function (array $row) use ($posts, $reels, $viewer, $sounds): ?array {
+            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['sound' => $sounds->get($post->id)] : null;
 
             return ($reel = $reels->get($row[1])) ? self::fromReel($reel) : null;
         })->filter()->values();
@@ -158,6 +160,7 @@ final class ReelFeed
             'like_url' => $interactive ? route('reels.like', $reel) : null,
             'place' => self::channelFromTags((string) $reel->title) ?? ($user?->publicUsername() ? '@'.$user->publicUsername() : $platform),
             'landscape' => false,
+            'sound' => null,
         ];
     }
 

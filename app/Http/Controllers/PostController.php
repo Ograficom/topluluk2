@@ -312,6 +312,8 @@ class PostController extends Controller
                 'is_adult' => $request->boolean('is_adult') || (bool) $quoteSource?->is_adult,
                 'show_toc' => $request->boolean('show_toc'),
                 'is_panorama' => $request->boolean('is_panorama'),
+                // Yalnız ReelSoundController koyar; formdan gelen bir değer buraya ulaşmaz.
+                ...($request->attributes->has('reel_sound_id') ? ['sound_post_id' => $request->attributes->get('reel_sound_id')] : []),
                 ...$communityAttributes,
             ]);
             $this->syncTagRecords($post, $tags);

@@ -21,11 +21,14 @@
             <div class="reels-liste" data-reels-liste tabindex="0">
                 @include('reels._items', ['items' => $items])
             </div>
+            {{-- Ses kutusu: açık videonun plağının yanına reels.js taşır. --}}
+            <div class="ses-kutu" data-reels-ses>
+                <b data-ses-ad></b>
+                <label class="ses-duzey"><x-redesign.icon name="volume-2" /><input type="range" min="0" max="100" step="1" value="0" data-reel-duzey aria-label="Ses düzeyi"></label>
+                <a data-ses-kullan href="#"><x-redesign.icon name="music" /><span></span></a>
+                <small data-ses-not></small>
+            </div>
             <div class="reels-ust">
-                <div class="reels-ses" data-reels-ses>
-                    <button type="button" data-reel-ses aria-pressed="false" aria-label="Sesi aç"><x-redesign.icon name="volume-x" class="ses-kapali" /><x-redesign.icon name="volume-2" class="ses-acik" /></button>
-                    <div class="reels-ses-cubuk"><input type="range" min="0" max="100" step="1" value="0" data-reel-duzey aria-label="Ses düzeyi" aria-orientation="vertical"></div>
-                </div>
                 <a href="{{ route('posts.index') }}" data-reels-kapat aria-label="Reels'i kapat"><x-redesign.icon name="x" /></a>
             </div>
             <div class="reels-gezin">

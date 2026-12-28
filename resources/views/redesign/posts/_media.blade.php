@@ -32,11 +32,15 @@
                 <button type="button" class="gri" data-censored-toggle="post-{{ $post->id }}-upload"><x-redesign.icon name="eye" />Göster</button>
             </div>
         @endif
-        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if ($videoPoster) poster="{{ $gorsel($videoPoster) }}" @endif>
+        @php($videoSound = ($post->sound_post_id ?? null) ? \App\Support\ReelSound::forPosts(collect([$post]))->get($post->id) : null)
+        <video controls playsinline preload="{{ $censored ? 'none' : 'metadata' }}" @if ($censored) tabindex="-1" data-sansur-gizli @endif @if ($videoPoster) poster="{{ $gorsel($videoPoster) }}" @endif @if ($videoSound) data-ses="{{ $videoSound['url'] }}" @endif>
             <source src="{{ asset('storage/'.$post->video_path) }}" type="{{ str_ends_with(strtolower($post->video_path), '.webm') ? 'video/webm' : (str_ends_with(strtolower($post->video_path), '.mov') ? 'video/quicktime' : (str_ends_with(strtolower($post->video_path), '.mkv') ? 'video/x-matroska' : 'video/mp4')) }}">
             Tarayıcınız video oynatmayı desteklemiyor.
         </video>
     </div>
+    @if ($videoSound)
+        @once<script src="{{ asset('assets/redesign/video-sesi.js') }}?v={{ @filemtime(public_path('assets/redesign/video-sesi.js')) }}" defer></script>@endonce
+    @endif
 @endif
 
 @if (filled($post->video_url))

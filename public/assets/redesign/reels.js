@@ -31,9 +31,29 @@
 
   const youtube = (frame, func, ...args) => frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
 
+  // Başka bir videonun sesini kullanan reels: videonun kendisi hep sessizdir, ses ayrı çalar (voice). Ses kaldırıldıysa hiç ses çıkmaz.
+  const silenced = reel => reel?.dataset.ses === '' && Boolean(reel.dataset.video);
+  const voice = video => video.ayriSes || video;
+  const playVoice = video => video.ayriSes?.play().catch(error => {
+    if (error.name !== 'NotAllowedError' || video.ayriSes.muted) return;
+    video.ayriSes.muted = true;
+    syncSound();
+  });
+  const addVoice = (reel, video) => {
+    if (!reel.dataset.ses) return;
+    const audio = new Audio(reel.dataset.ses);
+    audio.loop = true;
+    video.ayriSes = audio;
+    const align = () => { if (audio.duration) audio.currentTime = video.currentTime % audio.duration; };
+    video.addEventListener('seeked', align);
+    video.addEventListener('playing', () => { align(); playVoice(video); });
+    ['pause', 'waiting', 'emptied'].forEach(name => video.addEventListener(name, () => audio.pause()));
+  };
+
   const play = (reel, video) => {
-    video.muted = !sound;
-    video.volume = volume;
+    voice(video).muted = !sound;
+    voice(video).volume = volume;
+    if (video.ayriSes || silenced(reel)) video.muted = true;
     video.play().then(() => pauseMark(reel, false)).catch(error => {
       if (error.name !== 'NotAllowedError' || reel !== active) return;
       if (!video.muted) { video.muted = true; video.play().catch(() => pauseMark(reel, true)); syncSound(); }
@@ -64,6 +84,7 @@
     stage(reel).append(frame);
     // YouTube düzeyi ancak oynatıcı hazır olunca kabul eder; hazır olduğu an bilinmediğinden birkaç kez söylenir.
     if (type === 'youtube') frame.addEventListener('load', () => [200, 1000, 2500].forEach(wait => window.setTimeout(() => youtube(frame, 'setVolume', Math.round(volume * 100)), wait)));
+    reel.classList.add('caliyor');
     if (full) coverFrame(reel, frame);
   };
 
@@ -101,6 +122,7 @@
         state = data.event === 'onStateChange' ? data.info : data.info?.playerState;
       } catch (_) { return; }
     } else if (event.origin === 'https://www.tiktok.com' && event.data?.type === 'onStateChange') state = event.data.value;
+    if (state === 1 || state === 2) active.classList.toggle('caliyor', state === 1);
     if (state === 1) { frame.dataset.oynuyor = '1'; if (stage(active).querySelector('.reel-dokun')) pauseMark(active, false); }
     else if (state === 2) frame.dataset.oynuyor = '0';
   });
@@ -112,13 +134,16 @@
     video.loop = true;
     video.playsInline = true;
     video.preload = 'auto';
+    addVoice(reel, video);
+    video.addEventListener('playing', () => reel.classList.add('caliyor'));
+    ['pause', 'waiting', 'emptied'].forEach(name => video.addEventListener(name, () => reel.classList.remove('caliyor')));
     const poster = stage(reel).querySelector('.reel-kapak')?.src;
     if (poster) video.poster = poster;
     // Platformların doğrudan adresleri zamanla geçersiz olur: gömülü oynatıcıya geç.
     video.addEventListener('error', () => {
       delete reel.dataset.video;
       video.remove();
-      if (reel === active) { mountFrame(reel); syncSound(); }
+      if (reel === active) { mountFrame(reel); placeSound(); syncSound(); }
     }, { once: true });
     // Kutu videonun gerçek oranına uyar; düğmeler videonun hemen yanında durur.
     video.addEventListener('loadedmetadata', () => {
@@ -139,37 +164,54 @@
   const soundBox = root.querySelector('[data-reels-ses]');
   const level = root.querySelector('[data-reel-duzey]');
   const deviceLevel = (() => { const probe = document.createElement('video'); probe.volume = 0.5; return probe.volume === 0.5; })();
-  const canLevel = () => deviceLevel && Boolean(active) && (player(active)?.tagName === 'VIDEO' || active.dataset.tur === 'youtube');
+  const canLevel = () => deviceLevel && Boolean(active) && !silenced(active) && (player(active)?.tagName === 'VIDEO' || active.dataset.tur === 'youtube');
   let soundTimer = 0;
   let dragging = false;
+  const soundArea = () => active?.querySelector('[data-reel-ses-alan]');
+  // Dışarıdan sesi açılıp kapatılabilen oynatıcılar (Instagram ve X yalnız kendi içinden)
+  const canToggle = () => Boolean(active) && !silenced(active) && (player(active)?.tagName === 'VIDEO' || ['youtube', 'tiktok', 'facebook'].includes(active.dataset.tur));
   const closeSound = () => { window.clearTimeout(soundTimer); soundBox.classList.remove('acik'); };
+  // Ses kutusu açık videonun plağının yanına taşınır ve o sesi anlatır.
+  const placeSound = () => {
+    closeSound();
+    const area = soundArea();
+    if (!area) return;
+    area.append(soundBox);
+    soundBox.querySelector('[data-ses-ad]').textContent = area.dataset.ad;
+    const use = soundBox.querySelector('[data-ses-kullan]');
+    use.hidden = !area.dataset.sayfa;
+    if (area.dataset.sayfa) { use.href = area.dataset.sayfa; use.querySelector('span').textContent = area.dataset.kullan; }
+    const text = silenced(active) ? 'Bu ses artık kullanılamıyor.'
+      : !canToggle() ? `Sesi ${area.dataset.kaynak} oynatıcısından aç.`
+        : area.dataset.kaynak && !area.dataset.sayfa ? `${area.dataset.kaynak} sesi yeniden kullanılamaz.` : '';
+    soundBox.querySelector('[data-ses-not]').textContent = text;
+  };
   const closeSoundLater = wait => {
     window.clearTimeout(soundTimer);
     soundTimer = window.setTimeout(() => { if (!dragging) closeSound(); }, wait);
   };
   const openSound = () => {
     window.clearTimeout(soundTimer);
-    if (canLevel()) soundBox.classList.add('acik');
+    soundBox.classList.add('acik');
   };
 
   const syncSound = () => {
     const video = active && player(active);
-    const on = video?.tagName === 'VIDEO' ? !video.muted : sound;
-    const button = root.querySelector('[data-reel-ses]');
+    const on = canToggle() && (video?.tagName === 'VIDEO' ? !voice(video).muted : sound);
+    const button = soundArea()?.querySelector('[data-reel-ses]');
     level.value = on ? Math.round(volume * 100) : 0;
     level.style.setProperty('--dolu', `${level.value}%`);
-    if (!canLevel()) closeSound();
-    // Telefonda ses düğmesi simgelerin altındadır; dışarıdan yönetilemeyen oynatıcıda (Instagram, Facebook, X) üstte kalır.
-    root.classList.toggle('dis-oynatici', video?.tagName === 'IFRAME' && !['youtube', 'tiktok'].includes(active.dataset.tur));
-    soundBox.hidden = !video || (video.tagName === 'IFRAME' && !['youtube', 'tiktok', 'facebook'].includes(active.dataset.tur));
+    soundBox.querySelector('.ses-duzey').hidden = !canLevel();
+    if (!button) return;
     button.setAttribute('aria-pressed', String(on));
     button.setAttribute('aria-label', on ? 'Sesi kapat' : 'Sesi aç');
   };
 
   const stop = reel => {
     const current = player(reel);
-    if (current?.tagName === 'VIDEO') { current.pause(); current.removeAttribute('src'); current.load(); }
+    if (current?.tagName === 'VIDEO') { current.pause(); current.ayriSes?.pause(); current.removeAttribute('src'); current.load(); }
     current?.remove();
+    reel.classList.remove('caliyor');
     stage(reel).querySelector('.reel-dokun')?.remove();
     pauseMark(reel, false);
   };
@@ -180,6 +222,7 @@
     active = reel;
     if (reel.dataset.video) play(reel, mountVideo(reel));
     else mountFrame(reel);
+    placeSound();
     syncSound();
     syncComments();
     nextAd();
@@ -227,11 +270,12 @@
 
   const toggleSound = () => {
     const current = active && player(active);
-    if (!current) return;
+    if (!current || !canToggle()) return;
     if (current.tagName === 'VIDEO') {
-      sound = current.muted;
-      current.volume = volume;
-      current.muted = !sound;
+      sound = voice(current).muted;
+      voice(current).volume = volume;
+      voice(current).muted = !sound;
+      if (!current.paused) playVoice(current);
     } else {
       sound = !sound;
       if (active.dataset.tur === 'youtube') {
@@ -254,8 +298,9 @@
       try { localStorage.setItem('reels-ses', String(volume)); } catch (_) { /* depolama kapalı */ }
     }
     if (current.tagName === 'VIDEO') {
-      current.volume = volume;
-      current.muted = !sound;
+      voice(current).volume = volume;
+      voice(current).muted = !sound;
+      if (!current.paused) playVoice(current);
     } else {
       youtube(current, sound ? 'unMute' : 'mute');
       youtube(current, 'setVolume', Math.round(volume * 100));
@@ -267,22 +312,23 @@
   ['pointerup', 'pointercancel'].forEach(name => window.addEventListener(name, () => {
     if (!dragging) return;
     dragging = false;
-    if (!soundBox.matches(':hover') || !matchMedia('(hover:hover)').matches) closeSoundLater(2500);
+    if (!soundArea()?.matches(':hover') || !matchMedia('(hover:hover)').matches) closeSoundLater(2500);
   }));
-  soundBox.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') openSound(); });
-  soundBox.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') closeSoundLater(500); });
-  soundBox.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) openSound(); });
-  soundBox.addEventListener('focusout', event => { if (!soundBox.contains(event.relatedTarget)) closeSoundLater(500); });
-  // Fareyle üstüne gelince çubuk zaten açıktır, düğme sesi açar/kapatır. Dokunmatikte ilk dokunuş çubuğu açar (kapalıysa sesi de), sonraki açar/kapatır.
+  const inSound = target => target instanceof Element && Boolean(soundArea()?.contains(target));
+  list.addEventListener('pointerover', event => { if (event.pointerType === 'mouse' && inSound(event.target)) openSound(); });
+  list.addEventListener('pointerout', event => { if (event.pointerType === 'mouse' && inSound(event.target) && !inSound(event.relatedTarget)) closeSoundLater(400); });
+  list.addEventListener('focusin', event => { if (inSound(event.target) && event.target.matches(':focus-visible')) openSound(); });
+  list.addEventListener('focusout', event => { if (inSound(event.target) && !inSound(event.relatedTarget)) closeSoundLater(400); });
+  // Fareyle üstüne gelince çubuk zaten açıktır, düğme sesi açar/kapatır. Dokunmatikte ilk dokunuş kutuyu açar (kapalıysa sesi de), sonraki açar/kapatır.
   const pressSound = event => {
     const touch = event.pointerType !== 'mouse' && event.detail > 0;
     const wasOpen = soundBox.classList.contains('acik');
-    const on = root.querySelector('[data-reel-ses]').getAttribute('aria-pressed') === 'true';
-    if (!touch || wasOpen || !on || !canLevel()) toggleSound();
+    const on = soundArea().querySelector('[data-reel-ses]').getAttribute('aria-pressed') === 'true';
+    if (!touch || wasOpen || !on) toggleSound();
     openSound();
-    if (touch) closeSoundLater(3000);
+    if (touch) closeSoundLater(5000);
   };
-  document.addEventListener('pointerdown', event => { if (!soundBox.contains(event.target)) closeSound(); });
+  document.addEventListener('pointerdown', event => { if (!inSound(event.target)) closeSound(); });
 
   const like = async button => {
     if (button.disabled) return;
