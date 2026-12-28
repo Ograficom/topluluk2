@@ -6,6 +6,8 @@
 
   let active = null;
   let sound = false; // tarayıcılar sesli otomatik oynatmayı engeller; ses kullanıcı açınca sonraki videolarda da açık kalır
+  let volume = 1; // 0–1; son seçilen düzey bu tarayıcıda hatırlanır
+  try { volume = Math.min(1, Math.max(0.01, Number(localStorage.getItem('reels-ses')) || 1)); } catch (_) { /* depolama kapalı */ }
   let page = Number(root.dataset.sayfa) || 1;
   let more = root.dataset.devam === '1';
   let loading = false;
@@ -27,8 +29,11 @@
     stage(reel).append(mark);
   };
 
+  const youtube = (frame, func, ...args) => frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
+
   const play = (reel, video) => {
     video.muted = !sound;
+    video.volume = volume;
     video.play().then(() => pauseMark(reel, false)).catch(error => {
       if (error.name !== 'NotAllowedError' || reel !== active) return;
       if (!video.muted) { video.muted = true; video.play().catch(() => pauseMark(reel, true)); syncSound(); }
@@ -57,6 +62,8 @@
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     stage(reel).append(frame);
+    // YouTube düzeyi ancak oynatıcı hazır olunca kabul eder; hazır olduğu an bilinmediğinden birkaç kez söylenir.
+    if (type === 'youtube') frame.addEventListener('load', () => [200, 1000, 2500].forEach(wait => window.setTimeout(() => youtube(frame, 'setVolume', Math.round(volume * 100)), wait)));
     if (full) coverFrame(reel, frame);
   };
 
@@ -128,11 +135,31 @@
     return video;
   };
 
+  // Ses çubuğu: iPhone sayfaların ses düzeyini değiştirmesine izin vermez; TikTok ve Facebook oynatıcısı yalnız aç/kapat bilir.
+  const soundBox = root.querySelector('[data-reels-ses]');
+  const level = root.querySelector('[data-reel-duzey]');
+  const deviceLevel = (() => { const probe = document.createElement('video'); probe.volume = 0.5; return probe.volume === 0.5; })();
+  const canLevel = () => deviceLevel && Boolean(active) && (player(active)?.tagName === 'VIDEO' || active.dataset.tur === 'youtube');
+  let soundTimer = 0;
+  let dragging = false;
+  const closeSound = () => { window.clearTimeout(soundTimer); soundBox.classList.remove('acik'); };
+  const closeSoundLater = wait => {
+    window.clearTimeout(soundTimer);
+    soundTimer = window.setTimeout(() => { if (!dragging) closeSound(); }, wait);
+  };
+  const openSound = () => {
+    window.clearTimeout(soundTimer);
+    if (canLevel()) soundBox.classList.add('acik');
+  };
+
   const syncSound = () => {
     const video = active && player(active);
     const on = video?.tagName === 'VIDEO' ? !video.muted : sound;
     const button = root.querySelector('[data-reel-ses]');
-    button.hidden = !video || (video.tagName === 'IFRAME' && !['youtube', 'tiktok', 'facebook'].includes(active.dataset.tur));
+    level.value = on ? Math.round(volume * 100) : 0;
+    level.style.setProperty('--dolu', `${level.value}%`);
+    if (!canLevel()) closeSound();
+    soundBox.hidden = !video || (video.tagName === 'IFRAME' && !['youtube', 'tiktok', 'facebook'].includes(active.dataset.tur));
     button.setAttribute('aria-pressed', String(on));
     button.setAttribute('aria-label', on ? 'Sesi kapat' : 'Sesi aç');
   };
@@ -200,11 +227,13 @@
     if (!current) return;
     if (current.tagName === 'VIDEO') {
       sound = current.muted;
+      current.volume = volume;
       current.muted = !sound;
     } else {
       sound = !sound;
       if (active.dataset.tur === 'youtube') {
-        current.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: sound ? 'unMute' : 'mute', args: [] }), 'https://www.youtube-nocookie.com');
+        youtube(current, sound ? 'unMute' : 'mute');
+        youtube(current, 'setVolume', Math.round(volume * 100));
       } else {
         stop(active);
         mountFrame(active);
@@ -212,6 +241,45 @@
     }
     syncSound();
   };
+
+  const setLevel = value => {
+    const current = active && player(active);
+    if (!current) return;
+    sound = value > 0;
+    if (sound) {
+      volume = value / 100;
+      try { localStorage.setItem('reels-ses', String(volume)); } catch (_) { /* depolama kapalı */ }
+    }
+    if (current.tagName === 'VIDEO') {
+      current.volume = volume;
+      current.muted = !sound;
+    } else {
+      youtube(current, sound ? 'unMute' : 'mute');
+      youtube(current, 'setVolume', Math.round(volume * 100));
+    }
+    syncSound();
+  };
+  level.addEventListener('input', () => { setLevel(Number(level.value)); openSound(); });
+  level.addEventListener('pointerdown', () => { dragging = true; openSound(); });
+  ['pointerup', 'pointercancel'].forEach(name => window.addEventListener(name, () => {
+    if (!dragging) return;
+    dragging = false;
+    if (!soundBox.matches(':hover') || !matchMedia('(hover:hover)').matches) closeSoundLater(2500);
+  }));
+  soundBox.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') openSound(); });
+  soundBox.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') closeSoundLater(500); });
+  soundBox.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) openSound(); });
+  soundBox.addEventListener('focusout', event => { if (!soundBox.contains(event.relatedTarget)) closeSoundLater(500); });
+  // Fareyle üstüne gelince çubuk zaten açıktır, düğme sesi açar/kapatır. Dokunmatikte ilk dokunuş çubuğu açar (kapalıysa sesi de), sonraki açar/kapatır.
+  const pressSound = event => {
+    const touch = event.pointerType !== 'mouse' && event.detail > 0;
+    const wasOpen = soundBox.classList.contains('acik');
+    const on = root.querySelector('[data-reel-ses]').getAttribute('aria-pressed') === 'true';
+    if (!touch || wasOpen || !on || !canLevel()) toggleSound();
+    openSound();
+    if (touch) closeSoundLater(3000);
+  };
+  document.addEventListener('pointerdown', event => { if (!soundBox.contains(event.target)) closeSound(); });
 
   const like = async button => {
     if (button.disabled) return;
@@ -390,7 +458,7 @@
     if (exit) return close(event);
     const step = event.target.closest('[data-reels-git]');
     if (step) return go(Number(step.dataset.reelsGit));
-    if (event.target.closest('[data-reel-ses]')) return toggleSound();
+    if (event.target.closest('[data-reel-ses]')) return pressSound(event);
     const share = event.target.closest('[data-reel-paylas]');
     if (!share) return;
     const url = share.dataset.reelPaylas;

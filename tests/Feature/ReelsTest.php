@@ -273,7 +273,7 @@ class ReelsTest extends TestCase
     {
         $owner = User::factory()->create(['username' => 'ografi']);
         $reel = Reel::query()->create(['platform' => 'instagram', 'external_id' => 'DAbc123', 'url' => 'https://www.instagram.com/reel/DAbc123/', 'title' => 'Dışarıdan reels', 'published_at' => now()]);
-        $this->get('/reels')->assertOk()->assertSee('data-reel-yorum="'.route('reels.comments', $reel).'"', false)->assertSee('Beğenmek için giriş yap')->assertSee('Yorum yazmak için giriş yap');
+        $this->get('/reels')->assertOk()->assertSee('data-reel-yorum="'.route('reels.comments', $reel).'"', false)->assertSee('Beğenmek için giriş yap')->assertSee('Yorum yazmak için giriş yap')->assertSee('data-reel-duzey', false);
         $this->postJson(route('reels.like', $reel))->assertUnauthorized();
         $this->postJson(route('reels.comments.store', $reel), ['body' => 'x'])->assertUnauthorized();
 

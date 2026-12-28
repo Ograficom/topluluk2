@@ -21,7 +21,10 @@
                 @include('reels._items', ['items' => $items])
             </div>
             <div class="reels-ust">
-                <button type="button" data-reel-ses aria-pressed="false" aria-label="Sesi aç"><x-redesign.icon name="volume-x" class="ses-kapali" /><x-redesign.icon name="volume-2" class="ses-acik" /></button>
+                <div class="reels-ses" data-reels-ses>
+                    <button type="button" data-reel-ses aria-pressed="false" aria-label="Sesi aç"><x-redesign.icon name="volume-x" class="ses-kapali" /><x-redesign.icon name="volume-2" class="ses-acik" /></button>
+                    <div class="reels-ses-cubuk"><input type="range" min="0" max="100" step="1" value="0" data-reel-duzey aria-label="Ses düzeyi" aria-orientation="vertical"></div>
+                </div>
                 <a href="{{ route('posts.index') }}" data-reels-kapat aria-label="Reels'i kapat"><x-redesign.icon name="x" /></a>
             </div>
             <div class="reels-gezin">

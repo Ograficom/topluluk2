@@ -36,6 +36,23 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reels-ust .ses-acik,.reels-ust [aria-pressed=true] .ses-kapali{display:none}
 .reels-ust [aria-pressed=true] .ses-acik{display:block}
 
+/* ses düğmesine dokununca aşağı uzayan ses çubuğu */
+.reels-ust{align-items:flex-start}
+.reels .reels-ses{display:block;overflow:hidden;border-radius:21px;transition:height .2s ease}
+.reels .reels-ses[hidden]{display:none}
+.reels .reels-ses.acik{height:154px;background:#222}
+.reels-ses button{display:grid;place-items:center;width:42px;height:42px;border-radius:21px}
+.reels-ses-cubuk{position:relative;height:112px;visibility:hidden}
+.reels-ses.acik .reels-ses-cubuk{visibility:visible}
+.reels-ses input{--dolu:0%;position:absolute;top:50%;left:50%;width:100px;height:42px;margin:0;background:none;transform:translate(-50%,-56%) rotate(-90deg);cursor:pointer;touch-action:none;-webkit-appearance:none;appearance:none}
+.reels-ses input::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(90deg,#fff var(--dolu),rgba(255,255,255,.35) 0)}
+.reels-ses input::-moz-range-track{height:2px;border-radius:1px;background:linear-gradient(90deg,#fff var(--dolu),rgba(255,255,255,.35) 0)}
+.reels-ses input::-webkit-slider-thumb{width:13px;height:13px;margin-top:-5.5px;border:0;border-radius:50%;background:#fff;-webkit-appearance:none;appearance:none}
+.reels-ses input::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+.reels .reels-ses input:focus{outline:0}
+.reels .reels-ses input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+@media (prefers-reduced-motion:reduce){.reels .reels-ses{transition:none}}
+
 /* videonun sağında beğeni, yorum, paylaş */
 .reel-eylem{position:absolute;left:calc(50% + var(--en)/2 + 10px);bottom:calc(50% - var(--en)/var(--oran)/2);display:grid;gap:14px;justify-items:center}
 .reel-eylem > *{display:grid;justify-items:center;gap:6px;min-width:54px;padding:8px 4px}
