@@ -218,13 +218,6 @@ Route::get('/robots.txt', function () {
     return response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 })->name('robots');
 
-Route::get('/2026-yil-ozeti', function () {
-    $review = \App\Support\YearReview::settings(\App\Models\SiteSetting::current());
-    abort_unless($review['review_enabled'], 404);
-
-    return view('pages.year-review-2026', compact('review'));
-})->name('year-review.2026');
-
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
 Route::get('/search/live', \App\Http\Controllers\LiveSearchController::class)->middleware('throttle:60,1,live-search')->name('search.live');
 Route::get('/feed/latest-indicator', [PostController::class, 'latestIndicator'])->middleware('throttle:30,1,feed-indicator')->name('posts.latest-indicator');

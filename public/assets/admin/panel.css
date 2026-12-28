@@ -73,8 +73,8 @@
 .fi-link{font-weight:500!important}
 .fi-badge{border-radius:999px!important;font-weight:500!important;box-shadow:none!important;--tw-ring-shadow:0 0 #0000!important}
 
-/* ---- form ögeleri ---- */
-.fi-input-wrp{border-radius:12px!important;background:var(--og-chip)!important;box-shadow:inset 0 0 0 1px transparent!important;--tw-ring-shadow:0 0 #0000!important}
+/* ---- form ögeleri: sitenin .girdi kutusuyla aynı ---- */
+.fi-input-wrp{min-height:46px;border-radius:12px!important;background:var(--og-chip)!important;box-shadow:inset 0 0 0 1px transparent!important;--tw-ring-shadow:0 0 #0000!important}
 .fi-input-wrp:focus-within{background:var(--og-card)!important;box-shadow:inset 0 0 0 2px var(--og-accent)!important}
 .fi-input-wrp.fi-invalid{box-shadow:inset 0 0 0 2px #e5484d!important}
 .fi-section .fi-section .fi-input-wrp{background:var(--og-card)!important}
@@ -157,11 +157,11 @@
 .fi-sidebar-sub-group-items .fi-sidebar-item.fi-active .fi-sidebar-item-label{font-weight:500!important;color:var(--og-accent)!important}
 /* menünün altı: ayarlar, tema, profil, çıkış */
 .og-hesap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 8px 14px 14px;border-top:1px solid var(--og-line)}
-.og-hesap-arac{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.og-hesap .fi-theme-switcher{display:flex;gap:0;padding:3px;border-radius:18px;background:var(--og-card)}
-.og-hesap .fi-theme-switcher-btn{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;color:var(--og-muted)}
-.og-hesap .fi-theme-switcher-btn svg{width:17px;height:17px}
-.og-hesap .fi-theme-switcher-btn.fi-active{background:var(--og-chip);color:var(--og-accent)}
+.og-hesap-arac{display:flex}
+.og-arac .fi-theme-switcher{display:flex;gap:0;padding:3px;border-radius:18px;background:var(--og-card)}
+.og-arac .fi-theme-switcher-btn{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;color:var(--og-muted)}
+.og-arac .fi-theme-switcher-btn svg{width:17px;height:17px}
+.og-arac .fi-theme-switcher-btn.fi-active{background:var(--og-chip);color:var(--og-accent)}
 .og-hesap-profil{display:flex;align-items:center;gap:4px;padding:8px;border-radius:16px;background:var(--og-card)}
 .og-hesap-profil > a{display:flex;flex:1;align-items:center;gap:10px;min-width:0}
 .og-hesap-profil img{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover}
@@ -228,3 +228,21 @@
 .og-bild-bos b{font-size:17px;font-weight:500}
 .og-bild :is(a,button):focus-visible,.og-arac :is(a,button):focus-visible,.og-ayar:focus-visible{outline:2px solid var(--og-accent);outline-offset:-2px}
 @media (max-width:700px){.og-bild{inset:0;width:auto;max-height:none;border-radius:0}}
+/* Filament dışındaki elle yazılmış kutular */
+.fi-body .og-girdi{display:block;width:100%;min-height:46px;margin:0;padding:0 16px;border:0!important;border-radius:12px;outline:0!important;background-color:var(--og-chip);box-shadow:none;font-size:16px;line-height:22px;color:var(--og-ink);-webkit-appearance:none;appearance:none}
+.fi-body .og-girdi::placeholder{color:var(--og-muted);opacity:1}
+.fi-body textarea.og-girdi{min-height:120px;padding:12px 16px;resize:vertical}
+.fi-body select.og-girdi{padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 14px center;background-size:20px;background-repeat:no-repeat;cursor:pointer}
+.fi-body .og-girdi:focus{background-color:var(--og-card);box-shadow:inset 0 0 0 2px var(--og-accent)}
+.fi-input-wrp .fi-input,.fi-input-wrp .fi-select-input{min-height:46px;font-size:16px!important}
+.fi-ta-ctn .fi-input-wrp,.fi-ta-ctn .fi-input-wrp :is(.fi-input,.fi-select-input),.fi-pagination .fi-input-wrp,.fi-pagination .fi-select-input{min-height:38px}
+@media (max-width:640px){
+  .fi-topbar{padding-inline:8px!important;gap:4px!important}
+  .fi-topbar .fi-topbar-start{margin:0!important}
+  .og-marka{gap:7px;font-size:18px}
+  .og-marka img{height:30px}
+  .og-arac{gap:0}
+  .og-arac > .og-dug,.og-arac > div > .og-dug{width:36px;height:36px}
+  .og-dug.og-siteyi-ac{padding:0 7px}
+  .og-arac .fi-theme-switcher-btn{width:26px;height:26px}
+}

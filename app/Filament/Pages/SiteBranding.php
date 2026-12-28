@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -42,6 +43,8 @@ class SiteBranding extends Page
         $this->form->fill([
             'brand_name' => $settings?->brand_name ?? SiteSetting::DEFAULT_BRAND_NAME,
             'footer_year' => $settings?->footer_year ?? now()->year,
+            'admin_header_color' => $settings?->headerColor('admin'),
+            'site_header_color' => $settings?->headerColor('site'),
             'instagram_url' => $settings?->instagram_url,
             'telegram_url' => $settings?->telegram_url,
             'threads_url' => $settings?->threads_url,
@@ -79,6 +82,28 @@ class SiteBranding extends Page
                             ->minValue(1900)
                             ->maxValue(9999)
                             ->required(),
+                    ])
+                    ->columns(2),
+                Section::make('Üst çubuk rengi')
+                    ->description('Açık temada kullanılır; koyu temada üst çubuk koyu kalır. Boş bırakırsanız varsayılan renge döner.')
+                    ->schema([
+                        ColorPicker::make('admin_header_color')
+                            ->label('Yönetim paneli')
+                            ->placeholder('#D9F0FF')
+                            ->regex('/^#[0-9A-Fa-f]{6}$/')
+                            ->validationMessages(['regex' => 'Rengi #D9F0FF biçiminde yazın.'])
+                            ->helperText('Koyu bir renkte yazılar kendiliğinden beyaz olur.')
+                            ->nullable(),
+                        ColorPicker::make('site_header_color')
+                            ->label('Site')
+                            ->placeholder('#F7F7F7')
+                            ->regex('/^#[0-9A-Fa-f]{6}$/')
+                            ->validationMessages(['regex' => 'Rengi #F7F7F7 biçiminde yazın.'])
+                            ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                                if (preg_match('/^#[0-9a-f]{6}$/i', (string) $value) && SiteSetting::isDarkColor($value)) $fail('Daha açık bir renk seçin; sitedeki yazı ve simgeler siyah olduğu için okunmaz.');
+                            })
+                            ->helperText('Ziyaretçilerin gördüğü üst çubuk. Açık bir renk seçin.')
+                            ->nullable(),
                     ])
                     ->columns(2),
                 Section::make('Google OAuth ayarları')
@@ -133,6 +158,14 @@ class SiteBranding extends Page
         $settings->id = 1;
         $settings->brand_name = $data['brand_name'];
         $settings->footer_year = $data['footer_year'];
+        $oldHeader = $settings->headerColor('admin');
+        if (\Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'admin_header_color')) {
+            $settings->admin_header_color = $data['admin_header_color'] ?? null ?: null;
+            $settings->site_header_color = $data['site_header_color'] ?? null ?: null;
+        } elseif (filled($data['admin_header_color'] ?? null) || filled($data['site_header_color'] ?? null)) {
+            Notification::make()->title('Üst çubuk rengi için önce sunucuda "php artisan migrate" komutunu çalıştırın.')->danger()->send();
+            return;
+        }
         $settings->instagram_url = filled($data['instagram_url'] ?? null) ? $data['instagram_url'] : null;
         $settings->telegram_url = filled($data['telegram_url'] ?? null) ? $data['telegram_url'] : null;
         $settings->threads_url = filled($data['threads_url'] ?? null) ? $data['threads_url'] : null;
@@ -158,5 +191,8 @@ class SiteBranding extends Page
             ->title('Marka ayarları kaydedildi.')
             ->success()
             ->send();
+
+        // Üst çubuk sayfanın başında çizilir; yeni renk sayfa yenilenince görünür.
+        if ($settings->headerColor('admin') !== $oldHeader) $this->redirect(static::getUrl());
     }
 }

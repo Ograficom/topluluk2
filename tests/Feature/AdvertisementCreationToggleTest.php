@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\AdvertisementManager;
+use App\Filament\Pages\AdvertisementPricing;
 use App\Models\Advertisement;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -21,7 +21,7 @@ class AdvertisementCreationToggleTest extends TestCase
         $this->assertTrue(SiteSetting::advertisementCreationEnabled());
 
         $this->actingAs($admin);
-        $page = Livewire::test(AdvertisementManager::class)
+        $page = Livewire::test(AdvertisementPricing::class)
             ->assertSet('advertisementCreationEnabled', true)
             ->call('toggleAdvertisementCreation')
             ->assertSet('advertisementCreationEnabled', false);

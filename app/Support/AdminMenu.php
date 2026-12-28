@@ -36,7 +36,6 @@ final class AdminMenu
                 Pages\SantralPage::class => 'Santral sayfası',
                 Resources\SitePageFeedbacks\SitePageFeedbackResource::class => 'Geri bildirimler',
             ]],
-            'İçerik özeti' => ['heroicon-o-chart-bar', [Pages\ContentManagement::class => 'İçerik özeti']],
         ],
         'Topluluk' => [
             'Üyeler' => ['heroicon-o-users', [
@@ -44,7 +43,6 @@ final class AdminMenu
                 Resources\AccountDeletionRequests\AccountDeletionRequestResource::class => 'Hesap silme talepleri',
             ]],
             'Destek ve şikayetler' => ['heroicon-o-lifebuoy', [
-                Pages\FeedbackManagement::class => 'Genel bakış',
                 Resources\PostReports\PostReportResource::class => 'Yazı şikayetleri',
                 Resources\SupportTickets\SupportTicketResource::class => 'Destek talepleri',
             ]],
@@ -60,9 +58,8 @@ final class AdminMenu
         ],
         'Gelir' => [
             'Reklamlar' => ['heroicon-o-megaphone', [
-                Pages\AdvertisementManager::class => 'Genel bakış',
                 Resources\Advertisements\AdvertisementResource::class => 'Tüm reklamlar',
-                Pages\AdvertisementPricing::class => 'Fiyatlandırma',
+                Pages\AdvertisementPricing::class => 'Reklam ayarları',
             ]],
             'Shop' => ['heroicon-o-shopping-bag', [
                 Resources\ShopOrders\ShopOrderResource::class => 'Siparişler',
@@ -77,13 +74,10 @@ final class AdminMenu
         'Site' => [
             'Marka' => ['heroicon-o-swatch', [Pages\SiteBranding::class => 'Marka']],
             'E-posta' => ['heroicon-o-envelope', [Pages\MailSettings::class => 'E-posta']],
+            'Bildirimler' => ['heroicon-o-bell', [Pages\NotificationManagement::class => 'Bildirimler']],
             'Widget\'lar' => ['heroicon-o-squares-2x2', [Pages\WidgetManagement::class => 'Widget\'lar']],
             'Tepkiler' => ['heroicon-o-face-smile', [Resources\CustomReactions\CustomReactionResource::class => 'Tepkiler']],
             'Yedekleme' => ['heroicon-o-cloud-arrow-up', [Pages\GoogleDriveSettings::class => 'Yedekleme']],
-        ],
-        'Bildirimler' => [
-            'Bildirim merkezi' => ['heroicon-o-bell', [Pages\NotificationManagement::class => 'Bildirim merkezi']],
-            '2026 yıl özeti' => ['heroicon-o-calendar', [Pages\YearReviewManagement::class => '2026 yıl özeti']],
         ],
         'Arama ve yayın' => [
             'SEO' => ['heroicon-o-magnifying-glass', [Pages\SeoSettings::class => 'SEO']],

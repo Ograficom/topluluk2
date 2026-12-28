@@ -194,6 +194,9 @@
     <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-pages.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-pages.css')) }}">
     @endif
     <link rel="stylesheet" href="{{ asset('assets/redesign/redesign-overrides.css') }}?v={{ @filemtime(public_path('assets/redesign/redesign-overrides.css')) }}">
+    @if ($r6UstRenk = $pwaSettings?->headerColor('site'))
+        <style id="r6-ust-renk">html:not([data-theme=dark]) :is(.ust,.hesap-s-ust){--header:{{ $r6UstRenk }}}</style>
+    @endif
     @if ($r6Vurgu)
         <style id="r6-vurgu">html[data-vurgu]{--accent:{{ $r6Vurgu['light'] }};--tab-aktif:{{ $r6Vurgu['light'] }}}html[data-vurgu][data-theme=dark]{--accent:{{ $r6Vurgu['dark'] }};--tab-aktif:{{ $r6Vurgu['dark'] }}}</style>
     @endif

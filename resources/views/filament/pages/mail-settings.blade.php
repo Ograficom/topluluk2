@@ -56,7 +56,7 @@
                 <form wire:submit="sendTest" class="ms-test">
                     <div>
                         <label for="testRecipient" class="fi-fo-field-wrp-label"><span class="text-sm font-medium">Test alıcı e-posta adresi</span></label>
-                        <input id="testRecipient" type="email" wire:model="testRecipient" placeholder="ornek@eposta.com" required class="fi-input-wrp w-full rounded-lg border-gray-300 shadow-sm">
+                        <input id="testRecipient" type="email" wire:model="testRecipient" placeholder="ornek@eposta.com" required class="og-girdi">
                     </div>
                     <x-filament::button type="submit" color="gray" icon="heroicon-o-paper-airplane" wire:loading.attr="disabled" wire:target="sendTest">
                         <span wire:loading.remove wire:target="sendTest">Test e-postası gönder</span>

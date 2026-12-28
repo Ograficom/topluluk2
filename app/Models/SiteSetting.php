@@ -12,6 +12,7 @@ class SiteSetting extends Model
         'brand_name',
         'brand_logo_path',
         'favicon_path',
+        'admin_header_color', 'site_header_color',
         'footer_year',
         'instagram_url',
         'telegram_url',
@@ -127,6 +128,26 @@ class SiteSetting extends Model
         if (! is_array($info) || ! in_array($info['mime'] ?? '', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) return [];
 
         return ['width' => $info[0], 'height' => $info[1], 'type' => $info['mime']];
+    }
+
+    /** Kayıtlı üst çubuk rengi (#RRGGBB) ya da null: varsayılan renk kullanılır. */
+    public function headerColor(string $area): ?string
+    {
+        $color = $this->getAttribute($area.'_header_color');
+
+        return is_string($color) && preg_match('/^#[0-9a-f]{6}$/i', $color) ? $color : null;
+    }
+
+    /** Rengin üstünde beyaz yazı siyahtan daha mı okunur (WCAG bağıl parlaklığı)? */
+    public static function isDarkColor(string $hex): bool
+    {
+        [$r, $g, $b] = array_map(function (string $part): float {
+            $value = hexdec($part) / 255;
+
+            return $value <= .04045 ? $value / 12.92 : (($value + .055) / 1.055) ** 2.4;
+        }, str_split(ltrim($hex, '#'), 2));
+
+        return .2126 * $r + .7152 * $g + .0722 * $b < .179;
     }
 
     public static function current(): ?self

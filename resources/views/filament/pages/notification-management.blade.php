@@ -40,12 +40,12 @@
             <form wire:submit="sendAnnouncement" class="notification-announcement-form">
                 <div class="notification-announcement-field">
                     <label for="announcementTitle">Duyuru başlığı</label>
-                    <input id="announcementTitle" type="text" wire:model="announcementTitle" maxlength="180" required class="notification-input w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" placeholder="Önemli site duyurusu">
+                    <input id="announcementTitle" type="text" wire:model="announcementTitle" maxlength="180" required class="og-girdi" placeholder="Önemli site duyurusu">
                     @error('title') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
                 </div>
                 <div class="notification-announcement-field">
                     <label for="announcementMessage">Duyuru metni</label>
-                    <textarea id="announcementMessage" wire:model="announcementMessage" rows="4" maxlength="5000" required class="notification-input w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800" placeholder="Kullanıcılara iletilecek duyuru..."></textarea>
+                    <textarea id="announcementMessage" wire:model="announcementMessage" rows="4" maxlength="5000" required class="og-girdi" placeholder="Kullanıcılara iletilecek duyuru..."></textarea>
                     @error('message') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
                 </div>
                 <div class="notification-announcement-actions">
@@ -160,12 +160,6 @@
             line-height: 1.5;
         }
 
-        .notification-center-page .notification-announcement-field .notification-input {
-            display: block;
-            width: 100%;
-            max-width: none;
-            box-sizing: border-box;
-        }
 
         .notification-center-page .notification-announcement-actions {
             display: flex;
@@ -314,27 +308,8 @@
             gap: 12px;
         }
 
-        .notification-center-page .notification-input {
-            min-height: 46px;
-            border: 1px solid var(--og-line);
-            border-radius: 10px;
-            background-color: var(--og-card);
-            padding: 11px 14px;
-            color: var(--og-ink);
-            font-size: 14px;
-            outline: none;
-            transition: border-color .15s ease, box-shadow .15s ease;
-        }
 
-        .notification-center-page textarea.notification-input {
-            min-height: 120px;
-            resize: vertical;
-        }
 
-        .notification-center-page .notification-input:focus {
-            border-color: var(--og-accent);
-            box-shadow: 0 0 0 4px rgb(52 120 238 / 12%);
-        }
 
         .notification-center-page .notification-save-row {
             border-color: var(--og-line);
@@ -502,11 +477,6 @@
             background: var(--og-chip);
         }
 
-        .dark .notification-center-page .notification-input {
-            border-color: var(--og-line);
-            background: var(--og-card);
-            color: var(--og-ink);
-        }
 
         .dark .notification-center-page .notification-save-row {
             border-color: var(--og-line);

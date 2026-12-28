@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\SiteBranding;
 use App\Livewire\AdminNotifications;
 use App\Models\User;
 use App\Notifications\SiteActivityNotification;
@@ -82,6 +83,23 @@ class AdminMenuTest extends TestCase
         $this->assertSame(1, $other->notifications()->count());
         $box->call('markAllNotificationsAsRead')->assertDontSee('1 yeni');
         $box->call('clearNotifications')->assertSee('Henüz bildirim yok.');
+    }
+
+    public function test_header_colors_are_saved_and_used(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get('/admin')->assertDontSee('og-ust-renk', false);
+        $page = Livewire::test(SiteBranding::class);
+        $page->set('data.admin_header_color', 'kirmizi')->call('save')->assertHasFormErrors(['admin_header_color']);
+        $page->set('data.admin_header_color', '#112233')->set('data.site_header_color', '#112233')->call('save')->assertHasFormErrors(['site_header_color']);
+        $page->set('data.site_header_color', '#FFE4C4')->call('save')->assertHasNoFormErrors()->assertRedirect();
+
+        $this->get('/admin')->assertSee('--og-header:#112233', false)->assertSee('--og-ink:#fff', false);
+        $this->get('/')->assertSee('--header:#FFE4C4', false)->assertDontSee('#112233', false);
+
+        Livewire::test(SiteBranding::class)->set('data.admin_header_color', null)->set('data.site_header_color', null)->call('save')->assertHasNoFormErrors();
+        $this->get('/admin')->assertDontSee('og-ust-renk', false);
+        $this->get('/')->assertDontSee('r6-ust-renk', false);
     }
 
     /** Ana menü ile ayarlar menüsünün bütün grupları. */

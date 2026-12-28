@@ -10,8 +10,6 @@
         .ra-form > label{flex:1 1 220px;min-width:0}
         .ra-form > label.kisa{flex:0 1 150px}
         .ra-form label > span,.ra-anahtar label > span{display:block;margin-bottom:6px;font-size:13px;font-weight:500;color:var(--og-ink)}
-        .ra input,.ra select{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--og-line);border-radius:9px;background:var(--og-card);color:var(--og-ink);font-size:13px}
-        .ra input:focus,.ra select:focus{border-color:var(--og-line);outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
         .ra-not{margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--og-soft);font-size:13px;line-height:1.65;color:var(--og-ink)}
         .ra-not code{overflow-wrap:anywhere}
         .ra-hata{flex-basis:100%;margin:6px 0 0;font-size:13px;line-height:1.5;color:#b91c1c}
@@ -35,7 +33,6 @@
         .dark .ra-bas,.dark .ra-satir{border-color:var(--og-line)}
         .dark .ra-bas h3,.dark .ra-bilgi strong{color:var(--og-ink)}
         .dark .ra-form label > span,.dark .ra-anahtar label > span{color:var(--og-ink)}
-        .dark .ra input,.dark .ra select{border-color:var(--og-line);background:var(--og-card);color:var(--og-ink)}
         .dark .ra-ic + .ra-satir{border-color:var(--og-line)}
         .dark .ra-bas p,.dark .ra-bilgi small,.dark .ra-yok{color:var(--og-muted)}
         .dark .ra-hata{color:#fca5a5}
@@ -68,7 +65,7 @@
                 <p>Aşağıdan ekleyeceğiniz video ve kanallar sitede bu üyenin adı, fotoğrafı ve profil bağlantısıyla görünür.</p>
             </header>
             <div class="ra-ic ra-form">
-                <label><span>Kullanıcı adı</span><input type="text" wire:model="profile" maxlength="100" autocomplete="off" placeholder="@kullaniciadi"></label>
+                <label><span>Kullanıcı adı</span><input type="text" class="og-girdi" wire:model="profile" maxlength="100" autocomplete="off" placeholder="@kullaniciadi"></label>
                 @error('profile')<p class="ra-hata">{{ $message }}</p>@enderror
             </div>
         </section>
@@ -79,7 +76,7 @@
                 <p>YouTube, Instagram, Facebook, TikTok ya da X video bağlantısını yapıştırın; hemen Reels akışında yayınlanır.</p>
             </header>
             <form wire:submit="addReel" class="ra-ic ra-form">
-                <label><span>Video bağlantısı</span><input type="url" wire:model="reelUrl" maxlength="2048" required placeholder="https://www.youtube.com/shorts/…"></label>
+                <label><span>Video bağlantısı</span><input type="url" class="og-girdi" wire:model="reelUrl" maxlength="2048" required placeholder="https://www.youtube.com/shorts/…"></label>
                 <x-filament::button type="submit" icon="heroicon-o-plus">Ekle</x-filament::button>
                 @error('reelUrl')<p class="ra-hata">{{ $message }}</p>@enderror
             </form>
@@ -93,18 +90,18 @@
             <div class="ra-ic">
                 <form wire:submit="addSource" class="ra-form">
                     <label class="kisa"><span>Platform</span>
-                        <select wire:model.live="platform">
+                        <select class="og-girdi" wire:model.live="platform">
                             @foreach (\App\Support\ReelLink::PLATFORMS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
                         </select>
                     </label>
-                    <label><span>Kanal adresi ya da kullanıcı adı</span><input type="text" wire:model="channel" maxlength="300" required placeholder="{{ $platform === 'youtube' ? 'https://www.youtube.com/@kanal' : '@kullaniciadi' }}"></label>
+                    <label><span>Kanal adresi ya da kullanıcı adı</span><input type="text" class="og-girdi" wire:model="channel" maxlength="300" required placeholder="{{ $platform === 'youtube' ? 'https://www.youtube.com/@kanal' : '@kullaniciadi' }}"></label>
                     @if (in_array($platform, ['instagram', 'facebook', 'x'], true))
-                        <label><span>{{ $platform === 'x' ? 'Bearer token' : 'Erişim anahtarı (access token)' }}</span><input type="password" wire:model="accessToken" maxlength="2000" autocomplete="off" required></label>
+                        <label><span>{{ $platform === 'x' ? 'Bearer token' : 'Erişim anahtarı (access token)' }}</span><input type="password" class="og-girdi" wire:model="accessToken" maxlength="2000" autocomplete="off" required></label>
                     @elseif ($platform === 'youtube')
-                        <label><span>API anahtarı (isteğe bağlı, önerilir)</span><input type="password" wire:model="accessToken" maxlength="2000" autocomplete="off"></label>
+                        <label><span>API anahtarı (isteğe bağlı, önerilir)</span><input type="password" class="og-girdi" wire:model="accessToken" maxlength="2000" autocomplete="off"></label>
                     @elseif ($platform === 'tiktok')
-                        <label><span>Client key</span><input type="text" wire:model="clientKey" maxlength="200" autocomplete="off" required></label>
-                        <label><span>Client secret</span><input type="password" wire:model="clientSecret" maxlength="200" autocomplete="off" required></label>
+                        <label><span>Client key</span><input type="text" class="og-girdi" wire:model="clientKey" maxlength="200" autocomplete="off" required></label>
+                        <label><span>Client secret</span><input type="password" class="og-girdi" wire:model="clientSecret" maxlength="200" autocomplete="off" required></label>
                     @endif
                     <x-filament::button type="submit" icon="heroicon-o-plus" wire:loading.attr="disabled" wire:target="addSource">Kanalı ekle</x-filament::button>
                     @foreach (['channel', 'accessToken', 'clientKey', 'clientSecret'] as $field)@error($field)<p class="ra-hata">{{ $message }}</p>@enderror @endforeach
@@ -146,20 +143,20 @@
                         <x-filament::button size="sm" color="danger" wire:click="deleteSource({{ $source->id }})" wire:confirm="Kanal ve ondan gelen {{ $source->reels_count }} reels kalıcı olarak silinecek. Emin misiniz?">Sil</x-filament::button>
                     </div>
                     <form class="ra-anahtar" wire:submit="saveProfile({{ $source->id }})">
-                        <label><span>Ografi profili</span><input type="text" wire:model="sourceProfiles.{{ $source->id }}" maxlength="100" autocomplete="off" placeholder="@kullaniciadi"></label>
+                        <label><span>Ografi profili</span><input type="text" class="og-girdi" wire:model="sourceProfiles.{{ $source->id }}" maxlength="100" autocomplete="off" placeholder="@kullaniciadi"></label>
                         <x-filament::button size="sm" color="gray" type="submit">Profili kaydet</x-filament::button>
                     </form>
                     @error('sourceProfiles.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
                     @if ($source->platform === 'youtube' && $source->last_error && blank($source->external_id))
                         <form class="ra-anahtar" wire:submit="saveChannelId({{ $source->id }})">
-                            <label><span>Kanal kimliği</span><input type="text" wire:model="channelIds.{{ $source->id }}" maxlength="200" autocomplete="off" placeholder="UC…"></label>
+                            <label><span>Kanal kimliği</span><input type="text" class="og-girdi" wire:model="channelIds.{{ $source->id }}" maxlength="200" autocomplete="off" placeholder="UC…"></label>
                             <x-filament::button size="sm" color="gray" type="submit">Kaydet</x-filament::button>
                         </form>
                         @error('channelIds.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror
                     @endif
                     @if ($source->last_error && in_array($source->platform, ['youtube', 'instagram', 'facebook', 'x'], true))
                         <form class="ra-anahtar" wire:submit="saveToken({{ $source->id }})">
-                            <label><span>{{ $source->platform === 'youtube' ? 'YouTube API anahtarı' : 'Yeni erişim anahtarı' }}</span><input type="password" wire:model="newTokens.{{ $source->id }}" maxlength="2000" autocomplete="off"></label>
+                            <label><span>{{ $source->platform === 'youtube' ? 'YouTube API anahtarı' : 'Yeni erişim anahtarı' }}</span><input type="password" class="og-girdi" wire:model="newTokens.{{ $source->id }}" maxlength="2000" autocomplete="off"></label>
                             <x-filament::button size="sm" color="gray" type="submit">Kaydet</x-filament::button>
                         </form>
                         @error('newTokens.'.$source->id)<p class="ra-hata">{{ $message }}</p>@enderror

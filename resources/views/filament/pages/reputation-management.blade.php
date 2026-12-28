@@ -6,7 +6,7 @@
             <div class="grid gap-4">
                 <div>
                     <label for="participation-filter" class="text-sm font-medium">Başvuru durumu</label>
-                    <select id="participation-filter" wire:model.live="participationFilter" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:bg-gray-900">
+                    <select id="participation-filter" wire:model.live="participationFilter" class="og-girdi">
                         <option value="pending">Onay bekleyenler</option>
                         <option value="approved">Onaylananlar</option>
                         <option value="rejected">Reddedilenler</option>

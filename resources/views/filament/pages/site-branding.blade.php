@@ -3,8 +3,7 @@
         .branding-page {
             display: grid;
             gap: 1.5rem;
-            max-width: none;
-            margin-inline: auto;
+            width: 100%;
         }
 
         .branding-intro {
@@ -50,9 +49,9 @@
             justify-content: space-between;
             gap: 1rem;
             padding: 1rem 1.25rem;
-            border: 1px solid rgb(226 232 240 / 80%);
-            border-radius: 1rem;
-            background: rgb(255 255 255 / 90%);
+            border: 0;
+            border-radius: 20px;
+            background: var(--og-card);
         }
 
         .branding-save-note {
@@ -71,8 +70,8 @@
             align-content: start;
             gap: 1rem;
             padding: 1.25rem;
-            border: 1px solid rgb(226 232 240 / 80%);
-            border-radius: 1rem;
+            border: 0;
+            border-radius: 20px;
             background: var(--og-card);
             box-shadow:none;
         }
@@ -157,10 +156,10 @@
         .branding-file-input {
             display: block;
             width: 100%;
-            padding: .45rem;
-            border: 1px solid var(--og-line);
-            border-radius: .7rem;
-            background: var(--og-card);
+            padding: 6px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--og-chip);
             color: var(--og-muted);
             font-size: .8rem;
         }
@@ -169,9 +168,9 @@
             margin-right: .75rem;
             padding: .5rem .75rem;
             border: 0;
-            border-radius: .5rem;
-            background: var(--og-soft);
-            color: var(--og-accent);
+            border-radius: 999px;
+            background: var(--og-card);
+            color: var(--og-ink);
             font: inherit;
             font-weight:500;
             cursor: pointer;

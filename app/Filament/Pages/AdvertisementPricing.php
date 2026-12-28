@@ -9,12 +9,13 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Schema as DatabaseSchema;
 
 class AdvertisementPricing extends Page
 {
     protected static bool $shouldRegisterNavigation = false;
-    protected static ?string $navigationLabel = 'Reklam fiyatlandırması';
-    protected static ?string $title = 'Reklam fiyatlandırması';
+    protected static ?string $navigationLabel = 'Reklam ayarları';
+    protected static ?string $title = 'Reklam ayarları';
     protected static ?int $navigationSort = 5;
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -22,11 +23,31 @@ class AdvertisementPricing extends Page
 
     public ?array $data = [];
 
+    public bool $advertisementCreationEnabled = true;
+
     public function mount(): void
     {
+        $this->advertisementCreationEnabled = SiteSetting::advertisementCreationEnabled();
         $this->form->fill([
             'advertisement_daily_price' => SiteSetting::current()?->advertisement_daily_price ?? 200,
         ]);
+    }
+
+    public function toggleAdvertisementCreation(): void
+    {
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        if (! DatabaseSchema::hasColumn('site_settings', 'advertisement_creation_enabled')) {
+            Notification::make()->title('Önce veritabanı migrasyonunu çalıştırın.')->danger()->send();
+            return;
+        }
+
+        $settings = SiteSetting::query()->firstOrNew(['id' => 1]);
+        $settings->advertisement_creation_enabled = ! SiteSetting::advertisementCreationEnabled();
+        $settings->save();
+        $this->advertisementCreationEnabled = (bool) $settings->advertisement_creation_enabled;
+
+        Notification::make()->title($this->advertisementCreationEnabled ? 'Reklam oluşturma açıldı.' : 'Reklam oluşturma kapatıldı.')->success()->send();
     }
 
     public function form(Schema $schema): Schema

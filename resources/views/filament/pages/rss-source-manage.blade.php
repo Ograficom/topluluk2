@@ -13,7 +13,6 @@
         .rss-source-stat strong{display:block;margin-top:5px;color:var(--og-ink);font-size:18px;font-weight:500}
         .rss-source-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
         .rss-source-field label{display:block;margin-bottom:7px;color:var(--og-ink);font-size:13px;font-weight:500}
-        .rss-source-field select,.rss-source-field input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--og-line);border-radius:9px;background:var(--og-card);color:var(--og-ink);font-size:13px}
         .rss-source-toggle{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:13px;border:1px solid var(--og-line);border-radius:10px;color:var(--og-muted);font-size:13px}
         .rss-source-toggle input{width:16px;height:16px;accent-color:#2563eb}
         .rss-source-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
@@ -24,7 +23,7 @@
         .rss-source-item a{display:block;margin-top:4px;overflow-wrap:anywhere;color:var(--og-muted);font-size:12px}
         .rss-source-item small{display:block;margin-top:5px;color:var(--og-muted);font-size:12px}
         @media(max-width:640px){.rss-source-panel-body{padding:16px}.rss-source-stats{grid-template-columns:1fr 1fr}.rss-source-form{grid-template-columns:1fr}.rss-source-toggle{grid-column:auto}.rss-source-actions{align-items:stretch;flex-direction:column}.rss-source-actions>*{width:100%}}
-        .dark .rss-source-panel{background:var(--og-card);border-color:var(--og-line)}.dark .rss-source-panel-head{border-color:var(--og-line)}.dark .rss-source-panel-head h3,.dark .rss-source-stat strong,.dark .rss-source-item strong{color:var(--og-ink)}.dark .rss-source-stat,.dark .rss-source-toggle{background:var(--og-card);border-color:var(--og-line);color:var(--og-ink)}.dark .rss-source-field select{background:var(--og-card);border-color:var(--og-line);color:var(--og-ink)}
+        .dark .rss-source-panel{background:var(--og-card);border-color:var(--og-line)}.dark .rss-source-panel-head{border-color:var(--og-line)}.dark .rss-source-panel-head h3,.dark .rss-source-stat strong,.dark .rss-source-item strong{color:var(--og-ink)}.dark .rss-source-stat,.dark .rss-source-toggle{background:var(--og-card);border-color:var(--og-line);color:var(--og-ink)}
     </style>
 
     <div class="rss-source-page">
@@ -56,13 +55,13 @@
                     <div class="rss-source-form">
                         <div class="rss-source-field" style="grid-column:1/-1">
                             <label for="rss-source-url">RSS adresi</label>
-                            <input id="rss-source-url" type="url" wire:model="sourceUrl" placeholder="https://site.com/rss" required>
+                            <input id="rss-source-url" class="og-girdi" type="url" wire:model="sourceUrl" placeholder="https://site.com/rss" required>
                             @error('sourceUrl')<p class="text-sm text-danger-600 mt-1">{{ $message }}</p>@enderror
                             <p style="margin:6px 0 0;color:#7b8798;font-size:11px">Kaynağın RSS bağlantısını buradan değiştirebilirsiniz. Değişiklik mevcut kayıtlı içerikleri silmez.</p>
                         </div>
                         <div class="rss-source-field">
                             <label for="rss-source-author">Yayın yazarı</label>
-                            <select id="rss-source-author" wire:model="authorId" required>
+                            <select id="rss-source-author" class="og-girdi" wire:model="authorId" required>
                                 <option value="">Yazar seçin</option>
                                 @foreach ($this->authors() as $id => $name)
                                     <option value="{{ $id }}">{{ $name }}</option>
@@ -72,7 +71,7 @@
                         </div>
                         <div class="rss-source-field">
                             <label for="rss-source-channel">Yayın kategorisi</label>
-                            <select id="rss-source-channel" wire:model="channelId" required>
+                            <select id="rss-source-channel" class="og-girdi" wire:model="channelId" required>
                                 <option value="">Kategori seçin</option>
                                 @foreach ($this->channels() as $id => $name)
                                     <option value="{{ $id }}">{{ $name }}</option>

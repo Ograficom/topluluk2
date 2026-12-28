@@ -5,8 +5,6 @@
             @if ($settingsUrl = \App\Support\AdminMenu::settingsUrl())
                 <a @class(['og-ayar', 'acik' => \App\Support\AdminMenu::inSettings()]) href="{{ $settingsUrl }}"><x-filament::icon icon="heroicon-o-cog-6-tooth" />Ayarlar</a>
             @endif
-            {{-- Filament'in tema düğmeleri, içinde durdukları menüyü kapatmak için close() çağırır; burada menü yok. --}}
-            <div x-data="{ close() {} }"><x-filament-panels::theme-switcher /></div>
         </div>
         <div class="og-hesap-profil">
             <a href="{{ route('profiles.show', $user) }}" aria-label="Profil sayfana git">

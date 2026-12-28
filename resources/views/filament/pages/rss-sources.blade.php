@@ -105,17 +105,17 @@
                 <form wire:submit="addSource" class="rss-admin-form">
                     <div>
                         <label for="rssSourceName" class="fi-fo-field-wrp-label"><span class="text-sm font-medium">Kaynak adı</span></label>
-                        <input id="rssSourceName" type="text" wire:model="sourceName" maxlength="160" placeholder="Örn. Teknoloji Haberleri" required class="fi-input w-full">
+                        <input id="rssSourceName" type="text" wire:model="sourceName" maxlength="160" placeholder="Örn. Teknoloji Haberleri" required class="og-girdi">
                         @error('sourceName')<p class="text-sm text-danger-600 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="rssSourceUrl" class="fi-fo-field-wrp-label"><span class="text-sm font-medium">RSS adresi</span></label>
-                        <input id="rssSourceUrl" type="url" wire:model="sourceUrl" maxlength="2048" placeholder="https://example.com/feed.xml" required class="fi-input w-full">
+                        <input id="rssSourceUrl" type="url" wire:model="sourceUrl" maxlength="2048" placeholder="https://example.com/feed.xml" required class="og-girdi">
                         @error('sourceUrl')<p class="text-sm text-danger-600 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="rssAuthor" class="fi-fo-field-wrp-label"><span class="text-sm font-medium">Yayın yazarı</span></label>
-                        <select id="rssAuthor" wire:model="authorId" required class="fi-input w-full">
+                        <select id="rssAuthor" wire:model="authorId" required class="og-girdi">
                             <option value="">Yazar seçin</option>
                             @foreach ($this->authors() as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
                         </select>
@@ -123,7 +123,7 @@
                     </div>
                     <div>
                         <label for="rssChannel" class="fi-fo-field-wrp-label"><span class="text-sm font-medium">Kategori</span></label>
-                        <select id="rssChannel" wire:model="channelId" required class="fi-input w-full">
+                        <select id="rssChannel" wire:model="channelId" required class="og-girdi">
                             <option value="">Kategori seçin</option>
                             @foreach ($this->channels() as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
                         </select>
