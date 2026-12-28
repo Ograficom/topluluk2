@@ -331,35 +331,6 @@
   };
   document.addEventListener('pointerdown', event => { if (!inSound(event.target)) closeSound(); });
 
-  const like = async button => {
-    if (button.disabled) return;
-    const count = button.querySelector('small');
-    const apply = (on, total) => {
-      button.setAttribute('aria-pressed', String(on));
-      button.setAttribute('aria-label', on ? 'Beğeniyi geri al' : 'Beğen');
-      count.dataset.sayi = total;
-      count.textContent = total > 0 ? new Intl.NumberFormat('tr-TR').format(total) : '';
-    };
-    const was = button.getAttribute('aria-pressed') === 'true';
-    const total = Number(count.dataset.sayi) || 0;
-    apply(!was, Math.max(0, total + (was ? -1 : 1)));
-    button.disabled = true;
-    try {
-      const response = await fetch(button.dataset.ryBegen, {
-        method: 'POST', credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
-      });
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      apply(data.reaction === 'like', Number(data.likes) || 0);
-    } catch (_) {
-      apply(was, total);
-      toast('error', 'Beğeni kaydedilemedi.');
-    } finally {
-      button.disabled = false;
-    }
-  };
-
   // Reels içi reklam: her videoda, video açıldıktan 1 saniye sonra gelir; birden çok reklam varsa sırayla. X kapatır; video değişince gider.
   const ads = [...(root.querySelector('[data-reels-kartlar]')?.content.children || [])];
   const seenAds = new Set();
@@ -636,8 +607,6 @@
       return;
     }
     if (event.target.closest('[data-reels-yorum-kapat]')) return closeComments();
-    const love = event.target.closest('[data-ry-begen]');
-    if (love) return like(love);
     const answer = event.target.closest('[data-ry-yanitla]');
     if (answer) return setReply(answer);
     if (event.target.closest('[data-ry-vazgec]')) return setReply(null);
@@ -671,6 +640,24 @@
       if (error.name !== 'AbortError') toast('error', 'Bağlantı kopyalanamadı.');
     }
   });
+
+  // Yorumdaki tepki kutusu (redesign.js açar): yorum listesi onu kesmesin diye ekrana sabitlenir; liste kayınca kapanır.
+  const closePicker = () => { const open = Boolean(root.querySelector('.tepki-sec')); if (open) document.body.click(); return open; };
+  let pickerScroll = 0;
+  // Esc önce yalnız tepki kutusunu kapatır (ortak betikten önce yakalanır)
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.target.closest?.('.r6-reaction-search') && closePicker()) event.stopImmediatePropagation(); }, true);
+  document.addEventListener('click', event => {
+    const picker = box.querySelector('.tepki-sec');
+    const anchor = event.target.closest?.('.ye-tepki');
+    if (!picker || !anchor || !box.contains(anchor)) return;
+    pickerScroll = box.scrollTop;
+    const at = anchor.getBoundingClientRect();
+    const above = at.top - picker.offsetHeight - 8;
+    picker.style.position = 'fixed';
+    picker.style.left = `${Math.max(8, Math.min(at.left, innerWidth - picker.offsetWidth - 8))}px`;
+    picker.style.top = `${above >= 8 ? above : Math.max(8, Math.min(at.bottom + 8, innerHeight - picker.offsetHeight - 8))}px`;
+  });
+  box.addEventListener('scroll', () => { if (Math.abs(box.scrollTop - pickerScroll) > 24 && box.querySelector('.tepki-sec')) closePicker(); });
 
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;

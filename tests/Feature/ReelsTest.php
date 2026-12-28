@@ -328,6 +328,9 @@ class ReelsTest extends TestCase
         $this->post($store, ['body' => 'Videolu', 'video' => $video()], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('parent_id');
 
         $this->actingAs($second)->postJson(route('reels.comments.like', $top))->assertOk()->assertJson(['reaction' => 'like', 'likes' => 1]);
+        $fire = \App\Support\CustomReactions::tokenFor('🔥');
+        $this->postJson(route('reels.comments.like', $top), ['emoji' => '🔥'])->assertOk()->assertJson(['emoji' => $fire, 'reactions' => [['emoji' => $fire, 'count' => 1]]]);
+        $this->assertStringContainsString('data-r6-benim="'.$fire.'"', $this->getJson(route('reels.comments', $reel))->json('html'));
         $reply = $this->postJson($store, ['body' => 'Yanıt', 'parent_id' => $top])->assertCreated()->assertJson(['parent' => $top, 'count' => 3])->json('id');
         $this->assertSame(1, $first->notifications()->count());
         $nested = $this->actingAs($first)->post($store, ['parent_id' => $reply, 'video' => $video()], ['Accept' => 'application/json'])->assertCreated()->assertJson(['parent' => $top]);

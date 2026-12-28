@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\CommentReaction;
 use App\Models\PostReaction;
+use App\Models\ReelCommentLike;
 use App\Models\ReelLike;
 use Illuminate\Support\Facades\Schema;
 
@@ -109,13 +110,29 @@ final class Reactions
      */
     public static function forReels(iterable $reelIds): array
     {
-        $ids = collect($reelIds)->filter()->unique()->values();
-        if ($ids->isEmpty()) return [];
-        $rows = self::hasEmojiColumn('reel_likes')
-            ? ReelLike::query()->whereIn('reel_id', $ids)->selectRaw('reel_id, emoji, count(*) as aggregate')->groupBy('reel_id', 'emoji')->get()
-            : ReelLike::query()->whereIn('reel_id', $ids)->selectRaw('reel_id, count(*) as aggregate')->groupBy('reel_id')->get();
+        return self::plainLikes(ReelLike::class, 'reel_id', $reelIds);
+    }
 
-        return self::summarise($rows, 'reel_id', fn ($row) => self::display($row->emoji));
+    /**
+     * Reels yorumlarının tepki özetleri.
+     *
+     * @param  iterable<int>  $commentIds
+     * @return array<int, list<array{emoji: string, count: int}>>
+     */
+    public static function forReelComments(iterable $commentIds): array
+    {
+        return self::plainLikes(ReelCommentLike::class, 'reel_comment_id', $commentIds);
+    }
+
+    /** @param  class-string<\Illuminate\Database\Eloquent\Model>  $model */
+    private static function plainLikes(string $model, string $key, iterable $ids): array
+    {
+        $ids = collect($ids)->filter()->unique()->values();
+        if ($ids->isEmpty()) return [];
+        $columns = self::hasEmojiColumn((new $model)->getTable()) ? [$key, 'emoji'] : [$key];
+        $rows = $model::query()->whereIn($key, $ids)->selectRaw(implode(', ', $columns).', count(*) as aggregate')->groupBy($columns)->get();
+
+        return self::summarise($rows, $key, fn ($row) => self::display($row->emoji));
     }
 
     /** @return array<int, list<array{emoji: string, count: int}>> */

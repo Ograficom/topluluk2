@@ -28,31 +28,42 @@ class ReelInteractionController extends Controller
     public function like(Request $request, Reel $reel): JsonResponse
     {
         $this->ensureVisible($reel);
+
+        return $this->react($request, ReelLike::class, 'reel_id', $reel->id, Reactions::forReels(...));
+    }
+
+    /**
+     * Tepki ver, değiştir ya da geri al. Emojisiz istek beğeniyi açıp kapatır; aynı emoji yeniden seçilirse tepki geri alınır.
+     *
+     * @param  class-string<ReelLike|ReelCommentLike>  $model
+     */
+    private function react(Request $request, string $model, string $column, int $id, \Closure $summary): JsonResponse
+    {
         $user = $request->user();
-        $key = ['reel_id' => $reel->id, 'user_id' => $user->id];
-        $current = ReelLike::query()->where($key)->first();
+        $key = [$column => $id, 'user_id' => $user->id];
+        $current = $model::query()->where($key)->first();
         $shown = $current ? Reactions::display($current->emoji) : null;
 
-        // Emojisiz istek beğeniyi açıp kapatır; aynı emoji yeniden seçilirse tepki geri alınır.
         $emoji = $request->input('emoji');
         abort_unless($emoji === null || is_string($emoji), 422);
-        $stores = Reactions::hasEmojiColumn('reel_likes');
+        $stores = Reactions::hasEmojiColumn((new $model)->getTable());
         if ($emoji !== null) {
             $emoji = CustomReactions::tokenFor($emoji);
             abort_unless(Reactions::isAllowed($emoji) || ($stores && ($emoji === $shown || CustomReactions::allowed($emoji, $user, $current?->emoji))), 403);
         }
 
-        if ($current && ($emoji === null || ! $stores || $emoji === $shown)) ReelLike::query()->where($key)->delete();
+        if ($current && ($emoji === null || ! $stores || $emoji === $shown)) $model::query()->where($key)->delete();
         elseif ($current) $current->update(['emoji' => $emoji]);
-        else ReelLike::query()->createOrFirst($key, $stores ? ['emoji' => $emoji] : []);
+        else $model::query()->createOrFirst($key, $stores ? ['emoji' => $emoji] : []);
 
-        $mine = ReelLike::query()->where($key)->first();
+        $mine = $model::query()->where($key)->first();
+        $reactions = $summary([$id])[$id] ?? [];
 
         return response()->json([
             'reaction' => $mine ? 'like' : null,
             'emoji' => $mine ? Reactions::display($mine->emoji) : null,
-            'likes' => $reel->likes()->count(),
-            'reactions' => Reactions::forReels([$reel->id])[$reel->id] ?? [],
+            'likes' => array_sum(array_column($reactions, 'count')),
+            'reactions' => $reactions,
         ]);
     }
 
@@ -132,11 +143,8 @@ class ReelInteractionController extends Controller
     public function likeComment(Request $request, ReelComment $comment): JsonResponse
     {
         $this->ensureVisible($comment->reel);
-        $mine = ['reel_comment_id' => $comment->id, 'user_id' => $request->user()->id];
-        $liked = ReelCommentLike::query()->where($mine)->delete() === 0;
-        if ($liked) ReelCommentLike::query()->createOrFirst($mine);
 
-        return response()->json(['reaction' => $liked ? 'like' : null, 'likes' => $comment->likes()->count()]);
+        return $this->react($request, ReelCommentLike::class, 'reel_comment_id', $comment->id, Reactions::forReelComments(...));
     }
 
     /** Videonun sahibi ya da yönetici bir yorumu en üste sabitler; aynı anda tek yorum sabit kalır. */
@@ -182,13 +190,19 @@ class ReelInteractionController extends Controller
             ->whereNotIn('user_id', $viewer->blockedUsers()->select('users.id'))
             ->whereNotIn('user_id', $viewer->blockedByUsers()->select('users.id')));
 
-        return $hidden($reel->comments()->with('user'))->withCount(['likes', 'replies' => $hidden])
-            ->when($viewer, fn ($query) => $query->withExists(['likes as viewer_liked' => fn ($like) => $like->where('user_id', $viewer->id)]));
+        return $hidden($reel->comments()->with('user'))->withCount(['replies' => $hidden]);
     }
 
     private function html(Reel $reel, iterable $comments, ?User $viewer): string
     {
-        return view('reels._comments', ['comments' => $comments, 'canPin' => $this->canPin($reel, $viewer)])->render();
+        $ids = collect($comments)->pluck('id');
+
+        return view('reels._comments', [
+            'comments' => $comments,
+            'canPin' => $this->canPin($reel, $viewer),
+            'reactions' => Reactions::forReelComments($ids),
+            'mine' => $viewer ? ReelCommentLike::query()->where('user_id', $viewer->id)->whereIn('reel_comment_id', $ids)->get()->mapWithKeys(fn (ReelCommentLike $like) => [$like->reel_comment_id => Reactions::display($like->emoji)]) : collect(),
+        ])->render();
     }
 
     private function total(Reel $reel): int

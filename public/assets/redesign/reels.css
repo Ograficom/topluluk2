@@ -56,6 +56,17 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reel-eylem .reel-tepki .tepki-sec svg{width:20px;height:20px;filter:none;transform:none}
 .reel-eylem .reel-tepki .tepki-sec .r6-reaction-gem svg{width:100%;height:auto}
 
+/* yorumlarda aynı hap, daha küçük */
+.reels .ry-eylem form{display:contents}
+.ry-eylem .reel-tepki{margin:0;font:inherit;color:inherit}
+.ry-eylem .ye-tepki{gap:4px;height:26px;padding:0 8px;border-radius:13px}
+.ry-eylem .ye-tepki .emo{width:18px;height:18px;font-size:15px;line-height:18px}
+.ry-eylem .reel-tepki .say{font:500 13px/18px var(--font)}
+.ry-eylem .ye-tepki:has(.say:empty) .tepki-kalp{display:block}
+.ry-eylem .tepki-sec{font-weight:400}
+.ry-eylem .tepki-sec svg{width:20px;height:20px}
+.ry-eylem .tepki-sec .r6-reaction-gem svg{width:100%;height:auto}
+
 /* dönen plak: videonun kapağı, çalarken döner ve notalar uçar; dokununca ses kutusu açılır */
 .reel-eylem{z-index:2}
 .reel-eylem > .reel-ses{position:relative;margin-top:4px;padding:4px}
@@ -151,8 +162,6 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .ry-eylem svg{width:17px;height:17px}
 .ry-eylem small{font:inherit}
 .ry-eylem small:empty{display:none}
-.reels .ry-eylem [aria-pressed=true]{color:#ff3b4e}
-.ry-eylem [aria-pressed=true] svg{fill:currentColor}
 .ry-eylem .ry-sil{margin-left:auto}
 .reels .ry-ac{min-height:32px;font:500 13px/18px var(--font);color:#4c8dff}
 .reels .ry-ac[hidden],.ry-alt[hidden]{display:none}
