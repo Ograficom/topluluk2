@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Post;
 use App\Models\PostReaction;
 use App\Models\Reel;
+use App\Models\ReelLike;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -53,20 +54,23 @@ final class ReelFeed
     private static function load(?User $viewer, Collection $rows): Collection
     {
         $ids = fn (string $type) => $rows->filter(fn ($row) => $row[0] === $type)->pluck(1);
-        $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with(['user', 'channel'])->withCount(['comments', 'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE)])
-            ->when($viewer, fn (Builder $query) => $query->withExists(['reactions as viewer_liked' => fn (Builder $q) => $q->where('user_id', $viewer->id)->where('type', PostReaction::LIKE)]))->whereKey($ids('post'))->get()->keyBy('id');
+        $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with(['user', 'channel'])->withCount('comments')->whereKey($ids('post'))->get()->keyBy('id');
         $reels = $ids('reel')->isEmpty() || ! SchemaFeatures::has('reels', 'id') ? collect()
             : Reel::query()->with(['user', 'source.user'])
-                ->when(self::interactive(), fn (Builder $query) => $query->withCount(['likes', 'comments' => fn (Builder $q) => $q->whereHas('user')])
-                    ->when($viewer, fn (Builder $q) => $q->withExists(['likes as viewer_liked' => fn (Builder $like) => $like->where('user_id', $viewer->id)])))
+                ->when(self::interactive(), fn (Builder $query) => $query->withCount(['comments' => fn (Builder $q) => $q->whereHas('user')]))
                 ->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
 
         $sounds = ReelSound::forPosts($posts);
+        // Tepkiler: özet (çoktan aza) ve ziyaretçinin kendi tepkisi
+        $postReactions = Reactions::forPosts($posts->keys());
+        $reelReactions = self::interactive() ? Reactions::forReels($reels->keys()) : [];
+        $minePosts = $viewer && $posts->isNotEmpty() ? PostReaction::query()->where('user_id', $viewer->id)->whereIn('post_id', $posts->keys())->get()->keyBy('post_id') : collect();
+        $mineReels = $viewer && $reels->isNotEmpty() && self::interactive() ? ReelLike::query()->where('user_id', $viewer->id)->whereIn('reel_id', $reels->keys())->get()->keyBy('reel_id') : collect();
 
-        return $rows->map(function (array $row) use ($posts, $reels, $viewer, $sounds): ?array {
-            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['sound' => $sounds->get($post->id)] : null;
+        return $rows->map(function (array $row) use ($posts, $reels, $viewer, $sounds, $postReactions, $reelReactions, $minePosts, $mineReels): ?array {
+            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['sound' => $sounds->get($post->id), 'reactions' => $postReactions[$post->id] ?? [], 'mine' => ($mine = $minePosts->get($post->id)) ? Reactions::display($mine->emoji, $mine->type) : ''] : null;
 
-            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) : null;
+            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) + ['reactions' => $reelReactions[$reel->id] ?? [], 'mine' => ($mine = $mineReels->get($reel->id)) ? Reactions::display($mine->emoji) : ''] : null;
         })->filter()->values();
     }
 
@@ -100,8 +104,6 @@ final class ReelFeed
             'url' => route('posts.show', $post),
             'internal' => true,
             'comments' => $post->comments_count,
-            'likes' => (int) $post->likes_count,
-            'liked' => (bool) ($post->viewer_liked ?? false),
             'like_url' => route('posts.reactions.store', ['post' => $post, 'type' => 'like']),
             'place' => $post->channel?->name,
         ];
@@ -155,8 +157,6 @@ final class ReelFeed
             'url' => $reel->url,
             'comments' => (int) $reel->comments_count,
             'comments_url' => $interactive ? route('reels.comments', $reel) : null,
-            'likes' => (int) $reel->likes_count,
-            'liked' => (bool) ($reel->viewer_liked ?? false),
             'like_url' => $interactive ? route('reels.like', $reel) : null,
             'place' => self::channelFromTags((string) $reel->title) ?? ($user?->publicUsername() ? '@'.$user->publicUsername() : $platform),
             'landscape' => false,

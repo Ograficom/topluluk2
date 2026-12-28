@@ -100,12 +100,12 @@ class ReelsTest extends TestCase
     {
         $post = $this->makePost(['video_path' => 'posts/videos/a.mp4']);
         $viewer = User::factory()->create();
-        $this->getJson('/reels')->assertOk()->assertJsonPath('html', fn (string $html) => str_contains($html, 'Beğenmek için giriş yap') && ! str_contains($html, 'data-reel-begen'));
+        $this->getJson('/reels')->assertOk()->assertJsonPath('html', fn (string $html) => str_contains($html, 'Tepki vermek için giriş yap') && ! str_contains($html, 'Tepki ver"'));
         $this->actingAs($viewer)->postJson(route('posts.reactions.store', ['post' => $post, 'type' => 'like']))->assertOk()->assertJson(['reaction' => 'like', 'likes' => 1]);
         $viewer->following()->attach($post->user_id);
         $html = $this->getJson('/reels')->assertOk()->json('html');
-        $this->assertMatchesRegularExpression('/data-reel-begen="[^"]+" aria-pressed="true"/', $html);
-        $this->assertStringContainsString('<small data-sayi="1">1</small>', $html);
+        $this->assertMatchesRegularExpression('/data-r6-benim="'.preg_quote(\App\Support\Reactions::display(null), '/').'"/u', $html);
+        $this->assertStringContainsString('<span class="say">1</span>', $html);
         $this->assertStringContainsString('Abonesin</span>', $html);
     }
 
@@ -273,7 +273,7 @@ class ReelsTest extends TestCase
     {
         $owner = User::factory()->create(['username' => 'ografi']);
         $reel = Reel::query()->create(['platform' => 'instagram', 'external_id' => 'DAbc123', 'url' => 'https://www.instagram.com/reel/DAbc123/', 'title' => 'Dışarıdan reels', 'published_at' => now()]);
-        $this->get('/reels')->assertOk()->assertSee('data-reel-yorum="'.route('reels.comments', $reel).'"', false)->assertSee('Beğenmek için giriş yap')->assertSee('Yorum yazmak için giriş yap')->assertSee('data-reel-duzey', false);
+        $this->get('/reels')->assertOk()->assertSee('data-reel-yorum="'.route('reels.comments', $reel).'"', false)->assertSee('Tepki vermek için giriş yap')->assertSee('Yorum yazmak için giriş yap')->assertSee('data-reel-duzey', false);
         $this->postJson(route('reels.like', $reel))->assertUnauthorized();
         $this->postJson(route('reels.comments.store', $reel), ['body' => 'x'])->assertUnauthorized();
 
@@ -281,6 +281,14 @@ class ReelsTest extends TestCase
         $this->actingAs($member)->postJson(route('reels.like', $reel))->assertOk()->assertJson(['reaction' => 'like', 'likes' => 1]);
         $this->assertStringContainsString('aria-pressed="true"', $this->getJson('/reels')->json('html'));
         $this->postJson(route('reels.like', $reel))->assertOk()->assertJson(['reaction' => null, 'likes' => 0]);
+
+        [$fire, $wow] = [\App\Support\CustomReactions::tokenFor('🔥'), \App\Support\CustomReactions::tokenFor('😮')];
+        // Emoji tepkisi: değişir, sayılır, aynısı yeniden seçilince geri alınır.
+        $this->postJson(route('reels.like', $reel), ['emoji' => '🔥'])->assertOk()->assertJson(['emoji' => $fire, 'reactions' => [['emoji' => $fire, 'count' => 1]]]);
+        $this->postJson(route('reels.like', $reel), ['emoji' => '😮'])->assertOk()->assertJson(['emoji' => $wow, 'likes' => 1]);
+        $this->assertStringContainsString('data-r6-benim="'.$wow.'"', $this->getJson('/reels')->json('html'));
+        $this->postJson(route('reels.like', $reel), ['emoji' => 'geçersiz'])->assertForbidden();
+        $this->postJson(route('reels.like', $reel), ['emoji' => '😮'])->assertOk()->assertJson(['emoji' => null, 'reactions' => []]);
 
         $this->postJson(route('reels.comments.store', $reel), ['body' => '  '])->assertUnprocessable();
         $this->postJson(route('reels.comments.store', $reel), ['body' => 'Harika <b>video</b>'])->assertCreated()->assertJson(['count' => 1])

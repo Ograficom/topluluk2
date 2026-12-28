@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\CommentReaction;
 use App\Models\PostReaction;
+use App\Models\ReelLike;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -98,6 +99,23 @@ final class Reactions
             : CommentReaction::query()->whereIn('comment_id', $ids)->selectRaw('comment_id, count(*) as aggregate')->groupBy('comment_id')->get();
 
         return self::summarise($rows, 'comment_id', fn ($row) => self::display($row->emoji));
+    }
+
+    /**
+     * Dışarıdan gelen reels'in tepki özetleri: [reel_id => [['emoji' => '❤️', 'count' => 2], ...]].
+     *
+     * @param  iterable<int>  $reelIds
+     * @return array<int, list<array{emoji: string, count: int}>>
+     */
+    public static function forReels(iterable $reelIds): array
+    {
+        $ids = collect($reelIds)->filter()->unique()->values();
+        if ($ids->isEmpty()) return [];
+        $rows = self::hasEmojiColumn('reel_likes')
+            ? ReelLike::query()->whereIn('reel_id', $ids)->selectRaw('reel_id, emoji, count(*) as aggregate')->groupBy('reel_id', 'emoji')->get()
+            : ReelLike::query()->whereIn('reel_id', $ids)->selectRaw('reel_id, count(*) as aggregate')->groupBy('reel_id')->get();
+
+        return self::summarise($rows, 'reel_id', fn ($row) => self::display($row->emoji));
     }
 
     /** @return array<int, list<array{emoji: string, count: int}>> */

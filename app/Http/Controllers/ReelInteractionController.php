@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Services\AdminNotificationService;
 use App\Services\CommentSpamFilter;
 use App\Services\UserNotificationService;
+use App\Support\CustomReactions;
+use App\Support\Reactions;
 use App\Support\ReelFeed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,11 +28,32 @@ class ReelInteractionController extends Controller
     public function like(Request $request, Reel $reel): JsonResponse
     {
         $this->ensureVisible($reel);
-        $mine = ['reel_id' => $reel->id, 'user_id' => $request->user()->id];
-        $liked = ReelLike::query()->where($mine)->delete() === 0;
-        if ($liked) ReelLike::query()->createOrFirst($mine);
+        $user = $request->user();
+        $key = ['reel_id' => $reel->id, 'user_id' => $user->id];
+        $current = ReelLike::query()->where($key)->first();
+        $shown = $current ? Reactions::display($current->emoji) : null;
 
-        return response()->json(['reaction' => $liked ? 'like' : null, 'likes' => $reel->likes()->count()]);
+        // Emojisiz istek beğeniyi açıp kapatır; aynı emoji yeniden seçilirse tepki geri alınır.
+        $emoji = $request->input('emoji');
+        abort_unless($emoji === null || is_string($emoji), 422);
+        $stores = Reactions::hasEmojiColumn('reel_likes');
+        if ($emoji !== null) {
+            $emoji = CustomReactions::tokenFor($emoji);
+            abort_unless(Reactions::isAllowed($emoji) || ($stores && ($emoji === $shown || CustomReactions::allowed($emoji, $user, $current?->emoji))), 403);
+        }
+
+        if ($current && ($emoji === null || ! $stores || $emoji === $shown)) ReelLike::query()->where($key)->delete();
+        elseif ($current) $current->update(['emoji' => $emoji]);
+        else ReelLike::query()->createOrFirst($key, $stores ? ['emoji' => $emoji] : []);
+
+        $mine = ReelLike::query()->where($key)->first();
+
+        return response()->json([
+            'reaction' => $mine ? 'like' : null,
+            'emoji' => $mine ? Reactions::display($mine->emoji) : null,
+            'likes' => $reel->likes()->count(),
+            'reactions' => Reactions::forReels([$reel->id])[$reel->id] ?? [],
+        ]);
     }
 
     /** Yorumlar yeniden eskiye, sabitlenen başta; ?ust=ID ile o yorumun yanıtları eskiden yeniye. */

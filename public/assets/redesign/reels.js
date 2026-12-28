@@ -212,6 +212,7 @@
     if (current?.tagName === 'VIDEO') { current.pause(); current.ayriSes?.pause(); current.removeAttribute('src'); current.load(); }
     current?.remove();
     reel.classList.remove('caliyor');
+    if (reel.querySelector('.tepki-sec')) document.body.click(); // açık tepki kutusu eski videoda kalmasın
     stage(reel).querySelector('.reel-dokun')?.remove();
     pauseMark(reel, false);
   };
@@ -344,7 +345,7 @@
     apply(!was, Math.max(0, total + (was ? -1 : 1)));
     button.disabled = true;
     try {
-      const response = await fetch(button.dataset.reelBegen || button.dataset.ryBegen, {
+      const response = await fetch(button.dataset.ryBegen, {
         method: 'POST', credentials: 'same-origin',
         headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
       });
@@ -627,8 +628,6 @@
 
   root.addEventListener('click', async event => {
     if (event.target.closest('[data-reel-kart-kapat]')) return closeAd();
-    const heart = event.target.closest('button[data-reel-begen]');
-    if (heart) return like(heart);
     const talk = event.target.closest('[data-reel-yorum]');
     if (talk) {
       if (talk === shown) return closeComments();

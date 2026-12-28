@@ -42,7 +42,19 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reel-eylem .paylas-i,.reel-eylem > :hover .paylas-i{transform:scaleX(-1)}
 .reel-eylem small{font:500 17px/20px var(--font)}
 .reel-eylem small:empty{display:none}
-.reel-eylem [data-reel-begen][aria-pressed=true] svg{fill:#ff3b4e;color:#ff3b4e}
+
+/* tepki: hiç yoksa kalp; varsa emoji ve sayı sitedeki gibi hapta. Kutu sitenin ortak tepki kutusudur, simge kuralları ona uygulanmaz. */
+.reel-eylem > .reel-tepki{position:relative;margin:0;color:inherit}
+.reel-tepki .ye-tepki{overflow:hidden;gap:5px;height:34px;padding:0 10px;border-radius:17px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.reel-tepki .ye-tepki.secili{background:var(--accent);color:#fff}
+.reel-tepki .say{font:500 16px/22px var(--font)}
+.reel-tepki .ye-tepki .emo{display:grid;place-items:center;width:22px;height:22px;font-size:19px;line-height:22px}
+.reel-tepki .tepki-kalp,.reel-tepki .ye-tepki:has(.say:empty) .emo{display:none}
+.reel-tepki .ye-tepki:has(.say:empty){height:24px;padding:0;overflow:visible;background:none;color:inherit}
+.reel-eylem .reel-tepki .ye-tepki:has(.say:empty) .tepki-kalp{display:block;width:24px;height:24px}
+.reel-tepki .tepki-sec{color:var(--ink);text-align:left;cursor:default}
+.reel-eylem .reel-tepki .tepki-sec svg{width:20px;height:20px;filter:none;transform:none}
+.reel-eylem .reel-tepki .tepki-sec .r6-reaction-gem svg{width:100%;height:auto}
 
 /* dönen plak: videonun kapağı, çalarken döner ve notalar uçar; dokununca ses kutusu açılır */
 .reel-eylem{z-index:2}

@@ -6,11 +6,7 @@
         </div>
         <div class="reel-eylem">
             @if ($item['like_url'])
-                @auth
-                    <button type="button" data-reel-begen="{{ $item['like_url'] }}" aria-pressed="{{ $item['liked'] ? 'true' : 'false' }}" aria-label="{{ $item['liked'] ? 'Beğeniyi geri al' : 'Beğen' }}"><x-redesign.icon name="heart" /><small data-sayi="{{ $item['likes'] }}">{{ $item['likes'] ? number_format($item['likes'], 0, ',', '.') : '' }}</small></button>
-                @else
-                    <a href="{{ route('login') }}" aria-label="Beğenmek için giriş yap"><x-redesign.icon name="heart" /><small>{{ $item['likes'] ? number_format($item['likes'], 0, ',', '.') : '' }}</small></a>
-                @endauth
+                @include('reels._tepki', ['item' => $item])
                 @if ($item['comments_url'] ?? null)
                     <button type="button" data-reel-yorum="{{ $item['comments_url'] }}" aria-expanded="false" aria-label="Yorumlar"><x-redesign.icon name="message-circle" /><small>{{ $item['comments'] ? number_format($item['comments'], 0, ',', '.') : '' }}</small></button>
                 @else
