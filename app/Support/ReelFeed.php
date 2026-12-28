@@ -36,6 +36,12 @@ final class ReelFeed
         ];
     }
 
+    /** Sayfanın stil ve betik sürümü; açık kalmış eski sekme bunu görünce kendini yeniler. */
+    public static function version(): string
+    {
+        return @filemtime(public_path('assets/redesign/reels.css')).'-'.@filemtime(public_path('assets/redesign/reels.js'));
+    }
+
     /** Paylaşılan tek reels ("post-12", "reel-7"). */
     public static function find(?User $viewer, string $key): ?array
     {

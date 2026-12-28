@@ -53,6 +53,7 @@ class ReelInteractionController extends Controller
         return response()->json([
             'html' => $this->html($reel, $page, $viewer),
             'more' => $comments->count() > self::PER_PAGE,
+            'surum' => ReelFeed::version(),
             'count' => $this->total($reel),
         ]);
     }

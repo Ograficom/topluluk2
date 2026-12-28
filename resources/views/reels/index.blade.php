@@ -16,7 +16,7 @@
             <p>Videolu bir yazı paylaşıldığında burada görünür.</p>
         </section>
     @else
-        <section class="reels" aria-label="Reels akışı" data-reels data-adres="{{ route('reels.index') }}" data-sayfa="{{ $page }}" data-devam="{{ $more ? '1' : '0' }}">
+        <section class="reels" aria-label="Reels akışı" data-reels data-surum="{{ \App\Support\ReelFeed::version() }}" data-adres="{{ route('reels.index') }}" data-sayfa="{{ $page }}" data-devam="{{ $more ? '1' : '0' }}">
             <div class="reels-liste" data-reels-liste tabindex="0">
                 @include('reels._items', ['items' => $items])
             </div>

@@ -348,10 +348,21 @@
     line.textContent = text;
     box.replaceChildren(line);
   };
+  // Site güncellenmişse bu sekmenin stili eskidir: yorumlar bozuk görünmesin diye sayfa aynı videoda, yorumlar açık yenilenir.
+  const stale = version => {
+    if (!version || version === root.dataset.surum || form?.elements.body.value.trim() || form?.elements.video.files.length) return false;
+    try {
+      if (sessionStorage.getItem('reels-surum') === version) return false; // bir sürüm için bir kez
+      sessionStorage.setItem('reels-surum', version);
+    } catch (_) { return false; }
+    location.replace(`${root.dataset.adres}?r=${encodeURIComponent(active.dataset.reel)}&yorum=1`);
+    return true;
+  };
   const loadComments = async (button, before) => {
     try {
       const data = await request(button.dataset.reelYorum + (before ? `?once=${before}` : ''));
       if (button !== shown) return;
+      if (stale(data.surum)) return;
       box.querySelector('.ry-fazla')?.remove();
       if (!before) box.replaceChildren();
       box.insertAdjacentHTML('beforeend', data.html);

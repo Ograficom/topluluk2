@@ -331,7 +331,7 @@ class ReelsTest extends TestCase
         // Onay tiki ve PRO rozeti yalnız sahibinde görünür.
         $this->assertStringNotContainsString('pro-r', $this->getJson(route('reels.comments', $reel))->json('html'));
         $first->forceFill(['verification_status' => 'approved', 'pro_until' => now()->addMonth()])->save();
-        $list = $this->getJson(route('reels.comments', $reel))->assertOk()->assertJson(['count' => 4])->json('html');
+        $list = $this->getJson(route('reels.comments', $reel))->assertOk()->assertJson(['count' => 4, 'surum' => \App\Support\ReelFeed::version()])->json('html');
         $this->assertStringContainsString('dogru-r', $list);
         $this->assertStringContainsString('class="pro-r"', $list);
         $this->assertStringContainsString('2 yanıtı gör', $list);

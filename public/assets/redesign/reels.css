@@ -86,6 +86,11 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 
 /* yorumlar açıkken yer daralır: ad ve rozetler sığsın diye abone düğmesi gizlenir */
 @media (min-width:901px) and (max-width:1700px){.reels.yorumda .reel-yazar > :is(form,.reel-abone){display:none}}
+/* dar pencerede videonun yanı kalmaz: yazar ve başlık videonun üstüne biner */
+@media (min-width:901px) and (max-width:1350px){
+  .reels.yorumda .reel-bilgi{left:calc(50% - var(--en)/2);bottom:calc(50% - var(--en)/var(--oran)/2);z-index:1;box-sizing:border-box;width:var(--en);max-width:none;padding:70px 16px 16px;border-radius:0 0 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75) 55%);pointer-events:none}
+  .reels.yorumda .reel-bilgi :is(a,button){pointer-events:auto}
+}
 
 /* yorumlar: bilgisayarda sağda sütun (video yana kayar), telefonda alttan açılan kutu */
 .reels-yorum{position:absolute;inset:12px 12px 12px auto;z-index:3;display:flex;flex-direction:column;width:380px;overflow:hidden;border-radius:20px;background:#1b1b1c}
