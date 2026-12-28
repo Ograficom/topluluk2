@@ -258,6 +258,17 @@ class ReelsTest extends TestCase
         Http::assertNotSent(fn ($request) => str_contains($request->url(), 'me/accounts'));
     }
 
+    public function test_instagram_token_of_another_account_names_the_right_one(): void
+    {
+        Http::fake([
+            'graph.facebook.com/v25.0/me/assigned_instagram_accounts*' => Http::response(['data' => [['id' => '77', 'username' => 'ograficom']]]),
+            'graph.facebook.com/v25.0/77?*' => Http::response(['error' => ['message' => '(#10) Application does not have permission for this action']], 403),
+        ]);
+        $source = ReelSource::query()->create(['platform' => 'instagram', 'handle' => 'ografi', 'access_token' => 'EAAbirlesik']);
+        $this->expectExceptionMessage('Bu anahtar @ograficom için verilmiş, @ografi hesabını okuyamıyor.');
+        app(ReelImporter::class)->fetchSource($source);
+    }
+
     public function test_facebook_page_reels_use_the_page_token(): void
     {
         Http::fake([

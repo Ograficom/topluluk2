@@ -273,11 +273,18 @@ class ReelImporter
             }
             if ($accounts->isEmpty()) throw new RuntimeException('Bu anahtara bağlı bir Instagram işletme hesabı bulunamadı.');
             $own = $accounts->first(fn ($account) => strcasecmp((string) ($account['username'] ?? ''), $source->handle) === 0);
-            $media = $own
-                ? ($this->graph(self::GRAPH, $own['id'].'/media', $token, ['fields' => $fields.',thumbnail_url', 'limit' => 25])['data'] ?? [])
-                : data_get($this->graph(self::GRAPH, $accounts[0]['id'], $token, [
-                    'fields' => 'business_discovery.username('.$source->handle.'){media.limit(25){'.$fields.'}}',
-                ]), 'business_discovery.media.data', []);
+            if ($own) {
+                $media = $this->graph(self::GRAPH, $own['id'].'/media', $token, ['fields' => $fields.',thumbnail_url', 'limit' => 25])['data'] ?? [];
+            } else {
+                try {
+                    $media = data_get($this->graph(self::GRAPH, $accounts[0]['id'], $token, [
+                        'fields' => 'business_discovery.username('.$source->handle.'){media.limit(25){'.$fields.'}}',
+                    ]), 'business_discovery.media.data', []);
+                } catch (RuntimeException $exception) {
+                    $names = $accounts->pluck('username')->filter()->map(fn ($name) => '@'.$name)->implode(', ');
+                    throw new RuntimeException('Bu anahtar '.($names ?: 'başka bir hesap').' için verilmiş, @'.$source->handle.' hesabını okuyamıyor. Kanalı silip anahtarın ait olduğu kullanıcı adıyla ekleyin. ('.$exception->getMessage().')');
+                }
+            }
         }
 
         return collect($media)->where('media_type', 'VIDEO')->map(fn (array $item) => [
