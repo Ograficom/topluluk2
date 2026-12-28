@@ -63,6 +63,40 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reels .reel-ac{justify-self:start;font:400 16px/22px var(--font);color:#4c8dff}
 .reel-ac:hover{text-decoration:underline}
 
+/* yorumlar: bilgisayarda sağda sütun (video yana kayar), telefonda alttan açılan kutu */
+.reels-yorum{position:absolute;inset:12px 12px 12px auto;z-index:3;display:flex;flex-direction:column;width:380px;overflow:hidden;border-radius:20px;background:#1b1b1c}
+.reels :is(.reels-yorum,.reels-perde)[hidden]{display:none}
+.reels.yorumda .reels-liste{width:calc(100% - 392px)}
+.reels.yorumda :is(.reels-ust,.reels-gezin){right:412px}
+.reels-perde{display:none}
+.reels-yorum-bas{display:flex;flex:none;align-items:center;justify-content:space-between;height:56px;padding:0 8px 0 20px}
+.reels-yorum-bas b{font:500 17px/24px var(--font)}
+.reels-yorum-bas small{margin-left:4px;font:400 15px/24px var(--font);color:#9a9a9a}
+.reels-yorum-bas button,.ry > button{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:50%}
+.reels-yorum :is(.reels-yorum-bas,.ry) > button:hover{background:#333}
+.reels-yorum-bas svg{width:20px;height:20px}
+.reels-yorum-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 12px 20px;scrollbar-width:thin;scrollbar-color:#444 transparent}
+.ry{display:flex;gap:12px;padding:10px 0}
+.ry > a{flex:none}
+.ry > div{flex:1;min-width:0}
+.ry p{font:400 15px/21px var(--font)}
+.ry p:first-child{display:flex;gap:8px;align-items:baseline}
+.ry p a{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.ry time{flex:none;font-size:13px;color:#9a9a9a}
+.ry-metin{font:400 15px/21px var(--font);overflow-wrap:anywhere}
+.ry > button{width:32px;height:32px;color:#9a9a9a}
+.ry > button svg{width:16px;height:16px}
+.ry-bos{padding:48px 12px;font:400 15px/22px var(--font);color:#9a9a9a;text-align:center}
+.reels .ry-fazla{display:block;width:100%;height:40px;border-radius:20px;background:#2a2a2a;font:500 15px/40px var(--font)}
+.reels-yorum form{display:flex;flex:none;align-items:flex-end;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.reels-yorum textarea{box-sizing:border-box;flex:1;height:auto!important;margin:0;min-width:0;min-height:44px;max-height:140px;padding:11px 16px;border:0;outline:0;border-radius:22px;background:#2a2a2a;font:400 16px/22px var(--font);color:#fff;resize:none;field-sizing:content}
+.reels-yorum textarea::placeholder{color:#9a9a9a;opacity:1}
+.reels-yorum textarea:focus{box-shadow:inset 0 0 0 2px #4c8dff}
+.reels-yorum form button{display:grid;flex:none;place-items:center;width:44px;height:44px;border-radius:50%;background:#0b5dd7}
+.reels-yorum form button:disabled{opacity:.5;cursor:default}
+.reels-yorum form svg{width:20px;height:20px}
+.reels-yorum-giris{flex:none;margin:12px;height:44px;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:22px;background:#0b5dd7;font:500 15px/44px var(--font);text-align:center}
+
 @media (max-width:900px){
   .reels-gezin{display:none}
   .reels-ust{top:calc(12px + env(safe-area-inset-top,0px));right:11px}
@@ -81,4 +115,8 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
   .reel:not([data-video],[data-tur=youtube],[data-tur=tiktok]) .reel-bilgi{position:static;grid-area:2/1;margin:12px 8px 14px 13px}
   .reel:not([data-video],[data-tur=youtube],[data-tur=tiktok]) .reel-baslik{-webkit-line-clamp:2}
   .reel:not([data-video],[data-tur=youtube],[data-tur=tiktok]) .reel-eylem{position:static;grid-area:2/2;display:flex;gap:0;align-self:center;margin-right:4px}
+  .reels-perde:not([hidden]){position:absolute;inset:0;z-index:3;display:block}
+  .reels-yorum{inset:auto 0 0;width:auto;height:68dvh;border-radius:20px 20px 0 0}
+  .reels.yorumda .reels-liste{width:auto}
+  .reels.yorumda .reels-ust{right:11px}
 }

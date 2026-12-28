@@ -246,6 +246,7 @@ Route::get('/site-branding/logo', [SiteBrandingController::class, 'logo'])->name
 Route::get('/site-branding/favicon', [SiteBrandingController::class, 'favicon'])->name('site-branding.favicon');
 Route::get('/site-branding/share-image', [SiteBrandingController::class, 'shareImage'])->name('site-branding.share-image');
 Route::get('/reels', [\App\Http\Controllers\ReelController::class, 'index'])->middleware('throttle:90,1,reels')->name('reels.index');
+Route::get('/reels/{reel}/yorumlar', [\App\Http\Controllers\ReelInteractionController::class, 'comments'])->whereNumber('reel')->middleware('throttle:60,1,reel-comments')->name('reels.comments');
 Route::get('/reels/tiktok/baglan/{source}', [\App\Http\Controllers\ReelController::class, 'tiktokConnect'])->middleware('auth')->name('reels.tiktok.connect');
 Route::get('/reels/tiktok/donus', [\App\Http\Controllers\ReelController::class, 'tiktokCallback'])->middleware('auth')->name('reels.tiktok.callback');
 Route::get('/last-posts', [CommunityController::class, 'latestPosts'])->name('posts.latest');
@@ -503,6 +504,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::post('/users/{blockedUser}/block', [SettingsController::class, 'blockUser'])->name('users.block');
 
+    Route::post('/reels/{reel}/begen', [\App\Http\Controllers\ReelInteractionController::class, 'like'])->whereNumber('reel')->middleware('throttle:30,1,reel-like')->name('reels.like');
+    Route::post('/reels/{reel}/yorumlar', [\App\Http\Controllers\ReelInteractionController::class, 'comment'])->whereNumber('reel')->middleware('throttle:10,1,reel-comments-store')->name('reels.comments.store');
+    Route::delete('/reels/yorumlar/{comment}', [\App\Http\Controllers\ReelInteractionController::class, 'destroyComment'])->whereNumber('comment')->middleware('throttle:30,1,reel-comments-destroy')->name('reels.comments.destroy');
     Route::post('/posts/{post:slug}/comments', [PostInteractionController::class, 'comment'])->middleware('throttle:10,1,comments-store')->name('posts.comments.store');
     Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1,comments-update')->name('posts.comments.update');
     Route::post('/posts/{post:slug}/comments/moderate', [PostInteractionController::class, 'moderateComments'])->name('posts.comments.moderate');

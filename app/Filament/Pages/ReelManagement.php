@@ -88,6 +88,7 @@ class ReelManagement extends Page
             Artisan::call('migrate', ['--path' => [
                 'database/migrations/2026_12_27_080000_create_reels_tables.php',
                 'database/migrations/2026_12_27_090000_add_user_to_reels.php',
+                'database/migrations/2026_12_28_070000_create_reel_likes_and_comments_tables.php',
             ], '--force' => true]);
         } catch (Throwable $exception) {
             report($exception);

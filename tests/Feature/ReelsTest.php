@@ -269,6 +269,37 @@ class ReelsTest extends TestCase
         app(ReelImporter::class)->fetchSource($source);
     }
 
+    public function test_imported_reels_can_be_liked_and_commented(): void
+    {
+        $owner = User::factory()->create(['username' => 'ografi']);
+        $reel = Reel::query()->create(['platform' => 'instagram', 'external_id' => 'DAbc123', 'url' => 'https://www.instagram.com/reel/DAbc123/', 'title' => 'Dışarıdan reels', 'published_at' => now()]);
+        $this->get('/reels')->assertOk()->assertSee('data-reel-yorum="'.route('reels.comments', $reel).'"', false)->assertSee('Beğenmek için giriş yap')->assertSee('Yorum yazmak için giriş yap');
+        $this->postJson(route('reels.like', $reel))->assertUnauthorized();
+        $this->postJson(route('reels.comments.store', $reel), ['body' => 'x'])->assertUnauthorized();
+
+        [$member, $other, $admin] = [User::factory()->create(), User::factory()->create(), User::factory()->create(['is_admin' => true])];
+        $this->actingAs($member)->postJson(route('reels.like', $reel))->assertOk()->assertJson(['reaction' => 'like', 'likes' => 1]);
+        $this->assertStringContainsString('aria-pressed="true"', $this->getJson('/reels')->json('html'));
+        $this->postJson(route('reels.like', $reel))->assertOk()->assertJson(['reaction' => null, 'likes' => 0]);
+
+        $this->postJson(route('reels.comments.store', $reel), ['body' => '  '])->assertUnprocessable();
+        $this->postJson(route('reels.comments.store', $reel), ['body' => 'Harika <b>video</b>'])->assertCreated()->assertJson(['count' => 1])
+            ->assertJsonPath('html', fn (string $html) => str_contains($html, 'Harika &lt;b&gt;video&lt;/b&gt;') && str_contains($html, 'data-ry-sil'));
+        $comment = \App\Models\ReelComment::query()->sole();
+        $this->assertSame(1, $owner->notifications()->count());
+        $this->assertSame(1, $admin->notifications()->count());
+
+        $this->actingAs($other)->getJson(route('reels.comments', $reel))->assertOk()->assertJsonPath('html', fn (string $html) => str_contains($html, 'Harika') && ! str_contains($html, 'data-ry-sil'));
+        $this->deleteJson(route('reels.comments.destroy', $comment))->assertForbidden();
+        $other->blockedUsers()->attach($member->id);
+        $this->getJson(route('reels.comments', $reel))->assertOk()->assertJsonPath('html', fn (string $html) => ! str_contains($html, 'Harika'));
+        $this->actingAs($admin)->deleteJson(route('reels.comments.destroy', $comment))->assertOk()->assertJson(['count' => 0]);
+
+        $reel->update(['is_active' => false]);
+        $this->postJson(route('reels.like', $reel))->assertNotFound();
+        $this->getJson(route('reels.comments', $reel))->assertNotFound();
+    }
+
     public function test_facebook_page_reels_use_the_page_token(): void
     {
         Http::fake([

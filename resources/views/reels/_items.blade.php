@@ -11,7 +11,11 @@
                 @else
                     <a href="{{ route('login') }}" aria-label="Beğenmek için giriş yap"><x-redesign.icon name="heart" /><small>{{ $item['likes'] ? number_format($item['likes'], 0, ',', '.') : '' }}</small></a>
                 @endauth
-                <a href="{{ $item['url'] }}#comments" aria-label="{{ $item['comments'] }} yorum"><x-redesign.icon name="message-circle" /><small>{{ $item['comments'] ? number_format($item['comments'], 0, ',', '.') : '' }}</small></a>
+                @if ($item['comments_url'] ?? null)
+                    <button type="button" data-reel-yorum="{{ $item['comments_url'] }}" aria-expanded="false" aria-label="Yorumlar"><x-redesign.icon name="message-circle" /><small>{{ $item['comments'] ? number_format($item['comments'], 0, ',', '.') : '' }}</small></button>
+                @else
+                    <a href="{{ $item['url'] }}#comments" aria-label="{{ $item['comments'] }} yorum"><x-redesign.icon name="message-circle" /><small>{{ $item['comments'] ? number_format($item['comments'], 0, ',', '.') : '' }}</small></a>
+                @endif
             @endif
             <button type="button" data-reel-paylas="{{ $item['internal'] ? $item['url'] : route('reels.index', ['r' => $item['key']]) }}" aria-label="Paylaş"><x-redesign.icon name="reply" class="paylas-i" /></button>
         </div>

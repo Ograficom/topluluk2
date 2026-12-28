@@ -152,6 +152,7 @@
     if (reel.dataset.video) play(reel, mountVideo(reel));
     else mountFrame(reel);
     syncSound();
+    syncComments();
     const all = reels();
     const index = all.indexOf(reel);
     root.querySelector('[data-reels-git="-1"]').disabled = index === 0;
@@ -241,6 +242,129 @@
     }
   };
 
+  // Yorumlar: açık videonun yorumları yandaki (telefonda alttaki) kutuda; video değişince kutu da değişir.
+  const panel = root.querySelector('[data-reels-yorum]');
+  const box = panel.querySelector('[data-ry-liste]');
+  const form = panel.querySelector('[data-ry-form]');
+  const commentButton = () => active?.querySelector('[data-reel-yorum]');
+  let shown = null; // kutuda yorumları duran düğme
+
+  const request = async (url, options = {}) => {
+    const response = await fetch(url, {
+      credentials: 'same-origin', ...options,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const messages = { 401: 'Önce giriş yapmalısın.', 419: 'Oturumun yenilendi. Sayfayı yenileyip tekrar dene.', 429: 'Çok hızlısın. Biraz sonra yeniden dene.' };
+      throw new Error(messages[response.status] || (response.status === 422 && data.message) || (response.status === 403 ? 'Bunun için e-posta adresini doğrulamalısın ya da yetkin yok.' : 'İşlem tamamlanamadı.'));
+    }
+    return data;
+  };
+  const setCount = (button, total) => {
+    const text = total > 0 ? new Intl.NumberFormat('tr-TR').format(total) : '';
+    button.querySelector('small').textContent = text;
+    if (button === shown) panel.querySelector('[data-ry-sayi]').textContent = text;
+  };
+  const note = text => {
+    const line = document.createElement('p');
+    line.className = 'ry-bos';
+    line.textContent = text;
+    box.replaceChildren(line);
+  };
+  const loadComments = async (button, before) => {
+    try {
+      const data = await request(button.dataset.reelYorum + (before ? `?once=${before}` : ''));
+      if (button !== shown) return;
+      box.querySelector('.ry-fazla')?.remove();
+      if (!before) box.replaceChildren();
+      box.insertAdjacentHTML('beforeend', data.html);
+      setCount(button, data.count);
+      if (!box.querySelector('[data-ry]')) note('Henüz yorum yok. İlk yorumu sen yaz.');
+      if (data.more) {
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'ry-fazla';
+        next.textContent = 'Daha fazla göster';
+        next.addEventListener('click', () => { next.disabled = true; loadComments(button, [...box.querySelectorAll('[data-ry]')].at(-1).dataset.ry); });
+        box.append(next);
+      }
+    } catch (error) {
+      if (button !== shown) return;
+      if (before) { box.querySelector('.ry-fazla').disabled = false; toast('error', error.message); } else note(error.message);
+    }
+  };
+  const closeComments = () => {
+    if (!shown) return;
+    const button = shown;
+    shown = null;
+    button.setAttribute('aria-expanded', 'false');
+    panel.hidden = true;
+    root.querySelector('.reels-perde').hidden = true;
+    root.classList.remove('yorumda');
+    if (panel.contains(document.activeElement) || document.activeElement === document.body) button.focus({ preventScroll: true });
+  };
+  const openComments = button => {
+    shown?.setAttribute('aria-expanded', 'false');
+    shown = button;
+    button.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    root.querySelector('.reels-perde').hidden = false;
+    root.classList.add('yorumda');
+    panel.querySelector('[data-ry-sayi]').textContent = button.querySelector('small').textContent;
+    note('Yorumlar yükleniyor…');
+    box.scrollTop = 0;
+    loadComments(button);
+  };
+  function syncComments() {
+    const button = commentButton();
+    if (panel.hasAttribute('data-acilis')) {
+      panel.removeAttribute('data-acilis');
+      if (button) openComments(button);
+    } else if (shown && button !== shown) {
+      if (button) openComments(button); else closeComments();
+    }
+  }
+  form?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const field = form.elements.body;
+    const send = form.querySelector('button');
+    const button = shown;
+    if (!button || send.disabled || !field.value.trim()) return;
+    send.disabled = true;
+    try {
+      const data = await request(button.dataset.reelYorum, { method: 'POST', body: JSON.stringify({ body: field.value.trim() }) });
+      field.value = '';
+      setCount(button, data.count);
+      if (button === shown) {
+        box.querySelector('.ry-bos')?.remove();
+        box.insertAdjacentHTML('afterbegin', data.html);
+        box.scrollTop = 0;
+      }
+    } catch (error) {
+      toast('error', error.message);
+    } finally {
+      send.disabled = false;
+    }
+  });
+  form?.elements.body.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !phone.matches) { event.preventDefault(); form.requestSubmit(); }
+  });
+  const removeComment = async remove => {
+    if (!window.confirm('Bu yorum silinsin mi?')) return;
+    const button = shown;
+    remove.disabled = true;
+    try {
+      const data = await request(remove.dataset.rySil, { method: 'DELETE' });
+      remove.closest('[data-ry]').remove();
+      if (button) setCount(button, data.count);
+      if (button === shown && !box.querySelector('[data-ry]')) note('Henüz yorum yok. İlk yorumu sen yaz.');
+    } catch (error) {
+      remove.disabled = false;
+      toast('error', error.message);
+    }
+  };
+
   // Geldiği Ografi sayfasına döner; dışarıdan gelindiyse bağlantı ana sayfaya gider.
   const close = event => {
     if (!document.referrer.startsWith(location.origin + '/') || history.length < 2) return false;
@@ -252,6 +376,16 @@
   root.addEventListener('click', async event => {
     const heart = event.target.closest('button[data-reel-begen]');
     if (heart) return like(heart);
+    const talk = event.target.closest('[data-reel-yorum]');
+    if (talk) {
+      if (talk === shown) return closeComments();
+      openComments(talk);
+      if (!phone.matches) (form?.elements.body || panel.querySelector('[data-reels-yorum-kapat]')).focus({ preventScroll: true });
+      return;
+    }
+    if (event.target.closest('[data-reels-yorum-kapat]')) return closeComments();
+    const trash = event.target.closest('[data-ry-sil]');
+    if (trash) return removeComment(trash);
     const exit = event.target.closest('[data-reels-kapat]');
     if (exit) return close(event);
     const step = event.target.closest('[data-reels-git]');
@@ -270,6 +404,7 @@
 
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Escape' && shown) return closeComments();
     if (event.target.closest?.('input,textarea,select,[contenteditable],[role=dialog],[role=menu]')) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); go(event.key === 'ArrowDown' ? 1 : -1); }
     else if (event.key === 'm') toggleSound();

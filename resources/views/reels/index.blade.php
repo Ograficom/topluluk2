@@ -28,6 +28,22 @@
                 <button type="button" data-reels-git="-1" aria-label="Önceki video"><x-redesign.icon name="arrow-up" /></button>
                 <button type="button" data-reels-git="1" aria-label="Sonraki video"><x-redesign.icon name="arrow-up" /></button>
             </div>
+            <button type="button" class="reels-perde" data-reels-yorum-kapat tabindex="-1" aria-label="Yorumları kapat" hidden></button>
+            <section class="reels-yorum" data-reels-yorum @if (request()->boolean('yorum')) data-acilis @endif role="dialog" aria-label="Yorumlar" hidden>
+                <div class="reels-yorum-bas">
+                    <b>Yorumlar <small data-ry-sayi></small></b>
+                    <button type="button" data-reels-yorum-kapat aria-label="Yorumları kapat"><x-redesign.icon name="x" /></button>
+                </div>
+                <div class="reels-yorum-liste" data-ry-liste aria-live="polite"></div>
+                @auth
+                    <form data-ry-form>
+                        <textarea name="body" rows="1" maxlength="1000" required placeholder="Yorum yaz…" aria-label="Yorum yaz"></textarea>
+                        <button type="submit" aria-label="Yorumu gönder"><x-redesign.icon name="arrow-up" /></button>
+                    </form>
+                @else
+                    <a class="reels-yorum-giris" href="{{ route('login') }}">Yorum yazmak için giriş yap</a>
+                @endauth
+            </section>
         </section>
         <script src="{{ asset('assets/redesign/reels.js') }}?v={{ @filemtime(public_path('assets/redesign/reels.js')) }}" defer></script>
     @endif

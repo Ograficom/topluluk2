@@ -50,7 +50,10 @@ final class ReelFeed
         $posts = $ids('post')->isEmpty() ? collect() : self::posts($viewer)->with(['user', 'channel'])->withCount(['comments', 'reactions as likes_count' => fn (Builder $query) => $query->where('type', PostReaction::LIKE)])
             ->when($viewer, fn (Builder $query) => $query->withExists(['reactions as viewer_liked' => fn (Builder $q) => $q->where('user_id', $viewer->id)->where('type', PostReaction::LIKE)]))->whereKey($ids('post'))->get()->keyBy('id');
         $reels = $ids('reel')->isEmpty() || ! SchemaFeatures::has('reels', 'id') ? collect()
-            : Reel::query()->with(['user', 'source.user'])->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
+            : Reel::query()->with(['user', 'source.user'])
+                ->when(self::interactive(), fn (Builder $query) => $query->withCount(['likes', 'comments'])
+                    ->when($viewer, fn (Builder $q) => $q->withExists(['likes as viewer_liked' => fn (Builder $like) => $like->where('user_id', $viewer->id)])))
+                ->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
 
         return $rows->map(function (array $row) use ($posts, $reels, $viewer): ?array {
             if ($row[0] === 'post') return ($post = $posts->get($row[1])) ? self::fromPost($post, $viewer) : null;
@@ -126,7 +129,8 @@ final class ReelFeed
 
     private static function fromReel(Reel $reel): array
     {
-        $user = ($reel->source ? $reel->source->user : $reel->user) ?? self::defaultUser();
+        $user = self::owner($reel);
+        $interactive = self::interactive();
         $platform = ReelLink::PLATFORMS[$reel->platform] ?? null;
 
         return [
@@ -141,13 +145,26 @@ final class ReelFeed
             'internal' => false,
             'poster' => $reel->thumbnail_url,
             'url' => $reel->url,
-            'comments' => null,
-            'likes' => null,
-            'liked' => false,
-            'like_url' => null,
+            'comments' => (int) $reel->comments_count,
+            'comments_url' => $interactive ? route('reels.comments', $reel) : null,
+            'likes' => (int) $reel->likes_count,
+            'liked' => (bool) ($reel->viewer_liked ?? false),
+            'like_url' => $interactive ? route('reels.like', $reel) : null,
             'place' => self::channelFromTags((string) $reel->title) ?? ($user?->publicUsername() ? '@'.$user->publicUsername() : $platform),
             'landscape' => false,
         ];
+    }
+
+    /** Reels'in altında görünen Ografi üyesi. */
+    public static function owner(Reel $reel): ?User
+    {
+        return ($reel->source ? $reel->source->user : $reel->user) ?? self::defaultUser();
+    }
+
+    /** Beğeni ve yorum tabloları kurulu mu? Kurulu değilse akış düğmesiz çalışır. */
+    private static function interactive(): bool
+    {
+        return SchemaFeatures::has('reel_likes', 'id') && SchemaFeatures::has('reel_comments', 'id');
     }
 
     public static function defaultUser(): ?User
