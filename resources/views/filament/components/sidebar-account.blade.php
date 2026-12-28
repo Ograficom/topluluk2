@@ -2,7 +2,9 @@
 @if ($user)
     <div class="og-hesap">
         <div class="og-hesap-arac">
-            <a class="og-site" href="{{ url('/') }}" target="_blank" rel="noopener"><x-filament::icon icon="heroicon-o-arrow-top-right-on-square" />Siteyi aç</a>
+            @if ($settingsUrl = \App\Support\AdminMenu::settingsUrl())
+                <a @class(['og-ayar', 'acik' => \App\Support\AdminMenu::inSettings()]) href="{{ $settingsUrl }}"><x-filament::icon icon="heroicon-o-cog-6-tooth" />Ayarlar</a>
+            @endif
             {{-- Filament'in tema düğmeleri, içinde durdukları menüyü kapatmak için close() çağırır; burada menü yok. --}}
             <div x-data="{ close() {} }"><x-filament-panels::theme-switcher /></div>
         </div>

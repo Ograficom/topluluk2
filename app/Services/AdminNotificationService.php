@@ -75,7 +75,7 @@ class AdminNotificationService
             $created += self::sendOnce(
                 'advertisement:'.$advertisement->id,
                 'Yeni reklam başvurusu',
-                ($advertisement->user?->displayName() ?? 'Bir kullanıcı').' yeni bir reklam gönderdi: '.$advertisement->title,
+                ($advertisement->user?->displayName() ?? 'Bir kullanıcı').' yeni bir reklam gönderdi'.(filled($advertisement->title) ? ': '.$advertisement->title : '.'),
                 \App\Filament\Resources\Advertisements\AdvertisementResource::getUrl(),
             );
         }

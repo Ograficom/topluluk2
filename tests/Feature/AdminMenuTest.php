@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\AdminNotifications;
 use App\Models\User;
+use App\Notifications\SiteActivityNotification;
 use App\Support\AdminMenu;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AdminMenuTest extends TestCase
@@ -15,7 +18,7 @@ class AdminMenuTest extends TestCase
     public function test_every_admin_page_and_resource_is_reachable_from_the_menu(): void
     {
         $listed = [];
-        foreach ((new \ReflectionClass(AdminMenu::class))->getConstant('MENU') as $sections) {
+        foreach ($this->menus() as $sections) {
             foreach ($sections as [, $tabs]) $listed = [...$listed, ...array_keys($tabs)];
         }
         $this->assertSame($listed, array_values(array_unique($listed)));
@@ -29,7 +32,7 @@ class AdminMenuTest extends TestCase
     public function test_every_menu_page_opens_with_its_sub_link_active(): void
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
-        foreach ((new \ReflectionClass(AdminMenu::class))->getConstant('MENU') as $sections) {
+        foreach ($this->menus() as $sections) {
             foreach ($sections as [, $tabs]) {
                 foreach ($tabs as $class => $label) {
                     $html = $this->get($class::getUrl(panel: 'admin'))->assertOk()->getContent();
@@ -48,8 +51,44 @@ class AdminMenuTest extends TestCase
         $this->actingAs($admin)->get('/admin')->assertOk()
             ->assertDontSee('fi-topbar-ctn', false)
             ->assertSee('href="'.route('profiles.show', $admin).'"', false)
-            ->assertSee('Siteyi aç')->assertSee('fi-theme-switcher', false)
+            ->assertSee('Siteyi aç')->assertSee('href="'.AdminMenu::settingsUrl().'"', false)->assertSee('fi-theme-switcher', false)
             ->assertSee('action="'.Filament::getPanel('admin')->getLogoutUrl().'"', false);
         $this->actingAs(User::factory()->create(['is_admin' => false]))->get('/admin/posts')->assertForbidden();
+    }
+
+    public function test_settings_have_their_own_menu(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $comments = \App\Filament\Resources\Comments\CommentResource::getUrl(panel: 'admin').'"';
+        $this->get('/admin')->assertDontSee('Yönetime dön')->assertSee($comments, false);
+        $this->get(AdminMenu::settingsUrl())->assertOk()->assertSee('Yönetime dön')->assertSee('Web performansı')->assertDontSee($comments, false);
+    }
+
+    public function test_notification_box_lists_marks_and_deletes(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $admin->notify(new SiteActivityNotification('Yeni reklam başvurusu', 'Ali yeni bir reklam gönderdi: ', url('/admin/advertisements'), 'advertisement:1'));
+        $admin->notify(new SiteActivityNotification('Yeni yorum', 'Ayşe yorum gönderdi: <b>selam</b>', url('/admin/comments'), 'comment:1'));
+        $other = User::factory()->create();
+        $other->notify(new SiteActivityNotification('Başkasının bildirimi', 'x', url('/')));
+        $id = $admin->notifications()->where('data->source_key', 'comment:1')->value('id');
+
+        $this->actingAs($admin);
+        $box = Livewire::test(AdminNotifications::class)
+            ->assertSee('Ali yeni bir reklam gönderdi.')->assertSee('Ayşe yorum gönderdi: <b>selam</b>')
+            ->assertSee(route('notifications.open', $id), false)->assertDontSee('Başkasının bildirimi')->assertSee('2 yeni');
+        $box->call('removeNotification', $id)->assertDontSee('Ayşe')->assertSee('1 yeni');
+        $box->call('removeNotification', $other->notifications()->value('id'));
+        $this->assertSame(1, $other->notifications()->count());
+        $box->call('markAllNotificationsAsRead')->assertDontSee('1 yeni');
+        $box->call('clearNotifications')->assertSee('Henüz bildirim yok.');
+    }
+
+    /** Ana menü ile ayarlar menüsünün bütün grupları. */
+    private function menus(): array
+    {
+        $class = new \ReflectionClass(AdminMenu::class);
+
+        return [...array_values($class->getConstant('MENU')), ...array_values($class->getConstant('SETTINGS'))];
     }
 }

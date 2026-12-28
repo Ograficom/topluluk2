@@ -131,7 +131,7 @@ class AdvertisementController extends Controller
 
         AdminNotificationService::sendToAdmins(
             'Yeni reklam başvurusu',
-            $request->user()->displayName().' yeni bir reklam gönderdi: '.$advertisement->title,
+            $request->user()->displayName().' yeni bir reklam gönderdi'.(filled($advertisement->title) ? ': '.$advertisement->title : '.'),
             \App\Filament\Resources\Advertisements\AdvertisementResource::getUrl(),
         );
 

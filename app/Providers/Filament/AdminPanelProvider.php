@@ -10,7 +10,6 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Pages\Dashboard;
-use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Navigation\NavigationBuilder;
 use Filament\View\PanelsRenderHook;
@@ -37,14 +36,13 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('36px')
             ->favicon(fn (): ?string => SiteSetting::current()?->faviconUrl() ?? asset('assets/img/meta/logo.svg'))
             ->login()
-            ->databaseNotifications(position: DatabaseNotificationsPosition::Sidebar)
-            ->databaseNotificationsPolling('30s')
             ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => AdminMenu::navigation($builder))
             ->sidebarWidth('16.5rem')
             ->font('Roboto', url: asset('assets/admin/roboto.css'), provider: LocalFontProvider::class)
-            // Üst çubuk yok: bildirim, site bağlantısı, tema, profil ve çıkış sol menünün altındadır.
+            // Üst çubuk yok: site bağlantısı ve bildirimler menünün başında, ayarlar, tema, profil ve çıkış altındadır.
             ->topbar(false)
             ->userMenu(false)
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): string => view('filament.components.sidebar-tools')->render())
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => view('filament.components.sidebar-account')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => collect(['utilities', 'panel'])
                 ->map(fn (string $file) => '<link rel="stylesheet" href="'.e(asset('assets/admin/'.$file.'.css').'?v='.@filemtime(public_path('assets/admin/'.$file.'.css'))).'">')->implode(''))

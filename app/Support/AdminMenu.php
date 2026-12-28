@@ -7,6 +7,8 @@ use App\Filament\Resources;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Yönetim panelinin sol menüsü ve alt bağlantıları tek listeden üretilir.
@@ -14,31 +16,31 @@ use Filament\Navigation\NavigationItem;
  */
 final class AdminMenu
 {
-    /** Grup => [bölüm => [simge, [sayfa ya da kaynak sınıfı => alt bağlantı adı]]]. Bölüm ilk sayfasını açar; alt bağlantılar bölüm açıkken görünür. */
+    /**
+     * Ana menü: her gün kullanılan işler, düz sırayla.
+     * Grup => [bölüm => [simge, [sayfa ya da kaynak sınıfı => alt bağlantı adı]]]. Bölüm ilk sayfasını açar;
+     * alt bağlantılar yalnız bölüm açıkken görünür.
+     */
     private const MENU = [
         '' => [
             'Panel' => ['heroicon-o-home', [Pages\Dashboard::class => 'Panel']],
         ],
         'İçerik' => [
-            'İçerikler' => ['heroicon-o-document-text', [
-                Resources\Posts\PostResource::class => 'Yazılar',
-                Resources\Comments\CommentResource::class => 'Yorumlar',
-                Resources\Channels\ChannelResource::class => 'Kanallar',
-                Resources\Tags\TagResource::class => 'Etiketler',
-                Pages\RssSources::class => 'Dış kaynaklar',
-                Pages\ContentManagement::class => 'Özet',
-            ]],
+            'Yazılar' => ['heroicon-o-document-text', [Resources\Posts\PostResource::class => 'Yazılar']],
+            'Yorumlar' => ['heroicon-o-chat-bubble-left-right', [Resources\Comments\CommentResource::class => 'Yorumlar']],
             'Reels' => ['heroicon-o-film', [Pages\ReelManagement::class => 'Reels']],
-            'Sayfalar' => ['heroicon-o-rectangle-stack', [
-                Resources\SitePages\SitePageResource::class => 'Sayfalar',
+            'Kanallar' => ['heroicon-o-rectangle-stack', [Resources\Channels\ChannelResource::class => 'Kanallar']],
+            'Etiketler' => ['heroicon-o-hashtag', [Resources\Tags\TagResource::class => 'Etiketler']],
+            'Sayfalar' => ['heroicon-o-document-duplicate', [
+                Resources\SitePages\SitePageResource::class => 'Tüm sayfalar',
                 Pages\SantralPage::class => 'Santral sayfası',
-                Resources\SitePageFeedbacks\SitePageFeedbackResource::class => 'Sayfa geri bildirimleri',
+                Resources\SitePageFeedbacks\SitePageFeedbackResource::class => 'Geri bildirimler',
             ]],
+            'İçerik özeti' => ['heroicon-o-chart-bar', [Pages\ContentManagement::class => 'İçerik özeti']],
         ],
         'Topluluk' => [
             'Üyeler' => ['heroicon-o-users', [
-                Resources\Users\UserResource::class => 'Üyeler',
-                Resources\ProSubscriptions\ProSubscriptionResource::class => 'PRO abonelikler',
+                Resources\Users\UserResource::class => 'Tüm üyeler',
                 Resources\AccountDeletionRequests\AccountDeletionRequestResource::class => 'Hesap silme talepleri',
             ]],
             'Destek ve şikayetler' => ['heroicon-o-lifebuoy', [
@@ -47,47 +49,51 @@ final class AdminMenu
                 Resources\SupportTickets\SupportTicketResource::class => 'Destek talepleri',
             ]],
             'Koruma' => ['heroicon-o-shield-check', [
-                Pages\Protection::class => 'Koruma',
+                Pages\Protection::class => 'Koruma ayarları',
                 Resources\ProfileNotes\ProfileNoteResource::class => 'Spam profil notları',
             ]],
-            'İtibar ve ödüller' => ['heroicon-o-trophy', [
+            'Görev ve ödüller' => ['heroicon-o-trophy', [
                 Pages\ReputationManagement::class => 'İtibar ve görevler',
                 Pages\RewardBadges::class => 'Ödül rozetleri',
                 Resources\Collectibles\CollectibleResource::class => 'Koleksiyon',
             ]],
-            'Tepkiler' => ['heroicon-o-face-smile', [Resources\CustomReactions\CustomReactionResource::class => 'Tepkiler']],
         ],
         'Gelir' => [
             'Reklamlar' => ['heroicon-o-megaphone', [
                 Pages\AdvertisementManager::class => 'Genel bakış',
-                Resources\Advertisements\AdvertisementResource::class => 'Reklamlar',
+                Resources\Advertisements\AdvertisementResource::class => 'Tüm reklamlar',
                 Pages\AdvertisementPricing::class => 'Fiyatlandırma',
             ]],
             'Shop' => ['heroicon-o-shopping-bag', [
                 Resources\ShopOrders\ShopOrderResource::class => 'Siparişler',
                 Pages\ShopManagement::class => 'Ürünler ve vitrin',
             ]],
+            'PRO abonelikler' => ['heroicon-o-star', [Resources\ProSubscriptions\ProSubscriptionResource::class => 'PRO abonelikler']],
         ],
-        'Ayarlar' => [
-            'Genel ayarlar' => ['heroicon-o-cog-6-tooth', [
-                Pages\SiteBranding::class => 'Marka',
-                Pages\MailSettings::class => 'E-posta',
-                Pages\WidgetManagement::class => 'Widget\'lar',
-                Pages\GoogleDriveSettings::class => 'Yedekleme',
-            ]],
-            'Bildirimler' => ['heroicon-o-bell', [
-                Pages\NotificationManagement::class => 'Bildirim merkezi',
-                Pages\YearReviewManagement::class => '2026 yıl özeti',
-            ]],
-            'Arama ve SEO' => ['heroicon-o-magnifying-glass', [
-                Pages\SeoSettings::class => 'SEO',
-                Pages\SitemapManager::class => 'Site haritası',
-                Pages\RssManager::class => 'RSS akışı',
-            ]],
-            'Uygulama ve performans' => ['heroicon-o-device-phone-mobile', [
-                Pages\PwaManagement::class => 'Uygulama (PWA)',
-                Pages\PageSpeedReport::class => 'Web performansı',
-            ]],
+    ];
+
+    /** Ayarlar menüsü: bir ayar sayfası açıkken ana menünün yerine gelir. Yapısı MENU ile aynıdır. */
+    private const SETTINGS = [
+        'Site' => [
+            'Marka' => ['heroicon-o-swatch', [Pages\SiteBranding::class => 'Marka']],
+            'E-posta' => ['heroicon-o-envelope', [Pages\MailSettings::class => 'E-posta']],
+            'Widget\'lar' => ['heroicon-o-squares-2x2', [Pages\WidgetManagement::class => 'Widget\'lar']],
+            'Tepkiler' => ['heroicon-o-face-smile', [Resources\CustomReactions\CustomReactionResource::class => 'Tepkiler']],
+            'Yedekleme' => ['heroicon-o-cloud-arrow-up', [Pages\GoogleDriveSettings::class => 'Yedekleme']],
+        ],
+        'Bildirimler' => [
+            'Bildirim merkezi' => ['heroicon-o-bell', [Pages\NotificationManagement::class => 'Bildirim merkezi']],
+            '2026 yıl özeti' => ['heroicon-o-calendar', [Pages\YearReviewManagement::class => '2026 yıl özeti']],
+        ],
+        'Arama ve yayın' => [
+            'SEO' => ['heroicon-o-magnifying-glass', [Pages\SeoSettings::class => 'SEO']],
+            'Site haritası' => ['heroicon-o-map', [Pages\SitemapManager::class => 'Site haritası']],
+            'RSS akışı' => ['heroicon-o-rss', [Pages\RssManager::class => 'RSS akışı']],
+            'Dış kaynaklar' => ['heroicon-o-arrow-down-on-square', [Pages\RssSources::class => 'Dış kaynaklar']],
+        ],
+        'Uygulama' => [
+            'Uygulama (PWA)' => ['heroicon-o-device-phone-mobile', [Pages\PwaManagement::class => 'Uygulama (PWA)']],
+            'Web performansı' => ['heroicon-o-bolt', [Pages\PageSpeedReport::class => 'Web performansı']],
         ],
     ];
 
@@ -96,8 +102,11 @@ final class AdminMenu
 
     public static function navigation(NavigationBuilder $builder): NavigationBuilder
     {
-        $groups = [];
-        foreach (self::MENU as $group => $sections) {
+        $settings = self::inSettings();
+        $groups = $settings ? [NavigationGroup::make()->items([
+            NavigationItem::make('Yönetime dön')->icon('heroicon-o-arrow-left')->url(self::url(Pages\Dashboard::class)),
+        ])] : [];
+        foreach ($settings ? self::SETTINGS : self::MENU as $group => $sections) {
             $items = [];
             foreach ($sections as $label => [$icon, $tabs]) {
                 $tabs = self::accessible($tabs);
@@ -116,6 +125,29 @@ final class AdminMenu
         }
 
         return $builder->groups($groups);
+    }
+
+    public static function inSettings(): bool
+    {
+        foreach (self::SETTINGS as $sections) {
+            foreach ($sections as [, $tabs]) {
+                if (array_filter(array_keys($tabs), self::isCurrent(...)) !== []) return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Menünün altındaki "Ayarlar" bağlantısı: açılabilen ilk ayar sayfası. */
+    public static function settingsUrl(): ?string
+    {
+        foreach (self::SETTINGS as $sections) {
+            foreach ($sections as [, $tabs]) {
+                if ($class = array_key_first(self::accessible($tabs))) return self::url($class);
+            }
+        }
+
+        return null;
     }
 
     /** Panelin üstündeki "Bekleyen işler" kutusu. @return array<int,array{label:string,url:string,count:int}> */
@@ -169,9 +201,17 @@ final class AdminMenu
 
     private static function isCurrent(string $class): bool
     {
-        if (is_subclass_of($class, \Filament\Resources\Resource::class)) return request()->routeIs($class::getRouteBaseName().'.*');
+        if (is_subclass_of($class, \Filament\Resources\Resource::class)) return Str::is($class::getRouteBaseName().'.*', self::routeName());
         $children = array_keys(self::CHILDREN, $class, true);
 
-        return request()->routeIs(array_map(fn (string $page) => $page::getRouteName(), [$class, ...$children]));
+        return in_array(self::routeName(), array_map(fn (string $page) => $page::getRouteName(), [$class, ...$children]), true);
+    }
+
+    /** Açık sayfanın rotası. Menü Livewire ile yenilenirken istek adresi değişir; o zaman gelinen sayfaya bakılır. */
+    private static function routeName(): string
+    {
+        if (! request()->hasHeader('X-Livewire')) return (string) request()->route()?->getName();
+
+        return (string) rescue(fn () => app('router')->getRoutes()->match(Request::create(url()->previous()))->getName(), '', false);
     }
 }
