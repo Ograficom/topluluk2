@@ -182,3 +182,6 @@ Artisan::command('seo:apply-home-defaults {--force : Mevcut değerlerin üstüne
     $this->info('Ana sayfa SEO alanları güncellendi.');
     return 0;
 })->purpose('Set the recommended home page SEO title and description');
+
+// Silinen reels, kanal ya da üyelerden kalan videolu yanıt dosyaları.
+Schedule::call(fn () => \App\Support\SchemaFeatures::has('reel_comments', 'video_path') ? \App\Models\ReelComment::pruneVideos() : 0)->dailyAt('04:40')->name('reels-prune-comment-videos')->withoutOverlapping();

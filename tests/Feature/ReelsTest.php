@@ -300,6 +300,56 @@ class ReelsTest extends TestCase
         $this->getJson(route('reels.comments', $reel))->assertNotFound();
     }
 
+    public function test_reel_comments_have_likes_replies_pins_and_video_replies(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        User::factory()->create(['username' => 'ografi', 'is_admin' => true]);
+        $reel = Reel::query()->create(['platform' => 'instagram', 'external_id' => 'DAbc123', 'url' => 'https://www.instagram.com/reel/DAbc123/', 'title' => 'Reels', 'published_at' => now()]);
+        [$first, $second] = [User::factory()->create(), User::factory()->create()];
+        $store = route('reels.comments.store', $reel);
+        // Tür dosyanın içeriğinden okunsun diye gerçek geçici dosya kullanılır.
+        $file = function (string $name, string $content): \Illuminate\Http\UploadedFile {
+            file_put_contents($path = tempnam(sys_get_temp_dir(), 'reel'), $content);
+
+            return new \Illuminate\Http\UploadedFile($path, $name, null, null, true);
+        };
+        $video = fn () => $file('yanit.mp4', "\0\0\0\x18ftypmp42\0\0\0\0mp42isom".str_repeat("\0", 200));
+
+        $top = $this->actingAs($first)->postJson($store, ['body' => 'İlk yorum'])->assertCreated()->json('id');
+        $last = $this->postJson($store, ['body' => 'Son yorum'])->assertCreated()->json('id');
+        $this->post($store, ['body' => 'Videolu', 'video' => $video()], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('parent_id');
+
+        $this->actingAs($second)->postJson(route('reels.comments.like', $top))->assertOk()->assertJson(['reaction' => 'like', 'likes' => 1]);
+        $reply = $this->postJson($store, ['body' => 'Yanıt', 'parent_id' => $top])->assertCreated()->assertJson(['parent' => $top, 'count' => 3])->json('id');
+        $this->assertSame(1, $first->notifications()->count());
+        $nested = $this->actingAs($first)->post($store, ['parent_id' => $reply, 'video' => $video()], ['Accept' => 'application/json'])->assertCreated()->assertJson(['parent' => $top]);
+        $path = \App\Models\ReelComment::query()->find($nested->json('id'))->video_path;
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($path);
+        $this->assertStringContainsString('storage/'.$path, $nested->json('html'));
+        $this->post($store, ['parent_id' => $top, 'video' => $file('kotu.mp4', '<?php echo 1;')], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('video');
+
+        $list = $this->getJson(route('reels.comments', $reel))->assertOk()->assertJson(['count' => 4])->json('html');
+        $this->assertStringContainsString('2 yanıtı gör', $list);
+        $this->assertStringNotContainsString('Sabitle', $list);
+        $this->assertLessThan(strpos($list, 'İlk yorum'), strpos($list, 'Son yorum'));
+        $this->assertSame(2, substr_count($this->getJson(route('reels.comments', ['reel' => $reel, 'ust' => $top]))->json('html'), 'data-ry="'));
+
+        $this->postJson(route('reels.comments.pin', $top))->assertForbidden();
+        $this->actingAs(User::query()->where('username', 'ografi')->sole())->postJson(route('reels.comments.pin', $reply))->assertUnprocessable();
+        $this->postJson(route('reels.comments.pin', $last))->assertOk()->assertJson(['pinned' => true]);
+        $this->postJson(route('reels.comments.pin', $top))->assertOk()->assertJson(['pinned' => true]);
+        $list = $this->getJson(route('reels.comments', $reel))->json('html');
+        $this->assertLessThan(strpos($list, 'Son yorum'), strpos($list, 'İlk yorum'));
+        $this->assertSame(1, substr_count($list, 'Sabitlendi'));
+
+        // Hesabını kapatan üyenin yorumu listeyi bozmaz.
+        $second->delete();
+        $this->getJson(route('reels.comments', ['reel' => $reel, 'ust' => $top]))->assertOk()->assertJson(['count' => 3]);
+
+        $this->deleteJson(route('reels.comments.destroy', $top))->assertOk()->assertJson(['count' => 1]);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($path);
+    }
+
     public function test_facebook_page_reels_use_the_page_token(): void
     {
         Http::fake([

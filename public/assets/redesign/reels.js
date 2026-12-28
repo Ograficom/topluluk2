@@ -295,7 +295,7 @@
     apply(!was, Math.max(0, total + (was ? -1 : 1)));
     button.disabled = true;
     try {
-      const response = await fetch(button.dataset.reelBegen, {
+      const response = await fetch(button.dataset.reelBegen || button.dataset.ryBegen, {
         method: 'POST', credentials: 'same-origin',
         headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
       });
@@ -318,13 +318,21 @@
   let shown = null; // kutuda yorumları duran düğme
 
   const request = async (url, options = {}) => {
-    const response = await fetch(url, {
-      credentials: 'same-origin', ...options,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+    // XHR: video yüklenirken yüzde gösterilebilir (fetch bunu bildirmez).
+    const response = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(options.method || 'GET', url);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]')?.content || '');
+      if (options.progress) xhr.upload.addEventListener('progress', event => { if (event.lengthComputable) options.progress(Math.round(event.loaded / event.total * 100)); });
+      xhr.addEventListener('load', () => resolve(xhr));
+      xhr.addEventListener('error', () => reject(new Error('Bağlantı kurulamadı.')));
+      xhr.send(options.body || null);
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const messages = { 401: 'Önce giriş yapmalısın.', 419: 'Oturumun yenilendi. Sayfayı yenileyip tekrar dene.', 429: 'Çok hızlısın. Biraz sonra yeniden dene.' };
+    let data = {};
+    try { data = JSON.parse(response.responseText); } catch (_) { /* boş ya da HTML yanıt */ }
+    if (response.status < 200 || response.status > 299) {
+      const messages = { 413: 'Video sunucunun kabul ettiğinden büyük.', 401: 'Önce giriş yapmalısın.', 419: 'Oturumun yenilendi. Sayfayı yenileyip tekrar dene.', 429: 'Çok hızlısın. Biraz sonra yeniden dene.' };
       throw new Error(messages[response.status] || (response.status === 422 && data.message) || (response.status === 403 ? 'Bunun için e-posta adresini doğrulamalısın ya da yetkin yok.' : 'İşlem tamamlanamadı.'));
     }
     return data;
@@ -354,7 +362,7 @@
         next.type = 'button';
         next.className = 'ry-fazla';
         next.textContent = 'Daha fazla göster';
-        next.addEventListener('click', () => { next.disabled = true; loadComments(button, [...box.querySelectorAll('[data-ry]')].at(-1).dataset.ry); });
+        next.addEventListener('click', () => { next.disabled = true; loadComments(button, [...box.querySelectorAll(':scope > [data-ry]')].at(-1).dataset.ry); });
         box.append(next);
       }
     } catch (error) {
@@ -362,8 +370,80 @@
       if (before) { box.querySelector('.ry-fazla').disabled = false; toast('error', error.message); } else note(error.message);
     }
   };
+  // Yanıtlar istenince yüklenir; after verilirse o yanıttan sonrakiler eklenir.
+  const loadReplies = async (item, after) => {
+    const area = item.querySelector('[data-ry-alt]');
+    const button = item.querySelector('[data-ry-yanitlar]');
+    const data = await request(`${shown.dataset.reelYorum}?ust=${item.dataset.ry}${after ? `&once=${after}` : ''}`);
+    area.querySelector('.ry-fazla')?.remove();
+    if (!after) area.replaceChildren();
+    area.insertAdjacentHTML('beforeend', data.html);
+    if (data.more) {
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'ry-fazla';
+      next.textContent = 'Daha fazla yanıt';
+      next.addEventListener('click', () => { next.disabled = true; loadReplies(item, [...area.querySelectorAll('[data-ry]')].at(-1).dataset.ry).catch(error => { next.disabled = false; toast('error', error.message); }); });
+      area.append(next);
+    }
+    area.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    replyLabel(item);
+  };
+  const replyLabel = (item, change = 0) => {
+    const button = item.querySelector('[data-ry-yanitlar]');
+    const total = Math.max(0, Number(button.dataset.sayi) + change);
+    button.dataset.sayi = total;
+    button.hidden = total === 0;
+    button.textContent = button.getAttribute('aria-expanded') === 'true' ? 'Yanıtları gizle' : `${total} yanıtı gör`;
+  };
+  const toggleReplies = async button => {
+    const item = button.closest('[data-ry]');
+    const area = item.querySelector('[data-ry-alt]');
+    if (!area.hidden) { area.hidden = true; button.setAttribute('aria-expanded', 'false'); area.querySelectorAll('video').forEach(video => video.pause()); return replyLabel(item); }
+    button.disabled = true;
+    try { await loadReplies(item); } catch (error) { toast('error', error.message); } finally { button.disabled = false; }
+  };
+
+  // Yanıt modu: kime yanıt verildiği kutunun üstünde yazar; video yalnız yanıta eklenir.
+  let replyTo = null;
+  const showFile = () => {
+    const file = form.elements.video.files[0];
+    const row = form.querySelector('[data-ry-dosya]');
+    row.hidden = !file;
+    if (file) row.querySelector('span').textContent = `${file.name} · ${(file.size / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB`;
+  };
+  const setReply = button => {
+    if (!form) return;
+    const field = form.elements.body;
+    replyTo = button ? button.dataset.ryYanitla : null;
+    form.querySelector('[data-ry-yanit]').hidden = !button;
+    form.querySelector('[data-ry-video-ekle]').hidden = !button;
+    field.placeholder = button ? 'Yanıt yaz…' : 'Yorum yaz…';
+    form.elements.video.value = '';
+    showFile();
+    if (!button) return;
+    form.querySelector('[data-ry-yanit] span').textContent = `${button.dataset.ad} adlı üyeye yanıt`;
+    if (button.dataset.kim && !field.value.trim()) field.value = `${button.dataset.kim} `;
+    field.focus({ preventScroll: true });
+  };
+  form?.elements.video.addEventListener('change', () => {
+    const file = form.elements.video.files[0];
+    if (file && file.size > 50 * 1048576) { form.elements.video.value = ''; toast('error', 'Video en fazla 50 MB olabilir.'); }
+    showFile();
+  });
+  // Yanıttaki video başlayınca arkadaki reels susar.
+  box.addEventListener('play', event => {
+    box.querySelectorAll('video').forEach(video => { if (video !== event.target) video.pause(); });
+    const current = active && player(active);
+    if (current?.tagName === 'VIDEO' && !current.paused) { current.pause(); pauseMark(active, true); }
+    else if (current?.tagName === 'IFRAME' && active.dataset.tur === 'youtube') youtube(current, 'pauseVideo');
+  }, true);
+
   const closeComments = () => {
     if (!shown) return;
+    setReply(null);
+    box.replaceChildren();
     const button = shown;
     shown = null;
     button.setAttribute('aria-expanded', 'false');
@@ -374,6 +454,7 @@
   };
   const openComments = button => {
     shown?.setAttribute('aria-expanded', 'false');
+    if (shown !== button) setReply(null);
     shown = button;
     button.setAttribute('aria-expanded', 'true');
     panel.hidden = false;
@@ -398,18 +479,36 @@
     const field = form.elements.body;
     const send = form.querySelector('button');
     const button = shown;
-    if (!button || send.disabled || !field.value.trim()) return;
+    const file = form.elements.video.files[0];
+    if (!button || send.disabled || (!field.value.trim() && !file)) return;
     send.disabled = true;
+    const body = new FormData();
+    body.set('body', field.value.trim());
+    if (replyTo) body.set('parent_id', replyTo);
+    if (file) body.set('video', file);
+    const fileLabel = form.querySelector('[data-ry-dosya] span');
     try {
-      const data = await request(button.dataset.reelYorum, { method: 'POST', body: JSON.stringify({ body: field.value.trim() }) });
+      const data = await request(button.dataset.reelYorum, { method: 'POST', body, progress: file && (percent => { fileLabel.textContent = percent < 100 ? `Video yükleniyor… %${percent}` : 'Video işleniyor…'; }) });
       field.value = '';
+      setReply(null);
       setCount(button, data.count);
       if (button === shown) {
-        box.querySelector('.ry-bos')?.remove();
-        box.insertAdjacentHTML('afterbegin', data.html);
-        box.scrollTop = 0;
+        const item = data.parent && box.querySelector(`:scope > [data-ry="${data.parent}"]`);
+        if (item) {
+          replyLabel(item, 1);
+          await loadReplies(item);
+          const area = item.querySelector('[data-ry-alt]');
+          if (!area.querySelector(`[data-ry="${data.id}"]`)) area.insertAdjacentHTML('beforeend', data.html);
+          area.querySelector(`[data-ry="${data.id}"]`).scrollIntoView({ block: 'nearest' });
+        } else if (!data.parent) {
+          box.querySelector('.ry-bos')?.remove();
+          const pinned = box.querySelector(':scope > [data-sabit]');
+          if (pinned) pinned.insertAdjacentHTML('afterend', data.html); else box.insertAdjacentHTML('afterbegin', data.html);
+          box.scrollTop = 0;
+        }
       }
     } catch (error) {
+      showFile();
       toast('error', error.message);
     } finally {
       send.disabled = false;
@@ -419,12 +518,16 @@
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !phone.matches) { event.preventDefault(); form.requestSubmit(); }
   });
   const removeComment = async remove => {
-    if (!window.confirm('Bu yorum silinsin mi?')) return;
+    const item = remove.closest('[data-ry]');
+    const above = item.parentElement.closest('[data-ry]');
+    if (!window.confirm(above ? 'Bu yanıt silinsin mi?' : 'Bu yorum yanıtlarıyla birlikte silinsin mi?')) return;
     const button = shown;
     remove.disabled = true;
     try {
       const data = await request(remove.dataset.rySil, { method: 'DELETE' });
-      remove.closest('[data-ry]').remove();
+      item.remove();
+      if (above) replyLabel(above, -1);
+      if (replyTo) setReply(null);
       if (button) setCount(button, data.count);
       if (button === shown && !box.querySelector('[data-ry]')) note('Henüz yorum yok. İlk yorumu sen yaz.');
     } catch (error) {
@@ -452,6 +555,24 @@
       return;
     }
     if (event.target.closest('[data-reels-yorum-kapat]')) return closeComments();
+    const love = event.target.closest('[data-ry-begen]');
+    if (love) return like(love);
+    const answer = event.target.closest('[data-ry-yanitla]');
+    if (answer) return setReply(answer);
+    if (event.target.closest('[data-ry-vazgec]')) return setReply(null);
+    if (event.target.closest('[data-ry-dosya-sil]')) { form.elements.video.value = ''; return showFile(); }
+    const more = event.target.closest('[data-ry-yanitlar]');
+    if (more) return toggleReplies(more);
+    const pin = event.target.closest('[data-ry-sabitle]');
+    if (pin) {
+      pin.disabled = true;
+      try {
+        const data = await request(pin.dataset.rySabitle, { method: 'POST' });
+        toast('success', data.pinned ? 'Yorum sabitlendi.' : 'Sabitleme kaldırıldı.');
+        if (shown) { box.scrollTop = 0; loadComments(shown); }
+      } catch (error) { pin.disabled = false; toast('error', error.message); }
+      return;
+    }
     const trash = event.target.closest('[data-ry-sil]');
     if (trash) return removeComment(trash);
     const exit = event.target.closest('[data-reels-kapat]');

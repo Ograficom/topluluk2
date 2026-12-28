@@ -89,29 +89,52 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reels-yorum-bas{display:flex;flex:none;align-items:center;justify-content:space-between;height:56px;padding:0 8px 0 20px}
 .reels-yorum-bas b{font:500 17px/24px var(--font)}
 .reels-yorum-bas small{margin-left:4px;font:400 15px/24px var(--font);color:#9a9a9a}
-.reels-yorum-bas button,.ry > button{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:50%}
-.reels-yorum :is(.reels-yorum-bas,.ry) > button:hover{background:#333}
+.reels-yorum-bas button{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:50%}
+.reels-yorum-bas > button:hover{background:#333}
 .reels-yorum-bas svg{width:20px;height:20px}
 .reels-yorum-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 12px 20px;scrollbar-width:thin;scrollbar-color:#444 transparent}
 .ry{display:flex;gap:12px;padding:10px 0}
 .ry > a{flex:none}
-.ry > div{flex:1;min-width:0}
-.ry p{font:400 15px/21px var(--font)}
-.ry p:first-child{display:flex;gap:8px;align-items:baseline}
-.ry p a{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.ry-g{flex:1;min-width:0}
+.ry-ad{display:flex;gap:8px;align-items:baseline;font:400 15px/21px var(--font)}
+.ry-ad a{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
 .ry time{flex:none;font-size:13px;color:#9a9a9a}
 .ry-metin{font:400 15px/21px var(--font);overflow-wrap:anywhere}
-.ry > button{width:32px;height:32px;color:#9a9a9a}
-.ry > button svg{width:16px;height:16px}
+.ry-sabit{display:flex;align-items:center;gap:5px;margin-bottom:2px;font:400 13px/18px var(--font);color:#9a9a9a}
+.ry-sabit svg{width:14px;height:14px}
+.ry-video{display:block;width:auto;max-width:100%;height:240px;margin-top:8px;border-radius:12px;background:#000}
+.ry-eylem{display:flex;align-items:center;gap:16px;min-height:32px;margin-top:2px;font:500 13px/18px var(--font);color:#9a9a9a}
+.reels .ry-eylem > :is(button,a){display:flex;align-items:center;gap:5px;min-height:32px;font:inherit;color:inherit}
+.reels .ry-eylem > :is(button,a):hover{color:#fff}
+.ry-eylem svg{width:17px;height:17px}
+.ry-eylem small{font:inherit}
+.ry-eylem small:empty{display:none}
+.reels .ry-eylem [aria-pressed=true]{color:#ff3b4e}
+.ry-eylem [aria-pressed=true] svg{fill:currentColor}
+.ry-eylem .ry-sil{margin-left:auto}
+.reels .ry-ac{min-height:32px;font:500 13px/18px var(--font);color:#4c8dff}
+.reels .ry-ac[hidden],.ry-alt[hidden]{display:none}
+.ry-alt .ry{gap:10px;padding:8px 0}
+.reels .ry-alt .ry-fazla{height:32px;font-size:13px;line-height:32px}
 .ry-bos{padding:48px 12px;font:400 15px/22px var(--font);color:#9a9a9a;text-align:center}
 .reels .ry-fazla{display:block;width:100%;height:40px;border-radius:20px;background:#2a2a2a;font:500 15px/40px var(--font)}
-.reels-yorum form{display:flex;flex:none;align-items:flex-end;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.reels-yorum form{display:flex;flex:none;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .reels-yorum textarea{box-sizing:border-box;flex:1;height:auto!important;margin:0;min-width:0;min-height:44px;max-height:140px;padding:11px 16px;border:0;outline:0;border-radius:22px;background:#2a2a2a;font:400 16px/22px var(--font);color:#fff;resize:none;field-sizing:content}
 .reels-yorum textarea::placeholder{color:#9a9a9a;opacity:1}
 .reels-yorum textarea:focus{box-shadow:inset 0 0 0 2px #4c8dff}
-.reels-yorum form button{display:grid;flex:none;place-items:center;width:44px;height:44px;border-radius:50%;background:#0b5dd7}
-.reels-yorum form button:disabled{opacity:.5;cursor:default}
+.reels-yorum form [type=submit]{display:grid;flex:none;place-items:center;width:44px;height:44px;border-radius:50%;background:#0b5dd7}
+.reels-yorum form [type=submit]:disabled{opacity:.5;cursor:default}
 .reels-yorum form svg{width:20px;height:20px}
+.ry-yanit{display:flex;flex:1 0 100%;align-items:center;gap:8px;min-width:0;padding-left:8px;font:400 13px/20px var(--font);color:#9a9a9a}
+.reels .ry-yanit[hidden],.reels .ry-video-ekle[hidden]{display:none}
+.ry-yanit span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ry-yanit button{display:grid;flex:none;place-items:center;width:28px;height:28px;border-radius:50%}
+.ry-yanit button:hover{background:#333}
+.reels-yorum form .ry-yanit svg{width:15px;height:15px}
+.ry-video-ekle{position:relative;display:grid;flex:none;place-items:center;width:44px;height:44px;border-radius:50%;background:#2a2a2a;cursor:pointer}
+.ry-video-ekle:hover{background:#3a3a3a}
+.ry-video-ekle:focus-within{outline:2px solid #4c8dff}
+.ry-video-ekle input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}
 .reels-yorum-giris{flex:none;margin:12px;height:44px;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:22px;background:#0b5dd7;font:500 15px/44px var(--font);text-align:center}
 
 @media (max-width:900px){

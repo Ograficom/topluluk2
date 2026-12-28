@@ -51,7 +51,7 @@ final class ReelFeed
             ->when($viewer, fn (Builder $query) => $query->withExists(['reactions as viewer_liked' => fn (Builder $q) => $q->where('user_id', $viewer->id)->where('type', PostReaction::LIKE)]))->whereKey($ids('post'))->get()->keyBy('id');
         $reels = $ids('reel')->isEmpty() || ! SchemaFeatures::has('reels', 'id') ? collect()
             : Reel::query()->with(['user', 'source.user'])
-                ->when(self::interactive(), fn (Builder $query) => $query->withCount(['likes', 'comments'])
+                ->when(self::interactive(), fn (Builder $query) => $query->withCount(['likes', 'comments' => fn (Builder $q) => $q->whereHas('user')])
                     ->when($viewer, fn (Builder $q) => $q->withExists(['likes as viewer_liked' => fn (Builder $like) => $like->where('user_id', $viewer->id)])))
                 ->where('is_active', true)->whereKey($ids('reel'))->get()->keyBy('id');
 
@@ -164,7 +164,7 @@ final class ReelFeed
     /** Beğeni ve yorum tabloları kurulu mu? Kurulu değilse akış düğmesiz çalışır. */
     private static function interactive(): bool
     {
-        return SchemaFeatures::has('reel_likes', 'id') && SchemaFeatures::has('reel_comments', 'id');
+        return SchemaFeatures::has('reel_likes', 'id') && SchemaFeatures::has('reel_comments', 'video_path');
     }
 
     public static function defaultUser(): ?User

@@ -40,7 +40,10 @@
                 <div class="reels-yorum-liste" data-ry-liste aria-live="polite"></div>
                 @auth
                     <form data-ry-form>
-                        <textarea name="body" rows="1" maxlength="1000" required placeholder="Yorum yaz…" aria-label="Yorum yaz"></textarea>
+                        <div class="ry-yanit" data-ry-yanit hidden><span></span><button type="button" data-ry-vazgec aria-label="Yanıttan vazgeç"><x-redesign.icon name="x" /></button></div>
+                        <div class="ry-yanit" data-ry-dosya hidden><span></span><button type="button" data-ry-dosya-sil aria-label="Videoyu kaldır"><x-redesign.icon name="x" /></button></div>
+                        <label class="ry-video-ekle" data-ry-video-ekle title="Video ekle" hidden><input type="file" name="video" accept="video/mp4,video/webm,video/quicktime" aria-label="Yanıta video ekle"><x-redesign.icon name="video" /></label>
+                        <textarea name="body" rows="1" maxlength="1000" placeholder="Yorum yaz…" aria-label="Yorum yaz"></textarea>
                         <button type="submit" aria-label="Yorumu gönder"><x-redesign.icon name="arrow-up" /></button>
                     </form>
                 @else

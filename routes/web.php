@@ -506,6 +506,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::post('/reels/{reel}/begen', [\App\Http\Controllers\ReelInteractionController::class, 'like'])->whereNumber('reel')->middleware('throttle:30,1,reel-like')->name('reels.like');
     Route::post('/reels/{reel}/yorumlar', [\App\Http\Controllers\ReelInteractionController::class, 'comment'])->whereNumber('reel')->middleware('throttle:10,1,reel-comments-store')->name('reels.comments.store');
+    Route::post('/reels/yorumlar/{comment}/begen', [\App\Http\Controllers\ReelInteractionController::class, 'likeComment'])->whereNumber('comment')->middleware('throttle:60,1,reel-comment-like')->name('reels.comments.like');
+    Route::post('/reels/yorumlar/{comment}/sabitle', [\App\Http\Controllers\ReelInteractionController::class, 'pinComment'])->whereNumber('comment')->middleware('throttle:20,1,reel-comment-pin')->name('reels.comments.pin');
     Route::delete('/reels/yorumlar/{comment}', [\App\Http\Controllers\ReelInteractionController::class, 'destroyComment'])->whereNumber('comment')->middleware('throttle:30,1,reel-comments-destroy')->name('reels.comments.destroy');
     Route::post('/posts/{post:slug}/comments', [PostInteractionController::class, 'comment'])->middleware('throttle:10,1,comments-store')->name('posts.comments.store');
     Route::patch('/posts/{post:slug}/comments/{comment}', [PostInteractionController::class, 'updateComment'])->middleware('throttle:10,1,comments-update')->name('posts.comments.update');
