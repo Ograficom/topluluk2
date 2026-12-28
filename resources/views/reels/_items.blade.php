@@ -27,8 +27,11 @@
                     <span class="reel-av" aria-hidden="true"><x-redesign.icon name="square-play" /></span>
                 @endif
                 <div class="reel-ad">
-                    @if ($item['author_url'])<a href="{{ $item['author_url'] }}">{{ $item['author'] }}</a>@else<b>{{ $item['author'] ?: $r6Platform }}</b>@endif
-                    @if ($item['place'] && ($item['user'] || $item['author']))<span>{{ $item['place'] }}</span>@endif
+                    <div class="reel-ad-ust">
+                        @if ($item['author_url'])<a href="{{ $item['author_url'] }}">{{ $item['author'] }}</a>@else<b>{{ $item['author'] ?: $r6Platform }}</b>@endif
+                        @if ($item['user'])@include('reels._rozetler', ['user' => $item['user']])@endif
+                    </div>
+                    @if ($item['place'] && ($item['user'] || $item['author']))<span class="reel-yer">{{ $item['place'] }}</span>@endif
                 </div>
                 @if ($item['user'])
                     @guest

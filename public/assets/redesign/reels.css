@@ -70,15 +70,22 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reel-yazar > :is(a,span,form){flex:none}
 .reel-av{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#2a2a2a}
 .reel-ad{min-width:0;font:500 16px/20px var(--font)}
-.reel-ad > *{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reel-ad :is(a,b),.reel-yer{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* onay tiki ve PRO rozeti adın hemen yanında, ad uzasa da görünür kalır */
+.reel-ad-ust{display:flex;align-items:center;gap:5px;min-width:0}
+.reel-ad-ust :is(a,b){min-width:0}
+:is(.reel-ad-ust,.ry-ad) :is(.dogru-r,.pro-r){flex:none;margin:0}
 .reel-ad b{font-weight:500}
-.reel-ad span{font:400 14px/20px var(--font)}
+.reel-ad .reel-yer{font:400 14px/20px var(--font)}
 .reels .reel-abone{display:block;height:28px;padding:0 10px;border:1px solid rgba(255,255,255,.55);border-radius:14px;font:400 14px/26px var(--font);white-space:nowrap}
 .reels .reel-abone:hover{background:rgba(255,255,255,.14)}
 .reels .reel-abone.oldu{border-color:transparent;background:rgba(255,255,255,.18)}
 .reel-baslik{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;font:500 16px/23px var(--font);overflow-wrap:anywhere}
 .reels .reel-ac{justify-self:start;font:400 16px/22px var(--font);color:#4c8dff}
 .reel-ac:hover{text-decoration:underline}
+
+/* yorumlar açıkken yer daralır: ad ve rozetler sığsın diye abone düğmesi gizlenir */
+@media (min-width:901px) and (max-width:1700px){.reels.yorumda .reel-yazar > :is(form,.reel-abone){display:none}}
 
 /* yorumlar: bilgisayarda sağda sütun (video yana kayar), telefonda alttan açılan kutu */
 .reels-yorum{position:absolute;inset:12px 12px 12px auto;z-index:3;display:flex;flex-direction:column;width:380px;overflow:hidden;border-radius:20px;background:#1b1b1c}
@@ -96,9 +103,9 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .ry{display:flex;gap:12px;padding:10px 0}
 .ry > a{flex:none}
 .ry-g{flex:1;min-width:0}
-.ry-ad{display:flex;gap:8px;align-items:baseline;font:400 15px/21px var(--font)}
+.ry-ad{display:flex;gap:5px;align-items:center;font:400 15px/21px var(--font)}
 .ry-ad a{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
-.ry time{flex:none;font-size:13px;color:#9a9a9a}
+.ry time{flex:none;margin-left:3px;font-size:13px;color:#9a9a9a}
 .ry-metin{font:400 15px/21px var(--font);overflow-wrap:anywhere}
 .ry-sabit{display:flex;align-items:center;gap:5px;margin-bottom:2px;font:400 13px/18px var(--font);color:#9a9a9a}
 .ry-sabit svg{width:14px;height:14px}

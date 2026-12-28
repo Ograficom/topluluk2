@@ -5,7 +5,7 @@
         <a href="{{ route('profiles.show', $comment->user) }}" tabindex="-1" aria-hidden="true"><x-redesign.avatar :user="$comment->user" :size="$comment->parent_id ? 28 : 36" /></a>
         <div class="ry-g">
             @if ($comment->pinned_at)<span class="ry-sabit"><x-redesign.icon name="pin" />Sabitlendi</span>@endif
-            <p class="ry-ad"><a href="{{ route('profiles.show', $comment->user) }}">{{ $r6Ad }}</a><time datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time></p>
+            <p class="ry-ad"><a href="{{ route('profiles.show', $comment->user) }}">{{ $r6Ad }}</a>@include('reels._rozetler', ['user' => $comment->user])<time datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time></p>
             @if (filled($comment->body))<div class="ry-metin">{!! \App\Support\SpamWordMask::comment($comment->body, true) !!}</div>@endif
             @if ($comment->video_path)<video class="ry-video" src="{{ $comment->videoUrl() }}#t=0.1" controls playsinline preload="metadata" aria-label="{{ $r6Ad }} videolu yanıtı"></video>@endif
             <div class="ry-eylem">

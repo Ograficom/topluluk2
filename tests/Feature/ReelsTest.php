@@ -138,7 +138,7 @@ class ReelsTest extends TestCase
             Reel::query()->delete();
             Reel::query()->create(['reel_source_id' => $source->id, 'platform' => 'youtube', 'external_id' => 'aaaaaaaaaaa', 'url' => 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'title' => $title, 'author_name' => 'kanal adı', 'published_at' => now()]);
             $html = $this->getJson('/reels')->json('html');
-            $this->assertStringContainsString('<span>'.$place.'</span>', $html);
+            $this->assertStringContainsString('<span class="reel-yer">'.$place.'</span>', $html);
             $this->assertStringContainsString('/@ografi"', $html);
         }
     }
@@ -328,7 +328,12 @@ class ReelsTest extends TestCase
         $this->assertStringContainsString('storage/'.$path, $nested->json('html'));
         $this->post($store, ['parent_id' => $top, 'video' => $file('kotu.mp4', '<?php echo 1;')], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('video');
 
+        // Onay tiki ve PRO rozeti yalnız sahibinde görünür.
+        $this->assertStringNotContainsString('pro-r', $this->getJson(route('reels.comments', $reel))->json('html'));
+        $first->forceFill(['verification_status' => 'approved', 'pro_until' => now()->addMonth()])->save();
         $list = $this->getJson(route('reels.comments', $reel))->assertOk()->assertJson(['count' => 4])->json('html');
+        $this->assertStringContainsString('dogru-r', $list);
+        $this->assertStringContainsString('class="pro-r"', $list);
         $this->assertStringContainsString('2 yanıtı gör', $list);
         $this->assertStringNotContainsString('Sabitle', $list);
         $this->assertLessThan(strpos($list, 'İlk yorum'), strpos($list, 'Son yorum'));
