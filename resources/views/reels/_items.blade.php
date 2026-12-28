@@ -52,5 +52,6 @@
             @if ($item['title'])<p class="reel-baslik">{{ $item['title'] }}</p>@endif
             <a class="reel-ac" href="{{ $item['url'] }}" @unless ($item['internal']) target="_blank" rel="noopener nofollow" @endunless>{{ $item['internal'] ? 'Yazıyı aç' : $r6Platform.' üzerinde aç' }}</a>
         </div>
+        @if ($loop->first && ($acilis ?? false))@include('reels._iskelet')@endif
     </article>
 @endforeach

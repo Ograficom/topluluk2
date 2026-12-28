@@ -19,7 +19,7 @@
     @else
         <section class="reels" aria-label="Reels akışı" data-reels data-surum="{{ \App\Support\ReelFeed::version() }}" data-adres="{{ route('reels.index') }}" data-sayfa="{{ $page }}" data-devam="{{ $more ? '1' : '0' }}">
             <div class="reels-liste" data-reels-liste tabindex="0">
-                @include('reels._items', ['items' => $items])
+                @include('reels._items', ['items' => $items, 'acilis' => true])
             </div>
             {{-- Ses kutusu: açık videonun plağının yanına reels.js taşır. --}}
             <div class="ses-kutu" data-reels-ses>
@@ -28,6 +28,8 @@
                 <a data-ses-kullan href="#"><x-redesign.icon name="music" /><span></span></a>
                 <small data-ses-not></small>
             </div>
+            <template data-reels-iskelet><div class="reel iskelet-sira" data-tur="youtube" aria-hidden="true">@include('reels._iskelet')</div></template>
+            <template data-ry-iskelet><div class="ry-iskelet" aria-hidden="true">@foreach ([[82, 0], [96, 58], [64, 0], [90, 44], [76, 0]] as [$r6Bir, $r6Iki])<div class="ry"><i class="isk-av"></i><div class="ry-g"><i style="width:112px"></i><i style="width:{{ $r6Bir }}%"></i>@if ($r6Iki)<i style="width:{{ $r6Iki }}%"></i>@endif<i style="width:74px"></i></div></div>@endforeach</div></template>
             <div class="reels-ust">
                 <a href="{{ route('posts.index') }}" data-reels-kapat aria-label="Reels'i kapat"><x-redesign.icon name="x" /></a>
             </div>

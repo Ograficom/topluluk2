@@ -211,10 +211,28 @@
     const current = player(reel);
     if (current?.tagName === 'VIDEO') { current.pause(); current.ayriSes?.pause(); current.removeAttribute('src'); current.load(); }
     current?.remove();
-    reel.classList.remove('caliyor');
+    reel.classList.remove('caliyor', 'yukleniyor');
     if (reel.querySelector('.tepki-sec')) document.body.click(); // açık tepki kutusu eski videoda kalmasın
     stage(reel).querySelector('.reel-dokun')?.remove();
     pauseMark(reel, false);
+  };
+
+  // Yükleniyor iskeleti: görüntü (kapak ya da videonun ilk karesi) gelince yumuşakça kaybolur; en çok 2,5 saniye bekler.
+  const ready = reel => {
+    reel.classList.remove('yukleniyor');
+    const cover = reel.querySelector('.reel-iskelet');
+    if (!cover || cover.classList.contains('gitti')) return;
+    cover.classList.add('gitti');
+    window.setTimeout(() => cover.remove(), 400);
+  };
+  const waitMedia = reel => {
+    const poster = stage(reel).querySelector('.reel-kapak');
+    const media = player(reel);
+    if (poster?.complete && poster.naturalWidth) return ready(reel);
+    reel.classList.add('yukleniyor');
+    poster?.addEventListener('load', () => ready(reel), { once: true });
+    media?.addEventListener(media.tagName === 'VIDEO' ? 'loadeddata' : 'load', () => ready(reel), { once: true });
+    window.setTimeout(() => ready(reel), 2500);
   };
 
   const activate = reel => {
@@ -223,6 +241,7 @@
     active = reel;
     if (reel.dataset.video) play(reel, mountVideo(reel));
     else mountFrame(reel);
+    waitMedia(reel);
     placeSound();
     syncSound();
     syncComments();
@@ -241,6 +260,8 @@
   async function loadMore() {
     if (loading || !more) return;
     loading = true;
+    const waiting = root.querySelector('[data-reels-iskelet]').content.firstElementChild.cloneNode(true);
+    list.append(waiting);
     try {
       const response = await fetch(`${root.dataset.adres}?sayfa=${page + 1}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
       if (!response.ok) return;
@@ -252,12 +273,13 @@
       box.innerHTML = data.html;
       box.content.querySelectorAll('[data-reel]').forEach(reel => {
         if (known.has(reel.dataset.reel)) return;
-        list.append(reel);
+        waiting.before(reel);
         observer.observe(reel);
       });
       syncSound();
       root.querySelector('[data-reels-git="1"]').disabled = reels().indexOf(active) === reels().length - 1 && !more;
     } catch (_) { /* bağlantı yok: sonraki kaydırmada yeniden denenir */ } finally {
+      waiting.remove();
       loading = false;
     }
   }
@@ -404,6 +426,7 @@
     try {
       const data = await request(button.dataset.reelYorum + (before ? `?once=${before}` : ''));
       if (button !== shown) return;
+      box.removeAttribute('aria-busy');
       if (stale(data.surum)) return;
       box.querySelector('.ry-fazla')?.remove();
       if (!before) box.replaceChildren();
@@ -420,6 +443,7 @@
       }
     } catch (error) {
       if (button !== shown) return;
+      box.removeAttribute('aria-busy');
       if (before) { box.querySelector('.ry-fazla').disabled = false; toast('error', error.message); } else note(error.message);
     }
   };
@@ -514,7 +538,8 @@
     root.querySelector('.reels-perde').hidden = false;
     root.classList.add('yorumda');
     panel.querySelector('[data-ry-sayi]').textContent = button.querySelector('small').textContent;
-    note('Yorumlar yükleniyor…');
+    box.replaceChildren(root.querySelector('[data-ry-iskelet]').content.cloneNode(true));
+    box.setAttribute('aria-busy', 'true');
     box.scrollTop = 0;
     loadComments(button);
   };
