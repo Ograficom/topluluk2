@@ -10,6 +10,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Pages\Dashboard;
+use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Navigation\NavigationBuilder;
 use Filament\View\PanelsRenderHook;
@@ -36,15 +37,15 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('36px')
             ->favicon(fn (): ?string => SiteSetting::current()?->faviconUrl() ?? asset('assets/img/meta/logo.svg'))
             ->login()
-            ->databaseNotifications()
+            ->databaseNotifications(position: DatabaseNotificationsPosition::Sidebar)
             ->databaseNotificationsPolling('30s')
             ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => AdminMenu::navigation($builder))
             ->sidebarWidth('16.5rem')
             ->font('Roboto', url: asset('assets/admin/roboto.css'), provider: LocalFontProvider::class)
-            // Bölüm sekmeleri: menü ve sekmeler App\Support\AdminMenu listesinden gelir.
-            ->renderHook(PanelsRenderHook::PAGE_START, fn (array $scopes): string => ($section = AdminMenu::section($scopes))
-                ? view('filament.components.section-tabs', ['section' => $section])->render() : '')
-            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => '<a class="og-site" href="'.e(url('/')).'" target="_blank" rel="noopener">Siteyi aç</a>')
+            // Üst çubuk yok: bildirim, site bağlantısı, tema, profil ve çıkış sol menünün altındadır.
+            ->topbar(false)
+            ->userMenu(false)
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => view('filament.components.sidebar-account')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => collect(['utilities', 'panel'])
                 ->map(fn (string $file) => '<link rel="stylesheet" href="'.e(asset('assets/admin/'.$file.'.css').'?v='.@filemtime(public_path('assets/admin/'.$file.'.css'))).'">')->implode(''))
             ->colors(['primary' => Color::hex('#0B5DD7')])

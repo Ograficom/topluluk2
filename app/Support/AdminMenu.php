@@ -9,12 +9,12 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 
 /**
- * Yönetim panelinin menüsü ve sayfa içi sekmeleri tek listeden üretilir.
+ * Yönetim panelinin sol menüsü ve alt bağlantıları tek listeden üretilir.
  * Yeni bir sayfa eklenince aşağıdaki listeye de yazılmalı; yazılmayan sayfa menüde görünmez.
  */
 final class AdminMenu
 {
-    /** Grup => [bölüm => [simge, [sayfa ya da kaynak sınıfı => sekme adı]]]. Bölümün bağlantısı ilk sekmesidir. */
+    /** Grup => [bölüm => [simge, [sayfa ya da kaynak sınıfı => alt bağlantı adı]]]. Bölüm ilk sayfasını açar; alt bağlantılar bölüm açıkken görünür. */
     private const MENU = [
         '' => [
             'Panel' => ['heroicon-o-home', [Pages\Dashboard::class => 'Panel']],
@@ -91,7 +91,7 @@ final class AdminMenu
         ],
     ];
 
-    /** Kendi sekmesi olmayan alt sayfaların bağlı olduğu sekme. */
+    /** Menüde ayrı yazılmayan alt sayfaların bağlı olduğu sayfa. */
     private const CHILDREN = [Pages\RssSourceManage::class => Pages\RssSources::class];
 
     public static function navigation(NavigationBuilder $builder): NavigationBuilder
@@ -106,37 +106,16 @@ final class AdminMenu
                 $waiting = array_sum(array_map(self::waiting(...), $classes));
                 $items[] = NavigationItem::make($label)->icon($icon)->url(self::url($classes[0]))
                     ->isActiveWhen(fn (): bool => collect($classes)->contains(fn (string $class) => self::isCurrent($class)))
-                    ->badge($waiting > 0 ? (string) $waiting : null);
+                    ->badge($waiting > 0 ? (string) $waiting : null)
+                    ->childItems(count($tabs) < 2 ? [] : array_map(fn (string $class, string $tab) => NavigationItem::make($tab)->url(self::url($class))
+                        ->isActiveWhen(fn (): bool => self::isCurrent($class))
+                        ->badge(($count = self::waiting($class)) > 0 ? (string) $count : null), $classes, $tabs));
             }
             if ($items === []) continue;
             $groups[] = NavigationGroup::make($group === '' ? null : $group)->items($items)->collapsible(false);
         }
 
         return $builder->groups($groups);
-    }
-
-    /**
-     * Açık sayfanın bölümündeki sekmeler. Sayfa sınıfına bakılır, adrese değil: Livewire güncellemesinde adres değişir.
-     *
-     * @param  array<int,string>  $scopes
-     * @return array{label:string,tabs:array<int,array{label:string,url:string,active:bool,waiting:int}>}|null
-     */
-    public static function section(array $scopes): ?array
-    {
-        $scopes = array_map(fn (string $scope) => self::CHILDREN[$scope] ?? $scope, $scopes);
-        foreach (self::MENU as $sections) {
-            foreach ($sections as $label => [, $tabs]) {
-                if (array_intersect(array_keys($tabs), $scopes) === []) continue;
-                $tabs = self::accessible($tabs);
-                if (count($tabs) < 2) return null;
-
-                return ['label' => $label, 'tabs' => array_map(fn (string $class, string $tab) => [
-                    'label' => $tab, 'url' => self::url($class), 'active' => in_array($class, $scopes, true), 'waiting' => self::waiting($class),
-                ], array_keys($tabs), $tabs)];
-            }
-        }
-
-        return null;
     }
 
     /** Panelin üstündeki "Bekleyen işler" kutusu. @return array<int,array{label:string,url:string,count:int}> */
