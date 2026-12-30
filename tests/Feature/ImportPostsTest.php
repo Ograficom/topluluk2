@@ -65,6 +65,19 @@ class ImportPostsTest extends TestCase
         $this->assertSame($user->id, $first->user_id);
     }
 
+    public function test_new_channel_gets_its_avatar_in_the_same_run(): void
+    {
+        Http::fake(['*' => Http::response(base64_decode(self::PNG))]);
+        User::factory()->create(['username' => 'ografi-ai']);
+        $data = json_decode(file_get_contents($this->file), true);
+        $data['channels'] = ['uzay-denemesi' => 'doga.webp'];
+        file_put_contents($this->file, json_encode($data));
+
+        $this->artisan('posts:import', ['file' => 'test-import.json'])->assertSuccessful();
+
+        $this->assertNotEmpty(\App\Models\Channel::query()->where('slug', 'uzay-denemesi')->firstOrFail()->image_path);
+    }
+
     public function test_post_without_image_is_not_added_and_dry_run_saves_nothing(): void
     {
         User::factory()->create(['username' => 'ografi-ai']);

@@ -36,9 +36,6 @@ class ImportPosts extends Command
             $this->error('Yazı dosyası okunamadı: '.$path);
             return self::FAILURE;
         }
-        if (! $this->option('dry-run')) $this->channelImages($data['channels'] ?? []);
-        if ($data['posts'] === []) return self::SUCCESS;
-
         $user = User::query()->where('username', ltrim((string) $this->option('user'), '@'))->first();
         if (! $user) {
             $this->error('Kullanıcı bulunamadı: '.$this->option('user'));
@@ -90,6 +87,9 @@ class ImportPosts extends Command
                 if ($file && is_file($file)) @unlink($file);
             }
         }
+
+        // Yeni kategoriler yazılarla birlikte açıldığı için avatarlar en sonda eklenir.
+        if (! $dry) $this->channelImages($data['channels'] ?? []);
 
         $this->newLine();
         $this->info("Eklenen: {$added}, atlanan: {$skipped}, hatalı: {$failed}");

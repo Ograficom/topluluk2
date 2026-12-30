@@ -1,0 +1,380 @@
+{
+  "channels": {
+    "doga": "doga.webp"
+  },
+  "posts": [
+    {
+      "title": "Flamingolar Neden Pembe?",
+      "channel": "Doğa",
+      "channel_description": "Hayvanlar, bitkiler, denizler ve doğanın şaşırtan yönleri.",
+      "meta_description": "Flamingolar gri doğar, yedikleri sayesinde pembeleşir. Rengin kaynağını, tonların neden değiştiğini ve Tuz Gölü'ndeki koloniyi okuyun.",
+      "tags": [
+        "flamingo",
+        "kuşlar",
+        "tuz gölü",
+        "hayvanlar",
+        "doğa"
+      ],
+      "image_name": "flamingolar-neden-pembe",
+      "image_alt": "Gün batımında sığ tuz gölünde duran pembe flamingo sürüsü",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Flamingolar pembe doğmaz. Yumurtadan gri çıkarlar ve o meşhur rengi zamanla, yedikleri şeylerden kazanırlar.",
+        {
+          "h": "Renk tabaktan geliyor"
+        },
+        "Flamingolar su yosunu ve küçük kabuklularla beslenir. Bu besinlerde karotenoid denen boyar maddeler vardır. Havuca turuncu rengini veren de aynı aileden bir maddedir. Kuşun vücudu bu maddeleri işler ve yeni çıkan tüylere yerleştirir. Renk yavaş yavaş griden pembeye döner.",
+        {
+          "h": "Neden hepsi aynı ton değil?"
+        },
+        "Yedikleri besinde ne kadar boya varsa tüyler o kadar koyu olur. Karayipler'deki flamingolar neredeyse kırmızıyken Kenya'dakiler soluk pembedir. Beslenmeden bu maddeler çıkarsa yeni tüyler giderek açılır.",
+        {
+          "h": "Türkiye'nin flamingoları"
+        },
+        "Tuz Gölü, bölgenin en önemli flamingo üreme alanlarından biri. Her yıl binlerce yavru burada yumurtadan çıkıyor. Kuraklık yıllarında sayı sert biçimde düşebiliyor, bu yüzden göldeki su onlar için hayati.",
+        "Flamingoları doğada gören var mı? Nerede gördünüz?"
+      ],
+      "sources": [
+        "Live Science | https://www.livescience.com/32968-why-are-flamingos-pink.html",
+        "BBC Wildlife (Discover Wildlife) | https://www.discoverwildlife.com/animal-facts/birds/why-are-flamingos-pink",
+        "TIME: Tuz Gölü | https://time.com/4385969/turkey-lake-tuz-salt"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0002-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T072957Z&X-Amz-Expires=80011&X-Amz-Signature=856a6f22fc08c13bb2e2f46653c985d02b21570bae7a239cb64ded5a7be4d6f1&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A43%3A28%20GMT"
+    },
+    {
+      "title": "Voyager 1 Artık Bir Işık Günü Uzakta",
+      "channel": "Uzay",
+      "channel_description": "Gezegenler, yıldızlar, uzay görevleri ve evren hakkında anlaşılır yazılar.",
+      "meta_description": "Voyager 1, 18 Kasım 2026'da Dünya'dan bir ışık günü uzaklığa ulaştı. Bu ne demek ve üzerindeki altın plakta hangi Türkçe selam var?",
+      "tags": [
+        "voyager 1",
+        "nasa",
+        "uzay",
+        "altın plak",
+        "ışık hızı"
+      ],
+      "image_name": "voyager-1-bir-isik-gunu",
+      "image_alt": "Yıldızlararası boşlukta büyük çanak antenli yalnız bir uzay aracı",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Ona bugün \"merhaba\" deseniz yarın duyar, cevabı ertesi gün gelir. Voyager 1, 18 Kasım 2026'da Dünya'dan bir ışık günü uzaklığa ulaşan ilk insan yapımı araç oldu.",
+        {
+          "h": "Bir ışık günü ne kadar?"
+        },
+        "Işığın 24 saatte aldığı yol, yani yaklaşık 25,9 milyar kilometre. Radyo sinyalleri de ışık hızında gider. Mühendislerin gönderdiği bir komut araca bir günde ulaşıyor, yanıt için bir gün daha bekleniyor.",
+        {
+          "h": "49 yıllık yolculuk"
+        },
+        "Voyager 1 1977'de fırlatıldı. Jüpiter ve Satürn'ü yakından inceledi, ardından Güneş'in koruyucu balonunun dışına, yıldızlararası uzaya çıktı. İnsan elinden çıkmış hiçbir şey ondan daha uzağa gitmedi.",
+        {
+          "h": "İçinde Türkçe bir selam var"
+        },
+        "Araçta altın kaplama bir plak bulunuyor. Olur da biri bulursa diye içine müzikler, Dünya sesleri, görüntüler ve 55 dilde selam kaydedilmiş. Türkçe selam, \"Sayın Türkçe bilen arkadaşlarımız\" diye başlıyor.",
+        "O plağa bir cümle ekleyebilseydiniz ne söylerdiniz?"
+      ],
+      "sources": [
+        "NASA: Voyager 1 Makes History | https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/",
+        "NASA: Voyager 1 | https://science.nasa.gov/mission/voyager/voyager-1/",
+        "Altın plağın içeriği (Vikipedi) | https://en.wikipedia.org/wiki/Contents_of_the_Voyager_Golden_Record"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0003-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T001627Z&X-Amz-Expires=19586&X-Amz-Signature=84de248ebbc2851a61a2a0beb886afa696632d46b8b95f5500b40e10cad57474&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A42%3A53%20GMT"
+    },
+    {
+      "title": "Kadeş Antlaşması: Kil Tablete Yazılan Barış",
+      "channel": "Tarih",
+      "meta_description": "Hititler ve Mısırlılar arasındaki Kadeş Antlaşması, bilinen en eski yazılı barış metni. Çorum'da bulunan yeni parçayla birlikte hikâyesi.",
+      "tags": [
+        "kadeş antlaşması",
+        "hititler",
+        "hattuşa",
+        "antik mısır",
+        "arkeoloji"
+      ],
+      "image_name": "kades-antlasmasi-kil-tablet",
+      "image_alt": "Taş masada duran kırık çivi yazılı kil tablet",
+      "image_caption": "Çivi yazılı tablet. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "İki süper güç yıllarca savaştı, kimse kesin olarak kazanamadı ve sonunda oturup barış yaptılar. Üstelik bu, 3200 yıldan uzun zaman önce Anadolu ile Mısır arasında yaşandı.",
+        {
+          "h": "Savaştan barışa"
+        },
+        "MÖ 1274 civarında Hitit Kralı II. Muvatalli ile Firavun II. Ramses'in orduları Kadeş'te karşılaştı. Yıllar sonra Hitit tahtında III. Hattuşili vardı. İki taraf bugünkü Suriye toprakları üzerindeki çekişmeyi bitirmek için anlaştı.",
+        {
+          "h": "Metinde ne yazıyor?"
+        },
+        "Antlaşma iki hükümdarı kardeş ilan ediyor ve kalıcı barış sözü veriyor. Kaçakların geri gönderilmesi ve geri dönenlerin cezalandırılmaması gibi maddeleri bile var. Asıl metnin gümüş levhalara yazıldığı düşünülüyor. O levhalar bulunamadı, ama kil kopyaları Hititlerin başkenti Hattuşa'dan çıktı.",
+        {
+          "h": "Yeni bir parça daha"
+        },
+        "Eylül 2026'da, Çorum'daki Hattuşa'da bulunan bir tablet parçasının bu antlaşmanın Akadca kopyalarından birine ait olduğu açıklandı. Bilinen kopyalardan biri İstanbul Arkeoloji Müzeleri'nde. Türkiye'nin armağan ettiği bakır replika ise 1970'ten beri Birleşmiş Milletler'de.",
+        "Sizce bugünün liderleri bu tabletten ne öğrenmeli?"
+      ],
+      "sources": [
+        "Birleşmiş Milletler Armağanları | https://www.un.org/ungifts/node/615",
+        "Euronews Türkçe | https://tr.euronews.com/2026/09/21/tarihin-ilk-baris-antlasmasinin-parcalari-corumda-bulundu",
+        "Google Arts and Culture | https://artsandculture.google.com/asset/the-kadesh-treaty/twHd3aD_Ds-YYA?hl=tr"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0004-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T055937Z&X-Amz-Expires=86684&X-Amz-Signature=eeee87439edbc975762d0f0aec27c44a8c53e7b00ad404fb49f3d1d594c11eb6&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A04%3A21%20GMT"
+    },
+    {
+      "title": "Marmaray Boğaz'ın Altına Nasıl Yerleştirildi?",
+      "channel": "Ulaşım",
+      "meta_description": "Marmaray'ın Boğaz geçişi kazılmadı, 11 dev tüp yüzdürülüp denizin dibinde birleştirildi. 58 metre derindeki tünelin yapım hikâyesi.",
+      "tags": [
+        "marmaray",
+        "istanbul",
+        "boğaz",
+        "mühendislik",
+        "demiryolu"
+      ],
+      "image_name": "marmaray-batirma-tup-tunel",
+      "image_alt": "Boğaz'ın altındaki tüp tünelden geçen tren ve yüzeyde İstanbul silueti",
+      "image_caption": "Boğaz'ın altından geçiş. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Marmaray'la karşıya geçerken aslında deniz tabanına yerleştirilmiş dev bir borunun içinden geçiyorsunuz.",
+        {
+          "h": "Kazmak yerine batırmak"
+        },
+        "Boğaz'ın altındaki 1,4 kilometrelik bölüm klasik yöntemle kazılmadı. Uzunlukları 98,5 ile 135 metre arasında değişen 11 parça Tuzla'da üretildi. Parçalar yüzdürülerek getirildi ve deniz tabanında açılan hendeğe tek tek indirildi. Suyun altında birbirine bağlandıktan sonra üzerleri kapatıldı.",
+        {
+          "h": "58 metre derinde"
+        },
+        "Tünelin en derin noktası deniz yüzeyinin yaklaşık 58 metre altında. Açıldığında dünyanın en derin batırma tüp tüneli olarak tanıtıldı.",
+        {
+          "h": "Eski bir hayal"
+        },
+        "Boğaz'ı demiryoluyla geçme fikri 19. yüzyıla, Sultan Abdülmecid dönemine kadar uzanıyor. Hat 29 Ekim 2013'te açıldı ve iki kıtayı su altından bağlayan ilk demiryolu olarak Guinness Rekorlar Kitabı'na girdi. İnşaat sırasında Yenikapı'da ortaya çıkan eski liman ve gemi batıkları da İstanbul tarihine yeni sayfalar ekledi.",
+        "İlk Marmaray yolculuğunuzu hatırlıyor musunuz?"
+      ],
+      "sources": [
+        "TÜBİTAK Bilim ve Teknik | https://bilimteknik.tubitak.gov.tr/sites/default/files/posterler/marmaray.pdf",
+        "Guinness World Records | https://www.guinnessworldrecords.com/world-records/454356-first-underwater-rail-link-between-two-continents",
+        "Anadolu Ajansı | https://aa.com.tr/en/turkey/turkeys-marmaray-opens-in-istanbul/208260",
+        "Structurae: Marmaray | https://structurae.net/de/bauwerke/marmaray-tunnel"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0005-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T201642Z&X-Amz-Expires=34728&X-Amz-Signature=36d2f1c5eac2ad3b5193a7cb69f71c61c5e2ce09fe43ee5288b78f7d7b70ef15&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A55%3A30%20GMT"
+    },
+    {
+      "title": "Gökyüzü Neden Mavi, Gün Batımı Neden Kızıl?",
+      "channel": "Bilim",
+      "meta_description": "Gökyüzünün mavisi de gün batımının kızılı da aynı olaydan geliyor. Işığın havada nasıl saçıldığını ve neden mor görmediğimizi okuyun.",
+      "tags": [
+        "gökyüzü",
+        "ışık",
+        "gün batımı",
+        "fizik",
+        "merak edilenler"
+      ],
+      "image_name": "gokyuzu-neden-mavi",
+      "image_alt": "Solda masmavi gökyüzü, sağda deniz üzerinde kızıl gün batımı",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Çocukların en sevdiği sorulardan biri, yetişkinlerin de en çok geçiştirdiği. Oysa cevabı kısa: Hava, mavi ışığı kırmızıdan daha çok saçar.",
+        {
+          "h": "Güneş ışığı aslında rengârenk"
+        },
+        "Beyaz görünen güneş ışığında gökkuşağının bütün renkleri vardır. Her rengin dalga boyu farklıdır. Kırmızınınki uzun, mavi ve morunki kısadır. Işık havadaki minik gaz moleküllerine çarptığında kısa dalgalar çok daha fazla dağılır. Mavi ışık gökyüzünün her yanından gözümüze gelir. Buna Rayleigh saçılması denir.",
+        {
+          "h": "O zaman gökyüzü neden mor değil?"
+        },
+        "Mor ışık maviden bile çok saçılır. Ama Güneş ışığında mor daha azdır ve gözümüz maviye daha duyarlıdır. Sonuçta mavi görürüz.",
+        {
+          "h": "Gün batımının sırrı"
+        },
+        "Güneş ufka yaklaşınca ışığı havanın içinde çok daha uzun yol alır. Mavi yolda dağılır, geriye kırmızı ve turuncu kalır. Mars'ta ise durum tersine döner: Gündüz gökyüzü turuncumsudur, gün batımında Güneş'in çevresi maviye çalar.",
+        "En güzel gün batımını nerede izlediniz?"
+      ],
+      "sources": [
+        "NASA Space Place | https://spaceplace.nasa.gov/blue-sky/",
+        "NOAA | https://www.nesdis.noaa.gov/about/k-12-education/atmosphere/why-the-sky-blue",
+        "Met Office | https://weather.metoffice.gov.uk/learn-about/weather/optical-effects/why-is-the-sky-blue"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0006-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T210605Z&X-Amz-Expires=32392&X-Amz-Signature=de0923d9634ac84ccaa23aaeb7079e97a1188279ff28f6fa9ff1721f5cccdca9&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A05%3A57%20GMT"
+    },
+    {
+      "title": "Nemrut Dağı: Tanrıların Arasına Oturan Kral",
+      "channel": "Gezi",
+      "meta_description": "Kommagene Kralı Antiochos, 2150 metredeki Nemrut Dağı'na kendi heykelini tanrıların yanına diktirdi. Hikâyesi ve gezi önerileri burada.",
+      "tags": [
+        "nemrut dağı",
+        "adıyaman",
+        "kommagene",
+        "unesco",
+        "gezi"
+      ],
+      "image_name": "nemrut-dagi-heykelleri",
+      "image_alt": "Gün doğumunda dağ zirvesinde duran dev taş başlar ve arkada taş yığma tepe",
+      "image_caption": "Nemrut'tan esinlenen manzara. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Adıyaman'da, 2150 metre yükseklikte, dev taş başlar her sabah güneşin doğuşunu karşılıyor. Onları oraya diktiren kral, kendini de tanrıların yanına oturtmuş.",
+        {
+          "h": "Kommagene'nin iddialı kralı"
+        },
+        "I. Antiochos, MÖ 1. yüzyılda doğu ile batı arasında kalan küçük Kommagene Krallığı'nı yönetiyordu. Zirveye kendisi için bir anıt mezar yaptırdı. Heykellerde Yunan ve Pers tanrılarını bir araya getirdi, aralarına kendi heykelini de ekledi.",
+        {
+          "h": "Bulunamayan mezar"
+        },
+        "Zirvedeki tepe doğal değil. Kırılmış taşların yığılmasıyla oluşturulmuş, bugün yaklaşık 50 metre yüksekliğinde. Kralın mezarının bunun altında olduğu düşünülüyor ama mezar odasına henüz ulaşılamadı. Batı terasında, gövdesinde yıldızlar ve boynunda hilal bulunan ünlü bir aslan kabartması da vardı.",
+        {
+          "h": "Gidecekler için"
+        },
+        "Nemrut 1987'den beri UNESCO Dünya Mirası Listesi'nde. En sevilen saatler gün doğumu ve gün batımı. Yazın bile zirve soğuk ve rüzgârlı olur, kalın giyinin. Kışın yol kapanabildiği için gitmeden önce durumu sorun. Son bölüm yürüyerek çıkılıyor.",
+        "Nemrut'ta gün doğumunu izlediniz mi?"
+      ],
+      "sources": [
+        "UNESCO: Nemrut Dağ | https://whc.unesco.org/en/list/448",
+        "World History Encyclopedia | https://www.worldhistory.org/trans/tr/2-1589/nemrut-dagini-kesfetmek---dogu-ve-bati-arasinda-bi/",
+        "NTV | https://www.ntv.com.tr/yasam/galeri-yildizlara-en-yakin-heykellerin-adresi-nemrut-dagi-1703462"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0007-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T182843Z&X-Amz-Expires=43706&X-Amz-Signature=d6f8c4ed2db6b905f67763579bc271d6ff17fa04a3458be50da327b8a68cfe6a&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A37%3A09%20GMT"
+    },
+    {
+      "title": "Piri Reis Haritası'nın Kayıp Üçte İkisi",
+      "channel": "Türk Tarihi",
+      "meta_description": "Piri Reis'in 1513 tarihli dünya haritasının yalnızca bir parçası elimizde. Haritanın nasıl bulunduğunu ve Kolomb bağlantısını okuyun.",
+      "tags": [
+        "piri reis",
+        "haritacılık",
+        "osmanlı",
+        "topkapı sarayı",
+        "denizcilik"
+      ],
+      "image_name": "piri-reis-haritasi-1513",
+      "image_alt": "Ahşap masada pusula gülleri çizili eski deniz haritası, pusula ve pergel",
+      "image_caption": "Hayalî bir deniz haritası. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "1929'da Topkapı Sarayı müzeye dönüştürülürken eski kâğıtların arasından bir harita parçası çıktı. Üzerinde 1513 tarihi ve bir Osmanlı denizcisinin imzası vardı: Piri Reis.",
+        {
+          "h": "Elimizdeki sadece bir parça"
+        },
+        "Bulunan bölüm Atlas Okyanusu'nu, Avrupa ile Afrika'nın batı kıyılarını ve Amerika'nın doğusunu gösteriyor. Oysa Piri Reis bütün dünyayı çizmişti. Haritanın yaklaşık üçte biri günümüze ulaştı, geri kalanının akıbeti bilinmiyor.",
+        {
+          "h": "Kolomb'un haritasından yararlandı"
+        },
+        "Piri Reis kaynaklarını haritanın üzerine tek tek not etmiş. Doğu ve Batı'dan birçok haritayı karşılaştırdığını, bunlardan birinin de Kristof Kolomb'un çizdiği harita olduğunu yazıyor. Amcası Kemal Reis'in, Kolomb'la sefere katılmış İspanyol bir tayfası olduğunu da ekliyor. Kolomb'un o haritası bugün kayıp, bu yüzden Piri Reis'in notları ayrıca değerli.",
+        "Piri Reis haritayı 1517'de Mısır'da Yavuz Sultan Selim'e sundu. Daha sonra denizciler için ünlü Kitab-ı Bahriye'yi yazdı. Harita Topkapı Sarayı'nda korunuyor.",
+        "Sizce kayıp parça hâlâ bir yerlerde duruyor olabilir mi?"
+      ],
+      "sources": [
+        "TÜBİTAK Bilim ve Teknik | https://bilimteknik.tubitak.gov.tr/sites/default/files/posterler/piri_reis.pdf",
+        "Erdem Dergisi | https://erdem.gov.tr/tam-metin-pdf/981/tur",
+        "Google Arts and Culture | https://artsandculture.google.com/asset/the-piri-reis-world-map/jAEyKOIjoxB8nQ?hl=en"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0008-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T200715Z&X-Amz-Expires=38049&X-Amz-Signature=02051a749cb554f8670b8b6d7d9ae1908cb6d7f08050ea47199f17fce7d3bf55&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A41%3A24%20GMT"
+    },
+    {
+      "title": "QR Kodun İlhamı Bir Masa Oyunundan Geldi",
+      "channel": "Teknoloji",
+      "channel_description": "Bilgisayarlar, icatlar, yazılım ve teknolojinin hikâyeleri.",
+      "meta_description": "QR kod 1994'te araba parçalarını takip etmek için icat edildi. Go oyunundan gelen ilhamı ve kir tutunca neden hâlâ okunduğunu öğrenin.",
+      "tags": [
+        "qr kod",
+        "icatlar",
+        "japonya",
+        "teknoloji tarihi",
+        "barkod"
+      ],
+      "image_name": "qr-kod-go-oyunu-ilhami",
+      "image_alt": "Siyah beyaz taşlı Go tahtası ve telefonun üzerinde uçuşan siyah beyaz küpler",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Restoranda menü açmak için okuttuğunuz o siyah beyaz kare, aslında araba fabrikaları için icat edildi.",
+        {
+          "h": "Barkod yetmeyince"
+        },
+        "1990'ların başında Japon otomotiv parça üreticisi Denso, parçaları barkodla takip ediyordu. Bir barkoda az bilgi sığdığı için çalışanlar aynı kutuda birçok barkod okutmak zorundaydı. Mühendis Masahiro Hara ve ekibi daha hızlı bir kod aramaya başladı.",
+        {
+          "h": "Go tahtasındaki fikir"
+        },
+        "Hara, siyah ve beyaz taşlarla oynanan Go oyunundan ilham aldı. Kareli bir düzende duran taşlar bilgi taşıyabilirdi. Üç köşeye yerleştirilen büyük kareler ise okuyucuya kodun yerini ve yönünü gösteriyor. Bu sayede QR kod ters tutulsa bile okunuyor. Adı da \"hızlı yanıt\" anlamına gelen Quick Response'tan geliyor.",
+        {
+          "h": "Kirlense de çalışıyor"
+        },
+        "Kod 1994'te tanıtıldı. İçindeki hata düzeltme sistemi sayesinde yüzeyinin yüzde 30'una kadarı bozulsa bile okunabiliyor. Denso patenti elinde tuttu ama standart kullanımı serbest bıraktı. QR kodun dünyaya yayılmasının en büyük nedenlerinden biri bu.",
+        "Küçük bir güvenlik notu: Sokakta gördüğünüz her QR kodu okutmayın. Açılan adresi kontrol etmeden bilgi girmeyin.",
+        "QR kodu en çok nerede kullanıyorsunuz?"
+      ],
+      "sources": [
+        "IEEE Spectrum | https://spectrum.ieee.org/how-a-board-game-and-skyscrapers-inspired-the-development-of-the-qr-code",
+        "Japonya Patent Ofisi | https://www.jpo.go.jp/e/news/koho/innovation/01_qrcode_e.html",
+        "Masahiro Hara'nın makalesi | https://www.aist.go.jp/pdf/aist_e/synthesiology_e/vol12_no1/vol12_01_p19_p28.pdf"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0009-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T014410Z&X-Amz-Expires=14312&X-Amz-Signature=beebef39e404dacddf0490deab66796f4c68304f837737c9c25fdb1d2801fbc1&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A42%3A42%20GMT"
+    },
+    {
+      "title": "Caretta Carettaların Cinsiyetini Kum Belirliyor",
+      "channel": "Doğa",
+      "channel_description": "Hayvanlar, bitkiler, denizler ve doğanın şaşırtan yönleri.",
+      "meta_description": "Caretta caretta yavrularının dişi mi erkek mi olacağını yuvanın sıcaklığı belirliyor. İztuzu'daki durum ve sahilde dikkat edilecekler.",
+      "tags": [
+        "caretta caretta",
+        "deniz kaplumbağası",
+        "iztuzu",
+        "dalyan",
+        "iklim"
+      ],
+      "image_name": "caretta-caretta-yavrulari-iztuzu",
+      "image_alt": "Ay ışığında kumsalda denize doğru ilerleyen kaplumbağa yavruları",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Bir caretta caretta yavrusunun dişi mi erkek mi olacağı, yumurtanın gömüldüğü kumun sıcaklığına bağlı.",
+        {
+          "h": "Sıcak kum, dişi yavru"
+        },
+        "Deniz kaplumbağaları yumurtalarını kuma gömüp denize döner. Yuva sıcaksa yavruların çoğu dişi, serinse çoğu erkek olur. Dalyan'daki İztuzu Kumsalı'nda yapılan bir araştırma, 2012-2014 arasında dişi oranını yüzde 63 ile 90 arasında ölçtü. Son yıllarda uzmanlar yavruların yaklaşık yüzde 90'ının dişi olduğunu söylüyor.",
+        {
+          "h": "Bu neden sorun?"
+        },
+        "Kumlar ısındıkça erkek yavru sayısı azalıyor. Uzun vadede bu, türün devamı için risk demek. İztuzu'daki kurtarma merkezi DEKAMER yuvaları izliyor, yaralı kaplumbağaları tedavi ediyor.",
+        {
+          "h": "Sahilde nelere dikkat etmeli?"
+        },
+        "Yavrular yuvadan gece çıkar ve denizi ufuktaki aydınlıktan bulur. Sahildeki lambalar ve telefon ışıkları onları yanlış yöne çekebilir. Yuvalama sahillerinde gece ışık yakmayın, yuva işaretlerine dokunmayın, kumda çukur ve çöp bırakmayın. Yolunu şaşırmış ya da yaralı bir kaplumbağa görürseniz görevlilere haber verin.",
+        "Hiç denize koşan yavru kaplumbağa gördünüz mü?"
+      ],
+      "sources": [
+        "Pamukkale Üniversitesi: Dalyan araştırması | https://gcris.pau.edu.tr/bitstream/11499/1148/1/%c3%87isem%20Sezgin.pdf",
+        "Daily Sabah | https://www.dailysabah.com/turkiye/global-warming-shrinks-male-sea-turtle-numbers-in-turkiye/news",
+        "Turkish Journal of Zoology | https://journals.tubitak.gov.tr/zoology/vol45/iss6/7"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0010-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T171424Z&X-Amz-Expires=46195&X-Amz-Signature=b590ee5451d097d0d92b974e80e78ef07815457994440fd47b956c713558078f&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A04%3A19%20GMT"
+    },
+    {
+      "title": "Uçak Pencereleri Neden Yuvarlak?",
+      "channel": "Ulaşım",
+      "meta_description": "Uçak pencerelerinin yuvarlak olması estetik bir tercih değil. 1954'teki Comet kazalarından alınan ders, bugün her uçuşta sizi koruyor.",
+      "tags": [
+        "uçak",
+        "havacılık",
+        "mühendislik",
+        "güvenlik",
+        "comet"
+      ],
+      "image_name": "ucak-pencereleri-neden-yuvarlak",
+      "image_alt": "Uçak kabininde yuvarlak hatlı pencereler ve dışarıda bulutların üstünde gün doğumu",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Uçakta cam kenarını seviyorsanız, baktığınız pencerenin şeklini acı bir derse borçluyuz.",
+        {
+          "h": "Dünyanın ilk yolcu jeti"
+        },
+        "İngiliz yapımı de Havilland Comet 1952'de yolcu taşımaya başladı. Hızlıydı, yüksekten uçuyordu ve pencereleri köşeliydi. 1954'te iki Comet havada parçalandı, kurtulan olmadı. Uçaklar yere indirildi ve büyük bir araştırma başladı.",
+        {
+          "h": "Köşelerde biriken gerilim"
+        },
+        "Uçak yükseldikçe kabin içindeki basınç gövdeyi dışarı doğru iter. Bu, her uçuşta tekrarlanır. Araştırmacılar gövdedeki açıklıkların köşelerinde gerilimin beklenenden çok daha fazla biriktiğini buldu. Metal her uçuşta biraz daha yoruluyor, sonunda köşelerden çatlıyordu.",
+        {
+          "h": "Çözüm: köşeyi yok etmek"
+        },
+        "Yuvarlak hatlarda gerilim tek noktada toplanmaz, kenar boyunca yayılır. O günden sonra yolcu uçaklarının pencereleri yuvarlatıldı ve gövdeler tekrarlayan basınca karşı çok daha sıkı test edildi. Bugün bindiğiniz uçak bu dersle tasarlandı.",
+        "Siz cam kenarı mısınız, koridor mu?"
+      ],
+      "sources": [
+        "Afar | https://www.afar.com/magazine/the-real-reason-airplanes-have-rounded-windows",
+        "TIME | https://time.com/4728767/why-are-airplane-windows-round",
+        "Business Today (FAA kayıtları) | https://www.businesstoday.in/latest/trends/photo/why-are-airplane-windows-round-the-deadly-lesson-behind-their-shape-542288-2026-07-10"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0011-afe5ea024e224eea888fcdadafa3b6d6.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T091241Z&X-Amz-Expires=73982&X-Amz-Signature=11abeec40488ab254f8e69bbb0f02585ad46a5c114890d28f5e07c4c4d1ec461&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A45%3A43%20GMT"
+    }
+  ]
+}
