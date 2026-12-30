@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Post;
 use App\Services\SocialSharer;
+use App\Services\XAccount;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Client\ConnectionException;
@@ -26,7 +27,7 @@ class ShareToSocial extends Command
     public function handle(SocialSharer $sharer): int
     {
         $networks = $sharer->networks();
-        if ($this->option('check')) return $this->check($sharer, $networks);
+        if ($this->option('check')) return $this->check($sharer, $networks, app(XAccount::class));
         if ($networks === [] || ! Schema::hasTable('social_shares')) return self::SUCCESS;
 
         foreach ($networks as $network) {
@@ -73,6 +74,11 @@ class ShareToSocial extends Command
             $this->finish($post, $network, ['status' => 'unknown', 'error' => 'Bağlantı kesildi, paylaşımın çıkıp çıkmadığı bilinmiyor.']);
 
             return;
+        } catch (\RuntimeException $exception) {
+            // Anahtar alınamadı; paylaşım isteği hiç gönderilmedi.
+            $this->reject($post, $network, $exception->getMessage(), true);
+
+            return;
         }
 
         $id = $network === 'facebook' ? $response->json('id') : $response->json('data.id');
@@ -83,25 +89,35 @@ class ShareToSocial extends Command
             return;
         }
 
-        $attempts = (int) $this->row($post, $network)->value('attempts');
-        $retry = $response->clientError() && $attempts < self::MAX_ATTEMPTS;
-        $error = $this->reason($response);
+        $this->reject($post, $network, $this->reason($response), $response->clientError());
+    }
+
+    private function reject(Post $post, string $network, string $error, bool $retryable): void
+    {
+        $error = Str::limit($error, 480);
+        $retry = $retryable && (int) $this->row($post, $network)->value('attempts') < self::MAX_ATTEMPTS;
         $this->finish($post, $network, ['status' => $retry ? 'retry' : 'failed', 'error' => $error]);
         logger()->warning('Sosyal medya paylaşımı yapılamadı.', ['network' => $network, 'post_id' => $post->id, 'error' => $error]);
         $this->error("{$network}: {$error}");
     }
 
-    private function check(SocialSharer $sharer, array $networks): int
+    private function check(SocialSharer $sharer, array $networks, XAccount $xAccount): int
     {
         $ok = true;
         foreach (['facebook', 'x'] as $network) {
             if (! in_array($network, $networks, true)) {
-                $this->line("{$network}: anahtar girilmemiş, kapalı");
+                $this->line("{$network}: ".($network === 'x' && $xAccount->configured()
+                    ? 'anahtarlar girilmiş ama hesap bağlanmamış (social:connect-x)' : 'anahtar girilmemiş, kapalı'));
                 continue;
             }
             try {
                 $response = $sharer->account($network);
                 $name = $network === 'facebook' ? $response->json('name') : $response->json('data.username');
+                if ($network === 'facebook' && $response->successful() && blank($response->json('access_token'))) {
+                    $ok = false;
+                    $this->error('facebook: sayfa görülüyor ama paylaşım izni yok; sistem kullanıcısına sayfayı ata ve pages_manage_posts iznini ver');
+                    continue;
+                }
                 if ($response->successful() && filled($name)) {
                     $this->info("{$network}: bağlı hesap {$name}");
                     continue;
@@ -109,6 +125,8 @@ class ShareToSocial extends Command
                 $error = $this->reason($response);
             } catch (ConnectionException) {
                 $error = 'bağlantı kurulamadı';
+            } catch (\RuntimeException $exception) {
+                $error = $exception->getMessage();
             }
             $ok = false;
             $this->error("{$network}: {$error}");

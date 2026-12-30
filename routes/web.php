@@ -355,6 +355,7 @@ Route::get('/support-tickets/{supportTicket}/attachments/{index}', function (Sup
 Route::post('/auth/facebook/deauthorize', [\App\Http\Controllers\FacebookCallbackController::class, 'deauthorize'])->middleware('throttle:60,1,facebook-deauthorize')->name('oauth.facebook.deauthorize');
 Route::post('/auth/facebook/data-deletion', [\App\Http\Controllers\FacebookCallbackController::class, 'dataDeletion'])->middleware('throttle:60,1,facebook-data-deletion')->name('oauth.facebook.data-deletion');
 Route::get('/auth/facebook/data-deletion/{code}', [\App\Http\Controllers\FacebookCallbackController::class, 'deletionStatus'])->middleware('throttle:30,1,facebook-deletion-status')->name('oauth.facebook.deletion-status');
+Route::get('/auth/x-paylasim/donus', \App\Http\Controllers\XCallbackController::class)->middleware('throttle:10,1,x-callback')->name('social.x.callback');
 Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->middleware('throttle:10,1,oauth-callback')->name('oauth.callback');
 
 Route::middleware('auth')->group(function (): void {

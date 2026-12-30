@@ -3,26 +3,29 @@
 namespace App\Services;
 
 use App\Models\Post;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use RuntimeException;
 
-/** Yazıları Ografi'nin Facebook sayfasında ve X hesabında paylaşır. Anahtarlar yalnız sunucudaki .env dosyasındadır. */
+/** Yazıları Ografi'nin Facebook sayfasında ve X hesabında paylaşır. Facebook anahtarı .env dosyasında, X anahtarları şifreli tablodadır. */
 class SocialSharer
 {
     private const X_LIMIT = 280;
 
     private const X_LINK_LENGTH = 23;
 
+    public function __construct(private readonly XAccount $xAccount) {}
+
     /** @return list<string> Anahtarları eksiksiz girilmiş ağlar. */
     public function networks(): array
     {
         $facebook = config('services.social.facebook');
-        $x = config('services.social.x');
 
         return array_values(array_filter([
             filled($facebook['page_id']) && filled($facebook['page_token']) ? 'facebook' : null,
-            filled($x['key']) && filled($x['secret']) && filled($x['token']) && filled($x['token_secret']) ? 'x' : null,
+            $this->xAccount->connected() ? 'x' : null,
         ]));
     }
 
@@ -36,11 +39,10 @@ class SocialSharer
     {
         if ($network === 'facebook') {
             return $this->client()->withToken(config('services.social.facebook.page_token'))
-                ->get($this->graph(''), ['fields' => 'name']);
+                ->get($this->graph(''), ['fields' => 'name,access_token']);
         }
-        $url = 'https://api.x.com/2/users/me';
 
-        return $this->client()->withHeaders(['Authorization' => $this->oauth('GET', $url)])->get($url);
+        return $this->client()->withToken($this->xAccount->accessToken())->get('https://api.x.com/2/users/me');
     }
 
     public function xText(Post $post): string
@@ -58,16 +60,31 @@ class SocialSharer
     {
         $message = trim($this->plain($post->title)."\n\n".$this->summary($post));
 
-        return $this->client()->withToken(config('services.social.facebook.page_token'))->asForm()
+        return $this->client()->withToken($this->pageToken())->asForm()
             ->post($this->graph('/feed'), ['message' => $message, 'link' => route('posts.show', $post)]);
     }
 
     private function x(Post $post): Response
     {
-        $url = 'https://api.x.com/2/tweets';
+        return $this->client()->withToken($this->xAccount->accessToken())
+            ->post('https://api.x.com/2/tweets', ['text' => $this->xText($post)]);
+    }
 
-        return $this->client()->withHeaders(['Authorization' => $this->oauth('POST', $url)])
-            ->post($url, ['text' => $this->xText($post)]);
+    /** Sayfa adına yalnız sayfa anahtarı paylaşabilir; girilen sistem kullanıcısı anahtarıyla o alınır. */
+    private function pageToken(): string
+    {
+        try {
+            $response = $this->account('facebook');
+        } catch (ConnectionException) {
+            throw new RuntimeException('Facebook ile bağlantı kurulamadı.');
+        }
+        $token = $response->json('access_token');
+        if (! $response->successful() || ! is_string($token) || $token === '') {
+            $reason = $response->json('error.message');
+            throw new RuntimeException('Facebook sayfa anahtarı alınamadı: HTTP '.$response->status().(is_string($reason) ? ' '.$reason : ''));
+        }
+
+        return $token;
     }
 
     private function client(): \Illuminate\Http\Client\PendingRequest
@@ -100,26 +117,5 @@ class SocialSharer
             return $code <= 0x10FF || ($code >= 0x2000 && $code <= 0x200D)
                 || ($code >= 0x2010 && $code <= 0x201F) || ($code >= 0x2032 && $code <= 0x2037) ? 1 : 2;
         }, mb_str_split($text)));
-    }
-
-    /** OAuth 1.0a imzası; JSON gövde imzaya girmez. */
-    private function oauth(string $method, string $url): string
-    {
-        $keys = config('services.social.x');
-        $params = [
-            'oauth_consumer_key' => $keys['key'],
-            'oauth_nonce' => Str::random(32),
-            'oauth_signature_method' => 'HMAC-SHA1',
-            'oauth_timestamp' => (string) time(),
-            'oauth_token' => $keys['token'],
-            'oauth_version' => '1.0',
-        ];
-        ksort($params);
-        $base = $method.'&'.rawurlencode($url).'&'.rawurlencode(http_build_query($params, '', '&', PHP_QUERY_RFC3986));
-        $params['oauth_signature'] = base64_encode(hash_hmac('sha1', $base,
-            rawurlencode($keys['secret']).'&'.rawurlencode($keys['token_secret']), true));
-
-        return 'OAuth '.implode(', ', array_map(
-            fn (string $name, string $value): string => $name.'="'.rawurlencode($value).'"', array_keys($params), $params));
     }
 }

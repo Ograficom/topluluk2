@@ -59,10 +59,8 @@ return [
             'page_token' => env('FACEBOOK_PAGE_ACCESS_TOKEN'),
         ],
         'x' => [
-            'key' => env('X_API_KEY'),
-            'secret' => env('X_API_SECRET'),
-            'token' => env('X_ACCESS_TOKEN'),
-            'token_secret' => env('X_ACCESS_TOKEN_SECRET'),
+            'client_id' => env('X_CLIENT_ID'),
+            'client_secret' => env('X_CLIENT_SECRET'),
         ],
     ],
 
