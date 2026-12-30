@@ -43,7 +43,8 @@ class ImportPosts extends Command
         }
 
         $dry = (bool) $this->option('dry-run');
-        $timezone = $user->timezone ?: 'Europe/Istanbul';
+        if (! $dry && $user->timezone === 'UTC') $this->useTurkeyTime($user);
+        $timezone = $user->timezone && $user->timezone !== 'UTC' ? $user->timezone : 'Europe/Istanbul';
         $immediate = max(0, (int) $this->option('now'));
         $slots = $this->slots(max(1, min(24, (int) $this->option('per-day'))));
         $last = Post::query()->where('user_id', $user->id)->where('is_published', true)->where('published_at', '>', now())->max('published_at');
@@ -116,6 +117,19 @@ class ImportPosts extends Command
                 $this->info('Kategori avatarı eklendi: '.$channel->name);
             }
         }
+    }
+
+    /** Saat dilimi seçilmemiş hesap UTC'de kalır; bekleyen yazılar aynı saatte ama Türkiye saatiyle yayınlansın. */
+    private function useTurkeyTime(User $user): void
+    {
+        $pending = Post::query()->where('user_id', $user->id)->where('publication_announcement_pending', true)
+            ->where('published_at', '>', now())->orderBy('published_at')->get();
+        foreach ($pending as $post) {
+            $at = Carbon::parse($post->published_at->format('Y-m-d H:i:s'), 'Europe/Istanbul')->utc();
+            $post->forceFill(['published_at' => $at])->saveQuietly();
+            $this->line('Saati düzeltildi ('.$at->copy()->setTimezone('Europe/Istanbul')->format('d.m.Y H:i').'): '.$post->title);
+        }
+        $user->forceFill(['timezone' => 'Europe/Istanbul'])->save();
     }
 
     /** Profil fotoğrafı olmayan hesaba depodaki avatarı ekler; sonradan yüklenen fotoğrafa dokunmaz. */

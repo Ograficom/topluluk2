@@ -65,6 +65,28 @@ class ImportPostsTest extends TestCase
         $this->assertSame($user->id, $first->user_id);
     }
 
+    public function test_utc_account_is_moved_to_turkey_time_once(): void
+    {
+        $this->travelTo('2026-12-30 06:15:00');
+        Http::fake(['*' => Http::response(base64_decode(self::PNG))]);
+        $user = User::factory()->create(['username' => 'ografi-ai', 'timezone' => 'UTC']);
+        foreach (['bekleyen' => '2026-12-30 09:00:00', 'sonraki' => '2026-12-31 21:00:00'] as $slug => $at) {
+            Post::create(['user_id' => $user->id, 'title' => $slug, 'slug' => $slug, 'excerpt' => 'Özet', 'body' => 'Metin',
+                'is_published' => true, 'published_at' => $at, 'publication_announcement_pending' => true]);
+        }
+
+        $this->artisan('posts:import', ['file' => 'test-import.json'])->assertSuccessful();
+
+        $this->assertSame('Europe/Istanbul', $user->fresh()->timezone);
+        $at = fn (string $title) => Post::query()->where('title', $title)->firstOrFail()->published_at->format('Y-m-d H:i');
+        $this->assertSame('2026-12-30 06:00', $at('bekleyen'));
+        $this->assertSame('2026-12-31 18:00', $at('sonraki'));
+        $this->assertSame('2027-01-01 06:00', $at('Deneme yazısı 1'));
+
+        $this->artisan('posts:import', ['file' => 'test-import.json'])->assertSuccessful();
+        $this->assertSame('2026-12-31 18:00', $at('sonraki'));
+    }
+
     public function test_new_channel_gets_its_avatar_in_the_same_run(): void
     {
         Http::fake(['*' => Http::response(base64_decode(self::PNG))]);
