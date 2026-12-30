@@ -75,7 +75,8 @@
                 <form class="r6-klasor-tasi" method="POST" action="{{ route('posts.bookmarks.folder', $post) }}" data-r6-klasor-tasi data-r6-aktif-klasor="{{ $activeFolder?->id }}">
                     @csrf
                     @php($r6Secili = (int) ($postFolders[$post->id] ?? 0))
-                    <button type="button" class="r6-klasor-sec" data-r6-ac="r6-klasor-{{ $post->id }}" aria-expanded="false" aria-haspopup="menu" aria-controls="r6-klasor-{{ $post->id }}" aria-label="{{ $post->title }} için klasör"><x-redesign.icon name="folder" /><span data-r6-klasor-adi>{{ $folders->firstWhere('id', $r6Secili)?->name ?? 'Klasörsüz' }}</span><x-redesign.icon name="chevron-down" class="ok" /></button>
+                    <b class="r6-klasor-adi"><x-redesign.icon name="folder" /><span data-r6-klasor-adi>{{ $folders->firstWhere('id', $r6Secili)?->name ?? 'Klasörsüz' }}</span></b>
+                    <button type="button" class="r6-klasor-sec" data-r6-ac="r6-klasor-{{ $post->id }}" aria-expanded="false" aria-haspopup="menu" aria-controls="r6-klasor-{{ $post->id }}" aria-label="{{ $post->title }} yazısını klasöre taşı"><span>Klasöre taşı</span><x-redesign.icon name="chevron-down" class="ok" /></button>
                     <div class="menu-k" id="r6-klasor-{{ $post->id }}" role="menu" hidden>
                         <button type="submit" name="folder" value="" role="menuitemradio" aria-checked="{{ $r6Secili ? 'false' : 'true' }}"><x-redesign.icon name="bookmark" /><span>Klasörsüz</span><x-redesign.icon name="check" class="sec-i" /></button>
                         @foreach ($folders as $folder)
