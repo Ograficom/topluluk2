@@ -195,15 +195,26 @@
     }
   });
 
-  // ---- Favoriler: yazıyı klasöre taşı (seçim değişince kaydedilir) ----
-  document.addEventListener('change', async event => {
-    const select = event.target.closest?.('[data-r6-klasor-tasi] select');
-    if (!select) return;
-    const form = select.form;
-    const previous = select.dataset.r6Onceki ?? Array.from(select.options).find(option => option.defaultSelected)?.value ?? '';
-    // Kilitli (disabled) alan FormData'ya girmez: gövde kilitlemeden önce hazırlanır.
+  // ---- Favoriler: yazıyı klasöre taşı (menüden seçince kaydedilir) ----
+  document.addEventListener('submit', async event => {
+    const form = event.target.closest?.('[data-r6-klasor-tasi]');
+    const choice = event.submitter;
+    if (!form || choice?.name !== 'folder') return;
+    event.preventDefault();
+    const opener = form.querySelector('[data-r6-ac]');
+    const label = form.querySelector('[data-r6-klasor-adi]');
+    const items = [...form.querySelectorAll('[name="folder"]')];
+    const current = items.find(item => item.getAttribute('aria-checked') === 'true');
+    const mark = item => {
+      items.forEach(other => other.setAttribute('aria-checked', String(other === item)));
+      label.textContent = item?.querySelector('span').textContent || 'Klasörsüz';
+    };
+    if (opener.getAttribute('aria-expanded') === 'true') opener.click();
+    if (choice === current || opener.disabled) return;
     const body = new FormData(form);
-    select.disabled = true;
+    body.set('folder', choice.value);
+    opener.disabled = true;
+    mark(choice);
     try {
       const response = await fetch(form.action, {
         method: 'POST', body, credentials: 'same-origin',
@@ -211,10 +222,9 @@
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.message || 'Klasör değiştirilemedi.');
-      select.dataset.r6Onceki = select.value;
       window.ografiToast?.success?.(data?.message || 'Kaydedildi.');
       const active = form.dataset.r6AktifKlasor;
-      if (active && select.value !== active) {
+      if (active && choice.value !== active) {
         const card = form.closest('[data-r6-favori]');
         if (card) {
           card.classList.add('cikiyor');
@@ -222,10 +232,10 @@
         }
       }
     } catch (error) {
-      select.value = previous;
+      mark(current);
       window.ografiToast?.error?.(error?.message || 'Klasör değiştirilemedi.');
     } finally {
-      select.disabled = false;
+      opener.disabled = false;
     }
   });
 
