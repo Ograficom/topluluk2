@@ -89,7 +89,7 @@ class Post extends Model
         'cover_image', 'media', 'video_url', 'video_path', 'meta_description', 'content_source', 'location', 'tags', 'is_published',
         'published_at', 'views', 'is_adult', 'is_spam', 'ads_blocked', 'show_toc', 'quoted_post_id', 'is_panorama', 'audience',
         'is_draft', 'publication_announcement_pending', 'series_id', 'series_position', 'has_poll',
-        'pinned_comment_id', 'is_pro_only', 'event_starts_at', 'event_ends_at', 'sound_post_id',
+        'pinned_comment_id', 'is_pro_only', 'event_starts_at', 'event_ends_at', 'sound_post_id', 'ai_generated',
     ];
 
     protected function casts(): array
@@ -108,6 +108,7 @@ class Post extends Model
             'is_draft' => 'boolean',
             'publication_announcement_pending' => 'boolean',
             'has_poll' => 'boolean',
+            'ai_generated' => 'boolean',
             'series_position' => 'integer',
             'pinned_comment_id' => 'integer',
             'is_pro_only' => 'boolean',

@@ -228,6 +228,7 @@ class PostController extends Controller
             'video_file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska', 'max:102400'],
             'tags' => ['nullable', 'string', 'max:500'],
             'is_adult' => ['sometimes', 'boolean'],
+            'ai_content_disclosure' => ['sometimes', 'boolean'],
             'show_toc' => ['sometimes', 'boolean'],
             'is_panorama' => ['sometimes', 'boolean'],
             'audience' => ['sometimes', 'required', 'in:public,friends'],
@@ -316,6 +317,7 @@ class PostController extends Controller
                 // Yalnız ReelSoundController koyar; formdan gelen bir değer buraya ulaşmaz.
                 ...($request->attributes->has('reel_sound_id') ? ['sound_post_id' => $request->attributes->get('reel_sound_id')] : []),
                 ...$communityAttributes,
+                ...$this->aiDisclosure($request),
             ]);
             $this->syncTagRecords($post, $tags);
             if (! $quoteSource) $this->syncSeries($post, $request->user(), $validated);
@@ -375,6 +377,7 @@ class PostController extends Controller
             'video_file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime,video/x-matroska', 'max:102400'],
             'tags' => ['nullable', 'string', 'max:500'],
             'is_adult' => ['sometimes', 'boolean'],
+            'ai_content_disclosure' => ['sometimes', 'boolean'],
             'show_toc' => ['sometimes', 'boolean'],
             'is_panorama' => ['sometimes', 'boolean'],
             'audience' => ['sometimes', 'required', 'in:public,friends'],
@@ -474,7 +477,7 @@ class PostController extends Controller
             'title' => $validated['title'],
             'slug' => $slug,
             'excerpt' => $validated['excerpt'],
-            'meta_description' => $validated['meta_description'] ?? null,
+            'meta_description' => array_key_exists('meta_description', $validated) ? $validated['meta_description'] : $post->meta_description,
             'content_source' => array_key_exists('content_source', $validated) ? $validated['content_source'] : $post->content_source,
             'location' => $validated['location'] ?? null,
             'body' => $validated['body'],
@@ -484,6 +487,7 @@ class PostController extends Controller
             'is_panorama' => $isPanorama && $hasPanoramaCover,
             'is_spam' => $wasSpam,
             ...$communityAttributes,
+            ...$this->aiDisclosure($request),
         ]);
         $announceNow = false;
         if ($publication && ! $wasSpam) {
@@ -1081,6 +1085,14 @@ class PostController extends Controller
         if ($post && array_diff($lower($tags), $lower((array) $post->tags)) === []) return;
 
         throw \Illuminate\Validation\ValidationException::withMessages(['tags' => 'Bir gönderiye en fazla '.Post::MAX_TAGS.' etiket ekleyebilirsin.']);
+    }
+
+    /** Göç çalışmadıysa ya da alan formda yoksa mevcut değer korunur. */
+    private function aiDisclosure(Request $request): array
+    {
+        return $request->has('ai_content_disclosure') && \App\Support\SchemaFeatures::has('posts', 'ai_generated')
+            ? ['ai_generated' => $request->boolean('ai_content_disclosure')]
+            : [];
     }
 
     private function parseTags(string $input): array

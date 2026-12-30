@@ -562,8 +562,9 @@
               <input type="checkbox" id="post-adult" name="is_adult" value="1" @checked(old('is_adult', $post->is_adult ?? $quoteSource->is_adult ?? false))>
               <span class="repost-switch-slider"></span><span class="repost-switch-label">18+ içerik</span>
             </label>
+            <input type="hidden" name="ai_content_disclosure" value="0">
             <label class="repost-switch-row">
-              <input type="checkbox" id="post-ai-content" name="ai_content_disclosure" value="1" @checked(old('ai_content_disclosure', false))>
+              <input type="checkbox" id="post-ai-content" name="ai_content_disclosure" value="1" @checked(old('ai_content_disclosure', $post->ai_generated ?? false))>
               <span class="repost-switch-slider"></span><span class="repost-switch-label">İçerik yapay zeka verileri içermektedir.</span>
             </label>
             <input type="hidden" name="show_toc" value="0">
@@ -634,6 +635,11 @@
                     <small class="repost-source-label">Bağlantılı yazıları bir seride topla; okuyucu yazının altında serinin tüm bölümlerini görür.</small>
                 </div>
             @endif
+            <div class="repost-source-group">
+              <label class="repost-source-label" for="post-meta-description">SEO açıklaması</label>
+              <textarea id="post-meta-description" name="meta_description" class="repost-source-input" maxlength="160" rows="3" style="height:auto;min-height:72px;padding:10px 12px;resize:vertical;" placeholder="Arama sonuçlarında görünecek kısa açıklama">{{ old('meta_description', $post->meta_description ?? '') }}</textarea>
+              <small class="repost-source-label">Boş bırakırsan yazının girişi kullanılır. En fazla 160 karakter.</small>
+            </div>
             <div class="repost-source-group">
               <label class="repost-source-label" for="post-source">Kaynakça</label>
               <textarea id="post-source" name="content_source" class="repost-source-input" maxlength="1000" rows="4" style="height:auto;min-height:96px;padding:10px 12px;resize:vertical;" placeholder="Kaynak adı | https://...">{{ old('content_source', $post->content_source ?? '') }}</textarea>

@@ -378,6 +378,9 @@
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
 
+        @if ($post->ai_generated)
+            <p><small>Bu içerik yapay zekâ ile hazırlanmıştır.</small></p>
+        @endif
         @php $references = $post->bibliography($rssItem?->link); @endphp
         @if ($references)
             <aside class="post-source-card" aria-label="İçerik kaynağı">

@@ -1,0 +1,360 @@
+{
+  "posts": [
+    {
+      "title": "Ay Bizden Uzaklaşıyor: Her Yıl 3,8 Santimetre",
+      "channel": "Uzay",
+      "channel_description": "Gezegenler, yıldızlar, uzay görevleri ve evren hakkında anlaşılır yazılar.",
+      "meta_description": "Ay her yıl Dünya'dan 3,8 cm uzaklaşıyor. Bunu Apollo astronotlarının bıraktığı aynalar sayesinde nasıl ölçtüğümüzü ve nedenini okuyun.",
+      "tags": [
+        "ay",
+        "uzay",
+        "apollo 11",
+        "gelgit",
+        "nasa"
+      ],
+      "image_name": "ay-dunyadan-uzaklasiyor",
+      "image_alt": "Dünya'dan Ay'daki küçük bir aynaya uzanan ince yeşil lazer ışını",
+      "image_caption": "Ay'a lazerle mesafe ölçümü. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Tırnağınız bir yılda ne kadar uzuyorsa, Ay da bizden aşağı yukarı o kadar uzaklaşıyor: yaklaşık 3,8 santimetre. Bunu tahmin etmiyoruz, ölçüyoruz.",
+        {
+          "h": "Ay'da bırakılan aynalar"
+        },
+        "Apollo 11 ekibi 1969'da Ay yüzeyine küçük bir yansıtıcı panel bıraktı. Apollo 14 ve 15 de aynısını yaptı. Bilim insanları o günden beri bu panellere Dünya'dan lazer gönderiyor. Işık gidip yaklaşık 2,5 saniyede geri dönüyor. Geçen süre, aradaki mesafeyi çok hassas biçimde veriyor.",
+        {
+          "h": "Ay'ı kim itiyor?"
+        },
+        "Sorumlusu gelgitler. Ay'ın çekimi okyanuslarda bir kabarma oluşturur. Dünya kendi ekseninde Ay'ın dolanmasından daha hızlı döndüğü için bu kabarma Ay'ın biraz önüne geçer. Öne kayan kütle Ay'ı ileri doğru çeker, Ay enerji kazanır ve yörüngesi genişler. Bedelini Dünya öder: Dönüşü çok yavaş da olsa frenlenir, günler uzar.",
+        "Ay'ın ortalama uzaklığı 385 bin kilometre. 1969'dan bugüne araya eklenen mesafe ise ancak 2 metre kadar. Yani gökyüzünde bir fark görmemiz için bizim ömrümüz yetmez.",
+        "Siz Ay'a bir şey bırakacak olsanız ne bırakırdınız?"
+      ],
+      "sources": [
+        "NASA/JPL: The Apollo Experiment That Keeps on Giving | https://www.jpl.nasa.gov/news/the-apollo-experiment-that-keeps-on-giving/",
+        "NASA: Laser Beams Reflected Between Earth and Moon | https://www.nasa.gov/solar-system/laser-beams-reflected-between-earth-and-moon-boost-science/",
+        "NIST: To the Moon and Back in 2.5 Seconds | https://www.nist.gov/history/moon-and-back-25-seconds"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0002-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T151219Z&X-Amz-Expires=53039&X-Amz-Signature=a9c4cf639dd4a877b382ba8f0d3abc7e7469a7635bc3c727d362808357bb4254&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A56%3A18%20GMT"
+    },
+    {
+      "title": "Ahtapotun Neden Üç Kalbi ve Mavi Kanı Var?",
+      "channel": "Bilim",
+      "meta_description": "Ahtapotun üç kalbi, mavi kanı ve kollarına yayılmış bir sinir sistemi var. Peki neden? Dokuz beyin iddiasının aslıyla birlikte kısa açıklaması.",
+      "tags": [
+        "ahtapot",
+        "deniz canlıları",
+        "biyoloji",
+        "hayvanlar",
+        "okyanus"
+      ],
+      "image_name": "ahtapot-uc-kalp-mavi-kan",
+      "image_alt": "Mercan resifinde kollarını açmış turuncu bir ahtapot",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Üç kalp, mavi kan ve kendi başına iş görebilen sekiz kol. Ahtapot uzaydan gelmiş gibi duruyor, ama her tuhaflığının sağlam bir nedeni var.",
+        {
+          "h": "Kanı neden mavi?"
+        },
+        "Bizim kanımızda oksijeni demir içeren hemoglobin taşır, kana kırmızı rengini de o verir. Ahtapotta bu işi bakır içeren hemosiyanin yapar ve kan mavi görünür. Hemosiyanin, soğuk ve oksijeni az sularda işini iyi yapar.",
+        {
+          "h": "Üç kalp ne işe yarıyor?"
+        },
+        "İki kalp kanı solungaçlara pompalar. Üçüncü ve en büyük kalp, oksijeni almış kanı vücudun geri kalanına gönderir. Bizim kalbimizin sağ ve sol yarısının yaptığı iş bölümünü, ahtapot ayrı kalplerle çözmüş.",
+        {
+          "h": "Dokuz beyin meselesi"
+        },
+        "\"Ahtapotun dokuz beyni var\" sözü biraz abartılı. Tek bir merkezî beyni ve her kolunda güçlü bir sinir merkezi bulunur. Yaklaşık 500 milyon sinir hücresinin üçte ikisi kollarındadır. Bu sayede bir kol, beyinden ayrıntılı komut beklemeden dokunduğunu tanıyıp tepki verebilir.",
+        "Kollarınız sizden bağımsız karar verebilseydi, ilk ne yaparlardı?"
+      ],
+      "sources": [
+        "Smithsonian Magazine | https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/",
+        "Live Science | https://www.livescience.com/how-many-hearts-does-an-octopus-have",
+        "Shedd Aquarium | https://www.sheddaquarium.org/stories/eight-strange-and-wonderful-facts-about-octopuses"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0003-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T195423Z&X-Amz-Expires=35737&X-Amz-Signature=bb8f5b7c86d08aaafee35d3d4705063a8ac1beec42fb970935b8b72f965d8ee8&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A50%3A00%20GMT"
+    },
+    {
+      "title": "İstanbul'un 573 Metrelik Tüneli: Dünyanın En Eski İkinci Yeraltı Hattı",
+      "channel": "Ulaşım",
+      "meta_description": "1875'te açılan Karaköy-Beyoğlu Tüneli, Londra'dan sonra dünyanın en eski yeraltı toplu taşıma hattı. Bir yokuş yüzünden nasıl doğduğunu okuyun.",
+      "tags": [
+        "istanbul",
+        "tünel",
+        "metro",
+        "beyoğlu",
+        "ulaşım tarihi"
+      ],
+      "image_name": "karakoy-beyoglu-tunel-1875",
+      "image_alt": "Gaz lambalarıyla aydınlanan tuğla tünelde eğimli raydaki ahşap vagon",
+      "image_caption": "19. yüzyıl yeraltı hattı. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Karaköy ile Beyoğlu arasında yaklaşık 90 saniye süren kısacık bir yolculuk var. O yolculuk 1875'ten beri yapılıyor.",
+        {
+          "h": "Her şey bir yokuşla başladı"
+        },
+        "19. yüzyılda Galata ticaretin, Pera ise elçiliklerin ve eğlence hayatının merkeziydi. Aralarında dik bir yokuş vardı ve her gün binlerce kişi bu yokuşu yürüyordu. Fransız mühendis Eugène-Henri Gavand, iki semti yer altından bağlama fikriyle Sultan Abdülaziz'in huzuruna çıktı ve 1869'da yapım imtiyazını aldı.",
+        {
+          "h": "17 Ocak 1875"
+        },
+        "Hat 17 Ocak 1875'te törenle açıldı. Londra Metrosu yalnızca 12 yıl önce, 1863'te hizmete girmişti. Tünel bu yüzden dünyanın en eski ikinci yeraltı toplu taşıma hattı sayılıyor.",
+        "Teknik olarak klasik bir metro değil, füniküler: Vagonlar eğimli hatta kabloyla çekiliyor. Uzunluğu 573 metre, iki ucu arasındaki yükseklik farkı 60 metre kadar ve arada hiç durak yok.",
+        "Tünel'e en son ne zaman bindiniz?"
+      ],
+      "sources": [
+        "İETT: Tünel | https://iett.istanbul/icerik/Tunnel",
+        "TÜBİTAK Bilim Çocuk | https://bilimcocuk.tubitak.gov.tr/wp-content/uploads/sites/157/2025/09/bd58f612-7d41-4db2-9573-5ce7f1eb0561.pdf",
+        "Tünel tarihçe levhası (HMDB) | https://www.hmdb.org/m.asp?m=84829"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0004-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T032537Z&X-Amz-Expires=8617&X-Amz-Signature=6cdc96f3666c2b8a46ede553d4c01b49743132133928cc524fa88ccd4926854d&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A49%3A14%20GMT"
+    },
+    {
+      "title": "Orhun Yazıtları'nı Kim, Nasıl Okudu?",
+      "channel": "Türk Tarihi",
+      "meta_description": "Orhun Yazıtları yüzyıllarca okunamadı. Danimarkalı dilbilimci Vilhelm Thomsen'in 1893'te bu yazıyı nasıl çözdüğünün kısa hikâyesi.",
+      "tags": [
+        "orhun yazıtları",
+        "göktürkler",
+        "bilge kağan",
+        "kül tigin",
+        "türk dili"
+      ],
+      "image_name": "orhun-yazitlari-bengu-tas",
+      "image_alt": "Gün doğumunda bozkırda tek başına duran uzun gri dikilitaş",
+      "image_caption": "Bozkırda bir bengü taş. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Göktürkler sözlerini taşa kazıdı, çünkü sonsuza kadar kalsın istediler. Bu taşlara \"bengü taş\" dediler. Ama bir noktada o yazıyı okuyabilen kimse kalmadı.",
+        {
+          "h": "Üç büyük anıt"
+        },
+        "Kül Tigin Yazıtı 732'de, Bilge Kağan Yazıtı 735'te dikildi. Vezir Tonyukuk'un yazıtı ise onlardan biraz daha eski. Kül Tigin Yazıtı'nda Bilge Kağan, kaybettiği kardeşini anlatır ve milletine seslenir. Metinleri taşa geçiren kişi, yeğenleri Yolluğ Tigin'dir.",
+        {
+          "h": "Şifreyi çözen dilbilimci"
+        },
+        "Anıtlar 1889'da Moğolistan'daki Orhun Vadisi'nde bilim dünyasının dikkatini çekti. Danimarkalı dilbilimci Vilhelm Thomsen işaretlerin ne sıklıkla geçtiğini ve yan yana nasıl dizildiğini inceledi. Önce \"Kül Tigin\" adını, ardından \"Türk\" kelimesini okudu. Gerisi çorap söküğü gibi geldi.",
+        "Thomsen çözümünü 15 Aralık 1893'te Danimarka Kraliyet Bilimler Akademisi'nde duyurdu. Böylece Türkçenin bilinen en eski uzun metinleri yeniden konuşmaya başladı.",
+        "Bugün taşa tek bir cümle kazıma hakkınız olsa ne yazardınız?"
+      ],
+      "sources": [
+        "DergiPark: Orhun Yazıtları üzerine | https://dergipark.org.tr/en/download/article-file/1177710",
+        "DergiPark: Bilge Tunyukuk ve Orhon Yazıtları | https://dergipark.org.tr/en/download/article-file/1730250",
+        "Danimarka Ulusal Ansiklopedisi | https://lex.dk/Orkhonindskrifterne"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0005-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T101023Z&X-Amz-Expires=72139&X-Amz-Signature=badb66bd70b5c2717621c8df30913342f87c56e61d42b4f21348df0dd1a1f1ca&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A12%3A42%20GMT"
+    },
+    {
+      "title": "Derinkuyu: Evin Duvarının Arkasından Çıkan Yeraltı Şehri",
+      "channel": "Gezi",
+      "meta_description": "Nevşehir'deki Derinkuyu Yeraltı Şehri 85 metre derine iniyor. 1963'te nasıl bulunduğunu, içinde neler olduğunu ve gezi ipuçlarını okuyun.",
+      "tags": [
+        "derinkuyu",
+        "kapadokya",
+        "nevşehir",
+        "yeraltı şehri",
+        "gezi"
+      ],
+      "image_name": "derinkuyu-yeralti-sehri",
+      "image_alt": "Tüf kayaya oyulmuş koridorda yuvarlak taş kapı ve lamba ışığı",
+      "image_caption": "Kapadokya'da yeraltı şehri. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "1963'te Nevşehir'in Derinkuyu ilçesinde bir ev sahibi tadilat sırasında duvarını yıktı. Arkasından bir geçit, geçidin ucundan da koca bir şehir çıktı.",
+        {
+          "h": "85 metre derinde hayat"
+        },
+        "Derinkuyu Yeraltı Şehri yaklaşık 85 metre derine iniyor ve 18 kata yayıldığı belirtiliyor. Aynı anda 20 bin kişiyi barındırabildiği tahmin ediliyor. İçinde ahırlar, mutfaklar, depolar ve ibadet yerleri var. 55 metrelik büyük bir baca hem havalandırma hem su kuyusu olarak kullanılmış.",
+        {
+          "h": "İçeriden kapanan taş kapılar"
+        },
+        "Katlar arasındaki geçitler, içeriden yuvarlanan ağır taşlarla kapatılabiliyordu. Bölgenin yumuşak tüf kayası oyulmaya elverişliydi. Halk tehlike anında yer altına çekiliyor, tehlike geçince yukarı çıkıyordu.",
+        {
+          "h": "Gidecekler için"
+        },
+        "Şehir 1969'dan beri ziyarete açık, ama yalnızca bir bölümü gezilebiliyor. Koridorlar dar ve alçak. Kapalı alandan rahatsız oluyorsanız bunu hesaba katın, yanınıza ince bir ceket alın. Açılış saatlerini gitmeden önce resmî kaynaktan kontrol edin.",
+        "Siz yerin 85 metre altında bir gece kalır mıydınız?"
+      ],
+      "sources": [
+        "Engineers Ireland | https://www.engineersireland.ie/Engineers-Journal/Civil/worlds-largest-underground-city-at-derinkuyu-shows-off-genius-of-ancient-urban-planning",
+        "Cumhuriyet | https://www.cumhuriyet.com.tr/turkiye/kapadokyadaki-dunyanin-en-buyuk-yeralti-sehri-derinkuyu-nasil-dahiyane-bir-sekilde-insa-edildi-1969261",
+        "Vikipedi (İngilizce) | https://en.wikipedia.org/wiki/Derinkuyu_underground_city"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0006-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T090204Z&X-Amz-Expires=76697&X-Amz-Signature=5252fc339c87146dea2ce00940f42810a9af4749ff829218c1c408417ae4e1cc&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A20%3A21%20GMT"
+    },
+    {
+      "title": "Venüs'te Bir Gün, Bir Yıldan Neden Daha Uzun?",
+      "channel": "Uzay",
+      "channel_description": "Gezegenler, yıldızlar, uzay görevleri ve evren hakkında anlaşılır yazılar.",
+      "meta_description": "Venüs kendi çevresinde 243, Güneş'in çevresinde 225 günde dönüyor. Üstelik Merkür'den sıcak. Bu tuhaf gezegenin kısa açıklaması.",
+      "tags": [
+        "venüs",
+        "gezegenler",
+        "güneş sistemi",
+        "sera etkisi",
+        "nasa"
+      ],
+      "image_name": "venus-gun-yildan-uzun",
+      "image_alt": "Kalın sarı turuncu bulutlarla kaplı Venüs ve uzakta Güneş",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Venüs'te doğum gününüzü kutlayıp yatsanız, gezegen kendi ekseninde bir tur bile atmadan yeni doğum gününüz gelirdi.",
+        {
+          "h": "Yavaş ve ters dönen gezegen"
+        },
+        "Venüs kendi ekseninde bir turu 243 Dünya gününde tamamlıyor. Güneş'in çevresindeki turu ise 225 gün sürüyor. Yani dönüş süresi yılından uzun. Bir de ters yönde dönüyor: Orada Güneş batıdan doğar. Bu ters dönüş yüzünden iki gün doğumu arası yaklaşık 117 Dünya günüdür.",
+        {
+          "h": "Merkür'den daha sıcak"
+        },
+        "Merkür Güneş'e daha yakın, ama en sıcak gezegen Venüs. Ortalama yüzey sıcaklığı 460 derecenin üzerinde, yani kurşunu eritecek kadar. Nedeni, karbondioksitten oluşan kalın atmosfer. Isı içeri giriyor ama kolay kolay çıkamıyor. Merkür'ün ise ısıyı tutacak doğru dürüst bir atmosferi yok.",
+        "Bilim insanları Venüs'ün bir zamanlar Dünya'ya daha çok benzemiş olabileceğini düşünüyor. Bu yüzden Venüs, sera etkisinin kontrolden çıktığında neler yapabileceğini gösteren bir örnek.",
+        "Bir gezegeni ziyaret etme şansınız olsa hangisini seçerdiniz?"
+      ],
+      "sources": [
+        "NASA: Venus Facts | https://science.nasa.gov/venus/venus-facts/",
+        "Royal Museums Greenwich | https://www.rmg.co.uk/explore/interesting-facts-about-venus",
+        "National Geographic | https://www.nationalgeographic.com/science/article/venus-1"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0007-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T052009Z&X-Amz-Expires=87681&X-Amz-Signature=9e99e2a649739e0c38f15a4caef242e3fd7dfee6ff0a424e57d10c816dbb72d9&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2005%3A41%3A30%20GMT"
+    },
+    {
+      "title": "Antikythera Düzeneği: 2000 Yıllık Bilgisayar",
+      "channel": "Tarih",
+      "meta_description": "1901'de bir batıktan çıkan bronz dişliler, tutulmaları hesaplayan 2000 yıllık bir makineye aitti. Antikythera düzeneğinin hikâyesi.",
+      "tags": [
+        "antikythera",
+        "antik yunan",
+        "arkeoloji",
+        "astronomi",
+        "icatlar"
+      ],
+      "image_name": "antikythera-duzenegi-bronz-disliler",
+      "image_alt": "Yeşil paslı, iç içe geçmiş antik bronz dişliler",
+      "image_caption": "Antik dişli düzeneği. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Sünger avcıları 1900'de Yunan adası Antikythera açıklarında bir batık buldu. Heykellerin arasında paslı, şekilsiz bir bronz parçası da vardı. İlk bakışta kimse ona önem vermedi.",
+        {
+          "h": "Pasın altındaki makine"
+        },
+        "Parçanın içinden dişliler çıktı. Yıllar süren röntgen çalışmaları, bunun 30'dan fazla dişliyle çalışan bir hesap makinesi olduğunu gösterdi. Kolu çevirince Güneş'in ve Ay'ın konumu görülüyor, tutulmalar önceden hesaplanıyordu. Olimpiyat gibi oyunların takvimini bile takip ediyordu.",
+        {
+          "h": "Neden bu kadar şaşırtıcı?"
+        },
+        "Yaklaşık 2000 yaşındaki bu düzeneğin karmaşıklığına yaklaşan başka bir dişli sistemi, bildiğimiz kadarıyla 14. yüzyıla kadar ortaya çıkmadı. Bugün \"bilinen en eski analog bilgisayar\" olarak anılıyor.",
+        "Kimin yaptığı hâlâ bilinmiyor. Belki tek örnekti, belki de benzerleri eritilip başka eşyalara dönüştü. Özgün parçalar Atina'daki Ulusal Arkeoloji Müzesi'nde.",
+        "Sizce denizlerin altında buna benzer daha kaç sürpriz bekliyor?"
+      ],
+      "sources": [
+        "Computer History Museum | https://www.computerhistory.org/revolution/calculators/1/42",
+        "Guinness World Records | https://www.guinnessworldrecords.com/world-records/oldest-analog-computer-",
+        "Communications of the ACM | https://cacm.acm.org/research/the-antikythera-mechanism"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0008-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T084921Z&X-Amz-Expires=77594&X-Amz-Signature=b4bd670aa7f8ca6b36666c6cb0ade5c2f19e0ab01276e94bb8150bb98a0950ff&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A22%3A35%20GMT"
+    },
+    {
+      "title": "Bal Neden Bozulmaz?",
+      "channel": "Bilim",
+      "meta_description": "Kapağı kapalı bal yıllarca bozulmadan durabiliyor. Az su, asit ve arıların enzimi bunu nasıl sağlıyor? Mısır mezarı efsanesinin aslı da burada.",
+      "tags": [
+        "bal",
+        "arılar",
+        "gıda",
+        "kimya",
+        "merak edilenler"
+      ],
+      "image_name": "bal-neden-bozulmaz",
+      "image_alt": "Ahşap kaşıktan eski bir toprak küpe akan altın renkli bal ve petek",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Dolabın arkasında unuttuğunuz bal büyük ihtimalle hâlâ yenebilir durumda. Peki süt birkaç günde bozulurken bal nasıl dayanıyor?",
+        {
+          "h": "Mikroplar susuz kalıyor"
+        },
+        "Balın yaklaşık yüzde 80'i şeker, yüzde 17-18'i sudur. O az miktardaki su da şekere sıkıca bağlıdır. Balın içine düşen bakteri, kullanacak su bulamadığı için çoğalamaz.",
+        {
+          "h": "Asit ve arıların katkısı"
+        },
+        "Bal aynı zamanda asitlidir, pH değeri 3 ile 4,5 arasındadır. Arıların nektara kattığı bir enzim de az miktarda hidrojen peroksit oluşturur. Üçü bir araya gelince bal, mikroplar için yaşanmaz bir yere dönüşür.",
+        {
+          "h": "Mısır mezarındaki bal efsanesi"
+        },
+        "Mezarlarda binlerce yıllık bal bulunduğu ve hâlâ yenebildiği sık anlatılır. Bal kalıntıları gerçek, ama birinin tadına bakıp beğendiğine dair güvenilir bir kayıt yok.",
+        "Bir uyarı: Kapağı açık kalan bal havadan nem çeker ve ekşiyebilir. Ayrıca 1 yaşından küçük bebeklere bal verilmez, çünkü içinde bebekler için tehlikeli bakteri sporları bulunabilir. Şekerlenen bal ise bozulmuş değildir.",
+        "Sizin favori balınız hangisi: çiçek, çam, kestane?"
+      ],
+      "sources": [
+        "Smithsonian Magazine | https://www.smithsonianmag.com/science-nature/the-science-behind-honeys-eternal-shelf-life-1218690/",
+        "Washington State University | https://askdruniverse.wsu.edu/2022/10/07/honey-last-forever/",
+        "Discover Magazine | https://www.discovermagazine.com/honeys-eternal-shelf-life-explained-42762"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0009-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T120327Z&X-Amz-Expires=65054&X-Amz-Signature=53aa1bd17f01c50e1770ac1cce89ea1b947c58ac5c3909439ef2b3b2e7f5a7fb&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A07%3A41%20GMT"
+    },
+    {
+      "title": "Salda Gölü Neden Mars'a Benzetiliyor?",
+      "channel": "Gezi",
+      "meta_description": "Burdur'daki Salda Gölü, NASA'nın Mars'ta incelediği Jezero Krateri'yle benzer mineraller taşıyor. Bu benzerliğin nedeni ve gezi notları.",
+      "tags": [
+        "salda gölü",
+        "burdur",
+        "mars",
+        "nasa",
+        "göller"
+      ],
+      "image_name": "salda-golu-mars-benzerligi",
+      "image_alt": "Beyaz mineralli kıyıları ve çamlı tepeleriyle turkuaz bir göl",
+      "image_caption": "Salda'dan esinlenen manzara. Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Burdur'da, bembeyaz kıyısı ve turkuaz suyuyla tanınan bir göl var. Bilim insanları ona bakınca milyonlarca kilometre ötedeki bir krateri görüyor.",
+        {
+          "h": "Mars'taki kardeşi: Jezero"
+        },
+        "NASA'nın Perseverance aracı 18 Şubat 2021'de Mars'taki Jezero Krateri'ne indi. Araştırmacılar bu 45 kilometrelik kraterde bir zamanlar göl bulunduğunu düşünüyor. Kraterdeki karbonat mineralleri ve delta yapıları, Salda'dakilere benziyor. NASA, Salda'yı bu iki özelliği birlikte taşıyan, Dünya'da bilinen tek göl olarak tanımlıyor.",
+        {
+          "h": "Beyaz kıyının sırrı"
+        },
+        "Kıyıdaki beyazlık sıradan kum değil, hidromanyezit adlı bir mineral. Bu birikimin bir kısmı mikropların katkısıyla oluşan kayaların aşınmasından geliyor. Araştırmacıları heyecanlandıran da bu: Mars'ta benzer kayalar varsa, eski yaşamın izini taşıyor olabilirler.",
+        {
+          "h": "Gidecekler için"
+        },
+        "Beyaz alanlar çok hassas ve yenilenmesi uzun sürüyor. Yanınızda kum ya da taş götürmeyin, çamur banyosu yapmayın. Yüzmeye kapalı bölümleri ve güncel koruma kurallarını gitmeden önce kontrol edin.",
+        "Salda'yı gördünüz mü, yoksa listenizde mi?"
+      ],
+      "sources": [
+        "NASA: Jez Like Mars | https://science.nasa.gov/earth/earth-observatory/jez-like-mars-147041/",
+        "TÜBİTAK Bilim ve Teknik | https://bilimteknik.tubitak.gov.tr/system/files/makale/haberler_salda.pdf",
+        "TMMOB Jeoloji Mühendisleri Odası | https://www.jmo.org.tr/resimler/ekler/d10f037a4fd66ee_ek.pdf"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0010-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T054232Z&X-Amz-Expires=88624&X-Amz-Signature=b1196fcc9955b3b1bf1b96daaefb77112df942e15c3d162fb7008b77b21ef669&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A19%3A36%20GMT"
+    },
+    {
+      "title": "İlk Bilgisayar Böceği Gerçekten Bir Böcekti",
+      "channel": "Teknoloji",
+      "channel_description": "Bilgisayarlar, icatlar, yazılım ve teknolojinin hikâyeleri.",
+      "meta_description": "9 Eylül 1947'de Harvard'daki Mark II bilgisayarını bozan şey bir güveydi. Yazılımdaki bug kelimesinin gerçek hikâyesi ve bilinen yanlışı.",
+      "tags": [
+        "bug",
+        "bilgisayar tarihi",
+        "grace hopper",
+        "yazılım",
+        "harvard"
+      ],
+      "image_name": "ilk-bilgisayar-bocegi-guve-1947",
+      "image_alt": "1940'lardan kalma bilgisayarın röleleri üzerinde duran kahverengi güve",
+      "image_caption": "Temsili görsel, yapay zekâ ile üretildi.",
+      "body": [
+        "Yazılımcılar hatalara \"bug\", yani böcek der. 9 Eylül 1947'de bu söz birebir gerçek oldu.",
+        {
+          "h": "70 numaralı röle"
+        },
+        "Harvard Üniversitesi'ndeki Mark II bilgisayarı sürekli hata veriyordu. Oda büyüklüğündeki makineyi açan ekip, rölelerden birinin arasına sıkışmış bir güve buldu. Böceği kayıt defterine bantladılar ve altına, bulunan ilk gerçek \"bug\"ın bu olduğunu not ettiler. O sayfa bugün ABD'deki Smithsonian koleksiyonunda.",
+        {
+          "h": "Sık yapılan yanlış"
+        },
+        "Hikâye genellikle \"Bug kelimesini Grace Hopper buldu\" diye anlatılır. Hopper ekipteydi ve olayı meşhur eden kişi oydu, ama güveyi bulan muhtemelen o değildi. Kelime de yeni değildi. Mühendisler arızalara 19. yüzyıldan beri \"bug\" diyordu. Nottaki \"ilk gerçek\" ifadesinin esprisi de buradan geliyor.",
+        "Bugün hata ayıklamaya \"debugging\" deniyor, yani kelimenin tam anlamıyla böcek ayıklamak.",
+        "Sizin karşılaştığınız en tuhaf bilgisayar hatası neydi?"
+      ],
+      "sources": [
+        "Smithsonian: Log Book With Computer Bug | https://www.si.edu/object/log-book-computer-bug:nmah_334663",
+        "National Geographic | https://education.nationalgeographic.org/resource/worlds-first-computer-bug",
+        "Computer History Museum | https://www.computerhistory.org/tdih/September/9/"
+      ],
+      "image_url": "https://export-download.canva.com/9t-Jk/DAHfLA9t-Jk/-1/0/0011-7b1b68c64f394fef9b96c7fb28666bf1.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQYCGKMUHUDZHV36Y%2F20261229%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T231156Z&X-Amz-Expires=25345&X-Amz-Signature=c8c24d06df9311cec21002cc168ba7a0bf657cce6791081a7689f041293a8874&X-Amz-SignedHeaders=host%3Bx-amz-expected-bucket-owner&response-expires=Wed%2C%2030%20Dec%202026%2006%3A14%3A21%20GMT"
+    }
+  ]
+}

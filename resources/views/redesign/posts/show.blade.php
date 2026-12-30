@@ -367,6 +367,10 @@
             @include('posts._quoted-post', ['source' => $post->visibleQuotedPost()])
         @endif
 
+        @if ($post->ai_generated)
+            <p><small>Bu içerik yapay zekâ ile hazırlanmıştır.</small></p>
+        @endif
+
         @php $references = $post->bibliography($rssItem?->link); @endphp
         @if ($references)
             <section class="r6-kaynaklar" aria-labelledby="r6-kaynaklar-baslik">
