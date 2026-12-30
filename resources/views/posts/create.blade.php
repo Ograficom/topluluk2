@@ -695,11 +695,10 @@
                                 <div class="ografi-photo360-actions">
                                     <button type="button" data-photo360-import>360° fotoğraf yükle</button>
                                     <input type="file" accept="image/jpeg,image/png,image/webp" data-photo360-picker hidden>
-                                    <button type="button" data-gallery-link-toggle aria-expanded="false">Bağlantıdan ekle</button>
+                                    <button type="button" data-gallery-link-toggle aria-haspopup="dialog" aria-expanded="false">Bağlantıdan ekle</button>
                                 </div>
                                 <input type="file" data-gallery-picker accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden aria-label="Görsel seç">
                              </div>
-                             <input type="url" class="form-control" data-gallery-link data-url="{{ route('posts.remote-image') }}" maxlength="4096" placeholder="https://… görsel bağlantısı, ardından Enter" aria-label="Görsel bağlantısı" autocomplete="off" hidden>
                              <p data-gallery-error role="alert" hidden></p>
                              <div class="post-gallery-grid" data-gallery-grid role="group" aria-label="Gönderiye eklenecek görseller" hidden></div>
                              <div class="post-gallery-actions" data-gallery-actions hidden>
@@ -708,6 +707,20 @@
                              </div>
                         </div>
                     </div>
+        <div class="post-tags-modal" data-gallery-link-modal hidden>
+            <div class="post-tags-dialog" role="dialog" aria-modal="true" aria-labelledby="post-link-title">
+                <button type="button" class="post-tags-back" data-gallery-link-close aria-label="Geri dön">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <h2 id="post-link-title">Bağlantıdan ekle</h2>
+                <div class="post-tags-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                    <input id="post-link-input" type="url" inputmode="url" data-gallery-link data-url="{{ route('posts.remote-image') }}" maxlength="4096" enterkeyhint="done" placeholder="Görsel bağlantısını girin" aria-label="Görsel bağlantısı" autocomplete="off">
+                    <button type="button" class="post-link-add" data-gallery-link-add disabled>Ekle</button>
+                </div>
+                <p class="post-tag-suggestions-status" data-gallery-link-status role="alert" hidden></p>
+            </div>
+        </div>
         <div class="post-widget-modal" data-widget-modal hidden>
             <div class="post-widget-dialog" role="dialog" aria-modal="true" aria-labelledby="post-widget-title">
                 <button type="button" class="post-widget-back" data-widget-close aria-label="Geri dön">
@@ -2421,20 +2434,28 @@
             addGalleryCandidates(Array.from(galleryPicker.files || []));
             galleryPicker.value = '';
         });
-        const galleryLink = galleryModal?.querySelector('[data-gallery-link]');
+        // Bağlantıdan ekle: Etiketler gibi ayrı pencere; Görseller penceresinin üstünde açılır, görsel gelince kapanır.
+        const linkModal = composerOverlay?.querySelector('[data-gallery-link-modal]') || document.querySelector('[data-gallery-link-modal]');
+        const galleryLink = linkModal?.querySelector('[data-gallery-link]');
+        const galleryLinkAdd = linkModal?.querySelector('[data-gallery-link-add]');
         const galleryLinkToggle = galleryModal?.querySelector('[data-gallery-link-toggle]');
-        galleryLinkToggle?.addEventListener('click', () => {
-            galleryLink.hidden = !galleryLink.hidden;
-            galleryLinkToggle.setAttribute('aria-expanded', String(!galleryLink.hidden));
-            if (!galleryLink.hidden) galleryLink.focus({ preventScroll: true });
-        });
-        galleryLink?.addEventListener('keydown', async event => {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
+        const linkStatus = message => {
+            const status = linkModal.querySelector('[data-gallery-link-status]');
+            status.textContent = message;
+            status.hidden = !message;
+        };
+        const closeGalleryLink = () => {
+            if (!linkModal || linkModal.hidden) return false;
+            linkModal.hidden = true;
+            galleryLinkToggle?.setAttribute('aria-expanded', 'false');
+            if (!galleryModal.hidden) galleryLinkToggle?.focus({ preventScroll: true });
+            return true;
+        };
+        const addGalleryLink = async () => {
             const url = galleryLink.value.trim();
             if (!url || galleryLink.disabled) return;
-            galleryLink.disabled = true;
-            showGalleryError('');
+            galleryLink.disabled = galleryLinkAdd.disabled = true;
+            linkStatus('Görsel alınıyor…');
             try {
                 const response = await fetch(galleryLink.dataset.url, {
                     method: 'POST',
@@ -2447,13 +2468,36 @@
                 }
                 const blob = await response.blob();
                 const ext = { 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' }[blob.type] || 'jpg';
-                if (galleryModal.hidden) return;
+                if (galleryModal.hidden || linkModal.hidden) return;
                 addGalleryCandidates([new File([blob], 'gorsel-' + Date.now() + '.' + ext, { type: blob.type })]);
                 galleryLink.value = '';
+                closeGalleryLink();
             } catch (error) {
-                showGalleryError(error.message);
-            } finally { galleryLink.disabled = false; }
+                linkStatus(error.message);
+            } finally {
+                galleryLink.disabled = false;
+                galleryLinkAdd.disabled = !galleryLink.value.trim();
+                if (!linkModal.hidden) galleryLink.focus({ preventScroll: true });
+            }
+        };
+        galleryLinkToggle?.addEventListener('click', () => {
+            if (!linkModal) return;
+            // Dönüştürülmüş üst öğeler sabit konumu kaydırmasın diye pencere body'ye taşınır.
+            if (linkModal.parentNode !== document.body) document.body.append(linkModal);
+            linkStatus('');
+            linkModal.hidden = false;
+            galleryLinkToggle.setAttribute('aria-expanded', 'true');
+            galleryLink.focus({ preventScroll: true });
         });
+        galleryLink?.addEventListener('input', () => { galleryLinkAdd.disabled = !galleryLink.value.trim(); linkStatus(''); });
+        galleryLink?.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || event.isComposing) return;
+            event.preventDefault();
+            addGalleryLink();
+        });
+        galleryLinkAdd?.addEventListener('click', addGalleryLink);
+        linkModal?.querySelector('[data-gallery-link-close]').addEventListener('click', closeGalleryLink);
+        linkModal?.addEventListener('click', event => { if (event.target === linkModal) closeGalleryLink(); });
         galleryApply?.addEventListener('click', () => {
             if (setAttachedFiles(stagedGallery.filter(entry => entry.selected).map(entry => entry.file))) {
                 closeGallery();
@@ -2464,11 +2508,13 @@
             if (event.key === 'Escape' && galleryModal?.isConnected && !galleryModal.hidden) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
+                if (closeGalleryLink()) return;
                 closeGallery();
             }
         }, { capture: true, signal: galleryAbort.signal });
         composerForm?.addEventListener('ografi:composer-close', () => {
             galleryAbort.abort();
+            linkModal?.remove();
             for (const url of galleryUrls.values()) URL.revokeObjectURL(url);
             galleryUrls.clear();
         }, { once: true });
