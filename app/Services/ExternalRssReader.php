@@ -204,7 +204,7 @@ class ExternalRssReader
             ->filter(fn ($tag) => is_string($tag) && trim($tag) !== '')
             ->map(fn ($tag) => mb_substr(trim(ltrim($tag, '#')), 0, 100))
             ->unique(fn ($tag) => mb_strtolower($tag))
-            ->take(20)
+            ->take(Post::MAX_TAGS)
             ->values()
             ->all();
 
@@ -289,7 +289,7 @@ class ExternalRssReader
             ->filter(fn ($tag) => is_string($tag) && trim($tag) !== '')
             ->map(fn ($tag) => mb_substr(trim(ltrim($tag, '#')), 0, 100))
             ->unique(fn ($tag) => mb_strtolower($tag))
-            ->take(20)
+            ->take(Post::MAX_TAGS)
             ->values()
             ->all();
         $imageUrls = collect($item->image_urls ?? [])
@@ -551,7 +551,7 @@ class ExternalRssReader
             ->filter()
             ->map(fn ($tag) => mb_substr(ltrim($tag, '#'), 0, 100))
             ->unique(fn ($tag) => mb_strtolower($tag))
-            ->take(20)
+            ->take(Post::MAX_TAGS)
             ->values()
             ->all();
 

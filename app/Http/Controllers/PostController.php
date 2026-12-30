@@ -237,6 +237,7 @@ class PostController extends Controller
             ...$this->communityRules(),
             ...app(\App\Services\PostPollService::class)->rules(),
         ], $this->postUploadMessages());
+        $this->ensureTagLimit($validated['tags'] ?? '');
         $publication = $quoteSource ? ['mode' => 'now', 'at' => null] : $this->resolvePublication($request, $validated);
         $communityAttributes = $quoteSource ? [] : $this->communityAttributes($request, $validated, $request->user(), null);
         $collaboration = app(\App\Services\PostCollaboration::class);
@@ -383,6 +384,7 @@ class PostController extends Controller
             ...$this->communityRules(),
             ...app(\App\Services\PostPollService::class)->rules(),
         ], $this->postUploadMessages());
+        $this->ensureTagLimit($validated['tags'] ?? '', $post);
         // Taslak ve zamanlanmış yazının yayın zamanını yalnız yazarı değiştirir; yayındaki yazı geri alınmaz.
         $wasPending = $post->isPendingPublication();
         $publication = $wasPending && (int) $post->user_id === (int) $request->user()->id && $request->has('publish_mode')
@@ -1068,6 +1070,17 @@ class PostController extends Controller
         if (! $referenced && ! Storage::disk('public')->delete($path)) {
             report(new \RuntimeException('Removed post image could not be deleted: '.$path));
         }
+    }
+
+    /** Gönderi başına etiket sınırı. Sınırdan önce yazılmış yazılar, yeni etiket eklenmedikçe eski etiketleriyle düzenlenebilir. */
+    private function ensureTagLimit(string $input, ?Post $post = null): void
+    {
+        $tags = $this->parseTags($input);
+        if (count($tags) <= Post::MAX_TAGS) return;
+        $lower = fn (array $names) => array_map(fn ($name) => mb_strtolower((string) $name), $names);
+        if ($post && array_diff($lower($tags), $lower((array) $post->tags)) === []) return;
+
+        throw \Illuminate\Validation\ValidationException::withMessages(['tags' => 'Bir gönderiye en fazla '.Post::MAX_TAGS.' etiket ekleyebilirsin.']);
     }
 
     private function parseTags(string $input): array

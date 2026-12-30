@@ -737,7 +737,7 @@
                 <button type="button" class="post-tags-back" data-tags-close aria-label="Geri dön">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
-                <h2 id="post-tags-title">Etiketler</h2>
+                <h2 id="post-tags-title">Etiketler <span data-tag-count style="margin-left:4px;font-weight:400;font-size:15px;opacity:.65">0/{{ \App\Models\Post::MAX_TAGS }}</span></h2>
                 <div class="post-tags-input-wrap">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4l-2 16M17 4l-2 16"/></svg>
                     <input type="hidden" id="post-tags-value" name="tags" form="createPostBox" value="{{ old('tags', implode(', ', $post->tags ?? [])) }}">
@@ -2628,11 +2628,15 @@
         const cleanTag = name => String(name).trim().replace(/^#+/, '').trim();
         const normalizeTag = name => cleanTag(name).toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
         const splitTags = value => String(value).split(/\s*,\s*|\s+(?=#)|[\r\n]+/u).map(cleanTag).filter(Boolean);
+        const maxTags = {{ \App\Models\Post::MAX_TAGS }}; // gönderi başına; sunucu da denetler
+        const tagLimitText = `Bir gönderiye en fazla ${maxTags} etiket ekleyebilirsin.`;
+        const tagCount = tagsModal?.querySelector('[data-tag-count]');
         let selectedTags = splitTags(tagsValue?.value || '').filter((name, index, all) =>
             all.findIndex(other => normalizeTag(other) === normalizeTag(name)) === index);
         const currentTag = () => ({ query: cleanTag(tagsInput?.value || '') });
         const syncTagValue = () => {
             if (tagsValue) tagsValue.value = selectedTags.join(', ');
+            if (tagCount) tagCount.textContent = `${selectedTags.length}/${maxTags}`;
         };
         const renderTagChips = () => {
             if (!tagsWrap || !tagsInput) return;
@@ -2685,16 +2689,24 @@
             if (!tagsInput) return true;
             const names = splitTags(name);
             const next = [...selectedTags];
+            let full = false;
             for (const tag of names) {
                 if (next.some(other => normalizeTag(other) === normalizeTag(tag))) continue;
                 if (Array.from(tag).length > 100) {
                     setTagStatus('Bir etiket en fazla 100 karakter olabilir.');
                     return false;
                 }
+                if (next.length >= maxTags) { full = true; break; }
                 next.push(tag);
             }
-            if (next.length > 20 || Array.from(next.join(', ')).length > 500) {
-                setTagStatus('En fazla 20 etiket ve toplam 500 karakter ekleyebilirsiniz.');
+            if (full && next.length === selectedTags.length) {
+                cancelTagSearch();
+                clearTagSuggestions();
+                setTagStatus(tagLimitText);
+                return false;
+            }
+            if (Array.from(next.join(', ')).length > 500) {
+                setTagStatus('Etiketler toplam en fazla 500 karakter olabilir.');
                 return false;
             }
             selectedTags = next;
@@ -2702,6 +2714,7 @@
             renderTagChips();
             cancelTagSearch();
             clearTagSuggestions();
+            if (full) setTagStatus(tagLimitText);
             if (focus) tagsInput.focus({ preventScroll: true });
             return true;
         };
@@ -2751,6 +2764,7 @@
             clearTagSuggestions();
             const query = currentTag().query;
             if (!query || !tagsInput?.dataset.suggestionsUrl || tagsModal?.hidden) return;
+            if (selectedTags.length >= maxTags) { setTagStatus(tagLimitText); return; }
             tagTimer = setTimeout(async () => {
                 const controller = new AbortController();
                 tagRequest = controller;
@@ -2842,6 +2856,7 @@
             searchTags();
         };
         const closeTagsModal = () => {
+            if (selectedTags.length >= maxTags) tagsInput.value = ''; // sınır doluysa yarım kalan yazı pencereyi kilitlemesin
             if (currentTag().query && !chooseTag(currentTag().query, false)) return;
             cancelTagSearch();
             clearTagSuggestions();

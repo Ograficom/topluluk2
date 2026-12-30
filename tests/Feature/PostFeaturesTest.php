@@ -165,6 +165,22 @@ class PostFeaturesTest extends TestCase
         $this->assertNull($second->refresh()->series_id);
     }
 
+    public function test_a_post_carries_at_most_five_tags(): void
+    {
+        $author = User::factory()->create();
+        $this->actingAs($author)->post(route('posts.store'), $this->fields(['title' => 'Çok etiketli', 'tags' => 'a1, a2, a3, a4, a5, a6']))->assertSessionHasErrors('tags');
+        $this->assertDatabaseMissing('posts', ['title' => 'Çok etiketli']);
+        $this->post(route('posts.store'), $this->fields(['title' => 'Beş etiketli', 'tags' => '#a1 #a2 #a3 #a4 #a5 #A1']))->assertSessionHasNoErrors();
+        $post = Post::query()->where('title', 'Beş etiketli')->sole();
+        $this->assertCount(5, $post->tags);
+        $this->patch(route('posts.update', $post), $this->fields(['tags' => 'a1, a2, a3, a4, a5, yeni']))->assertSessionHasErrors('tags');
+
+        // Sınırdan önce yazılmış yazı eski etiketleriyle kaydedilebilir, yenisi eklenemez.
+        $post->update(['tags' => ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']]);
+        $this->patch(route('posts.update', $post), $this->fields(['tags' => 'a1, a2, a3, a4, a5, a6, a7']))->assertSessionHasNoErrors();
+        $this->patch(route('posts.update', $post), $this->fields(['tags' => 'a1, a2, a3, a4, a5, a6, yeni']))->assertSessionHasErrors('tags');
+    }
+
     public function test_bookmark_folders_organize_and_share_saved_posts(): void
     {
         $author = User::factory()->create();

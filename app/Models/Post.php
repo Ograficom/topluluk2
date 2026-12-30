@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
 
 class Post extends Model
 {
+    /** Bir gönderide en fazla etiket sayısı. */
+    public const MAX_TAGS = 5;
+
     use HasFactory;
 
     protected static function booted(): void
