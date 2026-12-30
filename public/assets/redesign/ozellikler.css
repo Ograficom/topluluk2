@@ -217,7 +217,7 @@
 .r6-klasor-sil svg{width:16px;height:16px}
 .r6-favori{display:grid;grid-template-columns:minmax(0,1fr)}
 /* klasör seçimi karttan ayrı, üstünde kendi hapında durur */
-.r6-klasor-tasi{position:relative;display:flex;margin:4px 0 8px}
+.r6-klasor-tasi{position:relative;display:flex;justify-content:flex-end;margin:4px 0 8px}
 .r6-klasor-sec{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:260px;height:32px;padding:0 10px 0 12px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:500 14px/20px var(--font);cursor:pointer}
 .r6-klasor-sec:hover{color:var(--accent)}
 .r6-klasor-sec:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -226,7 +226,7 @@
 .r6-klasor-sec .ok{transition:transform .2s}
 .r6-klasor-sec[aria-expanded=true] .ok{transform:rotate(180deg)}
 .r6-klasor-tasi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r6-klasor-tasi .menu-k{top:calc(100% + 6px);left:0;right:auto;width:250px;max-width:100%;max-height:300px;overflow-y:auto;box-sizing:border-box;padding:6px}
+.r6-klasor-tasi .menu-k{top:calc(100% + 6px);left:auto;right:0;width:250px;max-width:100%;max-height:300px;overflow-y:auto;box-sizing:border-box;padding:6px}
 .r6-klasor-tasi .menu-k button{width:100%;border:0;background:none;text-align:left;cursor:pointer}
 .r6-klasor-tasi .menu-k button:is(:hover,:focus-visible){background:var(--chip)}
 .r6-klasor-tasi .menu-k span{flex:1;min-width:0}
