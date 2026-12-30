@@ -165,6 +165,17 @@ class PostFeaturesTest extends TestCase
         $this->assertNull($second->refresh()->series_id);
     }
 
+    public function test_ai_switch_shows_the_icon_next_to_the_time(): void
+    {
+        config(['redesign.enabled' => true]);
+        $this->actingAs(User::factory()->create())->post(route('posts.store'), $this->fields(['title' => 'Yapay zekâlı', 'ai_content_disclosure' => '1']))->assertSessionHasNoErrors();
+        $post = Post::query()->where('title', 'Yapay zekâlı')->sole();
+        $this->assertTrue($post->ai_generated);
+        $this->get(route('posts.show', $post))->assertOk()->assertSee('r6-yz', false)->assertSee('yapay zekâ verileri içerir');
+        $this->patch(route('posts.update', $post), $this->fields(['ai_content_disclosure' => '0']))->assertSessionHasNoErrors();
+        $this->get(route('posts.show', $post->fresh()))->assertOk()->assertDontSee('r6-yz', false);
+    }
+
     public function test_a_post_carries_at_most_five_tags(): void
     {
         $author = User::factory()->create();
