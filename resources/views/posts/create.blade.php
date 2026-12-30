@@ -2447,6 +2447,7 @@
         const closeGalleryLink = () => {
             if (!linkModal || linkModal.hidden) return false;
             linkModal.hidden = true;
+            galleryModal.style.removeProperty('visibility');
             galleryLinkToggle?.setAttribute('aria-expanded', 'false');
             if (!galleryModal.hidden) galleryLinkToggle?.focus({ preventScroll: true });
             return true;
@@ -2486,6 +2487,7 @@
             if (linkModal.parentNode !== document.body) document.body.append(linkModal);
             linkStatus('');
             linkModal.hidden = false;
+            galleryModal.style.setProperty('visibility', 'hidden', 'important'); // arkada iki kutu üst üste görünmesin; seçimler durur
             galleryLinkToggle.setAttribute('aria-expanded', 'true');
             galleryLink.focus({ preventScroll: true });
         });
