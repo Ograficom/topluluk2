@@ -695,9 +695,11 @@
                                 <div class="ografi-photo360-actions">
                                     <button type="button" data-photo360-import>360° fotoğraf yükle</button>
                                     <input type="file" accept="image/jpeg,image/png,image/webp" data-photo360-picker hidden>
+                                    <button type="button" data-gallery-link-toggle aria-expanded="false">Bağlantıdan ekle</button>
                                 </div>
                                 <input type="file" data-gallery-picker accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden aria-label="Görsel seç">
                              </div>
+                             <input type="url" class="form-control" data-gallery-link data-url="{{ route('posts.remote-image') }}" maxlength="4096" placeholder="https://… görsel bağlantısı, ardından Enter" aria-label="Görsel bağlantısı" autocomplete="off" hidden>
                              <p data-gallery-error role="alert" hidden></p>
                              <div class="post-gallery-grid" data-gallery-grid role="group" aria-label="Gönderiye eklenecek görseller" hidden></div>
                              <div class="post-gallery-actions" data-gallery-actions hidden>
@@ -2418,6 +2420,39 @@
         galleryPicker?.addEventListener('change', () => {
             addGalleryCandidates(Array.from(galleryPicker.files || []));
             galleryPicker.value = '';
+        });
+        const galleryLink = galleryModal?.querySelector('[data-gallery-link]');
+        const galleryLinkToggle = galleryModal?.querySelector('[data-gallery-link-toggle]');
+        galleryLinkToggle?.addEventListener('click', () => {
+            galleryLink.hidden = !galleryLink.hidden;
+            galleryLinkToggle.setAttribute('aria-expanded', String(!galleryLink.hidden));
+            if (!galleryLink.hidden) galleryLink.focus({ preventScroll: true });
+        });
+        galleryLink?.addEventListener('keydown', async event => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const url = galleryLink.value.trim();
+            if (!url || galleryLink.disabled) return;
+            galleryLink.disabled = true;
+            showGalleryError('');
+            try {
+                const response = await fetch(galleryLink.dataset.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) },
+                    body: JSON.stringify({ url })
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.errors?.url?.[0] || 'Görsel eklenemedi. Biraz sonra tekrar deneyin.');
+                }
+                const blob = await response.blob();
+                const ext = { 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' }[blob.type] || 'jpg';
+                if (galleryModal.hidden) return;
+                addGalleryCandidates([new File([blob], 'gorsel-' + Date.now() + '.' + ext, { type: blob.type })]);
+                galleryLink.value = '';
+            } catch (error) {
+                showGalleryError(error.message);
+            } finally { galleryLink.disabled = false; }
         });
         galleryApply?.addEventListener('click', () => {
             if (setAttachedFiles(stagedGallery.filter(entry => entry.selected).map(entry => entry.file))) {

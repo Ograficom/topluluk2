@@ -447,6 +447,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/advertisements', [AdvertisementController::class, 'store'])->middleware('throttle:5,1,advertisements-store')->name('advertisements.store');
 
     Route::get('/composer/tag-suggestions', [PostController::class, 'tagSuggestions'])->middleware('throttle:90,1,tag-suggestions')->name('posts.tag-suggestions');
+    Route::post('/composer/remote-image', \App\Http\Controllers\RemoteImageController::class)->middleware('throttle:20,1,remote-image')->name('posts.remote-image');
     Route::get('/collaborations/suggestions', [\App\Http\Controllers\PostCollaborationController::class, 'suggestions'])->middleware('throttle:60,1,collaboration-suggestions')->name('collaborations.suggestions');
     Route::get('/yazar-araclari/baglanti-onerileri', [\App\Http\Controllers\PostToolsController::class, 'linkSuggestions'])->middleware('throttle:60,1,post-link-suggestions')->name('posts.link-suggestions');
     Route::get('/posts/{post:slug}/revisions/{revision}', [\App\Http\Controllers\PostToolsController::class, 'revision'])->whereNumber('revision')->middleware('throttle:60,1,post-revision')->name('posts.revision');
