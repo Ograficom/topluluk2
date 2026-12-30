@@ -128,4 +128,31 @@ class ShareToSocialTest extends TestCase
         $this->assertSame('r', SocialToken::query()->first()->refresh_token);
         $this->get('/auth/x-paylasim/donus?code=kod&state='.$query['state'])->assertNotFound();
     }
+
+    public function test_backlog_shares_old_posts_once_and_retries_failed_ones(): void
+    {
+        \Illuminate\Support\Sleep::fake();
+        $old = $this->makePost('eski', ['published_at' => now()->subDays(3)]);
+        $this->makePost('yeni');
+        $this->makePost('ileri', ['published_at' => now()->addHour()]);
+        DB::table('social_shares')->insert(['post_id' => $old->id, 'network' => 'x', 'status' => 'failed', 'attempts' => 3, 'created_at' => now(), 'updated_at' => now()]);
+        Http::fake(['graph.facebook.com/*/feed' => Http::response(['id' => '1']), 'graph.facebook.com/*' => Http::response(['access_token' => 'sayfa-anahtari']),
+            'api.x.com/*' => Http::response(['data' => ['id' => '9']], 201)]);
+        $this->artisan('social:share', ['--backlog' => true])->assertSuccessful();
+        $this->artisan('social:share', ['--backlog' => true])->assertSuccessful();
+        $this->assertCount(2, Http::recorded(fn ($request) => str_ends_with($request->url(), '/feed')));
+        $this->assertCount(2, Http::recorded(fn ($request) => str_ends_with($request->url(), '/2/tweets')));
+        $this->assertSame(4, DB::table('social_shares')->where('status', 'sent')->count());
+    }
+
+    public function test_backlog_stops_a_network_that_rejects(): void
+    {
+        \Illuminate\Support\Sleep::fake();
+        config(['services.social.facebook.page_token' => null]);
+        $this->makePost('bir');
+        $this->makePost('iki');
+        Http::fake(['*' => Http::response(['title' => 'CreditsDepleted'], 402)]);
+        $this->artisan('social:share', ['--backlog' => true])->expectsOutputToContain('CreditsDepleted');
+        Http::assertSentCount(1);
+    }
 }

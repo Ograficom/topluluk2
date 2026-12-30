@@ -10,12 +10,15 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
 /** Yeni yayınlanan yazıları Facebook ve X'te paylaşır. Anahtarı girilmemiş ağ atlanır. */
 class ShareToSocial extends Command
 {
-    protected $signature = 'social:share {--check : Hiçbir şey paylaşmadan bağlı hesapları denetle}';
+    protected $signature = 'social:share {--check : Hiçbir şey paylaşmadan bağlı hesapları denetle}
+        {--backlog : Daha önce yayınlanmış, henüz paylaşılmamış bütün yazıları da şimdi paylaş}
+        {--wait=30 : backlog ile paylaşılan yazılar arasında beklenecek saniye}';
 
     protected $description = 'Yeni yazıları Facebook sayfasında ve X hesabında paylaşır';
 
@@ -30,6 +33,8 @@ class ShareToSocial extends Command
         if ($this->option('check')) return $this->check($sharer, $networks, app(XAccount::class));
         if ($networks === [] || ! Schema::hasTable('social_shares')) return self::SUCCESS;
 
+        if ($this->option('backlog')) return $this->backlog($sharer, $networks);
+
         foreach ($networks as $network) {
             $post = $this->next($network);
             if ($post && $this->claim($post, $network)) $this->send($sharer, $network, $post);
@@ -38,14 +43,42 @@ class ShareToSocial extends Command
         return self::SUCCESS;
     }
 
-    /** Her çalışmada ağ başına bir yazı paylaşılır. */
-    private function next(string $network): ?Post
+    /** Eskiden yeniye bütün yazılar; bir ağ reddederse o ağda durulur, paylaşılmış yazılar yinelenmez. */
+    private function backlog(SocialSharer $sharer, array $networks): int
+    {
+        DB::table('social_shares')->whereIn('network', $networks)->whereIn('status', ['retry', 'failed'])->delete();
+        $active = $networks;
+        $shared = 0;
+        while ($active !== []) {
+            foreach ($active as $index => $network) {
+                $post = $this->next($network, false);
+                if (! $post) {
+                    unset($active[$index]);
+                    continue;
+                }
+                if (! $this->claim($post, $network)) continue;
+                if ($this->send($sharer, $network, $post)) {
+                    $shared++;
+                    continue;
+                }
+                $this->error("{$network}: durduruldu, kalan yazılar paylaşılmadı.");
+                unset($active[$index]);
+            }
+            if ($active !== []) Sleep::for(max(5, (int) $this->option('wait')))->seconds();
+        }
+        $this->info("Toplam paylaşım: {$shared}");
+
+        return self::SUCCESS;
+    }
+
+    /** Normal çalışmada ağ başına bir yazı paylaşılır. */
+    private function next(string $network, bool $recentOnly = true): ?Post
     {
         return Post::query()->published()
             ->where('posts.audience', 'public')->where('is_draft', false)->where('is_adult', false)
             ->whereNull('advertisement_id')
             ->whereHas('user', fn ($user) => $user->whereIn('username', config('services.social.users')))
-            ->where('published_at', '>=', now()->subHours(self::WINDOW_HOURS))
+            ->when($recentOnly, fn ($query) => $query->where('published_at', '>=', now()->subHours(self::WINDOW_HOURS)))
             ->whereNotExists(fn (Builder $share) => $share->from('social_shares')
                 ->whereColumn('social_shares.post_id', 'posts.id')->where('network', $network)
                 ->where(fn (Builder $state) => $state->where('status', '<>', 'retry')
@@ -65,20 +98,21 @@ class ShareToSocial extends Command
             ->update(['status' => 'sending', 'attempts' => DB::raw('attempts + 1'), 'updated_at' => now()]) === 1;
     }
 
-    private function send(SocialSharer $sharer, string $network, Post $post): void
+    private function send(SocialSharer $sharer, string $network, Post $post): bool
     {
         try {
             $response = $sharer->share($network, $post);
         } catch (ConnectionException) {
             // Paylaşım karşıya ulaşmış olabilir; iki kez çıkmaması için yeniden denenmez.
             $this->finish($post, $network, ['status' => 'unknown', 'error' => 'Bağlantı kesildi, paylaşımın çıkıp çıkmadığı bilinmiyor.']);
+            $this->error("{$network}: bağlantı kesildi, paylaşım çıkmış olabilir: {$post->title}");
 
-            return;
+            return false;
         } catch (\RuntimeException $exception) {
             // Anahtar alınamadı; paylaşım isteği hiç gönderilmedi.
             $this->reject($post, $network, $exception->getMessage(), true);
 
-            return;
+            return false;
         }
 
         $id = $network === 'facebook' ? $response->json('id') : $response->json('data.id');
@@ -86,10 +120,12 @@ class ShareToSocial extends Command
             $this->finish($post, $network, ['status' => 'sent', 'external_id' => (string) $id, 'error' => null]);
             $this->info("{$network}: {$post->title}");
 
-            return;
+            return true;
         }
 
         $this->reject($post, $network, $this->reason($response), $response->clientError());
+
+        return false;
     }
 
     private function reject(Post $post, string $network, string $error, bool $retryable): void
