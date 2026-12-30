@@ -36,6 +36,12 @@ final class ViewerState
             : []);
     }
 
+    /** Üyenin favori klasörü var mı? Varsa yer imi simgesi klasör menüsünü açar. */
+    public static function hasBookmarkFolders(): bool
+    {
+        return self::remember('r6.bookmark-folders', fn () => (bool) auth()->user()?->bookmarkFolders()->exists());
+    }
+
     /**
      * Yazıların kayıt (favori) ve repost sayıları: ['bookmarks' => [id => n], 'reposts' => [id => n]].
      * Bir sayfa önce prime() ile hepsini bir kerede yükler; yüklenmemiş yazı için tek tek sorgulanır.

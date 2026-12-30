@@ -15,7 +15,7 @@
 <div class="alt">
     <a class="adug" href="{{ $r6PostUrl }}#comments" aria-label="Yorumlar, {{ $post->comments_count ?? 0 }}"><i><x-redesign.icon name="message-circle" /></i>{{ ($post->comments_count ?? 0) ? \App\Support\CompactNumber::format($post->comments_count) : '' }}</a>
     @auth
-        <form action="{{ route('posts.bookmarks.toggle', $post) }}" method="POST" data-r6-gecis data-r6-alan="bookmarked" data-r6-durum="{{ $r6Bookmarked ? '1' : '0' }}" data-r6-acik="Favorilerden çıkar" data-r6-kapali="Favorilere ekle" data-r6-dolu>
+        <form action="{{ route('posts.bookmarks.toggle', $post) }}" method="POST" data-r6-gecis data-r6-alan="bookmarked" data-r6-durum="{{ $r6Bookmarked ? '1' : '0' }}" data-r6-acik="Favorilerden çıkar" data-r6-kapali="Favorilere ekle" data-r6-dolu @if (\App\Support\ViewerState::hasBookmarkFolders()) data-r6-klasorler="{{ route('favorites.folders.choices', ['post' => $post->id]) }}" data-r6-tasi="{{ route('posts.bookmarks.folder', $post) }}" @endif>
             @csrf
             <button type="submit" class="adug" aria-pressed="{{ $r6Bookmarked ? 'true' : 'false' }}" aria-label="{{ $r6Bookmarked ? 'Favorilerden çıkar' : 'Favorilere ekle' }}"><i><x-redesign.icon name="bookmark" @class(['kayitli' => $r6Bookmarked]) /></i>{{ $r6BookmarkCount ?: '' }}</button>
         </form>

@@ -93,6 +93,7 @@ class ReelManagement extends Page
                 'database/migrations/2026_12_28_110000_add_emoji_to_reel_likes.php',
                 'database/migrations/2026_12_28_120000_add_emoji_to_reel_comment_likes.php',
                 'database/migrations/2026_12_30_060000_create_reel_bookmarks_table.php',
+                'database/migrations/2026_12_30_070000_add_folder_to_reel_bookmarks.php',
             ], '--force' => true]);
         } catch (Throwable $exception) {
             report($exception);

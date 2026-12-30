@@ -462,6 +462,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/favorites/folders', [\App\Http\Controllers\BookmarkFolderController::class, 'store'])->middleware('throttle:20,1,bookmark-folders-store')->name('favorites.folders.store');
     Route::patch('/favorites/folders/{folder}', [\App\Http\Controllers\BookmarkFolderController::class, 'update'])->middleware('throttle:30,1,bookmark-folders-update')->name('favorites.folders.update');
     Route::delete('/favorites/folders/{folder}', [\App\Http\Controllers\BookmarkFolderController::class, 'destroy'])->middleware('throttle:20,1,bookmark-folders-destroy')->name('favorites.folders.destroy');
+    Route::get('/favorites/folders/choices', [\App\Http\Controllers\BookmarkFolderController::class, 'choices'])->middleware('throttle:120,1,bookmark-folders-choices')->name('favorites.folders.choices');
+    Route::post('/reels/{reel}/kaydet/klasor', [\App\Http\Controllers\BookmarkFolderController::class, 'moveReel'])->whereNumber('reel')->middleware('throttle:60,1,reel-save-folder')->name('reels.save.folder');
     Route::post('/posts/{post:slug}/bookmark/folder', [\App\Http\Controllers\BookmarkFolderController::class, 'move'])->middleware('throttle:60,1,bookmark-folders-move')->name('posts.bookmarks.folder');
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:10,1,posts-store')->name('posts.store');

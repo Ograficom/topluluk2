@@ -237,6 +237,18 @@
 .r6-klasor-tasi .menu-k [aria-checked=true]{font-weight:500}
 .r6-klasor-tasi .menu-k [aria-checked=true] .sec-i{display:block}
 @media (max-width:700px){.r6-klasor-tasi{margin:4px 16px 8px}.r6-klasor-adi{padding-left:0}}
+.r6-klasor-kutu.menu-k{position:fixed;right:auto;z-index:90;box-sizing:border-box;width:250px;max-height:min(360px,calc(100vh - 90px));overflow-y:auto;padding:6px;color:var(--ink);text-align:left}
+.r6-klasor-kutu.menu-k > button,.r6-klasor-alt > button{display:flex;align-items:center;gap:12px;width:100%;height:42px;padding:0 10px;border:0;border-radius:12px;background:none;font:400 15px/22px var(--font);color:var(--ink);text-align:left;cursor:pointer}
+.r6-klasor-kutu.menu-k button:not(.mavi):is(:hover,:focus-visible){outline:0;background:var(--chip)}
+.r6-klasor-kutu.menu-k span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r6-klasor-kutu.menu-k svg{flex:none;width:20px;height:20px;color:var(--muted)}
+.r6-klasor-kutu.menu-k .sec-i{color:var(--accent)}
+.r6-klasor-kutu.menu-k [aria-checked=true]{font-weight:500}
+.r6-klasor-kutu.menu-k .kirmizi,.r6-klasor-kutu.menu-k .kirmizi svg{color:var(--red)}
+.r6-klasor-alt{margin-top:6px;padding-top:6px;box-shadow:inset 0 1px 0 var(--line)}
+.r6-klasor-kutu .r6-klasor-alt .r6-klasor-ekle{display:flex;flex-wrap:nowrap;width:100%;margin:0;gap:6px;padding:4px 0}
+.r6-klasor-ekle input{flex:1;min-width:0;height:38px;padding:0 14px;border:0;border-radius:19px;background:var(--chip);color:var(--ink);font:400 16px/20px var(--font)}
+.r6-klasor-kutu.menu-k .r6-klasor-ekle .mavi{flex:none;width:auto;background:#0b5dd7;height:38px;padding:0 14px;border-radius:19px;font-size:15px;justify-content:center;color:#fff}
 .r6-favori.cikiyor{opacity:0;transform:scale(.98);transition:opacity .25s,transform .25s}
 /* Mobil: yeni klasör formu çip satırının altında tam genişlik açılır; ekrandan taşmaz, iOS odak yakınlaştırması olmaz. */
 @media (max-width:560px){.r6-klasor-yeni[open]{flex-basis:100%}.r6-klasor-yeni .r6-klasor-form{position:static;width:auto;margin-top:8px;padding:0;border-radius:0;background:none;box-shadow:none}.r6-klasor-form input{height:42px;font-size:16px}.r6-klasor-form .mavi{height:42px;flex:none}}

@@ -181,6 +181,17 @@ class PostFeaturesTest extends TestCase
         $all = $this->get(route('favorites.index'))->assertOk()->assertSee('Kaydedilecek yazı')->assertSee('Diğer yazı')->getContent();
         $this->assertSame(2, substr_count($all, 'data-r6-favori'));
 
+        // Yer imi simgesinin klasör menüsü
+        $this->getJson(route('favorites.folders.choices', ['post' => $post->id]))->assertOk()->assertJson(['current' => $folder->id, 'folders' => [['id' => $folder->id, 'name' => 'Okunacaklar']], 'can_create' => true]);
+        $this->getJson(route('favorites.folders.choices', ['post' => $other->id]))->assertOk()->assertJson(['current' => null]);
+        $this->actingAs($author)->getJson(route('favorites.folders.choices', ['post' => $post->id]))->assertOk()->assertJson(['current' => null, 'folders' => []]);
+        $this->actingAs($reader);
+        $reel = \App\Models\Reel::query()->create(['platform' => 'youtube', 'external_id' => 'klasorlureel', 'url' => 'https://www.youtube.com/shorts/klasorlureel', 'title' => 'Klasörlü reels', 'published_at' => now()]);
+        $this->postJson(route('reels.save.folder', $reel), ['folder' => $folder->id])->assertOk();
+        $this->getJson(route('favorites.folders.choices', ['reel' => $reel->id]))->assertJson(['current' => $folder->id]);
+        $this->get(route('favorites.index', ['klasor' => 'okunacaklar']))->assertOk()->assertSee('Klasörlü reels');
+        $this->actingAs($author)->postJson(route('reels.save.folder', $reel), ['folder' => $folder->id])->assertNotFound();
+
         // Gizli klasör başkasına kapalı; paylaşılınca açılır.
         $publicUrl = route('favorites.folders.public', ['identifier' => 'okur', 'folder' => 'okunacaklar']);
         $this->actingAs($author)->get($publicUrl)->assertNotFound();

@@ -72,9 +72,9 @@ final class ReelFeed
         $savedReels = $viewer && $reels->isNotEmpty() && self::savable() ? DB::table('reel_bookmarks')->where('user_id', $viewer->id)->whereIn('reel_id', $reels->keys())->pluck('reel_id')->flip() : collect();
 
         return $rows->map(function (array $row) use ($posts, $reels, $viewer, $sounds, $postReactions, $reelReactions, $minePosts, $mineReels, $savedPosts, $savedReels): ?array {
-            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['save_url' => route('posts.bookmarks.toggle', $post), 'saved' => $savedPosts->has($post->id), 'sound' => $sounds->get($post->id), 'reactions' => $postReactions[$post->id] ?? [], 'mine' => ($mine = $minePosts->get($post->id)) ? Reactions::display($mine->emoji, $mine->type) : ''] : null;
+            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['save_url' => route('posts.bookmarks.toggle', $post), 'folder_url' => route('posts.bookmarks.folder', $post), 'folder_choices' => route('favorites.folders.choices', ['post' => $post->id]), 'saved' => $savedPosts->has($post->id), 'sound' => $sounds->get($post->id), 'reactions' => $postReactions[$post->id] ?? [], 'mine' => ($mine = $minePosts->get($post->id)) ? Reactions::display($mine->emoji, $mine->type) : ''] : null;
 
-            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) + ['save_url' => self::savable() ? route('reels.save', $reel) : null, 'saved' => $savedReels->has($reel->id), 'reactions' => $reelReactions[$reel->id] ?? [], 'mine' => ($mine = $mineReels->get($reel->id)) ? Reactions::display($mine->emoji) : ''] : null;
+            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) + ['save_url' => self::savable() ? route('reels.save', $reel) : null, 'folder_url' => self::folderable() ? route('reels.save.folder', $reel) : null, 'folder_choices' => route('favorites.folders.choices', ['reel' => $reel->id]), 'saved' => $savedReels->has($reel->id), 'reactions' => $reelReactions[$reel->id] ?? [], 'mine' => ($mine = $mineReels->get($reel->id)) ? Reactions::display($mine->emoji) : ''] : null;
         })->filter()->values();
     }
 
@@ -178,6 +178,22 @@ final class ReelFeed
     public static function savable(): bool
     {
         return SchemaFeatures::has('reel_bookmarks', 'id');
+    }
+
+    /** Kaydedilen reels klasöre konabilir mi? */
+    public static function folderable(): bool
+    {
+        return SchemaFeatures::has('reel_bookmarks', 'bookmark_folder_id');
+    }
+
+    /** Üyenin kaydettiği reels, son kaydedilen önde; klasör verilirse yalnız o klasördekiler. */
+    public static function saved(User $owner, ?int $folder = null): Collection
+    {
+        if (! self::savable() || ($folder && ! self::folderable())) return collect();
+
+        return Reel::query()->where('reels.is_active', true)->join('reel_bookmarks', 'reel_bookmarks.reel_id', '=', 'reels.id')
+            ->where('reel_bookmarks.user_id', $owner->id)->when($folder, fn (Builder $query) => $query->where('reel_bookmarks.bookmark_folder_id', $folder))
+            ->orderByDesc('reel_bookmarks.id')->limit(60)->get(['reels.*']);
     }
 
     private static function interactive(): bool

@@ -12,7 +12,7 @@
             <a href="{{ route('favorites.index') }}" @class(['r6-klasor-cip', 'aktif' => ! $activeFolder]) @if (! $activeFolder) aria-current="page" @endif><x-redesign.icon name="bookmark" />Tümü<span>{{ number_format($totalBookmarks ?? 0, 0, ',', '.') }}</span></a>
             @foreach ($folders as $folder)
                 <a href="{{ route('favorites.index', ['klasor' => $folder->slug]) }}" @class(['r6-klasor-cip', 'aktif' => $activeFolder?->is($folder)]) @if ($activeFolder?->is($folder)) aria-current="page" @endif>
-                    <x-redesign.icon :name="$folder->is_public ? 'globe' : 'folder'" />{{ $folder->name }}<span>{{ number_format($folder->posts_count, 0, ',', '.') }}</span>
+                    <x-redesign.icon :name="$folder->is_public ? 'globe' : 'folder'" />{{ $folder->name }}<span>{{ number_format($folder->posts_count + (int) ($reelCounts[$folder->id] ?? 0), 0, ',', '.') }}</span>
                 </a>
             @endforeach
             @if (\App\Models\BookmarkFolder::limitFor(auth()->user()) === null || $folders->count() < \App\Models\BookmarkFolder::MAX_PER_USER)

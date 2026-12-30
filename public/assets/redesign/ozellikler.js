@@ -239,6 +239,145 @@
     }
   });
 
+  // ---- Yer imi simgesi: üyenin klasörü varsa menü açılır. Kayıtlı değilse hemen kaydedilir, menüden klasörü seçilir. ----
+  let folderBox = null;
+  let folderOpener = null;
+  let lastPress = null;
+  const icons = {
+    bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+  };
+  const icon = (name, extra = '') => `<svg class="${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+  const closeFolders = focus => {
+    if (!folderBox) return false;
+    folderBox.remove();
+    folderBox = null;
+    if (focus) folderOpener?.focus({ preventScroll: true });
+    return true;
+  };
+  const folderRow = (name, text, checked) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.innerHTML = `${icon(name)}<span></span>${checked ? icon('check', 'sec-i') : ''}`;
+    row.querySelector('span').textContent = text;
+    if (checked !== undefined) { row.setAttribute('role', 'menuitemradio'); row.setAttribute('aria-checked', String(checked)); } else row.setAttribute('role', 'menuitem');
+    return row;
+  };
+  const placeFolders = () => {
+    const at = folderOpener.getBoundingClientRect();
+    const box = folderBox.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const above = at.top - box.height - 8;
+    const below = at.bottom + 8;
+    folderBox.style.left = `${Math.max(8, Math.min(at.left, width - box.width - 8))}px`;
+    folderBox.style.top = `${below + box.height <= innerHeight - 80 || above < 64 ? Math.max(8, Math.min(below, innerHeight - box.height - 8)) : above}px`;
+  };
+  const folderRequest = async (url, body) => {
+    const response = await fetch(url, {
+      method: body ? 'POST' : 'GET', body, credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf() },
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.message || 'İşlem tamamlanamadı.');
+    return data;
+  };
+  const idle = async form => { for (let i = 0; form.dataset.r6Mesgul && i < 100; i++) await new Promise(done => setTimeout(done, 100)); };
+  const chooseFolder = async (form, folder) => {
+    closeFolders(true);
+    try {
+      await idle(form); // kaydetme isteği bitmeden taşınırsa kayıt geri alınabilir
+      const body = new FormData();
+      body.set('folder', folder?.id ?? '');
+      const data = await folderRequest(form.dataset.r6Tasi, body);
+      window.ografiToast?.success?.(data?.message || 'Kaydedildi.');
+      // Favorilerim sayfasındaki kart: klasör adı ve menüsü de değişsin
+      const move = form.closest('[data-r6-favori]')?.querySelector('[data-r6-klasor-tasi]');
+      if (move) {
+        move.querySelector('[data-r6-klasor-adi]').textContent = folder?.name || 'Klasörsüz';
+        move.querySelectorAll('[name="folder"]').forEach(item => item.setAttribute('aria-checked', String(item.value === String(folder?.id ?? ''))));
+      }
+    } catch (error) {
+      window.ografiToast?.error?.(error.message);
+    }
+  };
+  const openFolders = async (form, saved) => {
+    let data;
+    try { data = await folderRequest(form.dataset.r6Klasorler); } catch (error) { window.ografiToast?.error?.(error.message); return; }
+    closeFolders();
+    const box = document.createElement('div');
+    box.className = 'menu-k r6-klasor-kutu';
+    box.setAttribute('role', 'menu');
+    box.setAttribute('aria-label', 'Klasör seç');
+    const none = folderRow('bookmark', 'Klasörsüz', data.current === null);
+    none.addEventListener('click', () => (data.current === null ? closeFolders(true) : chooseFolder(form, null)));
+    box.append(none);
+    data.folders.forEach(folder => {
+      const row = folderRow('folder', folder.name, folder.id === data.current);
+      row.addEventListener('click', () => (folder.id === data.current ? closeFolders(true) : chooseFolder(form, folder)));
+      box.append(row);
+    });
+    const foot = document.createElement('div');
+    foot.className = 'r6-klasor-alt';
+    if (data.can_create) {
+      const add = folderRow('plus', 'Yeni klasör');
+      add.addEventListener('click', () => {
+        const create = document.createElement('form');
+        create.className = 'r6-klasor-ekle';
+        create.innerHTML = '<input type="text" name="name" maxlength="60" required placeholder="Klasör adı" aria-label="Klasör adı" autocomplete="off"><button type="submit" class="mavi">Ekle</button>';
+        create.addEventListener('submit', async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const button = create.querySelector('button');
+          button.disabled = true;
+          try { await chooseFolder(form, (await folderRequest('/favorites/folders', new FormData(create))).folder); }
+          catch (error) { button.disabled = false; window.ografiToast?.error?.(error.message); }
+        });
+        add.replaceWith(create);
+        create.elements.name.focus();
+        placeFolders();
+      });
+      foot.append(add);
+    }
+    if (saved) {
+      const remove = folderRow('trash', 'Favorilerden çıkar');
+      remove.classList.add('kirmizi');
+      remove.addEventListener('click', async () => { closeFolders(true); await idle(form); form.dataset.r6Cikar = '1'; form.requestSubmit(); });
+      foot.append(remove);
+    }
+    if (foot.children.length) box.append(foot);
+    folderBox = box;
+    (form.closest('[data-reels]') || document.body).append(box);
+    placeFolders();
+    box.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', event => {
+    lastPress = { target: event.target.closest?.('button,a'), at: event.timeStamp };
+    if (folderBox && !folderBox.contains(event.target)) closeFolders();
+  }, true);
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!form.matches?.('form[data-r6-klasorler]')) return;
+    if (form.dataset.r6Cikar) { delete form.dataset.r6Cikar; return; }
+    const saved = form.dataset.r6Durum === '1';
+    if (saved) { event.preventDefault(); event.stopImmediatePropagation(); }
+    if (form.dataset.r6Mesgul) return;
+    folderOpener = lastPress?.target?.isConnected && event.timeStamp - lastPress.at < 1000 ? lastPress.target : form.querySelector('button');
+    openFolders(form, true); // ilk kez kaydederken de menüden geri alınabilir
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!folderBox) return;
+    if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); closeFolders(true); return; }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const rows = [...folderBox.querySelectorAll('button,input')];
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    rows[(rows.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus();
+  }, true);
+  document.addEventListener('scroll', event => { if (folderBox && !folderBox.contains(event.target) && !folderBox.querySelector('input')) closeFolders(); }, true);
+
   // ---- Okundu: yazının ~%70'i kaydırıldı ve okuma süresinin bir kısmı geçti (en az 10 sn) ----
   const initReadBeacon = () => {
     const article = document.querySelector('article.makale[data-r6-okundu]');

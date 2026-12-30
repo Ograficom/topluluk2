@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\BookmarkFolder;
 use App\Models\Post;
+use App\Models\Reel;
 use App\Models\User;
+use App\Support\ReelFeed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,6 +81,37 @@ class BookmarkFolderController extends Controller
         return $this->respond($request, $folder ? 'Yazı "'.$folder->name.'" klasörüne taşındı.' : 'Yazı klasörden çıkarıldı.', $folder, 200);
     }
 
+    /** Kaydedilen reels videosunu klasöre taşı; kayıtlı değilse önce kaydedilir. */
+    public function moveReel(Request $request, Reel $reel): JsonResponse|RedirectResponse
+    {
+        abort_unless(ReelFeed::folderable() && $reel->is_active, 404);
+        $user = $request->user();
+        $validated = $request->validate(['folder' => ['nullable', 'integer']]);
+        $folder = filled($validated['folder'] ?? null) ? $user->bookmarkFolders()->findOrFail((int) $validated['folder']) : null;
+        $reel->savedBy()->syncWithoutDetaching([$user->id]);
+        $reel->savedBy()->updateExistingPivot($user->id, ['bookmark_folder_id' => $folder?->id]);
+
+        return $this->respond($request, $folder ? 'Video "'.$folder->name.'" klasörüne taşındı.' : 'Video klasörden çıkarıldı.', $folder);
+    }
+
+    /** Yer imi simgesinden açılan menü: üyenin klasörleri ve yazının (ya da reels'in) şu anki klasörü. */
+    public function choices(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validate(['post' => ['nullable', 'integer'], 'reel' => ['nullable', 'integer']]);
+        $current = match (true) {
+            filled($validated['post'] ?? null) => DB::table('post_bookmarks')->where('user_id', $user->id)->where('post_id', $validated['post'])->value('bookmark_folder_id'),
+            filled($validated['reel'] ?? null) && ReelFeed::folderable() => DB::table('reel_bookmarks')->where('user_id', $user->id)->where('reel_id', $validated['reel'])->value('bookmark_folder_id'),
+            default => null,
+        };
+
+        return response()->json([
+            'folders' => $user->bookmarkFolders()->get(['id', 'name', 'is_public'])->map(fn (BookmarkFolder $folder) => $folder->only(['id', 'name', 'is_public']))->all(),
+            'current' => $current === null ? null : (int) $current,
+            'can_create' => BookmarkFolder::canCreate($user),
+        ]);
+    }
+
     /** Herkese açık klasör sayfası. */
     public function show(Request $request, string $identifier, string $folder, CommunityController $community): View
     {
@@ -98,7 +131,7 @@ class BookmarkFolderController extends Controller
             ->latest('published_at')->paginate(10)->withQueryString();
         $community->primeViewerReactions($posts);
 
-        return view('posts.bookmark-folder', ['folder' => $record, 'owner' => $owner, 'posts' => $posts]);
+        return view('posts.bookmark-folder', ['folder' => $record, 'owner' => $owner, 'posts' => $posts, 'savedReels' => $posts->onFirstPage() ? ReelFeed::saved($owner, $record->id) : collect()]);
     }
 
     private function respond(Request $request, string $message, ?BookmarkFolder $folder, int $status = 200, ?string $redirect = null): JsonResponse|RedirectResponse

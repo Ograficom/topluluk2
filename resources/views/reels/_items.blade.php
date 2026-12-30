@@ -16,7 +16,7 @@
             <button type="button" data-reel-paylas="{{ $item['internal'] ? $item['url'] : route('reels.index', ['r' => $item['key']]) }}" aria-label="Paylaş"><x-redesign.icon name="reply" class="paylas-i" /></button>
             @if ($item['save_url'] ?? null)
                 @auth
-                    <form class="reel-kaydet" action="{{ $item['save_url'] }}" method="POST" data-r6-gecis data-r6-alan="bookmarked" data-r6-durum="{{ $item['saved'] ? '1' : '0' }}" data-r6-acik="Favorilerden çıkar" data-r6-kapali="Favorilere ekle" data-r6-dolu>
+                    <form class="reel-kaydet" action="{{ $item['save_url'] }}" method="POST" data-r6-gecis data-r6-alan="bookmarked" data-r6-durum="{{ $item['saved'] ? '1' : '0' }}" data-r6-acik="Favorilerden çıkar" data-r6-kapali="Favorilere ekle" data-r6-dolu @if (\App\Support\ViewerState::hasBookmarkFolders() && ($item['folder_url'] ?? null)) data-r6-klasorler="{{ $item['folder_choices'] }}" data-r6-tasi="{{ $item['folder_url'] }}" @endif>
                         @csrf
                         <button type="submit" aria-pressed="{{ $item['saved'] ? 'true' : 'false' }}" aria-label="{{ $item['saved'] ? 'Favorilerden çıkar' : 'Favorilere ekle' }}"><x-redesign.icon name="bookmark" @class(['kayitli' => $item['saved']]) /></button>
                     </form>
