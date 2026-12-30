@@ -857,11 +857,8 @@
                     @endunless
                 @endauth
             </div>
-            <h1 style="gap:0">{{ $user->displayName() }}<x-redesign.dogrulama :user="$user" :size="22" /> @if ($user->isPro())<span class="pro-r" style="padding-top:1px" title="Pro üye">PRO</span>@endif</h1>
+            <h1 style="gap:0">{{ $user->displayName() }}<x-redesign.dogrulama :user="$user" :size="22" />@if ($user->editorialRoleLabel())<span class="rol-r" title="Ografi tarafından atanan editoryal rol">{{ $user->editorialRoleLabel() }}</span>@endif @if ($user->isPro())<span class="pro-r" style="padding-top:1px" title="Pro üye">PRO</span>@endif</h1>
             <div class="tut">
-                    @if ($user->editorialRoleLabel())
-                        <span title="Ografi tarafından atanan editoryal rol" style="display:inline-flex;align-items:center;padding:3px 8px;border:1px solid currentColor;border-radius:8px;font-size:12px;font-weight:600;">{{ $user->editorialRoleLabel() }}</span>
-                    @endif
                 @if ($publicUsername = $user->publicUsername())<span>{{ '@'.$publicUsername }}</span>@endif
                 <span style="display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="20" height="18" x="2" y="4" rx="4" /><path d="M8 2v4m8-4v4M2 10h20" /></g></svg>{{ $r6Since }}</span>
                 @if ($r6ShowScore)<b>+{{ number_format($reputationScore, 0, ',', '.') }}</b>@endif
