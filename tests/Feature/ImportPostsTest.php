@@ -107,4 +107,14 @@ class ImportPostsTest extends TestCase
         Storage::disk('public')->assertExists($new->fresh()->image_path);
         $this->assertSame('channels/eski.png', $old->fresh()->image_path);
     }
+
+    public function test_account_avatar_is_added_once_and_never_replaced(): void
+    {
+        $user = User::factory()->create(['username' => 'ografi-ai', 'avatar_path' => null]);
+        $this->artisan('posts:import', ['file' => 'hesap-01.json'])->assertSuccessful();
+        $path = $user->fresh()->avatar_path;
+        Storage::disk('public')->assertExists($path);
+        $this->artisan('posts:import', ['file' => 'hesap-01.json'])->assertSuccessful();
+        $this->assertSame($path, $user->fresh()->avatar_path);
+    }
 }

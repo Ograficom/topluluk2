@@ -89,7 +89,10 @@ class ImportPosts extends Command
         }
 
         // Yeni kategoriler yazılarla birlikte açıldığı için avatarlar en sonda eklenir.
-        if (! $dry) $this->channelImages($data['channels'] ?? []);
+        if (! $dry) {
+            $this->channelImages($data['channels'] ?? []);
+            if (filled($data['avatar'] ?? null)) $this->userImage($user, (string) $data['avatar']);
+        }
 
         $this->newLine();
         $this->info("Eklenen: {$added}, atlanan: {$skipped}, hatalı: {$failed}");
@@ -112,6 +115,22 @@ class ImportPosts extends Command
                 $channel->update(['image_path' => $path]);
                 $this->info('Kategori avatarı eklendi: '.$channel->name);
             }
+        }
+    }
+
+    /** Profil fotoğrafı olmayan hesaba depodaki avatarı ekler; sonradan yüklenen fotoğrafa dokunmaz. */
+    private function userImage(User $user, string $file): void
+    {
+        $source = database_path('content/avatars/'.basename($file));
+        if (filled($user->avatar_path) || ! is_file($source)) {
+            $this->line('Profil avatarı atlandı: '.$user->username);
+
+            return;
+        }
+        $path = 'avatars/'.Str::uuid().'.'.pathinfo($source, PATHINFO_EXTENSION);
+        if (Storage::disk('public')->put($path, (string) file_get_contents($source))) {
+            $user->forceFill(['avatar_path' => $path])->save();
+            $this->info('Profil avatarı eklendi: '.$user->username);
         }
     }
 

@@ -134,6 +134,12 @@ Schedule::command('posts:announce-scheduled')
     ->name('posts-announce-scheduled')
     ->withoutOverlapping(10);
 
+// Yeni yazıların Facebook ve X'te paylaşımı (anahtarlar .env dosyasında; boşsa çalışmaz).
+Schedule::command('social:share')
+    ->everyFiveMinutes()
+    ->name('social-share')
+    ->withoutOverlapping(10);
+
 // Haftalık e-posta özeti (isteğe bağlı; Ayarlar > Bildirimler > E-posta).
 Schedule::command('digest:weekly')
     ->weeklyOn(0, '10:00')

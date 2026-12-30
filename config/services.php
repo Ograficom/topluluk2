@@ -51,6 +51,21 @@ return [
         'domain_verification' => env('FACEBOOK_DOMAIN_VERIFICATION'),
     ],
 
+    // Yeni yazıların otomatik paylaşımı (social:share). Anahtarı boş olan ağ kapalıdır.
+    'social' => [
+        'users' => array_values(array_filter(array_map('trim', explode(',', (string) env('SOCIAL_SHARE_USERS', 'ografi-ai'))))),
+        'facebook' => [
+            'page_id' => env('FACEBOOK_PAGE_ID'),
+            'page_token' => env('FACEBOOK_PAGE_ACCESS_TOKEN'),
+        ],
+        'x' => [
+            'key' => env('X_API_KEY'),
+            'secret' => env('X_API_SECRET'),
+            'token' => env('X_ACCESS_TOKEN'),
+            'token_secret' => env('X_ACCESS_TOKEN_SECRET'),
+        ],
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
