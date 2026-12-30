@@ -56,7 +56,9 @@
 /* --- dogrulama rozeti: sitenin kendi rozetleri (sirket: kendi yukledigi muhur, kisi: simge setindeki "verify") --- */
 .dogru-r{display:inline-flex;flex:none;vertical-align:-3px;margin-left:4px}
 img.dogru-r{object-fit:contain}
-.dogru-r.kisi svg{width:100%;height:100%;fill:var(--accent);stroke:none}
+/* simge currentColor ile boyanir: renk svg'de sabitlenmezse icinde durdugu yazinin rengini (siyah, gri) alir */
+.dogru-r.kisi svg{width:100%;height:100%;fill:var(--accent);color:var(--accent)!important;stroke:none}
+.verify > svg{color:var(--accent)!important}
 h1 .dogru-r{vertical-align:-2px;margin-left:6px}
 
 /* --- yazinin alt satiri: simgelerin altinda dtf kadar bosluk (22 px: satir 4 + 12 + kartin 6'si), kartta ve yazi sayfasinda --- */

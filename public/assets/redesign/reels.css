@@ -124,6 +124,7 @@ html:has(.reels){overflow:hidden;scrollbar-gutter:auto}
 .reel-ad-ust{display:flex;align-items:center;gap:5px;min-width:0}
 .reel-ad-ust :is(a,b){min-width:0}
 :is(.reel-ad-ust,.ry-ad) :is(.dogru-r,.pro-r){flex:none;margin:0}
+.reels .dogru-r.kisi svg{color:#4c8dff!important}
 .reel-ad b{font-weight:500}
 .reel-ad .reel-yer{font:400 14px/20px var(--font)}
 .reels .reel-abone{display:block;height:28px;padding:0 10px;border:1px solid rgba(255,255,255,.55);border-radius:14px;font:400 14px/26px var(--font);white-space:nowrap}
