@@ -1,11 +1,13 @@
-/* Reels akışı: ekrandaki video kendiliğinden (sessiz) başlar, ekrandan çıkan durur. Oynatıcı yalnız sırası gelince kurulur. */
+/* Reels akışı: ekrandaki video kendiliğinden ve sesli başlar, ekrandan çıkan durur. Oynatıcı yalnız sırası gelince kurulur. */
 (() => {
   const root = document.querySelector('[data-reels]');
   const list = root?.querySelector('[data-reels-liste]');
   if (!list) return;
 
   let active = null;
-  let sound = false; // tarayıcılar sesli otomatik oynatmayı engeller; ses kullanıcı açınca sonraki videolarda da açık kalır
+  let sound = true; // istenen durum; kullanıcı kapatırsa sonraki videolarda da kapalı kalır
+  // Tarayıcı, sayfaya hiç dokunulmadan sesli oynatmaya izin vermeyebilir. O zaman video sessiz başlar, ilk dokunuşta ses açılır.
+  let frameBlocked = !navigator.userActivation?.hasBeenActive;
   let volume = 1; // 0–1; son seçilen düzey bu tarayıcıda hatırlanır
   try { volume = Math.min(1, Math.max(0.01, Number(localStorage.getItem('reels-ses')) || 1)); } catch (_) { /* depolama kapalı */ }
   let page = Number(root.dataset.sayfa) || 1;
@@ -39,15 +41,19 @@
     video.ayriSes.muted = true;
     syncSound();
   });
-  const addVoice = (reel, video) => {
+  // iPhone ses iznini oynatıcı öğesine verir; bu yüzden aynı video ve ses öğesi her reels'te yeniden kullanılır.
+  const pool = { video: document.createElement('video'), audio: new Audio(), use: null };
+  const addVoice = (reel, video, signal) => {
+    video.ayriSes = null;
     if (!reel.dataset.ses) return;
-    const audio = new Audio(reel.dataset.ses);
+    const audio = pool.audio;
+    audio.src = reel.dataset.ses;
     audio.loop = true;
     video.ayriSes = audio;
     const align = () => { if (audio.duration) audio.currentTime = video.currentTime % audio.duration; };
-    video.addEventListener('seeked', align);
-    video.addEventListener('playing', () => { align(); playVoice(video); });
-    ['pause', 'waiting', 'emptied'].forEach(name => video.addEventListener(name, () => audio.pause()));
+    video.addEventListener('seeked', align, { signal });
+    video.addEventListener('playing', () => { align(); playVoice(video); }, { signal });
+    ['pause', 'waiting', 'emptied'].forEach(name => video.addEventListener(name, () => audio.pause(), { signal }));
   };
 
   const play = (reel, video) => {
@@ -65,8 +71,9 @@
     if (!reel.dataset.gomulu) return;
     const url = new URL(reel.dataset.gomulu);
     const type = reel.dataset.tur;
-    if (sound && (type === 'youtube' || type === 'facebook')) url.searchParams.set('mute', '0');
-    if (sound && type === 'tiktok') url.searchParams.delete('muted');
+    const loud = sound && !frameBlocked;
+    if (loud && (type === 'youtube' || type === 'facebook')) url.searchParams.set('mute', '0');
+    if (loud && type === 'tiktok') url.searchParams.delete('muted');
     const full = phone.matches && (type === 'youtube' || type === 'tiktok');
     if (full && type === 'youtube') {
       url.searchParams.set('controls', '0');
@@ -128,34 +135,36 @@
   });
 
   const mountVideo = reel => {
-    const video = document.createElement('video');
+    pool.use?.abort();
+    pool.use = new AbortController();
+    const { signal } = pool.use;
+    const video = pool.video;
     video.src = reel.dataset.video;
-    video.muted = true;
     video.loop = true;
     video.playsInline = true;
     video.preload = 'auto';
-    addVoice(reel, video);
-    video.addEventListener('playing', () => reel.classList.add('caliyor'));
-    ['pause', 'waiting', 'emptied'].forEach(name => video.addEventListener(name, () => reel.classList.remove('caliyor')));
+    addVoice(reel, video, signal);
+    video.addEventListener('playing', () => reel.classList.add('caliyor'), { signal });
+    ['pause', 'waiting', 'emptied'].forEach(name => video.addEventListener(name, () => reel.classList.remove('caliyor'), { signal }));
     const poster = stage(reel).querySelector('.reel-kapak')?.src;
-    if (poster) video.poster = poster;
+    if (poster) video.poster = poster; else video.removeAttribute('poster');
     // Platformların doğrudan adresleri zamanla geçersiz olur: gömülü oynatıcıya geç.
     video.addEventListener('error', () => {
       delete reel.dataset.video;
       video.remove();
       if (reel === active) { mountFrame(reel); placeSound(); syncSound(); }
-    }, { once: true });
+    }, { once: true, signal });
     // Kutu videonun gerçek oranına uyar; düğmeler videonun hemen yanında durur.
     video.addEventListener('loadedmetadata', () => {
       if (!video.videoWidth) return;
       const ratio = video.videoWidth / video.videoHeight;
       reel.style.setProperty('--oran', ratio.toFixed(4));
       reel.classList.toggle('yatay', ratio > 1);
-    });
+    }, { signal });
     video.addEventListener('click', () => {
       if (video.paused) play(reel, video);
       else { video.pause(); pauseMark(reel, true); }
-    });
+    }, { signal });
     stage(reel).append(video);
     return video;
   };
@@ -197,7 +206,7 @@
 
   const syncSound = () => {
     const video = active && player(active);
-    const on = canToggle() && (video?.tagName === 'VIDEO' ? !voice(video).muted : sound);
+    const on = canToggle() && (video?.tagName === 'VIDEO' ? !voice(video).muted : sound && !frameBlocked);
     const button = soundArea()?.querySelector('[data-reel-ses]');
     level.value = on ? Math.round(volume * 100) : 0;
     level.style.setProperty('--dolu', `${level.value}%`);
@@ -209,7 +218,7 @@
 
   const stop = reel => {
     const current = player(reel);
-    if (current?.tagName === 'VIDEO') { current.pause(); current.ayriSes?.pause(); current.removeAttribute('src'); current.load(); }
+    if (current?.tagName === 'VIDEO') { pool.use?.abort(); current.pause(); current.ayriSes?.pause(); current.removeAttribute('src'); current.load(); }
     current?.remove();
     reel.classList.remove('caliyor', 'yukleniyor');
     if (reel.querySelector('.tepki-sec')) document.body.click(); // açık tepki kutusu eski videoda kalmasın
@@ -300,7 +309,8 @@
       voice(current).muted = !sound;
       if (!current.paused) playVoice(current);
     } else {
-      sound = !sound;
+      sound = !sound || frameBlocked;
+      frameBlocked = false;
       if (active.dataset.tur === 'youtube') {
         youtube(current, sound ? 'unMute' : 'mute');
         youtube(current, 'setVolume', Math.round(volume * 100));
@@ -316,6 +326,7 @@
     const current = active && player(active);
     if (!current) return;
     sound = value > 0;
+    frameBlocked = false;
     if (sound) {
       volume = value / 100;
       try { localStorage.setItem('reels-ses', String(volume)); } catch (_) { /* depolama kapalı */ }
@@ -330,6 +341,40 @@
     }
     syncSound();
   };
+  // Tarayıcı sesi engellediyse sayfadaki ilk dokunuş ya da tuş sesi açar. Videoya yapılan o dokunuş videoyu durdurmaz.
+  const hushed = () => {
+    const current = active && player(active);
+    return Boolean(current) && sound && canToggle() && (current.tagName === 'VIDEO' ? voice(current).muted : frameBlocked);
+  };
+  const unhush = () => {
+    const current = player(active);
+    frameBlocked = false;
+    if (current.tagName === 'VIDEO') {
+      voice(current).volume = volume;
+      voice(current).muted = false;
+      if (!current.paused) playVoice(current);
+      else play(active, current);
+    } else if (active.dataset.tur === 'youtube') {
+      youtube(current, 'unMute');
+      youtube(current, 'setVolume', Math.round(volume * 100));
+    } else {
+      stop(active);
+      mountFrame(active);
+    }
+    syncSound();
+  };
+  document.addEventListener('click', event => {
+    if (!event.isTrusted) return;
+    if (!hushed()) { if (!inSound(event.target)) frameBlocked = false; return; }
+    if (inSound(event.target)) return;
+    if (stage(active).contains(event.target)) event.stopPropagation();
+    unhush();
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey || ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'm', 'M'].includes(event.key) || inSound(event.target)) return;
+    if (hushed()) unhush();
+  }, true);
+
   level.addEventListener('input', () => { setLevel(Number(level.value)); openSound(); });
   level.addEventListener('pointerdown', () => { dragging = true; openSound(); });
   ['pointerup', 'pointercancel'].forEach(name => window.addEventListener(name, () => {
@@ -702,5 +747,18 @@
 
   // Akış tam ekrandır: arkada kalan menüler klavyeyle gezilmesin.
   document.querySelectorAll('.ust,.sol,.sag,.alt-menu').forEach(part => { part.inert = true; });
-  reels().forEach(reel => observer.observe(reel));
+  // YouTube gibi gömülü oynatıcı engeli bildirmez: sesli başlatmadan önce kısa, sessiz bir kayıtla izin olup olmadığı denenir.
+  const askAutoplay = () => {
+    if (!frameBlocked) return Promise.resolve();
+    const wav = new Uint8Array(844); // 8 kHz, 8 bit, 0,1 saniye sessizlik
+    const view = new DataView(wav.buffer);
+    [[0, 'RIFF'], [8, 'WAVEfmt '], [36, 'data']].forEach(([at, text]) => [...text].forEach((letter, i) => { wav[at + i] = letter.charCodeAt(0); }));
+    [[4, 836], [16, 16], [24, 8000], [28, 8000], [40, 800]].forEach(([at, value]) => view.setUint32(at, value, true));
+    [[20, 1], [22, 1], [32, 1], [34, 8]].forEach(([at, value]) => view.setUint16(at, value, true));
+    wav.fill(128, 44);
+    const address = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    const test = new Audio(address).play().then(() => { frameBlocked = false; }, () => {}).finally(() => URL.revokeObjectURL(address));
+    return Promise.race([test, new Promise(done => { window.setTimeout(done, 400); })]);
+  };
+  askAutoplay().then(() => reels().forEach(reel => observer.observe(reel)));
 })();
