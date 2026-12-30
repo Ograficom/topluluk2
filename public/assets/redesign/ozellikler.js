@@ -521,11 +521,43 @@
     window.addEventListener('pageshow', () => { busy = false; indicator.classList.remove('yukleniyor'); reset(); });
   };
 
+  /* Bildirim yığınları: dokununca açılır, "Daha az göster" ile toplanır. Panel canlı yenilenince açık yığın açık kalır. */
+  const initNotificationGroups = () => {
+    const opened = new Set();
+    const scopeOf = group => (group.closest('#notificationMenu') ? 'panel:' : 'sayfa:') + group.dataset.bildGrup;
+    const setOpen = (group, open, instant = false) => {
+      group.classList.toggle('acik', open);
+      group.classList.remove('tam');
+      group.querySelector('[data-bild-ac]')?.setAttribute('aria-expanded', String(open));
+      opened[open ? 'add' : 'delete'](scopeOf(group));
+      // Açılma bitince satır menüleri (⋯) yığının dışına taşabilsin.
+      clearTimeout(group.r6BildTimer);
+      if (open) group.r6BildTimer = setTimeout(() => group.classList.add('tam'), instant || reduceMotion() ? 0 : 340);
+    };
+    document.addEventListener('click', event => {
+      const button = event.target.closest?.('[data-bild-ac],[data-bild-kapat]');
+      const group = button?.closest('[data-bild-grup]');
+      if (!group) return;
+      const open = button.hasAttribute('data-bild-ac');
+      if (!open) group.querySelectorAll('details[open]').forEach(item => { item.open = false; });
+      setOpen(group, open);
+      // Fareyle tıklamada odak bırakılır; panel, içinde odak varken kendini yenilemiyor.
+      if (event.detail) button.blur();
+      else group.querySelector(open ? '[data-bild-kapat]' : '[data-bild-ac]')?.focus({ preventScroll: true });
+      if (!open && group.getBoundingClientRect().top < 0) group.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    });
+    const list = document.querySelector('#notificationMenu .notification-menu__list');
+    if (list) new MutationObserver(() => list.querySelectorAll('[data-bild-grup]:not(.acik)').forEach(group => {
+      if (opened.has(scopeOf(group))) setOpen(group, true, true);
+    })).observe(list, { childList: true });
+  };
+
   const ready = fn => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn());
   ready(() => {
     initProgress();
     initReadBeacon();
     initPullToRefresh();
+    initNotificationGroups();
     initComposer(document);
   });
 

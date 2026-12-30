@@ -1,42 +1,52 @@
-{{-- Bildirim satırları (yeni tasarım). Üst çubuktaki panel ve canlı akış (NotificationController::feed) bunu kullanır. --}}
+{{-- Bildirim satırları (yeni tasarım). Üst çubuktaki panel ve canlı akış (NotificationController::feed) bunu kullanır.
+    Aynı türdeki bildirimler iPhone'daki gibi yığın olur: önde en yenisi durur, dokununca açılır (ozellikler.js, ozellikler.css). --}}
 @php
     // 3D görseller: public/assets/redesign/bildirim/{tür}.webp
-    $r6NotificationIcons = ['replies', 'likes', 'posts', 'announcements', 'followers', 'messages', 'mentions', 'security'];
+    $r6NotificationLabels = [
+        'replies' => 'Yorumlar', 'likes' => 'Beğeniler', 'posts' => 'Yeni yazılar', 'announcements' => 'Duyurular',
+        'followers' => 'Takipçiler', 'messages' => 'Mesajlar', 'mentions' => 'Bahsetmeler', 'security' => 'Güvenlik',
+    ];
+    $r6NotificationKind = function ($notification) use ($r6NotificationLabels): string {
+        // Yöneticiye giden yorum bildirimi "duyuru" türünde kaydedilir; yorumlarla birlikte dursun.
+        if (str_starts_with((string) data_get($notification->data, 'source_key'), 'comment:')
+            || in_array(data_get($notification->data, 'title'), ['Yeni yorum', 'İncelenecek spam yorum'], true)) return 'replies';
+        $category = data_get($notification->data, 'category', 'announcements');
+
+        return is_string($category) && isset($r6NotificationLabels[$category]) ? $category : 'announcements';
+    };
+    // Duyurular başlığına göre ayrılır: reklam başvurusu ile şikâyet aynı yığına girmesin.
+    $r6NotificationGroups = collect($headerNotifications instanceof \Illuminate\Contracts\Pagination\Paginator ? $headerNotifications->items() : $headerNotifications)
+        ->groupBy(function ($notification) use ($r6NotificationKind): string {
+            $kind = $r6NotificationKind($notification);
+
+            return $kind === 'announcements' ? $kind.'-'.substr(md5((string) data_get($notification->data, 'title')), 0, 8) : $kind;
+        });
 @endphp
-@forelse ($headerNotifications as $notification)
+@forelse ($r6NotificationGroups as $r6GroupKey => $r6Group)
     @php
-        $notificationTitle = data_get($notification->data, 'title', 'Yeni bildirim');
-        $notificationBody = data_get($notification->data, 'message', data_get($notification->data, 'body', 'Hesabında yeni bir hareket var.'));
-        $notificationIcon = data_get($notification->data, 'category', 'announcements');
-        if (! in_array($notificationIcon, $r6NotificationIcons, true)) $notificationIcon = 'announcements';
-        // Yöneticiye giden yorum bildirimi "duyuru" türünde kaydedilir; görseli yorum olsun.
-        if (str_starts_with((string) data_get($notification->data, 'source_key'), 'comment:') || in_array($notificationTitle, ['Yeni yorum', 'İncelenecek spam yorum'], true)) $notificationIcon = 'replies';
+        $r6Lead = $r6Group->first();
+        $notificationIcon = $r6NotificationKind($r6Lead);
+        $r6More = $r6Group->count() - 1;
+        $r6MoreUnread = $r6Group->slice(1)->whereNull('read_at')->count();
+        $r6GroupName = $notificationIcon === 'announcements' ? data_get($r6Lead->data, 'title', 'Duyurular') : $r6NotificationLabels[$notificationIcon];
     @endphp
-    <div @class(['bild', 'notification-item', 'yeni' => ! $notification->read_at, 'is-unread' => ! $notification->read_at])>
-        @unless ($notification->read_at)<span class="okunmadi" aria-label="Okunmadı"></span>@endunless
-        <span class="ikonlu">
-            <span class="ikon-k" style="width:36px!important;height:36px!important;background:transparent"><img src="{{ asset('assets/redesign/bildirim/'.$notificationIcon.'.webp') }}?v=1" width="36" height="36" alt="" aria-hidden="true" decoding="async" draggable="false" style="display:block;width:36px;height:36px;object-fit:contain" /></span>
-        </span>
-        <div class="g">
-            <a class="ac" href="{{ route('notifications.open', $notification->id) }}" aria-label="{{ $notificationTitle }}"></a>
-            <b>{{ $notificationTitle }}</b> {{ $notificationBody }}
-            <span><time datetime="{{ $notification->created_at?->toIso8601String() }}">{{ $notification->created_at?->diffForHumans() }}</time></span>
-        </div>
-        <details class="islem notification-item__actions">
-            <summary aria-label="Bildirim seçenekleri"><x-redesign.icon name="ellipsis" /></summary>
-            <div class="menu-k notification-item__actions-menu" style="right:0">
-                <form method="POST" action="{{ route($notification->read_at ? 'notifications.mark-unread' : 'notifications.mark-read', $notification->id) }}">
-                    @csrf
-                    <button type="submit"><x-redesign.icon :name="$notification->read_at ? 'mail' : 'mail-open'" />{{ $notification->read_at ? 'Okunmadı say' : 'Okundu say' }}</button>
-                </form>
-                <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}" data-confirm="Bu bildirim kalıcı olarak silinecek." data-confirm-title="Bildirim silinsin mi?" data-confirm-ok="Sil" data-confirm-danger>
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="kirmizi"><x-redesign.icon name="trash-2" />Sil</button>
-                </form>
+    @if ($r6More === 0)
+        @include('redesign.layouts._notification-row', ['notification' => $r6Lead])
+    @else
+        <section @class(['bild-grup', 'bild-grup--iki' => $r6More === 1]) data-bild-grup="{{ $r6GroupKey }}" aria-label="{{ $r6GroupName }}">
+            <div class="bild-grup__bas"><b>{{ $r6GroupName }}</b><button type="button" data-bild-kapat>Daha az göster</button></div>
+            <div class="bild-grup__on">
+                @include('redesign.layouts._notification-row', ['notification' => $r6Lead])
+                <button type="button" class="bild-grup__ac" data-bild-ac aria-expanded="false" aria-label="{{ $r6GroupName }}: {{ $r6More }} bildirim daha, genişlet"></button>
+                <span class="bild-grup__say" aria-hidden="true">{{ $r6More }} bildirim daha @if ($r6MoreUnread)<i>{{ $r6MoreUnread }} yeni</i>@endif</span>
             </div>
-        </details>
-    </div>
+            <div class="bild-grup__diger"><div>
+                @foreach ($r6Group->slice(1) as $notification)
+                    @include('redesign.layouts._notification-row', ['notification' => $notification])
+                @endforeach
+            </div></div>
+        </section>
+    @endif
 @empty
     {{-- dtf gibi: boşken bir yüz ve iki satır --}}
     <div class="notification-empty">
