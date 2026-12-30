@@ -943,7 +943,7 @@
                 @endforeach
             </section>
         @else
-            <section class="kart bos"><x-redesign.icon name="message-circle" /><b>Henüz yorum yok</b><p>Yorumları burada görünecek.</p></section>
+            <section class="kart bos"><img src="{{ asset('assets/redesign/empty-comments-3d.webp') }}?v=1" width="96" height="96" alt="" aria-hidden="true" decoding="async" draggable="false" style="display:block;width:96px;height:96px;object-fit:contain;flex-shrink:0;margin:0 auto 4px;" /><b>Henüz yorum yok</b><p>Yorumları burada görünecek.</p></section>
         @endif
         @include('layouts._pagination', ['paginator' => $comments])
     </div>
