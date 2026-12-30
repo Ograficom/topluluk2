@@ -84,4 +84,14 @@ class ImportPostsTest extends TestCase
         $this->assertSame('Yeni', $post->fresh()->meta_description);
         $this->assertTrue($post->fresh()->ai_generated);
     }
+
+    public function test_missing_channel_avatars_are_added_but_existing_ones_are_kept(): void
+    {
+        User::factory()->create(['username' => 'ografi-ai']);
+        $new = \App\Models\Channel::create(['name' => 'Uzay', 'slug' => 'uzay', 'is_active' => true]);
+        $old = \App\Models\Channel::create(['name' => 'Teknoloji', 'slug' => 'teknoloji', 'is_active' => true, 'image_path' => 'channels/eski.png']);
+        $this->artisan('posts:import', ['file' => 'kategoriler-01.json'])->assertSuccessful();
+        Storage::disk('public')->assertExists($new->fresh()->image_path);
+        $this->assertSame('channels/eski.png', $old->fresh()->image_path);
+    }
 }

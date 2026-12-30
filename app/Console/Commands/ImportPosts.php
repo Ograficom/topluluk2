@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -35,6 +36,9 @@ class ImportPosts extends Command
             $this->error('Yazı dosyası okunamadı: '.$path);
             return self::FAILURE;
         }
+        if (! $this->option('dry-run')) $this->channelImages($data['channels'] ?? []);
+        if ($data['posts'] === []) return self::SUCCESS;
+
         $user = User::query()->where('username', ltrim((string) $this->option('user'), '@'))->first();
         if (! $user) {
             $this->error('Kullanıcı bulunamadı: '.$this->option('user'));
@@ -91,6 +95,24 @@ class ImportPosts extends Command
         $this->info("Eklenen: {$added}, atlanan: {$skipped}, hatalı: {$failed}");
 
         return $failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** Avatarı olmayan kategorilere depodaki görseli ekler; yöneticinin yüklediği avatara dokunmaz. */
+    private function channelImages(array $images): void
+    {
+        foreach ($images as $slug => $file) {
+            $channel = Channel::query()->where('slug', $slug)->first();
+            $source = database_path('content/channels/'.basename((string) $file));
+            if (! $channel || filled($channel->image_path) || ! is_file($source)) {
+                $this->line('Kategori avatarı atlandı: '.$slug);
+                continue;
+            }
+            $path = 'channels/'.$slug.'-logo-'.Str::lower(Str::random(12)).'.'.pathinfo($source, PATHINFO_EXTENSION);
+            if (Storage::disk('public')->put($path, (string) file_get_contents($source))) {
+                $channel->update(['image_path' => $path]);
+                $this->info('Kategori avatarı eklendi: '.$channel->name);
+            }
+        }
     }
 
     private function request(User $user, array $item, string $file, ?Carbon $at): Request
