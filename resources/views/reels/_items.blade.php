@@ -14,6 +14,16 @@
                 @endif
             @endif
             <button type="button" data-reel-paylas="{{ $item['internal'] ? $item['url'] : route('reels.index', ['r' => $item['key']]) }}" aria-label="Paylaş"><x-redesign.icon name="reply" class="paylas-i" /></button>
+            @if ($item['save_url'] ?? null)
+                @auth
+                    <form class="reel-kaydet" action="{{ $item['save_url'] }}" method="POST" data-r6-gecis data-r6-alan="bookmarked" data-r6-durum="{{ $item['saved'] ? '1' : '0' }}" data-r6-acik="Favorilerden çıkar" data-r6-kapali="Favorilere ekle" data-r6-dolu>
+                        @csrf
+                        <button type="submit" aria-pressed="{{ $item['saved'] ? 'true' : 'false' }}" aria-label="{{ $item['saved'] ? 'Favorilerden çıkar' : 'Favorilere ekle' }}"><x-redesign.icon name="bookmark" @class(['kayitli' => $item['saved']]) /></button>
+                    </form>
+                @else
+                    <a class="reel-kaydet" href="{{ route('login') }}" aria-label="Favorilere eklemek için giriş yap"><x-redesign.icon name="bookmark" /></a>
+                @endauth
+            @endif
             @php($r6Ses = $item['sound'] ?? null)
             <div class="reel-ses" data-reel-ses-alan data-ad="{{ $r6Ses['name'] ?? 'Özgün ses · '.($item['author'] ?: $r6Platform) }}" @if ($r6Ses['page'] ?? null) data-sayfa="{{ $r6Ses['page'] }}" data-kullan="{{ $r6Ses['reusable'] ? 'Bu sesi kullan' : 'Bu sesin videoları' }}" @endif data-kaynak="{{ $r6Platform }}">
                 <button type="button" data-reel-ses aria-pressed="false" aria-label="Sesi aç">

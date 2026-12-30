@@ -65,6 +65,10 @@
         @endif
     </section>
 
+    @if (($savedReels ?? collect())->isNotEmpty())
+        @include('reels._kaydedilenler')
+    @endif
+
     @forelse ($posts as $post)
         <div class="r6-favori" data-r6-favori>
             @if ($folders->isNotEmpty())
@@ -89,6 +93,7 @@
             @include('partials.shop-featured-feed')
         @endif
     @empty
+        @if (($savedReels ?? collect())->isEmpty())
         <section class="kart bos">
             <img src="{{ asset('assets/redesign/empty-bookmarks.svg') }}?v=2" alt="" width="64" height="64" decoding="async" draggable="false" aria-hidden="true" style="display:block;width:64px;height:64px;max-width:100%;object-fit:contain;flex-shrink:0;margin:0 auto 4px;">
             @if ($activeFolder)
@@ -101,6 +106,7 @@
                 <a class="mavi" href="{{ route('posts.index') }}">Yazıları keşfet</a>
             @endif
         </section>
+        @endif
     @endforelse
     @include('layouts._pagination', ['paginator' => $posts])
 @endsection

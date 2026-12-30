@@ -98,7 +98,13 @@ class CommunityController extends Controller
         $postFolders = \Illuminate\Support\Facades\DB::table('post_bookmarks')->where('user_id', $viewer->id)
             ->whereIn('post_id', $posts->pluck('id'))->pluck('bookmark_folder_id', 'post_id')->all();
         $totalBookmarks = $viewer->bookmarks()->count();
-        return view('posts.favorites', compact('posts', 'folders', 'activeFolder', 'postFolders', 'totalBookmarks'));
+        // Sosyal medyadan gelen kayıtlı reels, "Tümü"nün ilk sayfasında üstte durur.
+        $savedReels = ! $activeFolder && $posts->onFirstPage() && \App\Support\ReelFeed::savable()
+            ? \App\Models\Reel::query()->where('reels.is_active', true)->join('reel_bookmarks', 'reel_bookmarks.reel_id', '=', 'reels.id')
+                ->where('reel_bookmarks.user_id', $viewer->id)->orderByDesc('reel_bookmarks.id')->limit(60)->get(['reels.*'])
+            : collect();
+
+        return view('posts.favorites', compact('posts', 'folders', 'activeFolder', 'postFolders', 'totalBookmarks', 'savedReels'));
     }
 
     public function toggleBookmark(Request $request, Post $post): RedirectResponse|\Illuminate\Http\JsonResponse

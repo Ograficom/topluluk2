@@ -32,6 +32,19 @@ class ReelInteractionController extends Controller
         return $this->react($request, ReelLike::class, 'reel_id', $reel->id, Reactions::forReels(...));
     }
 
+    /** Videoyu favorilere ekler ya da çıkarır. */
+    public function save(Request $request, Reel $reel): JsonResponse
+    {
+        abort_unless(ReelFeed::savable(), 404);
+        $this->ensureVisible($reel);
+        $id = $request->user()->id;
+        $saved = ! $reel->savedBy()->whereKey($id)->exists();
+        if ($saved) $reel->savedBy()->syncWithoutDetaching([$id]);
+        else $reel->savedBy()->detach($id);
+
+        return response()->json(['bookmarked' => $saved, 'message' => $saved ? 'Video favorilerine eklendi.' : 'Video favorilerinden kaldırıldı.']);
+    }
+
     /**
      * Tepki ver, değiştir ya da geri al. Emojisiz istek beğeniyi açıp kapatır; aynı emoji yeniden seçilirse tepki geri alınır.
      *

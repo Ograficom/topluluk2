@@ -9,6 +9,7 @@ use App\Models\ReelLike;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /** Reels akışı: sitede paylaşılan videolu yazılar ile sosyal medyadan gelen reels, yeniden eskiye. */
@@ -67,10 +68,13 @@ final class ReelFeed
         $minePosts = $viewer && $posts->isNotEmpty() ? PostReaction::query()->where('user_id', $viewer->id)->whereIn('post_id', $posts->keys())->get()->keyBy('post_id') : collect();
         $mineReels = $viewer && $reels->isNotEmpty() && self::interactive() ? ReelLike::query()->where('user_id', $viewer->id)->whereIn('reel_id', $reels->keys())->get()->keyBy('reel_id') : collect();
 
-        return $rows->map(function (array $row) use ($posts, $reels, $viewer, $sounds, $postReactions, $reelReactions, $minePosts, $mineReels): ?array {
-            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['sound' => $sounds->get($post->id), 'reactions' => $postReactions[$post->id] ?? [], 'mine' => ($mine = $minePosts->get($post->id)) ? Reactions::display($mine->emoji, $mine->type) : ''] : null;
+        $savedPosts = $viewer && $posts->isNotEmpty() ? $viewer->bookmarks()->whereIn('posts.id', $posts->keys())->pluck('posts.id')->flip() : collect();
+        $savedReels = $viewer && $reels->isNotEmpty() && self::savable() ? DB::table('reel_bookmarks')->where('user_id', $viewer->id)->whereIn('reel_id', $reels->keys())->pluck('reel_id')->flip() : collect();
 
-            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) + ['reactions' => $reelReactions[$reel->id] ?? [], 'mine' => ($mine = $mineReels->get($reel->id)) ? Reactions::display($mine->emoji) : ''] : null;
+        return $rows->map(function (array $row) use ($posts, $reels, $viewer, $sounds, $postReactions, $reelReactions, $minePosts, $mineReels, $savedPosts, $savedReels): ?array {
+            if ($row[0] === 'post') return ($post = $posts->get($row[1])) && ($item = self::fromPost($post, $viewer)) ? $item + ['save_url' => route('posts.bookmarks.toggle', $post), 'saved' => $savedPosts->has($post->id), 'sound' => $sounds->get($post->id), 'reactions' => $postReactions[$post->id] ?? [], 'mine' => ($mine = $minePosts->get($post->id)) ? Reactions::display($mine->emoji, $mine->type) : ''] : null;
+
+            return ($reel = $reels->get($row[1])) ? self::fromReel($reel) + ['save_url' => self::savable() ? route('reels.save', $reel) : null, 'saved' => $savedReels->has($reel->id), 'reactions' => $reelReactions[$reel->id] ?? [], 'mine' => ($mine = $mineReels->get($reel->id)) ? Reactions::display($mine->emoji) : ''] : null;
         })->filter()->values();
     }
 
@@ -171,6 +175,11 @@ final class ReelFeed
     }
 
     /** Beğeni ve yorum tabloları kurulu mu? Kurulu değilse akış düğmesiz çalışır. */
+    public static function savable(): bool
+    {
+        return SchemaFeatures::has('reel_bookmarks', 'id');
+    }
+
     private static function interactive(): bool
     {
         return SchemaFeatures::has('reel_likes', 'id') && SchemaFeatures::has('reel_comments', 'video_path');

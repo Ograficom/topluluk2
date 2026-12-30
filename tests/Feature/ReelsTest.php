@@ -476,4 +476,21 @@ class ReelsTest extends TestCase
         $this->artisan('reels:fetch')->assertFailed();
         $this->assertStringNotContainsString('IGgizli', $source->fresh()->last_error);
     }
+
+    public function test_member_saves_reels_to_favorites(): void
+    {
+        config(['redesign.enabled' => true]);
+        $reel = Reel::query()->create(['platform' => 'youtube', 'external_id' => 'kaydetkayde', 'url' => 'https://www.youtube.com/shorts/kaydetkayde', 'title' => 'Kaydedilecek video', 'published_at' => now()]);
+        $this->post(route('reels.save', $reel))->assertRedirect(route('login'));
+        $this->get(route('reels.index'))->assertSee('Favorilere eklemek için giriş yap');
+
+        $member = User::factory()->create();
+        $this->actingAs($member)->postJson(route('reels.save', $reel))->assertOk()->assertJson(['bookmarked' => true]);
+        $this->get(route('reels.index'))->assertOk()->assertSee('Favorilerden çıkar');
+        $this->get(route('favorites.index'))->assertOk()->assertSee('Kaydedilen Reels')->assertSee('Kaydedilecek video')->assertDontSee('Henüz kayıtlı yazı yok');
+        $this->actingAs(User::factory()->create())->get(route('favorites.index'))->assertOk()->assertDontSee('Kaydedilecek video');
+
+        $this->actingAs($member)->postJson(route('reels.save', $reel))->assertOk()->assertJson(['bookmarked' => false]);
+        $this->get(route('favorites.index'))->assertDontSee('Kaydedilen Reels');
+    }
 }
